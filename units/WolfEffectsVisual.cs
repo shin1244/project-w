@@ -17,15 +17,15 @@ public partial class WolfEffectsVisual : Node3D, ISkillPresentation
     {
         _unit = GetParent<Unit>();
         _drain = Ring("DrainReady", .9f, new Color(1, .3f, .48f, .75f));
-        _aura = Ring("DamageAura", 3.5f, new Color(.95f, .18f, .22f, .65f));
-        _auraPulse = Ring("AuraPulse", 1, new Color(.9f, .13f, .2f, .35f));
+        _aura = Ring("DamageAura", 3.5f, new Color(.32f, .86f, .64f, .65f)); // E · 약품 증기: chemical green, not blood
+        _auraPulse = Ring("AuraPulse", 1, new Color(.28f, .8f, .58f, .35f));
         _devourRing = Ring("DevourPulse", 1, new Color(1, .38f, .3f, .65f));
         _fill = new MeshInstance3D
         {
             Name = "AuraFill", Visible = false, Position = new Vector3(0, .045f, 0),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             Mesh = new CylinderMesh { TopRadius = 3.5f, BottomRadius = 3.5f, Height = .015f, RadialSegments = 64 },
-            MaterialOverride = Material(new Color(.7f, .08f, .12f, .065f))
+            MaterialOverride = Material(new Color(.24f, .62f, .44f, .065f))
         };
         AddChild(_fill);
         _softTexture = new GradientTexture2D
@@ -46,7 +46,7 @@ public partial class WolfEffectsVisual : Node3D, ISkillPresentation
             _fangs[i].Scale = new Vector3(.24f, .4f, .24f);
         }
         for (int i = 0; i < _mist.Length; i++)
-            _mist[i] = Wisp("BloodMist" + i, new Color(.72f, .06f, .14f, .2f), this);
+            _mist[i] = Wisp("ChemicalVapor" + i, new Color(.3f, .74f, .52f, .2f), this);
         for (int i = 0; i < _motes.Length; i++)
             _motes[i] = Wisp("DevourMote" + i, new Color(1, .23f, .2f, .7f), this);
     }
