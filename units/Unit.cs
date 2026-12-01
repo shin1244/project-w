@@ -59,6 +59,7 @@ public partial class Unit : Node3D
     private uint _localTeam;
     private TeamMaterials _teamMaterials;
     private HeroTeamRing _heroTeamRing;
+    private ModelOutline _outline;
     private bool _selected;
     private Vector3 _serverPosition;
     // 배치 검사는 50ms 늦은 표시 위치 대신 현재까지 수신한 서버 위치를 사용합니다.
@@ -76,6 +77,7 @@ public partial class Unit : Node3D
             _heroTeamRing = new HeroTeamRing(GetNode<MeshInstance3D>("SelectionRing"));
         else
             _teamMaterials = new TeamMaterials(GetNode<Node3D>("Visual"));
+        _outline = new ModelOutline(GetNode<Node3D>("Visual"));
         RefreshTeamPresentation();
     }
 
@@ -100,6 +102,8 @@ public partial class Unit : Node3D
         _teamMaterials = null;
         _heroTeamRing?.Dispose();
         _heroTeamRing = null;
+        _outline?.Dispose();
+        _outline = null;
     }
 
     public void Initialize(uint unitId, uint ownerId, uint team)
@@ -130,6 +134,8 @@ public partial class Unit : Node3D
     {
         _teamMaterials?.Apply(Team, _localTeam);
         _heroTeamRing?.Apply(Team, _localTeam, _selected, IsDying);
+        if (IsDying) _outline?.Clear();
+        else _outline?.ApplyTeam(Team, _localTeam);
     }
 
     // UNIT 스냅샷은 즉시 배치하고 이전 보간 이력을 버립니다.
@@ -262,6 +268,7 @@ public partial class Unit : Node3D
     {
         if (IsDying) return _deathTween;
         IsDying = true;
+        _outline?.Clear();
         Siege = null;
         SiegeChanged?.Invoke(this);
         KnightCharge = null;

@@ -54,6 +54,7 @@ public partial class Building : Node3D
     private MeshInstance3D _selection;
     private uint _localTeam;
     private TeamMaterials _teamMaterials;
+    private ModelOutline _outline;
     private BuildingFogReveal _fogReveal;
     public bool IsFogRevealed => _fogReveal?.Enabled ?? false;
     private Node3D _visual;
@@ -78,6 +79,8 @@ public partial class Building : Node3D
         foreach (Node part in _visual.FindChildren("*", "", true, false))
             if (part is SpinningPart or ReciprocatingPart or CpuParticles3D) _workParts.Add(part);
         _turret = GetNodeOrNull<Node3D>("Turret");
+        _outline = new ModelOutline(_visual, _turret);
+        _outline.ApplyNeutral();
         _completedTurretVisible = _turret?.Visible ?? false;
         _ballista = GetNodeOrNull<Node3D>("Turret/Ballista");
         // HQ처럼 회전 포탑이 없는 건물은 고정된 발사 위치를 씁니다.
@@ -330,6 +333,8 @@ public partial class Building : Node3D
         _fogReveal = null;
         _teamMaterials?.Dispose();
         _teamMaterials = null;
+        _outline?.Dispose();
+        _outline = null;
     }
 
     public void ApplyHealth(HealthSnapshot health) => HealthBar.Apply(health.Current, health.Maximum);

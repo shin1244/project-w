@@ -62,6 +62,7 @@ public partial class UnitSceneChecks : Main
             await CheckInput(knight, archer);
             await CheckResources();
             await CheckDeathCauses();
+            await CheckTeamOutlines();
 
             Receive("UNIT 0 707 7 1 2 1");
             Unit worker = Units.GetNode<Unit>("Unit_707");
