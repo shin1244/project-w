@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // The player's own preferences, kept in user://settings.cfg across restarts: the interface
-// language the lobby's settings panel picks. A first run is in English, whatever the system
+// language the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
 // language (docs/settings.md). Autoloaded first, so the other autoloads already see the chosen
 // language.
 public partial class Settings : Node
@@ -14,6 +14,15 @@ public partial class Settings : Node
     public string Language { get; private set; } = Lang.Default;
 
     private string _path = DefaultPath;
+    // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "hero".
+    private readonly System.Collections.Generic.HashSet<string> _guidesDone = new();
+
+    public bool GuideDone(string role) => _guidesDone.Contains(role);
+
+    public void MarkGuideDone(string role)
+    {
+        if (_guidesDone.Add(role)) Save();
+    }
 
     public override void _EnterTree() => Instance = this;
 
@@ -33,12 +42,17 @@ public partial class Settings : Node
         var config = new ConfigFile();
         config.Load(path);
         ApplyLanguage(config.GetValue("interface", "language", Lang.Default).AsString());
+        _guidesDone.Clear();
+        if (config.HasSection("guide"))
+            foreach (string role in config.GetSectionKeys("guide"))
+                if (config.GetValue("guide", role, false).AsBool()) _guidesDone.Add(role);
     }
 
     public void Save()
     {
         var config = new ConfigFile();
         config.SetValue("interface", "language", Language);
+        foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
     }
 

@@ -9,6 +9,9 @@ public partial class Minimap : Control
     [Export] public BuildingManager Buildings;
     public event Action<Vector3> CameraMoveRequested;
     public event Action<Vector3> MoveRequested;
+    // Alt+click or G+click: a team signal at that point (docs/signals.md).
+    public event Action<Vector3> SignalRequested;
+    public TeamSignals Signals { get; set; }
 
     public uint Team { get; private set; }
     private uint DisplayTeam => Units?.DisplayTeam ?? Team;
@@ -108,7 +111,12 @@ public partial class Minimap : Control
     {
         if (@event is InputEventMouseButton { Pressed: true } button)
         {
-            if (button.ButtonIndex == MouseButton.Left) _dragging = Pan(button.Position, false);
+            if (button.ButtonIndex == MouseButton.Left && (button.AltPressed || Input.IsPhysicalKeyPressed(Key.G)))
+            {
+                if (Team != 0 && GodotObject.IsInstanceValid(Map) && Map.IsSynchronized && TryMapToWorld(button.Position, out Vector3 signal))
+                    SignalRequested?.Invoke(signal);
+            }
+            else if (button.ButtonIndex == MouseButton.Left) _dragging = Pan(button.Position, false);
             else if (button.ButtonIndex == MouseButton.Right && Team != 0 &&
                 GodotObject.IsInstanceValid(Map) && Map.IsSynchronized &&
                 TryMapToWorld(button.Position, out Vector3 world)) MoveRequested?.Invoke(world);
@@ -180,6 +188,23 @@ public partial class Minimap : Control
                 objective + new Vector2(0, 6), objective + new Vector2(-5, 0) };
             DrawColoredPolygon(diamond, color);
             DrawCircle(objective, 2, new Color("765897"), antialiased: true);
+        }
+        DrawSignals(mapRect);
+    }
+
+    private void DrawSignals(Rect2 mapRect)
+    {
+        if (!GodotObject.IsInstanceValid(Signals)) return;
+        ulong now = Time.GetTicksMsec();
+        foreach (TeamSignals.Shown shown in Signals.Active)
+        {
+            if (!TryWorldToMap(shown.Signal.Position, out Vector2 point)) continue;
+            point = KeepMarkerInside(point, 6, mapRect);
+            Color color = TeamSignalKinds.Color(shown.Signal.Kind);
+            float age = TeamSignals.Age(shown, now), pulse = Mathf.PosMod(age * 3, 1);
+            DrawArc(point, 5 + 9 * (1 - pulse), 0, Mathf.Tau, 24, color with { A = 1 - pulse }, 2, true);
+            DrawCircle(point, 4, MarkerOutline, antialiased: true);
+            DrawCircle(point, 3, color, antialiased: true);
         }
     }
 

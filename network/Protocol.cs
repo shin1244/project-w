@@ -18,6 +18,10 @@ public static class Protocol
         => FormattableString.Invariant($"TRIBUTE {heroId} {eventId}");
     public static string BuildCollectGold(uint heroId, uint nuggetId)
         => FormattableString.Invariant($"NUGGET {heroId} {nuggetId}");
+    // SIGNAL kind x z [target]: a ping for teammates (project-w-server docs/signals.md).
+    public static string BuildSignal(TeamSignalKind kind, float x, float z, uint targetId) => targetId == 0
+        ? FormattableString.Invariant($"SIGNAL {TeamSignalKinds.Wire(kind)} {x} {z}")
+        : FormattableString.Invariant($"SIGNAL {TeamSignalKinds.Wire(kind)} {x} {z} {targetId}");
 
     public static string BuildTargetSkill(int slot, uint targetId)
         => FormattableString.Invariant($"SKILL {slot} {targetId}");
