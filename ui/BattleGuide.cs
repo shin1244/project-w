@@ -69,6 +69,9 @@ public partial class BattleGuide : PanelContainer
         Refresh();
     }
 
+    // 받은 팀 레벨. 아직 모르면 null.
+    public int? Level(uint team) => team is 1 or 2 ? _levels[team - 1] : null;
+
     public void ApplyTeamExperience(TeamExperienceSnapshot experience)
     {
         if (experience.Team is not (1 or 2) ||

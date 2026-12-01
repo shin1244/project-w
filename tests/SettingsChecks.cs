@@ -99,6 +99,13 @@ public partial class SettingsChecks : Node
         _settings.Load(Path);
         Check(_settings.Language == Lang.Korean && TranslationServer.GetLocale() == Lang.Korean, "The saved choice comes back after a restart");
 
+        // A finished or closed first-match guide stays off for that role only, across restarts.
+        Check(!_settings.GuideDone("commander") && !_settings.GuideDone("hero"), "A first run shows both first-match guides");
+        _settings.MarkGuideDone("commander");
+        _settings.Load(Path);
+        Check(_settings.GuideDone("commander") && !_settings.GuideDone("hero") && _settings.Language == Lang.Korean,
+            "A finished guide is remembered with the language after a restart");
+
         file.SetValue("interface", "language", "xx");
         file.Save(Path);
         _settings.Load(Path);

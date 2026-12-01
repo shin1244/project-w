@@ -43,6 +43,8 @@ public partial class Main : Node3D
     private MatchSession _matchSession;
     private PlayerInput _playerInput;
     private BattleGuide _battleGuide;
+    private FirstMatchGuide _firstGuide;
+    private Vector3? _guideHeroStart;
     private TributeEventView _tributeView;
     private TributeEventPanel _tributePanel;
     // Team signals (pings) on the battlefield and minimap (docs/signals.md).
@@ -97,6 +99,8 @@ public partial class Main : Node3D
             Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
             ui.AddChild(Signals);
             if (Minimap != null) Minimap.Signals = Signals;
+            _firstGuide = new FirstMatchGuide { StepDone = FirstGuideStepDone };
+            ui.AddChild(_firstGuide);
             _awayNotice = new Label { Name = "AwayNotice", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore,
                 HorizontalAlignment = HorizontalAlignment.Center };
             _awayNotice.AddThemeFontSizeOverride("font_size", 12);
@@ -422,6 +426,7 @@ public partial class Main : Node3D
                     Placement?.Cancel();
                     Minions?.SetRole(false);
                     _skillRange.Clear();
+                    _firstGuide?.Finish();
                     ProcessMode = ProcessModeEnum.Disabled;
                     _matchSession?.Finish(result, Units.LocalTeam);
                 }
@@ -840,6 +845,8 @@ public partial class Main : Node3D
         }
         if (Stock != null) Stock.Visible = role == PlayerRole.Commander;
         _battleGuide?.SetRole(role, team);
+        _guideHeroStart = null;
+        _firstGuide?.SetRole(role);
         // 숨겨진 명령 패널은 기존 A/S/D 입력 경로를 계속 제공한다.
         if (Commands != null) Commands.Visible = role == PlayerRole.Commander;
         UnitInfo?.SetHero(LocalHeroType, playerId, team);
@@ -849,6 +856,33 @@ public partial class Main : Node3D
         Map?.SetLocalTeam(team);
         Signals?.Clear(); // Signals are moments; a new role or snapshot starts without them.
         Signals?.SetCrateAllowed(role == PlayerRole.Hero);
+    }
+
+    // 첫 판 안내의 단계 i가 끝났는지, 이미 받은 상태로만 판단한다 (ui/FirstMatchGuide.cs).
+    private bool FirstGuideStepDone(int step)
+    {
+        if (Units == null) return false;
+        if (LocalRole == PlayerRole.Commander) return step switch
+        {
+            0 => Stock?.WoodGained == true,
+            1 => Buildings != null && Buildings.LiveBuildings.Any(b => b.BuildingType == BuildingCatalog.Barracks && b.SideId == Units.LocalTeam),
+            2 => Units.LiveUnits.Any(u => u.OwnerId == Units.LocalPlayerId &&
+                u.UnitType is UnitCatalog.Knight or UnitCatalog.Archer or UnitCatalog.Medic),
+            _ => false,
+        };
+        if (LocalRole != PlayerRole.Hero) return false;
+        switch (step)
+        {
+            case 0:
+                if (Skills?.HeroUnitId is not uint id || !Units.TryGetUnit(id, out Unit hero) || hero.IsDying) return false;
+                _guideHeroStart ??= hero.ServerPosition;
+                return hero.ServerPosition.DistanceTo(_guideHeroStart.Value) > 6;
+            case 1:
+                return Skills?.Progress is HeroSkillProgressSnapshot progress && progress.Rank(0) + progress.Rank(1) + progress.Rank(2) > 0;
+            case 2:
+                return _battleGuide?.Level(Units.LocalTeam) >= 3;
+        }
+        return false;
     }
 
     private void RefreshAwayNotice()
