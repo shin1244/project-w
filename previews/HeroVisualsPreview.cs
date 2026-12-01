@@ -18,12 +18,11 @@ public partial class HeroVisualsPreview : Control
         AddChild(_layout);
         Label("BURN QUARTER / HERO PRESENTATION", new Vector2(28, 22), 26);
         Label("Space walk   A attack   Q/W/E/R skills   T team colors", new Vector2(28, 840), 21);
-        // The ranger is left out until this preview supports its rig (the LeftArm/Bow lookup fails here).
-        string[] scenes = { "HeroTest", "HeroGolem", "HeroMarshal" };
-        string[] names = { "MUTANT WOLF", "RUNE GOLEM", "MARSHAL" };
+        string[] scenes = { "HeroTest", "HeroGolem", "HeroMarshal", "HeroRanger" };
+        string[] names = { "MUTANT WOLF", "STEAM GOLEM", "MARSHAL", "BOUNTY HUNTER" };
         for (int i = 0; i < scenes.Length; i++)
         {
-            Label(names[i], new Vector2(28 + i * 476, 76), 24);
+            Label(names[i], new Vector2(28 + i * PanelStep, 76), 22);
             AddView(scenes[i], i);
         }
         var args = OS.GetCmdlineUserArgs();
@@ -37,6 +36,7 @@ public partial class HeroVisualsPreview : Control
         Play(_heroes[0], 2);
         Play(_heroes[1], 1);
         Play(_heroes[2], 0);
+        Play(_heroes[3], 3);
         foreach (Unit hero in _heroes)
             foreach (Node child in hero.GetChildren())
                 if (child is ISkillPresentation)
@@ -51,11 +51,13 @@ public partial class HeroVisualsPreview : Control
         GetTree().Quit(result == Error.Ok ? 0 : 1);
     }
 
+    private const int PanelStep = 350, PanelWidth = 338;
+
     private void AddView(string scene, int index)
     {
-        var panel = new SubViewportContainer { Position = new Vector2(24 + index * 476, 120), Size = new Vector2(464, 680), Stretch = true };
+        var panel = new SubViewportContainer { Position = new Vector2(24 + index * PanelStep, 120), Size = new Vector2(PanelWidth, 680), Stretch = true };
         _layout.AddChild(panel);
-        var view = new SubViewport { Size = new Vector2I(464, 680), OwnWorld3D = true,
+        var view = new SubViewport { Size = new Vector2I(PanelWidth, 680), OwnWorld3D = true,
             Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         panel.AddChild(view);
         view.AddChild(new WorldEnvironment { Environment = new Godot.Environment {
@@ -77,9 +79,9 @@ public partial class HeroVisualsPreview : Control
         hero.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
         hero.HealthBar.Apply(100, 100);
         var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal,
-            Size = index == 0 ? 5.8f : 4.8f, Position = new Vector3(5, 4.2f, -7), Current = true };
+            Size = index switch { 0 => 6.6f, 1 => 6.6f, 3 => 6.0f, _ => 5.4f }, Position = new Vector3(5, 4.2f, -7), Current = true };
         view.AddChild(camera);
-        camera.LookAt(new Vector3(0, index == 2 ? 1.65f : 1.2f, 0));
+        camera.LookAt(new Vector3(0, index is 2 or 3 ? 1.65f : 1.2f, 0));
         _heroes.Add(hero);
     }
 
