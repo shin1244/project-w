@@ -559,6 +559,7 @@ public partial class UnitManager : Node3D
         if (!_units.TryGetValue(impact.UnitId, out Unit ram) || ram.UnitType != UnitCatalog.SiegeRam ||
             ram.Team != impact.Team || ram.IsDying || !_ramImpacts.Add(impact.UnitId)) return;
         SiegeRamImpact.Spawn(this, impact.Position, impact.Team);
+        Sfx.At("ram-impact", impact.Position);
     }
 
     // Only explicit server healing events create effects. Neither changes local HP.
@@ -762,6 +763,9 @@ public partial class UnitManager : Node3D
         ForgetGroupUnit(unitId);
         if (_targetIndicator.Target == unit || _selectedUnitIds.Count == 0) _targetIndicator.Clear();
         unit.Name = $"Dying_{unitId}";
+        // A ram that hit its target was already heard in its impact.
+        if (unit.IsVisibleInTree() && !_ramImpacts.Contains(unitId) && SoundBank.Death(unit.UnitType) is string death)
+            Sfx.At(death, unit.GlobalPosition);
         unit.BeginDeath();
         if (_controlledHeroType.HasValue) selectionChanged |= ValidateSelection(notify: false);
         if (selectionChanged) SelectionChanged?.Invoke();

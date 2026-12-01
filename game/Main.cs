@@ -463,6 +463,7 @@ public partial class Main : Node3D
             case "TRIBUTE":
                 if (TributeSnapshot.TryParse(parts, out var tribute))
                 {
+                    foreach (string alert in TributeSounds.Between(Tribute, tribute)) Sfx.Alert(alert);
                     Tribute = tribute;
                     ApplyTribute();
                 }

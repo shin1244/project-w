@@ -1,0 +1,35 @@
+// The recorded effects in audio/sfx/<Name>.wav, all CC0 (audio/sfx/CREDITS.md).
+// MaxVoices and MinGap keep a big fight readable; Priority decides which sound may cut another
+// off when every voice is busy (higher wins).
+public sealed record SoundDef(string Name, float VolumeDb, int MaxVoices, float MinGap, int Priority, float PitchJitter = .05f);
+
+public static class SoundBank
+{
+    public static readonly SoundDef[] All =
+    {
+        // Heard near the screen.
+        new("hit-melee", -12, 2, .09f, 1, .08f),
+        new("hit-ranged", -14, 2, .09f, 1, .08f),
+        new("death-soldier", -10, 1, .25f, 2),
+        new("death-machine", -6, 2, .2f, 3, .04f),
+        new("ram-impact", -2, 1, .3f, 5, .02f),
+        // Heard by everyone wherever the camera is.
+        new("tribute-channel", -8, 1, .5f, 4, 0),
+        new("tribute-break", -6, 1, .5f, 4, 0),
+        new("ram-depart", -6, 1, 1f, 5, 0),
+    };
+
+    // A unit's attack. Minions, workers, healers and the steam artillery stay silent, so lanes
+    // that fight all game do not drown out the fights the players make.
+    public static string Swing(uint type, UnitActivity activity) => activity != UnitActivity.Attack ? null : type switch
+    {
+        UnitCatalog.Archer or UnitCatalog.HeroMarshal or UnitCatalog.HeroRanger => "hit-ranged",
+        UnitCatalog.Knight or UnitCatalog.FlameAutomaton or UnitCatalog.HeroTest or UnitCatalog.HeroGolem or
+            UnitCatalog.JungleBoar or UnitCatalog.JungleTreant => "hit-melee",
+        _ => null
+    };
+
+    // Minions die without a sound so lanes stay quiet.
+    public static string Death(uint type) =>
+        UnitCatalog.IsMinion(type) ? null : UnitCatalog.IsMechanical(type) ? "death-machine" : "death-soldier";
+}
