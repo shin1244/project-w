@@ -121,6 +121,18 @@ msgstr "Auto"
 msgid "방장 선택"
 msgstr "Host's choice"
 
+msgid "AI 난이도"
+msgstr "AI difficulty"
+
+msgid "보통"
+msgstr "Normal"
+
+msgid "쉬움"
+msgstr "Easy"
+
+msgid "방장만 바꿀 수 있습니다. 쉬움은 사람이 없는 팀의 AI만 약하게 합니다. 처음이라면 쉬움을 고르세요."
+msgstr "Only the host can change this. Easy weakens only the AI on teams without a player. Pick Easy for your first match."
+
 msgid "대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다."
 msgstr "Each team has one Director. Anyone who has not picked takes a remaining seat at the start."
 
@@ -1864,6 +1876,59 @@ msgstr "Allied respawn · supply"
 
 msgid "적 부활 구역"
 msgstr "Enemy respawn zone"
+
+# ---------------------------------------------------------------- first-match guide (ui/FirstMatchGuide.cs)
+
+msgid "첫 판 안내"
+msgstr "First match"
+
+msgid "안내 닫기 (다음 경기부터 나오지 않습니다)"
+msgstr "Close the guide (it will not show in later matches)"
+
+msgid "나무 캐기"
+msgstr "Gather wood"
+
+msgid "일꾼을 선택하고 나무를 우클릭"
+msgstr "Select a worker and right-click a tree"
+
+msgid "인력 사무소 짓기"
+msgstr "Build a Barracks"
+
+msgid "일꾼 선택 → Z → A, 빈 땅을 클릭"
+msgstr "Select a worker → Z → A, then click open ground"
+
+msgid "병력 뽑기"
+msgstr "Train troops"
+
+msgid "인력 사무소 선택 → Q"
+msgstr "Select the Barracks → Q"
+
+msgid "영웅 움직이기"
+msgstr "Move your hero"
+
+msgid "땅을 우클릭해 라인으로 이동"
+msgstr "Right-click the ground to walk to a lane"
+
+msgid "스킬 배우고 쓰기"
+msgstr "Learn and use a skill"
+
+msgid "Ctrl+Q/W/E로 배우고 Q/W/E로 사용"
+msgstr "Learn with Ctrl+Q/W/E, use with Q/W/E"
+
+msgid "팀 레벨 3 만들기"
+msgstr "Reach team level 3"
+
+msgid "적 미니언과 영웅을 처치"
+msgstr "Defeat enemy minions and heroes"
+
+msgid "목표: 적 HQ를 부수면 승리합니다. Space로 내 영웅을 봅니다."
+msgstr "Goal: destroy the enemy HQ to win. Space centers the camera on your hero."
+
+msgid "목표: 병력을 모아 A → 땅 클릭으로 진격해 적 HQ를 부수면 승리합니다."
+msgstr "Goal: gather troops, press A and click the ground to advance, and destroy the enemy HQ to win."
+
+msgid "준비 끝! 이 안내는 다음 경기부터 나오지 않습니다."
+msgstr "All set! This guide will not show in later matches."
 
 # ---------------------------------------------------------------- match screen and map checks (game/Main.cs, maps/MapWorld.cs)
 

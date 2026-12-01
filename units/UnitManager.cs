@@ -32,6 +32,7 @@ public partial class UnitManager : Node3D
     public IReadOnlyCollection<uint> SelectedUnitIds => _selectedUnitIds;
     public IReadOnlyCollection<Unit> LiveUnits => _units.Values;
     public uint LocalTeam => _localTeam;
+    public uint LocalPlayerId => _localPlayerId;
     public bool Spectating { get; private set; }
     public bool CommanderControl { get; set; }
     public uint DisplayTeam => Spectating ? 1u : _localTeam;

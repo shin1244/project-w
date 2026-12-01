@@ -3,24 +3,25 @@ using System.Collections.Generic;
 using System.Linq;
 
 // One room: four seats per team. Each row picks its role on the left (대표 = commander, one per
-// team; 용병 = hero) and, on hero rows, which hero on the right. Chat, the host's server choice and
-// start sit below. Seats nobody took are played by the AI.
+// team; 용병 = hero) and, on hero rows, which hero on the right. The host's server and AI difficulty
+// sit on top; chat and start below. Seats nobody took are played by the AI.
 public partial class Room : Control
 {
     private static readonly uint[] Heroes = { UnitCatalog.HeroTest, UnitCatalog.HeroGolem, UnitCatalog.HeroMarshal };
     private static readonly Color Muted = LobbyPalette.Muted, Faint = LobbyPalette.Faint, Accent = LobbyPalette.BrassLight, Warn = LobbyPalette.Ember;
     private const int CommanderItem = 0, HeroItem = 1, StandItem = 2;
     private MatchSession _session;
-    private Label _title, _status, _waiting, _regionHint, _regionCaption;
+    private Label _title, _status, _waiting, _regionHint, _regionCaption, _difficultyCaption;
     private readonly List<Label> _teamCaptions = new();
     private Settings _settings;
-    private OptionButton _region;
+    private OptionButton _region, _difficulty;
+    private static readonly string[] Difficulties = { "normal", "easy" }; // Server matchspec difficulties, in picker order.
     private Button _spectate, _start, _leave, _rejoin, _send;
     private RichTextLabel _chat;
     private LineEdit _chatInput;
     private readonly List<SeatRow>[] _seatRows = { new(), new() };
     private int _renderedChat;
-    private bool _transitioning, _autoPicked, _autoStarted, _updatingRegion;
+    private bool _transitioning, _autoPicked, _autoStarted, _updatingRegion, _updatingDifficulty;
 
     public override void _Ready()
     {
@@ -46,6 +47,14 @@ public partial class Room : Control
         _regionHint = LobbyPalette.Caption("", 13, Faint);
         _regionHint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         top.AddChild(_regionHint);
+        _difficultyCaption = LobbyPalette.Caption("", 14);
+        _difficultyCaption.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        top.AddChild(_difficultyCaption);
+        _difficulty = new OptionButton { Name = "Difficulty", ThemeTypeVariation = "SecondaryButton", CustomMinimumSize = new Vector2(110, 36) };
+        _difficulty.AddItem("", 0);
+        _difficulty.AddItem("", 1);
+        _difficulty.ItemSelected += index => { if (!_updatingDifficulty) _session.ChooseDifficulty(Difficulties[index]); };
+        top.AddChild(_difficulty);
         content.AddChild(top);
 
         var teams = new HBoxContainer();
@@ -110,6 +119,10 @@ public partial class Room : Control
     {
         _regionCaption.Text = Lang.T("서버");
         _region.TooltipText = Lang.T("방장만 바꿀 수 있습니다. 기본은 방장의 핑이 낮은 쪽입니다.");
+        _difficultyCaption.Text = Lang.T("AI 난이도");
+        _difficulty.SetItemText(0, Lang.T("보통"));
+        _difficulty.SetItemText(1, Lang.T("쉬움"));
+        _difficulty.TooltipText = Lang.T("방장만 바꿀 수 있습니다. 쉬움은 사람이 없는 팀의 AI만 약하게 합니다. 처음이라면 쉬움을 고르세요.");
         for (int i = 0; i < _teamCaptions.Count; i++) _teamCaptions[i].Text = Lang.F("{0}팀", i + 1);
         foreach (var seat in _seatRows.SelectMany(rows => rows))
         {
@@ -196,6 +209,7 @@ public partial class Room : Control
         bool waiting = room.State == "waiting";
         _title.Text = room.Name;
         RefreshRegions(room);
+        RefreshDifficulty(room);
         foreach (var seat in room.Seats) RefreshSeat(room, seat, waiting && me != null);
         var unseated = room.Members.Where(m => m.Seat < 0 && !m.Spectator).Select(m => m.Name).ToArray();
         var spectators = room.Members.Where(m => m.Spectator).Select(m => m.Name).ToArray();
@@ -245,6 +259,17 @@ public partial class Room : Control
         _region.Disabled = !room.IsHost || room.State != "waiting";
         _regionHint.Text = room.RegionAuto ? Lang.T("자동") : Lang.T("방장 선택");
         _updatingRegion = false;
+    }
+
+    // A lobby without difficulties sends none; the picker then stays hidden.
+    private void RefreshDifficulty(RoomState room)
+    {
+        _updatingDifficulty = true;
+        int index = System.Array.IndexOf(Difficulties, room.Difficulty);
+        _difficultyCaption.Visible = _difficulty.Visible = index >= 0;
+        if (index >= 0) _difficulty.Select(index);
+        _difficulty.Disabled = !room.IsHost || room.State != "waiting";
+        _updatingDifficulty = false;
     }
 
     private void RefreshSeat(RoomState room, RoomSeat seat, bool canChoose)
