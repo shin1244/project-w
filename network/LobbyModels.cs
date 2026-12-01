@@ -90,6 +90,8 @@ public sealed class RoomState
     public string HostId { get; set; }
     public string Region { get; set; }
     public bool RegionAuto { get; set; }
+    // AI on teams without a human: "normal" or "easy". null from a lobby without difficulties.
+    public string Difficulty { get; set; }
     public List<RegionInfo> Regions { get; set; } = new();
     public string State { get; set; }
     public int Countdown { get; set; }
