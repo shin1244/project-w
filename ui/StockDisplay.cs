@@ -12,6 +12,10 @@ public partial class StockDisplay : PanelContainer
     private readonly Dictionary<uint, HBoxContainer> _rows = new();
     private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _genericIcon;
     private Label _supplyAmount;
+    private bool _woodSeen;
+
+    // 첫 판 안내(FirstMatchGuide)의 "나무 캐기": 받은 목재가 앞서 받은 값보다 늘었는지.
+    public bool WoodGained { get; private set; }
 
     public override void _Ready()
     {
@@ -60,6 +64,11 @@ public partial class StockDisplay : PanelContainer
             !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long amount))
             return;
 
+        if (type == 0)
+        {
+            if (_woodSeen && _amounts.TryGetValue(0, out long before) && amount > before) WoodGained = true;
+            _woodSeen = true;
+        }
         _amounts[type] = amount;
         Refresh();
     }
@@ -68,6 +77,7 @@ public partial class StockDisplay : PanelContainer
     {
         SetSupply(0, 0);
         _amounts.Clear();
+        _woodSeen = WoodGained = false;
         // 서버의 전체 목록에서 생략된 자원은 0입니다.
         foreach (uint type in ResourceNames.Keys) _amounts[type] = 0;
         Refresh();
