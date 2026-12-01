@@ -16,7 +16,7 @@ public readonly record struct CommandTerms(long Wood, long Oil, double Seconds, 
 public partial class CommandSlot : Button
 {
     private static readonly Color DisabledTint = new(1, 1, 1, .35f);
-    private static readonly Color TipText = new("eef2e6"), TipMuted = new("a8b4a6"), TipWarning = new("f0a16a");
+    private static readonly Color TipText = Hud.Text, TipMuted = Hud.Muted, TipWarning = Hud.Warning;
     private readonly TextureRect _icon;
     private readonly Label _key, _status;
 
@@ -44,19 +44,15 @@ public partial class CommandSlot : Button
         _icon.OffsetLeft = _icon.OffsetTop = 4;
         _icon.OffsetRight = _icon.OffsetBottom = -4;
         _key = new Label { Name = "Key", MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(4, 1) };
-        _key.AddThemeFontSizeOverride("font_size", 12);
-        _key.AddThemeColorOverride("font_color", new Color("f2e8cb"));
-        _key.AddThemeColorOverride("font_outline_color", new Color("101820"));
-        _key.AddThemeConstantOverride("outline_size", 4);
+        Hud.Paint(_key, Hud.CaptionSize, Hud.BrassLight, outline: true);
         AddChild(_key);
         _status = new Label
         {
             Name = "Status", MouseFilter = MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center,
             Visible = false
         };
-        _status.AddThemeFontSizeOverride("font_size", 11);
-        _status.AddThemeColorOverride("font_color", new Color("f2e8cb"));
-        _status.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color("101820d0") });
+        Hud.Paint(_status, Hud.CaptionSize, Hud.Text);
+        _status.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = Hud.IronDeep with { A = .82f } });
         AddChild(_status);
         _status.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
         _status.OffsetLeft = 1;
@@ -104,12 +100,12 @@ public partial class CommandSlot : Button
         if (Terms == null && Points.Length == 0) return null;
         var box = new VBoxContainer { Name = "CommandTooltip" };
         box.AddThemeConstantOverride("separation", 4);
-        box.AddChild(TipLine(Title, 15, TipText));
+        box.AddChild(TipLine(Title, Hud.TitleSize, Hud.BrassLight));
         if (Terms is CommandTerms terms) box.AddChild(TermsRow(terms));
-        if (Heading.Length > 0) box.AddChild(TipLine(Heading, 13, TipMuted));
-        foreach (string point in Points) box.AddChild(TipLine("• " + point, 14, TipText));
-        if (Detail.Length > 0) box.AddChild(TipLine(Detail, 12, TipMuted));
-        if (Warning.Length > 0) box.AddChild(TipLine(Warning, 13, TipWarning));
+        if (Heading.Length > 0) box.AddChild(TipLine(Heading, Hud.BodySize, TipMuted));
+        foreach (string point in Points) box.AddChild(TipLine("• " + point, Hud.BodySize, TipText));
+        if (Detail.Length > 0) box.AddChild(TipLine(Detail, Hud.CaptionSize + 1, TipMuted));
+        if (Warning.Length > 0) box.AddChild(TipLine(Warning, Hud.BodySize, TipWarning));
         return box;
     }
 
@@ -135,7 +131,7 @@ public partial class CommandSlot : Button
                 Texture = GD.Load<Texture2D>($"res://ui/icons/{icon}.svg"), CustomMinimumSize = new Vector2(22, 20),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
             });
-            item.AddChild(TipLine(value, 14, TipText));
+            item.AddChild(TipLine(value, Hud.BodySize, TipText));
             row.AddChild(item);
         }
         if (terms.Wood > 0) Add("wood", terms.Wood.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));

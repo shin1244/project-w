@@ -1,0 +1,53 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Reflection;
+
+// Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
+// --capture saves the headquarters and squad selections to .godot/commander-hud-*.png.
+public partial class CommanderHud : Main
+{
+    private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    public override async void _Ready()
+    {
+        try
+        {
+            typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
+            Invoke("ConnectInput");
+            Fog.Configure(Map);
+            Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+            foreach (string sight in new[] { "SIGHT UNIT 0 8", "SIGHT UNIT 1 8", "SIGHT UNIT 2 8", "SIGHT BUILDING 0 12" }) Receive(sight);
+            Receive("BUILDING 0 301 7 0 0 0"); Receive("HP 301 2100 2800");
+            Receive("UNIT 0 401 7 -5 4 1"); Receive("UNIT 0 402 7 -6 5 1");
+            Receive("UNIT 1 403 7 4 4 1"); Receive("UNIT 1 404 7 5 5 1"); Receive("UNIT 2 405 7 4 6 1");
+            foreach (uint id in new uint[] { 401, 402, 403, 404, 405 }) Receive($"HP {id} {(id == 404 ? 40 : 90)} 100");
+            Receive("STOCK 0 480"); Receive("STOCK 2 120"); Receive("STOCK 3 3"); Receive("SUPPLY 6 20");
+            Receive("TEAM_LEVEL 1 4"); Receive("TEAM_LEVEL 2 5"); Receive("TICK 5400");
+            Units.Camera.Size = 30;
+            CameraNavigation.FocusGround(Units.Camera, new Vector3(0, 0, 3));
+            Buildings.TryGetBuilding(301, out Building hall);
+            Invoke("SelectBuilding", hall);
+            await Capture("hq");
+            Invoke("ClearSelection");
+            foreach (uint id in new uint[] { 403, 404, 405 }) Invoke("SelectUnit", Units.LiveUnits.Single(unit => unit.UnitId == id));
+            await Capture("squad");
+            ((Button)GetNode("SelectionUI/MinionPanel").FindChild("MinionTab", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
+            await Capture("minions");
+            if (OS.GetCmdlineUserArgs().Contains("--capture")) GetTree().Quit();
+        }
+        catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+
+    private async System.Threading.Tasks.Task Capture(string name)
+    {
+        for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!OS.GetCmdlineUserArgs().Contains("--capture")) return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var picture = GetViewport().GetTexture().GetImage();
+        if (picture.SavePng($"res://.godot/commander-hud-{name}.png") != Error.Ok) throw new Exception("Commander HUD capture failed");
+        GD.Print($"PASS: commander HUD {name} captured (fixture messages)");
+    }
+
+    private void Invoke(string method, params object[] arguments) => typeof(Main).GetMethod(method, Private).Invoke(this, arguments);
+    private void Receive(string message) => Invoke("OnMessage", message);
+}

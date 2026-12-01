@@ -25,7 +25,7 @@ public partial class Minimap : Control
     private ImageTexture _terrain;
     private MapWorld _terrainMap;
     private uint _terrainVersion;
-    private StyleBoxFlat _frame;
+    private HudFrame _frame;
     private bool _dragging;
     private Transform3D _cameraTransform;
     private float _cameraSize;
@@ -52,12 +52,7 @@ public partial class Minimap : Control
         MouseForcePassScrollEvents = false;
         TextureFilter = TextureFilterEnum.Nearest;
         ClipContents = true;
-        _frame = new StyleBoxFlat
-        {
-            BgColor = new Color("18232ef5"), BorderColor = new Color("65776a"),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            CornerRadiusTopRight = 6
-        };
+        _frame = Hud.Frame(0);
         Resized += Invalidate;
         GetWindow().FocusExited += CancelDrag;
         Invalidate();
@@ -134,7 +129,7 @@ public partial class Minimap : Control
         RefreshTerrain();
         if (_terrain == null) return;
         DrawTextureRect(_terrain, mapRect, false);
-        DrawRect(mapRect.Grow(1), new Color("0d171b"), false, 1);
+        DrawRect(mapRect.Grow(1), Hud.IronDeep, false, 1);
         Rect2 cameraRect = CameraRect;
         if (cameraRect.HasArea())
         {

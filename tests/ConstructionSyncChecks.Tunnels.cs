@@ -85,7 +85,7 @@ public partial class ConstructionSyncChecks
         Check(Buildings.TunnelExit(entrance) == exit && Buildings.TunnelExit(exit) == entrance, "The server link pairs both ends");
         Invoke("SelectBuilding", entrance);
         Check(exitSlot.Disabled && exitSlot.Status == Lang.T("연결됨") &&
-            Detail("_extra").Text == Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐"),
+            Detail("_extra").Text == Lang.T("짝 땅굴 연결됨") && Detail("_extra").TooltipText.Contains(Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐")),
             "A linked tunnel shows its link and cannot open a second exit");
 
         Invoke("SelectUnit", Worker(101));

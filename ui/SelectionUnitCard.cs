@@ -37,16 +37,16 @@ public partial class SelectionUnitCard : Button
     {
         var portraitRect = new Rect2(3, 3, Size.X - 6, Size.Y - 11);
         if (_portrait != null) DrawTextureRect(_portrait, portraitRect, false);
-        DrawRect(new Rect2(3, Size.Y - 27, Size.X - 6, 16), new Color("0d171ddb"));
+        DrawRect(new Rect2(3, Size.Y - 27, Size.X - 6, 16), Hud.IronDeep with { A = .86f });
         Font font = GetThemeFont("font");
         float textWidth = font.GetStringSize(_caption, fontSize: 11).X;
         DrawString(font, new Vector2((Size.X - textWidth) / 2, Size.Y - 15), _caption,
-            fontSize: 11, modulate: new Color("e4e9e2"));
-        DrawRect(new Rect2(3, Size.Y - 7, Size.X - 6, 4), new Color("36424a"));
+            fontSize: Hud.CaptionSize, modulate: Hud.Text);
+        DrawRect(new Rect2(3, Size.Y - 7, Size.X - 6, 4), Hud.IronDeep);
         if (_maximum > 0)
         {
             float ratio = Mathf.Clamp(_current / _maximum, 0, 1);
-            DrawRect(new Rect2(3, Size.Y - 7, (Size.X - 6) * ratio, 4), SelectionDetails.HealthColor(ratio));
+            DrawRect(new Rect2(3, Size.Y - 7, (Size.X - 6) * ratio, 4), Hud.HealthColor(ratio));
         }
     }
 }
