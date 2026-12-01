@@ -97,29 +97,24 @@ public partial class HeroSkillPanel : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
-        var frame = Style("18232ef5", "65776a", 6);
-        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
-        frame.ContentMarginTop = frame.ContentMarginBottom = 10;
-        AddThemeStyleboxOverride("panel", frame);
+        AddThemeStyleboxOverride("panel", Hud.Frame(10));
         var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
         content.AddThemeConstantOverride("separation", 8);
         AddChild(content);
         var vitals = new VBoxContainer { Name = "Vitals", MouseFilter = MouseFilterEnum.Ignore };
         vitals.AddThemeConstantOverride("separation", 4);
         content.AddChild(vitals);
-        (_health, _healthText) = CreateVital(vitals, "Health", "64cf79");
+        (_health, _healthText) = CreateVital(vitals, "Health", Hud.Health);
         _shieldFill = HealthDisplay.CreateShieldFill(_health);
-        (_mana, _manaText) = CreateVital(vitals, "Mana", "539fe0");
+        (_mana, _manaText) = CreateVital(vitals, "Mana", Hud.Mana);
         _mana.GetParent<Control>().Hide(); // 마나를 실제로 받기 전에는 빈 수치를 표시하지 않는다.
         _status = new Label { Name = "Status", HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore };
-        _status.AddThemeFontSizeOverride("font_size", 13);
-        _status.AddThemeColorOverride("font_color", new Color("bfcec5"));
+        Hud.Paint(_status, Hud.BodySize, Hud.Muted);
         vitals.AddChild(_status);
         _points = new Label { Name="SkillPoints", HorizontalAlignment=HorizontalAlignment.Center, MouseFilter=MouseFilterEnum.Stop,
             TooltipText=Lang.T("스킬 강화 포인트 · Ctrl + P/Q/W/E/R") };
-        _points.AddThemeFontSizeOverride("font_size",13);
-        _points.AddThemeColorOverride("font_color",new Color("efd28c"));
+        Hud.Paint(_points, Hud.BodySize, Hud.BrassLight);
         content.AddChild(_points);
         var row = new HBoxContainer { Name = "Slots", MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 8);
@@ -130,14 +125,14 @@ public partial class HeroSkillPanel : PanelContainer
         _passiveUpgrade.Pressed += () => RequestUpgrade(4);
         passiveColumn.AddChild(_passiveUpgrade);
         var passive = new PanelContainer { Name = "Passive", CustomMinimumSize = new Vector2(72, 72), MouseFilter = MouseFilterEnum.Stop };
-        passive.AddThemeStyleboxOverride("panel", Style("242825", "807653", 4));
+        passive.AddThemeStyleboxOverride("panel", Keep(Hud.Cell(Hud.IronDeep, Hud.BrassDim)));
         var passiveLabel = new Label { Name = "Key", Text = "P", MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        passiveLabel.AddThemeFontSizeOverride("font_size", 12);
+        Hud.Paint(passiveLabel, Hud.CaptionSize + 1, Hud.BrassLight);
         passive.AddChild(passiveLabel);
         passiveColumn.AddChild(passive);
         _passiveRank = new Label { Name="Rank", HorizontalAlignment=HorizontalAlignment.Center, MouseFilter=MouseFilterEnum.Ignore };
-        _passiveRank.AddThemeFontSizeOverride("font_size",12);
+        Hud.Paint(_passiveRank, Hud.CaptionSize, Hud.Brass);
         passiveColumn.AddChild(_passiveRank);
         _passive = passive;
         for (int i = 0; i < 4; i++) CreateSlot(row, i);
@@ -159,8 +154,8 @@ public partial class HeroSkillPanel : PanelContainer
         {
             Button = new Button { Name = key, FocusMode = FocusModeEnum.None, MouseForcePassScrollEvents = false,
                 CustomMinimumSize = new Vector2(72, 72), SizeFlagsHorizontal = SizeFlags.ExpandFill },
-            Normal = Style("27332d", "a48b52", 4), Targeting = Style("394333", "efd28c", 4),
-            Disabled = Style("101c26", "536b69", 4)
+            Normal = Keep(Hud.CellNormal()), Targeting = Keep(Hud.CellActive()),
+            Disabled = Keep(Hud.CellDisabled())
         };
         view.Button.AddThemeStyleboxOverride("normal", view.Normal);
         view.Button.AddThemeStyleboxOverride("hover", view.Targeting);
@@ -174,7 +169,7 @@ public partial class HeroSkillPanel : PanelContainer
         view.Column.AddChild(view.Upgrade);
         view.Column.AddChild(view.Button);
         view.Rank = new Label { Name="Rank", HorizontalAlignment=HorizontalAlignment.Center, MouseFilter=MouseFilterEnum.Ignore };
-        view.Rank.AddThemeFontSizeOverride("font_size",12);
+        Hud.Paint(view.Rank, Hud.CaptionSize, Hud.Brass);
         view.Column.AddChild(view.Rank);
         view.Icon = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore };
@@ -187,17 +182,15 @@ public partial class HeroSkillPanel : PanelContainer
         view.Cover.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         view.Cooldown = new Label { Name = "Cooldown", HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-        view.Cooldown.AddThemeFontSizeOverride("font_size", 23);
+        Hud.Paint(view.Cooldown, 23, Hud.Text, outline: true);
         view.Button.AddChild(view.Cooldown);
         view.Cooldown.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         view.ManaCost = new Label { Name = "ManaCost", MouseFilter = MouseFilterEnum.Ignore };
-        view.ManaCost.AddThemeFontSizeOverride("font_size", 11);
-        view.ManaCost.AddThemeColorOverride("font_color", new Color("8fceff"));
-        view.ManaCost.AddThemeColorOverride("font_outline_color", new Color("101820"));
-        view.ManaCost.AddThemeConstantOverride("outline_size", 3);
+        Hud.Paint(view.ManaCost, Hud.CaptionSize, new Color("8fceff"), outline: true);
         view.Button.AddChild(view.ManaCost);
         view.ManaCost.Position = new Vector2(6, 4);
         var label = new Label { Name = "Key", Text = key, MouseFilter = MouseFilterEnum.Ignore };
+        Hud.Paint(label, Hud.CaptionSize + 1, Hud.BrassLight, outline: true);
         view.Button.AddChild(label);
         label.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         label.OffsetLeft = 8; label.OffsetTop = -23;
@@ -377,12 +370,11 @@ public partial class HeroSkillPanel : PanelContainer
                 ? Lang.F("E · 지속 피해 {0:0}초", Math.Ceiling(ticks / (double)InterpolationClock.TickRate)) : "";
             _status.Text = drain + (drain != "" && aura != "" ? " / " : "") + aura;
         }
-        else if (_maxHP > 0 && _currentHP / _maxHP < .25f) _status.Text = Lang.T("체력 위험");
         else _status.Text = "";
         if (_wolfEffects.DevourAttacks > 0) _status.Text += (_status.Text.Length > 0 ? " / " : "")+Lang.F("R · 강화 공격 {0}회",_wolfEffects.DevourAttacks);
         _status.Visible = _status.Text.Length > 0;
         _status.Modulate = IsRespawning || _maxHP > 0 && _currentHP / _maxHP < .25f
-            ? new Color("ffc393") : Colors.White;
+            ? Hud.Warning : Colors.White;
     }
 
     private void Refresh()
@@ -425,7 +417,7 @@ public partial class HeroSkillPanel : PanelContainer
             if (manaCost is float knownCost) view.Button.TooltipText += "\n" + Lang.F("마나 {0:0.##}", knownCost);
             if (!HasManaFor(slot)) view.Button.TooltipText += " · " + (CurrentMana.HasValue ? Lang.T("마나 부족") : Lang.T("마나 확인 중"));
             if (locked) view.Button.TooltipText += "\n" + Lang.T("5레벨부터 강화 포인트로 습득");
-            view.ManaCost.Modulate = HasManaFor(slot) ? Colors.White : new Color("ff9e88");
+            view.ManaCost.Modulate = HasManaFor(slot) ? Colors.White : Hud.Bad;
             view.Button.AddThemeStyleboxOverride("normal", _targeting == slot || empowered ? view.Targeting : view.Normal);
             view.Button.AddThemeStyleboxOverride("disabled", armed ? view.Targeting : view.Disabled);
             string iconId = definition?.Id;
@@ -441,6 +433,8 @@ public partial class HeroSkillPanel : PanelContainer
             view.Cover.AnchorTop = cooling && _hasTick ? 1 - Mathf.Clamp(RemainingTicks(slot) / (float)Math.Max(1, _cooldownLengths.GetValueOrDefault(slot)), 0, 1) : 0;
             view.Cooldown.Text = locked ? Lang.T("잠김") : armed ? definition?.Id == "wolf-drain" ? Lang.T("대기", "skill") : Lang.T("사용 중")
                 : cooling ? _hasTick ? Math.Ceiling(RemainingSeconds(slot)).ToString(CultureInfo.InvariantCulture) : "—" : "";
+            // Seconds read large; words such as "잠김" must fit the 72 px cell in every language.
+            view.Cooldown.AddThemeFontSizeOverride("font_size", locked || armed ? Hud.BodySize : 23);
         }
         RefreshStatus();
         AvailabilityChanged?.Invoke();
@@ -473,17 +467,14 @@ public partial class HeroSkillPanel : PanelContainer
         _mana.GetParent<Control>().Hide();
     }
 
-    private (ProgressBar, Label) CreateVital(VBoxContainer parent, string name, string color)
+    private (ProgressBar, Label) CreateVital(VBoxContainer parent, string name, Color color)
     {
         var row = new Control { Name = name, CustomMinimumSize = new Vector2(0, 16), MouseFilter = MouseFilterEnum.Stop,
             TooltipText = name == "Health" ? Lang.T("체력 · 보호막") : Lang.T("마나") };
         parent.AddChild(row);
         var bar = new ProgressBar { Name = "Bar", ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore };
-        var track = Style("101c26", color, 3);
-        track.BgColor = new Color(color).Darkened(0.82f);
-        track.BorderColor = new Color(color).Darkened(0.6f);
-        bar.AddThemeStyleboxOverride("background", track);
-        bar.AddThemeStyleboxOverride("fill", Style(color, color, 3));
+        bar.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
+        bar.AddThemeStyleboxOverride("fill", Keep(Hud.Fill(color)));
         row.AddChild(bar);
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var label = new Label
@@ -491,9 +482,7 @@ public partial class HeroSkillPanel : PanelContainer
             Name = "Value", Text = "— / —", HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore
         };
-        label.AddThemeFontSizeOverride("font_size", 11);
-        label.AddThemeColorOverride("font_color", new Color("f2f4ee"));
-        label.AddThemeColorOverride("font_outline_color", new Color("101820"));
+        Hud.Paint(label, Hud.CaptionSize, Hud.Text, outline: true);
         label.AddThemeConstantOverride("outline_size", 3);
         row.AddChild(label);
         label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -511,15 +500,8 @@ public partial class HeroSkillPanel : PanelContainer
 
     private static string RankMarks(int rank, int maximum) => new string('●', Math.Clamp(rank, 0, maximum)) + new string('○', maximum - Math.Clamp(rank, 0, maximum));
 
-    private StyleBoxFlat Style(string background, string border, int radius)
+    private StyleBoxFlat Keep(StyleBoxFlat style)
     {
-        var style = new StyleBoxFlat
-        {
-            BgColor = new Color(background), BorderColor = new Color(border),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius,
-            CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius
-        };
         _styles.Add(style);
         return style;
     }

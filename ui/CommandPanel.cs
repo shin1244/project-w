@@ -34,18 +34,15 @@ public partial class CommandPanel : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
-        Theme = GD.Load<Theme>("res://ui/SkillTooltipTheme.tres"); // Tooltip frame shared with skills and unit info
-        var frame = Style("18232ef5", "65776a");
-        frame.CornerRadiusTopLeft = 6;
-        frame.ContentMarginLeft = frame.ContentMarginTop = frame.ContentMarginRight = frame.ContentMarginBottom = 6;
-        AddThemeStyleboxOverride("panel", frame);
+        Theme = GD.Load<Theme>("res://ui/HudTheme.tres"); // The HUD theme also frames the tooltips
+        AddThemeStyleboxOverride("panel", Hud.Frame(6));
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);
 
-        var empty = Style("101a23", "2a3940");
-        var normal = Style("22332d", "728a77");
-        var hover = Style("2d463a", "a1b897");
-        var pressed = Style("365543", "b6d3aa");
+        var empty = Keep(Hud.CellDisabled(0));
+        var normal = Keep(Hud.CellNormal(0));
+        var hover = Keep(Hud.CellHover(0));
+        var pressed = Keep(Hud.CellPressed(0));
         _grid = new GridContainer { Name = "Slots", Columns = 4 };
         _grid.AddThemeConstantOverride("h_separation", 6);
         _grid.AddThemeConstantOverride("v_separation", 6);
@@ -86,13 +83,8 @@ public partial class CommandPanel : PanelContainer
 
     private CommandSlot Slot(int number) => _slots[Array.IndexOf(SlotNumbers, number)];
 
-    private StyleBoxFlat Style(string background, string border)
+    private StyleBoxFlat Keep(StyleBoxFlat style)
     {
-        var style = new StyleBoxFlat
-        {
-            BgColor = new Color(background), BorderColor = new Color(border),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1
-        };
         _styles.Add(style);
         return style;
     }

@@ -50,10 +50,10 @@ public partial class MinionPanel : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         ClipContents = false;
-        _normal = Style("101c26", "516653", 4);
-        _hover = Style("24392f", "b6d3aa", 4);
-        _pressed = Style("365543", "e0dbb4", 4);
-        _disabled = Style("152027", "374a44", 4);
+        _normal = Keep(Hud.CellNormal());
+        _hover = Keep(Hud.CellHover());
+        _pressed = Keep(Hud.CellPressed());
+        _disabled = Keep(Hud.CellDisabled());
 
         _tabs = new HBoxContainer { Name = "Tabs", MouseFilter = MouseFilterEnum.Ignore,
             Alignment = BoxContainer.AlignmentMode.Center };
@@ -71,7 +71,9 @@ public partial class MinionPanel : Control
 
         _body = new PanelContainer { Name = "Body", MouseFilter = MouseFilterEnum.Stop,
             MouseForcePassScrollEvents = false, Visible = false };
-        _body.AddThemeStyleboxOverride("panel", FrameStyle("18232ef5", "65776a", 10, 8));
+        var bodyFrame = Hud.Frame(8);
+        bodyFrame.ContentMarginLeft = bodyFrame.ContentMarginRight = 10;
+        _body.AddThemeStyleboxOverride("panel", bodyFrame);
         AddChild(_body);
         _body.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         ConsumeMouse(_body);
@@ -80,16 +82,16 @@ public partial class MinionPanel : Control
         _body.AddChild(content);
         var header = new HBoxContainer { Name = "Header", MouseFilter = MouseFilterEnum.Ignore };
         content.AddChild(header);
-        var title = Text(Lang.T("미니언 편성"), 15, "ece6cf");
+        var title = Text(Lang.T("미니언 편성"), Hud.TitleSize, Hud.BrassLight);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(title);
-        _stoneLabel = Text("", 12, "9ce7b5");
+        _stoneLabel = Text("", Hud.CaptionSize + 1, new Color("9ce7b5"));
         _stoneLabel.Name = "MagicStone";
         _stoneLabel.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
         _stoneLabel.MouseFilter = MouseFilterEnum.Pass;
         _stoneLabel.Visible = false;
         header.AddChild(_stoneLabel);
-        _timer = Text(Lang.T("웨이브 정보 대기 중"), 13, "e6d59e");
+        _timer = Text(Lang.T("웨이브 정보 대기 중"), Hud.BodySize, Hud.Progress);
         _timer.Name = "WaveTimer";
         _timer.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
         header.AddChild(_timer);
@@ -102,7 +104,7 @@ public partial class MinionPanel : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", 4);
         _laneScroll.AddChild(_rows);
-        _hint = Text("", 12, "a8b9b1");
+        _hint = Text("", Hud.CaptionSize + 1, Hud.Muted);
         _hint.Name = "Status";
         _hint.Visible = false;
         content.AddChild(_hint);
@@ -110,7 +112,7 @@ public partial class MinionPanel : Control
         _picker = new PanelContainer { Name = "Picker", Visible = false, ZIndex = 30,
             MouseFilter = MouseFilterEnum.Stop, MouseForcePassScrollEvents = false,
             CustomMinimumSize = new Vector2(286, 0) };
-        _picker.AddThemeStyleboxOverride("panel", FrameStyle("14231bfc", "9ab58b", 8, 8));
+        _picker.AddThemeStyleboxOverride("panel", Hud.Frame(8));
         AddChild(_picker);
         ConsumeMouse(_picker);
         var pickerContent = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
@@ -118,7 +120,7 @@ public partial class MinionPanel : Control
         _picker.AddChild(pickerContent);
         var pickerHeader = new HBoxContainer { Name = "Header", MouseFilter = MouseFilterEnum.Ignore };
         pickerContent.AddChild(pickerHeader);
-        _pickerTitle = Text(Lang.T("미니언 변경"), 15, "ece6cf");
+        _pickerTitle = Text(Lang.T("미니언 변경"), Hud.TitleSize, Hud.BrassLight);
         _pickerTitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         pickerHeader.AddChild(_pickerTitle);
         var close = MakeButton("Close", "×", new Vector2(24, 24));
@@ -299,7 +301,7 @@ public partial class MinionPanel : Control
         _slotButtons.Clear();
         if (_lanes.Count == 0)
         {
-            var empty = Text(Lang.T("라인별 미니언 편성을 불러오는 중…"), 14, "a8b9b1");
+            var empty = Text(Lang.T("라인별 미니언 편성을 불러오는 중…"), Hud.BodySize, Hud.Muted);
             empty.CustomMinimumSize = new Vector2(0, 92);
             empty.VerticalAlignment = VerticalAlignment.Center;
             _rows.AddChild(empty);
@@ -313,7 +315,7 @@ public partial class MinionPanel : Control
             string maximum = _rules is MinionRulesSnapshot rules ? $" / {rules.MaxSlots}" : "";
             string experience = _experienceRule is MinionExperienceRuleSnapshot xp
                 ? "\n" + Lang.F("경험치 {0}%", xp.PercentForCount(lane.UnitTypes.Length)) : "";
-            var name = Text($"{LaneName(index)}\n{lane.UnitTypes.Length}{maximum}{experience}", 12, "cbd6c5");
+            var name = Text($"{LaneName(index)}\n{lane.UnitTypes.Length}{maximum}{experience}", Hud.CaptionSize + 1, Hud.Text);
             name.Name = "Name";
             name.CustomMinimumSize = new Vector2(80, 48);
             name.VerticalAlignment = VerticalAlignment.Center;
@@ -389,8 +391,8 @@ public partial class MinionPanel : Control
             var information = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
             information.AddThemeConstantOverride("separation", 0);
             row.AddChild(information);
-            information.AddChild(Text(option.Upgrade.HasValue ? Lang.F("{0} · 2티어", MinionName(option.UnitType)) : MinionName(option.UnitType), 13, "ece6cf"));
-            var cost = Text("", 12, "e6d59e");
+            information.AddChild(Text(option.Upgrade.HasValue ? Lang.F("{0} · 2티어", MinionName(option.UnitType)) : MinionName(option.UnitType), Hud.BodySize, Hud.Text));
+            var cost = Text("", Hud.CaptionSize + 1, Hud.Progress);
             cost.Name = "Cost";
             information.AddChild(cost);
             _choices.AddChild(button);
@@ -451,7 +453,7 @@ public partial class MinionPanel : Control
             label.Text = lockedTier is int tier ? Lang.F("HQ {0}티어 필요 · {1}", tier, price)
                 : option.Costs.Length == 0 ? Lang.T("가격 받는 중")
                 : price + (affordable ? "" : " · " + Lang.T("부족"));
-            label.AddThemeColorOverride("font_color", new Color(lockedTier.HasValue ? "a8b9b1" : affordable ? "e6d59e" : "ed9785"));
+            label.AddThemeColorOverride("font_color", lockedTier.HasValue ? Hud.Muted : affordable ? Hud.Progress : Hud.Bad);
             button.Disabled = lockedTier.HasValue || !affordable || _pendingLane.HasValue || selected.Revision != _pickerRevision;
         }
     }
@@ -475,7 +477,7 @@ public partial class MinionPanel : Control
         preview.AddChild(new TextureRect { Texture = Portrait(lane.UnitTypes[slot]),
             CustomMinimumSize = new Vector2(48, 48), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore });
-        preview.AddChild(Text(Lang.F("{0} · 순서 이동", MinionName(lane.UnitTypes[slot])), 13, "ece6cf"));
+        preview.AddChild(Text(Lang.F("{0} · 순서 이동", MinionName(lane.UnitTypes[slot])), Hud.BodySize, Hud.Text));
         source.SetDragPreview(preview);
         SetHint("");
         return new Godot.Collections.Dictionary {
@@ -678,8 +680,8 @@ public partial class MinionPanel : Control
         button.AddThemeStyleboxOverride("hover", _hover);
         button.AddThemeStyleboxOverride("pressed", _pressed);
         button.AddThemeStyleboxOverride("disabled", _disabled);
-        button.AddThemeColorOverride("font_color", new Color("ece6cf"));
-        button.AddThemeFontSizeOverride("font_size", 14);
+        button.AddThemeColorOverride("font_color", Hud.Text);
+        button.AddThemeFontSizeOverride("font_size", Hud.BodySize);
         return button;
     }
 
@@ -688,12 +690,11 @@ public partial class MinionPanel : Control
         if (input is InputEventMouse) control.AcceptEvent();
     };
 
-    private static Label Text(string value, int size, string color)
+    private static Label Text(string value, int size, Color color)
     {
         var label = new Label { Text = value, MouseFilter = MouseFilterEnum.Ignore,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
+        Hud.Paint(label, size, color);
         return label;
     }
 
@@ -702,22 +703,11 @@ public partial class MinionPanel : Control
         if (!_ready) return;
         _hint.Text = text;
         _hint.Visible = text.Length > 0;
-        _hint.AddThemeColorOverride("font_color", new Color(error ? "ed9785" : "a8b9b1"));
+        _hint.AddThemeColorOverride("font_color", error ? Hud.Bad : Hud.Muted);
     }
 
-    private StyleBoxFlat FrameStyle(string background, string border, int horizontalMargin, int verticalMargin)
+    private StyleBoxFlat Keep(StyleBoxFlat style)
     {
-        var style = Style(background, border, 4);
-        style.ContentMarginLeft = style.ContentMarginRight = horizontalMargin;
-        style.ContentMarginTop = style.ContentMarginBottom = verticalMargin;
-        return style;
-    }
-
-    private StyleBoxFlat Style(string background, string border, int radius)
-    {
-        var style = new StyleBoxFlat { BgColor = new Color(background), BorderColor = new Color(border),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius, CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius };
         _styles.Add(style);
         return style;
     }

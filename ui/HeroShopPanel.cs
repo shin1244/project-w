@@ -31,11 +31,11 @@ public partial class HeroShopPanel : Control
         var toolbar=new PanelContainer { Name="Equipment" };
         AddChild(toolbar); toolbar.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         toolbar.OffsetLeft=-352;toolbar.OffsetRight=-16;toolbar.OffsetTop=70;
-        toolbar.AddThemeStyleboxOverride("panel",Frame());
+        toolbar.AddThemeStyleboxOverride("panel",Hud.Frame(8));
         var content=new VBoxContainer();content.AddThemeConstantOverride("separation",7);toolbar.AddChild(content);
         var row=new HBoxContainer();row.AddThemeConstantOverride("separation",8);content.AddChild(row);
         _gold=new Label { Name="Gold",Text=Lang.T("골드 —"),SizeFlagsHorizontal=SizeFlags.ExpandFill };
-        _gold.AddThemeColorOverride("font_color",new Color("f3ce86"));row.AddChild(_gold);
+        Hud.Paint(_gold,Hud.TitleSize,Hud.BrassLight);row.AddChild(_gold);
         _toggle=Button(Lang.T("상점 [I]"),()=>Toggle());row.AddChild(_toggle);
         _recall=Button(Lang.T("귀환 [B]"),()=> { if (_canRecall) RecallRequested?.Invoke(); });row.AddChild(_recall);
         _recall.TooltipText=Lang.T("정신집중을 마치면 부활 구역으로 귀환합니다. 이동·적 피격 등으로 취소됩니다.");
@@ -43,33 +43,29 @@ public partial class HeroShopPanel : Control
         for (int i=0;i<4;i++)
         {
             int slot=i;
-            var button=Button(Lang.T("빈 칸"),()=>RequestSell(slot));button.Name=$"Slot{i}";
+            var button=Button("",()=>RequestSell(slot));button.Name=$"Slot{i}";
             button.CustomMinimumSize=new Vector2(72,42);button.SizeFlagsHorizontal=SizeFlags.ExpandFill;
-            button.AddThemeFontSizeOverride("font_size",12);
+            button.AddThemeFontSizeOverride("font_size",Hud.CaptionSize+1);
             equipment.AddChild(button);_slots.Add(button);
         }
         _notice=new Label { AutowrapMode=TextServer.AutowrapMode.WordSmart,Visible=false };
-        _notice.AddThemeFontSizeOverride("font_size",12);content.AddChild(_notice);
+        Hud.Paint(_notice,Hud.CaptionSize+1,Hud.Warning);content.AddChild(_notice);
         _shop=new PanelContainer { Name="Shop",Visible=false };
         AddChild(_shop);_shop.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
         _shop.OffsetLeft=-352;_shop.OffsetRight=-16;_shop.OffsetTop=190;_shop.OffsetBottom=-190;
-        _shop.AddThemeStyleboxOverride("panel",Frame());
+        _shop.AddThemeStyleboxOverride("panel",Hud.Frame(10));
         var body=new VBoxContainer();body.AddThemeConstantOverride("separation",8);_shop.AddChild(body);
         var title=new HBoxContainer();body.AddChild(title);
-        title.AddChild(new Label { Text=Lang.T("전장 보급소"),SizeFlagsHorizontal=SizeFlags.ExpandFill });
+        var heading=Hud.NewLabel(Lang.T("전장 보급소"),Hud.TitleSize,Hud.BrassLight);heading.SizeFlagsHorizontal=SizeFlags.ExpandFill;title.AddChild(heading);
         title.AddChild(Button(Lang.T("닫기"),()=>_shop.Hide()));
         _hint=new Label { AutowrapMode=TextServer.AutowrapMode.WordSmart };
-        _hint.AddThemeFontSizeOverride("font_size",12);body.AddChild(_hint);
+        Hud.Paint(_hint,Hud.CaptionSize+1,Hud.Muted);body.AddChild(_hint);
         var scroll=new ScrollContainer { HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,SizeFlagsVertical=SizeFlags.ExpandFill };
         body.AddChild(scroll);
         _list=new VBoxContainer { SizeFlagsHorizontal=SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation",6);scroll.AddChild(_list);
         RebuildCatalog();Refresh();
     }
-    private static StyleBoxFlat Frame() => new() { BgColor=new Color("18232ef5"),BorderColor=new Color("65776a"),
-        BorderWidthLeft=1,BorderWidthRight=1,BorderWidthTop=1,BorderWidthBottom=1,
-        CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6,
-        ContentMarginLeft=10,ContentMarginRight=10,ContentMarginTop=8,ContentMarginBottom=8 };
     private static Button Button(string text,Action pressed)
     {
         var b=new Button { Text=text,FocusMode=FocusModeEnum.None,MouseForcePassScrollEvents=false };
@@ -143,7 +139,8 @@ public partial class HeroShopPanel : Control
             if (item.Tier!=lastTier)
             {
                 lastTier=item.Tier;
-                _list.AddChild(new Label { Text=Lang.F("{0}티어",item.Tier)+" · "+(item.Tier==1 ? Lang.T("시작부터 구매 가능") : Lang.F("아군 HQ {0}티어 필요",item.Tier)) });
+                _list.AddChild(Hud.NewLabel(Lang.F("{0}티어",item.Tier)+(item.Tier>1 ? " · "+Lang.F("아군 HQ {0}티어 필요",item.Tier) : ""),
+                    Hud.CaptionSize+1,Hud.Brass));
             }
             uint id=item.Id;
             var b=Button("",()=>RequestBuy(id));b.Name=$"Item{id}";b.CustomMinimumSize=new Vector2(0,58);
@@ -160,15 +157,17 @@ public partial class HeroShopPanel : Control
         _toggle.Disabled=Inventory==null;
         _recall.Disabled=!_canRecall || _channel.Active;
         _recall.Text=_channel.Active ? _channel.Remaining(_tick)>0 ? Lang.F("귀환 {0:0.0}초",_channel.Remaining(_tick)) : Lang.T("귀환 확인 중") : Lang.T("귀환 [B]");
-        _hint.Text=Lang.F("아군 HQ {0}티어",Inventory?.TeamTier ?? 1)+"\n" + (Inventory?.CanShop==true ? Lang.T("부활 구역 · 즉시 장착 / 장비를 눌러 판매") :
-            Lang.T("원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 일꾼으로 배달하세요."));
+        // Buying at the respawn zone explains itself; only the remote delivery rule needs words.
+        _hint.Visible=Inventory?.CanShop!=true;
+        _hint.Text=Lang.T("원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 일꾼으로 배달하세요.");
         _notice.Visible=_noticeUntil>Time.GetTicksMsec()/1000.0;
         for (int i=0;i<_slots.Count;i++)
         {
             uint id=Inventory?.Items[i] ?? 0;
             var d=_catalog.GetValueOrDefault(id);
             bool pending=Inventory?.Pending[i]==true;
-            _slots[i].Text=id==0 ? Lang.T("빈 칸") : ShortName(d?.DisplayName ?? Lang.T("장비"))+"\n"+(pending ? Lang.T("배송 / 장착 중") : Lang.T("장착됨"));
+            // An empty cell needs no word; an item shows only its name, plus a note while it is on its way.
+            _slots[i].Text=id==0 ? "" : ShortName(d?.DisplayName ?? Lang.T("장비"))+(pending ? "\n"+Lang.T("배송 / 장착 중") : "");
             _slots[i].Disabled=id==0 || pending || Inventory?.CanShop!=true;
             int value=ItemValue(id);
             _slots[i].TooltipText=d==null ? Lang.T("아이템 슬롯") : $"{d.DisplayName}\n{d.EffectText}\n"+(pending ? Lang.T("수령 후 장착됩니다.") : Lang.F("부활 구역에서 클릭하여 {0} G에 판매",value/2));

@@ -38,7 +38,7 @@ public partial class TeamFrame : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
         OffsetLeft = 12; OffsetTop = 48;
-        AddThemeStyleboxOverride("panel", Style("14222dbf", "526857", 5, 6));
+        AddThemeStyleboxOverride("panel", Hud.Frame(6));
         _rows = new VBoxContainer { Name = "Rows", MouseFilter = MouseFilterEnum.Ignore };
         _rows.AddThemeConstantOverride("separation", 6);
         AddChild(_rows);
@@ -138,12 +138,12 @@ public partial class TeamFrame : PanelContainer
         mate.Row.AddChild(column);
         var heading = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddChild(heading);
-        mate.Name = Text(heading, 11, "e9eee4");
-        mate.Status = Text(heading, 11, "ffc393");
+        mate.Name = Text(heading, Hud.CaptionSize, Hud.Text);
+        mate.Status = Text(heading, Hud.CaptionSize, Hud.Warning);
         mate.Status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         mate.Status.HorizontalAlignment = HorizontalAlignment.Right;
-        (mate.Health, mate.HealthText) = Bar(column, "64cf79", 12, true);
-        (mate.ManaBar, _) = Bar(column, "5aa0ff", 5, false);
+        (mate.Health, mate.HealthText) = Bar(column, Hud.Health, 12, true);
+        (mate.ManaBar, _) = Bar(column, Hud.Mana, 5, false);
         _rows.AddChild(mate.Row);
         _mates.Add(owner, mate);
         return mate;
@@ -181,27 +181,20 @@ public partial class TeamFrame : PanelContainer
         return path != null && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
 
-    private Label Text(Container parent, int size, string color)
+    private static Label Text(Container parent, int size, Color color)
     {
-        var label = new Label { MouseFilter = MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
-        label.AddThemeColorOverride("font_outline_color", new Color("101820"));
-        label.AddThemeConstantOverride("outline_size", 3);
+        var label = Hud.NewLabel("", size, color, outline: true);
         parent.AddChild(label);
         return label;
     }
 
-    private (ProgressBar, Label) Bar(Container parent, string color, int height, bool withText)
+    private (ProgressBar, Label) Bar(Container parent, Color color, int height, bool withText)
     {
         var holder = new Control { CustomMinimumSize = new Vector2(0, height), MouseFilter = MouseFilterEnum.Ignore };
         parent.AddChild(holder);
         var bar = new ProgressBar { ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore };
-        var track = Style("101c26", color, 2, 0);
-        track.BgColor = new Color(color).Darkened(0.82f);
-        track.BorderColor = new Color(color).Darkened(0.6f);
-        bar.AddThemeStyleboxOverride("background", track);
-        bar.AddThemeStyleboxOverride("fill", Style(color, color, 2, 0));
+        bar.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
+        bar.AddThemeStyleboxOverride("fill", Keep(Hud.Fill(color)));
         holder.AddChild(bar);
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Label label = null;
@@ -212,9 +205,7 @@ public partial class TeamFrame : PanelContainer
                 Text = "— / —", HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore
             };
-            label.AddThemeFontSizeOverride("font_size", 9);
-            label.AddThemeColorOverride("font_color", new Color("f2f4ee"));
-            label.AddThemeColorOverride("font_outline_color", new Color("101820"));
+            Hud.Paint(label, 9, Hud.Text, outline: true);
             label.AddThemeConstantOverride("outline_size", 2);
             holder.AddChild(label);
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -222,16 +213,8 @@ public partial class TeamFrame : PanelContainer
         return (bar, label);
     }
 
-    private StyleBoxFlat Style(string background, string border, int radius, int margin)
+    private StyleBoxFlat Keep(StyleBoxFlat style)
     {
-        var style = new StyleBoxFlat
-        {
-            BgColor = new Color(background), BorderColor = new Color(border),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius,
-            CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius,
-            ContentMarginLeft = margin, ContentMarginRight = margin, ContentMarginTop = margin, ContentMarginBottom = margin
-        };
         _styles.Add(style);
         return style;
     }

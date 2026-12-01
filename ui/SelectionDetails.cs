@@ -42,20 +42,17 @@ public partial class SelectionDetails : PanelContainer
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         ClipContents = true;
-        var frame = Style("18232ef5", "65776a");
-        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
-        frame.ContentMarginTop = frame.ContentMarginBottom = 10;
-        AddThemeStyleboxOverride("panel", frame);
-        _cardNormal = Style("101c26", "516653");
-        _cardHover = Style("24392f", "b6d3aa");
-        _cardPressed = Style("365543", "e0dbb4");
+        AddThemeStyleboxOverride("panel", Hud.Frame(10));
+        _cardNormal = Keep(Hud.CellNormal(0));
+        _cardHover = Keep(Hud.CellHover(0));
+        _cardPressed = Keep(Hud.CellPressed(0));
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);
 
         var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
         content.AddThemeConstantOverride("separation", 6);
         AddChild(content);
-        _title = Text("", 17, "ece6cf");
+        _title = Text("", Hud.TitleSize + 1, Hud.BrassLight);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         content.AddChild(_title);
 
@@ -68,7 +65,7 @@ public partial class SelectionDetails : PanelContainer
         var empty = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         body.AddChild(empty);
         empty.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var emptyTitle = Text(Lang.T("선택 없음"), 18, "a8b9b1");
+        var emptyTitle = Text(Lang.T("선택 없음"), Hud.TitleSize, Hud.Faint);
         emptyTitle.HorizontalAlignment = HorizontalAlignment.Center;
         empty.AddChild(emptyTitle);
         _empty = empty;
@@ -78,8 +75,7 @@ public partial class SelectionDetails : PanelContainer
         body.AddChild(_single);
         _single.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(124, 132), MouseFilter = MouseFilterEnum.Ignore };
-        var portraitStyle = Style("101c26", "6a8271");
-        portraitStyle.ContentMarginLeft = portraitStyle.ContentMarginTop = portraitStyle.ContentMarginRight = portraitStyle.ContentMarginBottom = 3;
+        var portraitStyle = Keep(Hud.Cell(Hud.IronDeep, Hud.BrassDim, 3));
         portraitFrame.AddThemeStyleboxOverride("panel", portraitStyle);
         _single.AddChild(portraitFrame);
         _portraitFrame = portraitFrame;
@@ -92,41 +88,41 @@ public partial class SelectionDetails : PanelContainer
         var information = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         information.AddThemeConstantOverride("separation", 3);
         _single.AddChild(information);
-        _healthText = Text("", 17, "e3ebdd");
+        _healthText = Text("", Hud.TitleSize, Hud.Text);
         _healthText.Name = "HealthText";
         information.AddChild(_healthText);
         _health = new ProgressBar { Name = "Health", CustomMinimumSize = new Vector2(0, 10), ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore };
-        _health.AddThemeStyleboxOverride("background", Style("36424a", "36424a"));
-        _healthFill = Style("64cf79", "64cf79");
+        _health.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
+        _healthFill = Keep(Hud.Fill(Hud.Health));
         _health.AddThemeStyleboxOverride("fill", _healthFill);
         information.AddChild(_health);
         _shieldFill = HealthDisplay.CreateShieldFill(_health);
-        _activity = Text("", 14, "d0dcd2");
+        _activity = Text("", Hud.BodySize, Hud.Text);
         _activity.Name = "Activity";
         information.AddChild(_activity);
-        _extra = Text("", 13, "a5b6ad");
+        _extra = Text("", Hud.BodySize, Hud.Muted);
         _extra.Name = "Extra";
         _extra.MouseFilter = MouseFilterEnum.Stop;
         information.AddChild(_extra);
-        _stats = Text("", 13, "d0dcd2");
+        _stats = Text("", Hud.BodySize, Hud.Muted);
         _stats.Name = "Stats";
         information.AddChild(_stats);
         _production = new VBoxContainer { Name = "Production", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         _production.AddThemeConstantOverride("separation", 3);
         information.AddChild(_production);
-        _productionText = Text("", 13, "e5dba9");
+        _productionText = Text("", Hud.BodySize, Hud.Progress);
         _production.AddChild(_productionText);
         _productionProgress = new ProgressBar
         {
             Name = "ProductionProgress", CustomMinimumSize = new Vector2(0, 12),
             ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore
         };
-        _productionProgress.AddThemeStyleboxOverride("background", Style("101c26", "516653"));
-        _productionProgress.AddThemeStyleboxOverride("fill", Style("d4bd6a", "d4bd6a"));
+        _productionProgress.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
+        _productionProgress.AddThemeStyleboxOverride("fill", Keep(Hud.Fill(Hud.Progress)));
         _production.AddChild(_productionProgress);
         _productionQueue = new HBoxContainer { Name = "Queue", MouseFilter = MouseFilterEnum.Ignore };
         _production.AddChild(_productionQueue);
-        _queueActive = Style("365543", "d4bd6a");
+        _queueActive = Keep(Hud.CellActive(0));
         for (int i = 0; i < ProductionSnapshot.MaxQueue; i++)
         {
             var frameSlot = new PanelContainer { CustomMinimumSize = new Vector2(30, 30), MouseFilter = MouseFilterEnum.Stop };
@@ -166,7 +162,7 @@ public partial class SelectionDetails : PanelContainer
         content.AddChild(_navigation);
         _previous = PageButton("‹", Lang.T("이전 유닛"), -1);
         _navigation.AddChild(_previous);
-        _pageText = Text("", 12, "d0dcd2");
+        _pageText = Text("", Hud.CaptionSize + 1, Hud.Muted);
         _pageText.CustomMinimumSize = new Vector2(42, 0);
         _pageText.HorizontalAlignment = HorizontalAlignment.Center;
         _navigation.AddChild(_pageText);
@@ -258,7 +254,7 @@ public partial class SelectionDetails : PanelContainer
         {
             health = single.HealthBar;
             SetText(_activity, single.UnitType == UnitCatalog.SiegeRam ? Lang.F("상태   {0}", Lang.T("자동 행군")) :
-                ActivityText(single.State, single.HasServerState));
+                single.HasServerState ? ActivityText(single.State, true) : "");
             _activity.TooltipText = UnitCatalog.Description(single.UnitType);
             SetText(_extra, single.UnitType == 0 ? single.HasServerState
                 ? single.State.CarryType == ResourceType.Oil ? Lang.F("운반 중인 기름   {0}", single.State.Carrying)
@@ -274,7 +270,7 @@ public partial class SelectionDetails : PanelContainer
             health = _building.HealthBar;
             _activity.TooltipText = "";
             SetText(_activity, _building.IsUnderConstruction ? Lang.F("공사 중   {0}%", _building.ConstructionPercent) :
-                _building.IsDefense ? ActivityText(_building.State, _building.HasServerState) : "");
+                _building.IsDefense && _building.HasServerState ? ActivityText(_building.State, true) : "");
             SetText(_extra, _building.IsUnderConstruction && _building.SideId == Units.LocalTeam
                 ? Lang.T("일꾼을 선택하고 우클릭하여 이어 짓기") :
                 _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) :
@@ -282,9 +278,12 @@ public partial class SelectionDetails : PanelContainer
                 _building.BuildingType == BuildingCatalog.Tunnel ? TunnelText(_building) :
                 _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("일꾼 우클릭: 목재 채집 (줄지 않음)") : "");
             _extra.TooltipText = _building.BuildingType == BuildingCatalog.ResearchLab && Buildings.KnightResearch(_building.SideId) is KnightResearchSnapshot research
-                ? CommandPanel.KnightResearchDescription(research) : "";
-            string rallyText = _building.IsProducer && _building.SideId == Units.LocalTeam ?
-                " · " + (_building.Rally is not RallySnapshot r ? Lang.T("우클릭으로 랠리 지정") : r.ResourceId != 0 ? Lang.T("랠리: 자동 채집") : Lang.T("랠리: 이동")) : "";
+                ? CommandPanel.KnightResearchDescription(research)
+                : _building.BuildingType == BuildingCatalog.Tunnel && Buildings.TunnelPartner(_building) != null
+                    ? Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐") : "";
+            // The flag on the ground shows a rally; the title names it only once one is set.
+            string rallyText = _building.IsProducer && _building.SideId == Units.LocalTeam && _building.Rally is RallySnapshot r ?
+                " · " + (r.ResourceId != 0 ? Lang.T("랠리: 자동 채집") : Lang.T("랠리: 이동")) : "";
             string tierText = _building.IsDefense ? " · " + Lang.F("{0}티어", Buildings.TeamTier(_building.SideId).Tier) : "";
             SetText(_title, BuildingCatalog.Name(_building.BuildingType) + tierText + rallyText);
             SetText(_stats, StatsText(_building.Stats, false));
@@ -298,10 +297,11 @@ public partial class SelectionDetails : PanelContainer
             return;
         }
         else return;
-        _health.Visible = _stats.Visible = true;
+        _health.Visible = true;
+        _stats.Visible = _stats.Text.Length > 0;
         _activity.Visible = _activity.Text.Length > 0;
         _extra.Visible = _extra.Text.Length > 0;
-        SetText(_healthText, Lang.F("체력   {0}", HealthText(health)));
+        SetText(_healthText, HealthText(health));
         HealthDisplay.Apply(_health, _shieldFill, health.CurrentHP, health.MaxHP, health.Shield);
         Color color = HealthColor(health.Ratio);
         if (_healthFill.BgColor != color) _healthFill.BgColor = _healthFill.BorderColor = color;
@@ -310,7 +310,7 @@ public partial class SelectionDetails : PanelContainer
     // The server's TUNNEL_LINK decides the pair; this only reads it.
     private string TunnelText(Building tunnel) => Buildings.TunnelPartner(tunnel) == null
         ? Units.CommanderControl ? Lang.T("출구 없음 · Q: 출구 설치") : Lang.T("출구 없음")
-        : Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐");
+        : Lang.T("짝 땅굴 연결됨");
 
     private void RefreshProduction()
     {
@@ -352,7 +352,8 @@ public partial class SelectionDetails : PanelContainer
 
     public static string StatsText(StatsSnapshot? snapshot, bool mobile)
     {
-        if (snapshot is not StatsSnapshot s) return Lang.T("공격력 —   사거리 —   공격 간격 —");
+        // Unknown stats leave the line out rather than print a row of dashes.
+        if (snapshot is not StatsSnapshot s) return "";
         string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         string attack = s.Interval > 0
             ? Lang.F("공격력 {0}   사거리 {1}   공격 간격 {2}초", HealthDisplay.Whole(s.Damage), F(s.Range), F(s.Interval)) : Lang.T("공격 불가");
@@ -429,17 +430,15 @@ public partial class SelectionDetails : PanelContainer
         return button;
     }
 
-    private static Label Text(string value, int size, string color)
+    private static Label Text(string value, int size, Color color)
     {
         var label = new Label { Text = value, MouseFilter = MouseFilterEnum.Ignore, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
+        Hud.Paint(label, size, color);
         return label;
     }
 
-    private StyleBoxFlat Style(string background, string border)
+    private StyleBoxFlat Keep(StyleBoxFlat style)
     {
-        var style = new StyleBoxFlat { BgColor = new Color(background), BorderColor = new Color(border), BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1 };
         _styles.Add(style);
         return style;
     }
@@ -448,7 +447,7 @@ public partial class SelectionDetails : PanelContainer
     private static bool Available(Node node) => GodotObject.IsInstanceValid(node) && node.IsInsideTree() && !node.IsQueuedForDeletion() && node is not Unit { IsDying: true };
     public static string UnitName(uint type) => UnitCatalog.Name(type);
     public static string HealthText(HealthBar health) => HealthDisplay.Text(health.CurrentHP, health.MaxHP, health.Shield);
-    public static Color HealthColor(float ratio) => new(ratio > .5f ? "64cf79" : ratio > .25f ? "edbf55" : "e96860");
+    public static Color HealthColor(float ratio) => Hud.HealthColor(ratio);
     private static string SiegeText(Unit unit)
     {
         if (unit.Siege is not SiegeSnapshot state) return Lang.T("공성 상태   —");

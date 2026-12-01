@@ -1,0 +1,118 @@
+using Godot;
+
+// One look for every in-match panel, matching the lobby (docs/art-direction.md, docs/hud-style.md):
+// sooty iron plates, a thin brass band on top, brass for headings and focus, furnace ember only for warnings.
+// Readability colors (health, mana, team) stay as they are; everything else comes from here.
+public static class Hud
+{
+    // Iron: panel plates from deepest (tracks, empty cells) to raised (buttons).
+    public static readonly Color Iron = new("15181bf0"), IronDeep = new("0e1012"), IronRaised = new("23272b"),
+        IronHover = new("2d3136"), Edge = new("3a3f44"), EdgeFaint = new("26292d");
+    public static readonly Color Brass = new("c9a04a"), BrassLight = new("e0ba62"), BrassDim = new("6e5a32");
+    public static readonly Color Ember = new("ea7b3c");
+    // Text: body, secondary and disabled. Outline keeps labels readable over the map.
+    public static readonly Color Text = new("e4dfd3"), Muted = new("8d8a82"), Faint = new("6b6964"),
+        Outline = new("0c0d0e");
+    public static readonly Color Good = new("8fc97a"), Warning = new("f0a35e"), Bad = new("e96860");
+    public static readonly Color Health = new("64cf79"), HealthLow = new("edbf55"), HealthCritical = new("e96860");
+    public static readonly Color Mana = new("539fe0"), Experience = new("b08f4a"), Progress = new("d4b45f");
+
+    // Three text sizes so panels read the same: headings, body, captions.
+    public const int TitleSize = 15, BodySize = 13, CaptionSize = 11;
+
+    public static Color HealthColor(float ratio) => ratio > .5f ? Health : ratio > .25f ? HealthLow : HealthCritical;
+
+    // A panel plate. The brass band sits on top unless the plate hangs from the top of the screen.
+    public static HudFrame Frame(int margin = 8, bool bandOnTop = true) => new()
+    {
+        Fill = Iron, Border = Edge, Band = BandColor, BandOnTop = bandOnTop, Margin = margin
+    };
+
+    // Buttons and cells inside a panel. Square corners: riveted plates, not soft cards.
+    public static StyleBoxFlat Cell(Color background, Color border, int margin = 4)
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = background, BorderColor = border,
+            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+            CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2
+        };
+        style.SetContentMarginAll(margin);
+        return style;
+    }
+
+    public static StyleBoxFlat CellNormal(int margin = 4) => Cell(IronRaised, Edge, margin);
+    public static StyleBoxFlat CellHover(int margin = 4) => Cell(IronHover, BrassDim, margin);
+    public static StyleBoxFlat CellPressed(int margin = 4) => Cell(new Color("332d22"), Brass, margin);
+    public static StyleBoxFlat CellDisabled(int margin = 4) => Cell(IronDeep, EdgeFaint, margin);
+    public static StyleBoxFlat CellActive(int margin = 4) => Cell(new Color("2b2820"), BrassLight, margin);
+
+    // A bar's empty track and its fill.
+    public static StyleBoxFlat Track() => Cell(IronDeep, EdgeFaint, 0);
+    public static StyleBoxFlat Fill(Color color)
+    {
+        var style = Cell(color, color, 0);
+        style.BorderWidthLeft = style.BorderWidthTop = style.BorderWidthRight = style.BorderWidthBottom = 0;
+        return style;
+    }
+
+    public static void Paint(Label label, int size, Color color, bool outline = false)
+    {
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", color);
+        if (!outline) return;
+        label.AddThemeColorOverride("font_outline_color", Outline);
+        label.AddThemeConstantOverride("outline_size", 4);
+    }
+
+    public static Label NewLabel(string text, int size, Color color, bool outline = false)
+    {
+        var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
+        Paint(label, size, color, outline);
+        return label;
+    }
+
+    private static readonly Color BandColor = new("a7843e");
+}
+
+// Iron plate with a brass band on one long edge and a rivet in each corner.
+// StyleBoxFlat has one border color, so the band and rivets need their own drawing.
+public partial class HudFrame : StyleBox
+{
+    private Color _fill = Hud.Iron, _border = Hud.Edge, _band = Hud.Brass;
+    public Color Fill { get => _fill; set { if (_fill != value) { _fill = value; EmitChanged(); } } }
+    public Color Border { get => _border; set { if (_border != value) { _border = value; EmitChanged(); } } }
+    // Panels that report a state (the tribute countdown) recolor the band.
+    public Color Band { get => _band; set { if (_band != value) { _band = value; EmitChanged(); } } }
+    public bool BandOnTop { get; set; } = true;
+
+    public int Margin
+    {
+        set
+        {
+            ContentMarginLeft = ContentMarginRight = value;
+            ContentMarginTop = value + (BandOnTop ? 2 : 0);
+            ContentMarginBottom = value + (BandOnTop ? 0 : 2);
+        }
+    }
+
+    public override void _Draw(Rid canvasItem, Rect2 rect)
+    {
+        RenderingServer.CanvasItemAddRect(canvasItem, rect, Fill);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position, new Vector2(rect.Size.X, 1)), Border);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position + new Vector2(0, rect.Size.Y - 1), new Vector2(rect.Size.X, 1)), Border);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position, new Vector2(1, rect.Size.Y)), Border);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position + new Vector2(rect.Size.X - 1, 0), new Vector2(1, rect.Size.Y)), Border);
+        float bandY = BandOnTop ? rect.Position.Y : rect.End.Y - 2;
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position.X, bandY, rect.Size.X, 2), Band);
+        if (rect.Size.X < 24 || rect.Size.Y < 24) return;
+        var rivet = new Vector2(3, 3);
+        Color rivetColor = Band.Darkened(.25f);
+        foreach (Vector2 corner in new[]
+        {
+            rect.Position + new Vector2(4, 6), rect.Position + new Vector2(rect.Size.X - 7, 6),
+            rect.Position + new Vector2(4, rect.Size.Y - 9), rect.Position + new Vector2(rect.Size.X - 7, rect.Size.Y - 9)
+        })
+            RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(corner, rivet), rivetColor);
+    }
+}
