@@ -1120,8 +1120,8 @@ msgstr "Waiting for the slot price"
 msgid "{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}"
 msgstr "Adds a minion of your choice to this lane for good for {0} {1:N0}\nYou have: {0} {2:N0}"
 
-msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하거나 적 요새를 무너뜨리면 얻습니다"
-msgstr "Needs {0} {1:N0} (you have {2:N0})\nEarn more by collecting the central Mana Stone or a large jungle gold nugget, or by bringing down an enemy Fortress"
+msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하면 얻고, 우리 요새가 무너질 때도 받습니다"
+msgstr "Needs {0} {1:N0} (you have {2:N0})\nEarn more by collecting the central Mana Stone or a large jungle gold nugget; you also get one when your own Fortress falls"
 
 msgid "HQ {0}티어 필요 · {1}"
 msgstr "Needs HQ tier {0} · {1}"
