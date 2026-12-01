@@ -444,14 +444,14 @@ msgstr "Arc Minion"
 msgid "돌연변이 늑대"
 msgstr "Mutant Wolf"
 
-msgid "룬 골렘"
-msgstr "Rune Golem"
+msgid "증기 골렘"
+msgstr "Steam Golem"
 
 msgid "사령관"
 msgstr "Marshal"
 
-msgid "레인저"
-msgstr "Ranger"
+msgid "현상금 사냥꾼"
+msgstr "Bounty Hunter"
 
 msgid "공성추"
 msgstr "Siege Ram"
@@ -1402,11 +1402,11 @@ msgstr "Silenced"
 msgid "R · 강화 대기"
 msgstr "R · empower ready"
 
-msgid "E · 진군 {0}초"
-msgstr "E · March {0}s"
+msgid "E · 돌격 나팔 {0}초"
+msgstr "E · Charge Bugle {0}s"
 
-msgid "R · 부대 소집 {0}초"
-msgstr "R · Rally Troops {0}s"
+msgid "R · 강제 징집 {0}초"
+msgstr "R · Conscription {0}s"
 
 msgid "W · 흡혈 {0}% 대기"
 msgstr "W · lifesteal {0}% ready"
@@ -1470,8 +1470,8 @@ msgstr "A hit at full stacks deals extra damage equal to 10% of the target's max
 msgid "일꾼 공격에는 적용되지 않으며 중첩을 소모하지 않습니다."
 msgstr "Attacks on workers neither get it nor spend the stacks."
 
-msgid "P · 돌가죽"
-msgstr "P · Stoneskin"
+msgid "P · 리벳 장갑"
+msgstr "P · Riveted Plating"
 
 msgid "받는 피해 {0}% 감소."
 msgstr "Takes {0}% less damage."
@@ -1497,8 +1497,8 @@ msgstr "Aura targets move 10% faster."
 msgid "자신과 일꾼에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다."
 msgstr "Does not affect the Marshal or workers; the same aura does not stack."
 
-msgid "P · 집중 사격"
-msgstr "P · Focus Fire"
+msgid "P · 표적 고정"
+msgstr "P · Marked Quarry"
 
 msgid "같은 대상을 연달아 맞힐 때마다 그 대상에게 주는 피해 +{0}%, 최대 {1}중첩.\n일반 공격과 Q 명중이 쌓고, 대상을 바꾸거나 3초 동안 쏘지 않으면 초기화."
 msgstr "Each hit in a row on the same target adds +{0}% damage against it, up to {1} stacks.\nBasic attacks and Q hits build it; switching targets or not shooting for 3s resets it."
@@ -1569,8 +1569,8 @@ msgstr "W · Blood Fang"
 msgid "다음 일반 공격 또는 Q로 실제 깎은 체력의 {0}% 회복.\nE에는 적용되지 않음 · 명중까지 유지 · 종료 후 재사용 8초"
 msgstr "The next basic attack or Q heals {0}% of the HP it actually removes.\nNot for E · lasts until it hits · cooldown 8s after it ends"
 
-msgid "E · 피의 안개"
-msgstr "E · Blood Mist"
+msgid "E · 약품 증기"
+msgstr "E · Chemical Vapor"
 
 msgid "주변 3.5m 적에게 즉시 1회, 이후 0.5초마다 10회 타격.\n매 타격 공격력 {0:0}% 피해 · 5초 지속 · 종료 후 재사용 10초"
 msgstr "Hits enemies within 3.5m once right away, then 10 times every 0.5s.\nEach hit deals {0:0}% of attack · lasts 5s · cooldown 10s after it ends"
@@ -1590,8 +1590,8 @@ msgstr "Devours one allied minion or troop within 8m.\nShield of its max HP ×1,
 msgid "Q · 강화 내려찍기"
 msgstr "Q · Empowered Slam"
 
-msgid "주변 {0}m 적에게 공격력 {1:0}% 피해.\n룬 각성 소모 · 재사용 10초"
-msgstr "Deals {1:0}% of attack to enemies within {0}m.\nUses Rune Awakening · cooldown 10s"
+msgid "주변 {0}m 적에게 공격력 {1:0}% 피해.\n과압 소모 · 재사용 10초"
+msgstr "Deals {1:0}% of attack to enemies within {0}m.\nUses Overpressure · cooldown 10s"
 
 msgid "Q · 내려찍기"
 msgstr "Q · Slam"
@@ -1599,32 +1599,32 @@ msgstr "Q · Slam"
 msgid "주변 {0}m 적에게 공격력 {1:0}% 피해.\n2초 동안 이동 속도 35% 감소 · 재사용 10초"
 msgstr "Deals {1:0}% of attack to enemies within {0}m.\nSlows them by 35% for 2s · cooldown 10s"
 
-msgid "W · 강화 돌갑옷"
-msgstr "W · Empowered Stone Armor"
+msgid "W · 강화 증기 장갑"
+msgstr "W · Empowered Steam Armor"
 
-msgid "W · 돌갑옷"
-msgstr "W · Stone Armor"
+msgid "W · 증기 장갑"
+msgstr "W · Steam Armor"
 
-msgid "자신의 최대 체력 {0:0}% 보호막, {1}초 지속.\n재사용 13초 · 보호막 유지 중 재시전 불가"
-msgstr "Shield of {0:0}% of own max HP for {1}s.\nCooldown 13s · cannot recast while the shield holds"
+msgid "자신의 최대 체력 {0:0}% 보호막, {1}초 지속.\n시간 전에 깨지면 주변 3m 적에게 공격력 60% 증기 피해.\n재사용 13초 · 보호막 유지 중 재시전 불가"
+msgstr "Shield of {0:0}% of own max HP for {1}s.\nIf broken early, vents steam for 60% of attack on enemies within 3m.\nCooldown 13s · cannot recast while the shield holds"
 
-msgid "E · 강화 바위 돌진"
-msgstr "E · Empowered Boulder Charge"
+msgid "E · 강화 증기 돌진"
+msgstr "E · Empowered Steam Charge"
 
-msgid "E · 바위 돌진"
-msgstr "E · Boulder Charge"
+msgid "E · 증기 돌진"
+msgstr "E · Steam Charge"
 
 msgid "적에게 돌진해 공격력 {0:0}% 피해와 {1}초 기절.\n사거리 7m · 장애물에 막힘 · 재사용 12초"
 msgstr "Charges an enemy for {0:0}% of attack and a {1}s stun.\nRange 7m · blocked by obstacles · cooldown 12s"
 
-msgid "R · 룬 각성"
-msgstr "R · Rune Awakening"
+msgid "R · 과압 운전"
+msgstr "R · Overpressure"
 
 msgid "다음 Q/W/E {0}회를 강화. 사용하거나 사망할 때까지 유지.\nQ: 범위 5m, 기본 피해 150% · W: 기본 보호막 40% · E: 기절 1초\n재사용 40초 · 중첩되지 않음"
 msgstr "Empowers the next {0} Q/W/E casts. Lasts until used or until death.\nQ: 5m area, 150% base damage · W: 40% base shield · E: 1s stun\nCooldown 40s · does not stack"
 
-msgid "Q · 집중 사격"
-msgstr "Q · Focus Fire"
+msgid "Q · 결투 권총"
+msgstr "Q · Dueling Pistol"
 
 msgid "지정한 적에게 공격력 {0:0}% 피해. 소집 부대가 집중 공격.\n사거리 7m · 재사용 7초"
 msgstr "Deals {0:0}% of attack to the chosen enemy. Rallied troops focus it.\nRange 7m · cooldown 7s"
@@ -1635,38 +1635,38 @@ msgstr "W · Bulwark"
 msgid "자신에게 최대 체력 {0:0.#}%, 주변 5m 아군에게 자신의 최대 체력 {1:0.#}% 보호막.\n5초 지속 · 재사용 12초"
 msgstr "Shields itself for {0:0.#}% of its max HP and allies within 5m for {1:0.#}% of its max HP.\nLasts 5s · cooldown 12s"
 
-msgid "E · 진군"
-msgstr "E · March"
+msgid "E · 돌격 나팔"
+msgstr "E · Charge Bugle"
 
 msgid "자신과 주변 5m 아군 미니언·병력에게 이동 속도 ×1.25, 공격 속도 ×1.2.\n{0}초 지속 · 재사용 12초"
 msgstr "Itself and allied minions and troops within 5m get move speed ×1.25 and attack speed ×1.2.\nLasts {0}s · cooldown 12s"
 
-msgid "Q · 관통 화살"
-msgstr "Q · Piercing Arrow"
+msgid "Q · 고압탄"
+msgstr "Q · High-Pressure Round"
 
-msgid "지정한 적에게 공격력 {0:0}% 피해. 일반 공격 판정이라 집중 사격을 쌓고 적용받음.\n사거리 8m · 재사용 8초"
-msgstr "Deals {0:0}% of attack to the chosen enemy. Counts as a basic attack, so it builds and uses Focus Fire.\nRange 8m · cooldown 8s"
+msgid "지정한 적에게 공격력 {0:0}% 피해. 일반 공격 판정이라 표적 고정을 쌓고 적용받음.\n사거리 8m · 재사용 8초"
+msgstr "Deals {0:0}% of attack to the chosen enemy. Counts as a basic attack, so it builds and uses Marked Quarry.\nRange 8m · cooldown 8s"
 
-msgid "W · 바람 걸음"
-msgstr "W · Wind Step"
+msgid "W · 배기 질주"
+msgstr "W · Exhaust Dash"
 
 msgid "{0:0.#}초 동안 이동 속도 ×1.35, {1:0.#}초 동안 공격 속도 ×1.3.\n재사용 12초"
 msgstr "Move speed ×1.35 for {0:0.#}s and attack speed ×1.3 for {1:0.#}s.\nCooldown 12s"
 
-msgid "E · 화살비"
-msgstr "E · Arrow Rain"
+msgid "E · 그을음 유탄"
+msgstr "E · Soot Grenade"
 
 msgid "찍은 곳 {0}m 안 적에게 공격력 {1:0}% 피해, 2초 동안 이동 속도 30% 감소.\n사거리 8m · 재사용 11초"
 msgstr "Deals {1:0}% of attack to enemies within {0}m of the chosen spot and slows them by 30% for 2s.\nRange 8m · cooldown 11s"
 
-msgid "R · 저격"
-msgstr "R · Snipe"
+msgid "R · 현상금 사격"
+msgstr "R · Bounty Shot"
 
-msgid "지정한 적에게 공격력 {0:0}% 피해.\n사거리 {1}m · 대상이 시야에 있어야 함 · 재사용 45초"
-msgstr "Deals {0:0}% of attack to the chosen enemy.\nRange {1}m · the target must be in sight · cooldown 45s"
+msgid "지정한 적에게 공격력 {0:0}% 피해. 이 사격으로 적 영웅을 쓰러뜨리면 현상금 100골드를 더 받음.\n사거리 {1}m · 대상이 시야에 있어야 함 · 재사용 45초"
+msgstr "Deals {0:0}% of attack to the chosen enemy. Killing an enemy hero with it pays a 100 gold bounty.\nRange {1}m · the target must be in sight · cooldown 45s"
 
-msgid "R · 부대 소집"
-msgstr "R · Rally Troops"
+msgid "R · 강제 징집"
+msgstr "R · Conscription"
 
 msgid "주변 6m의 아군 미니언·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초"
 msgstr "Rallies allied minions and troops within 6m.\nFor 30s they follow and focus the chosen enemy. Rallied units vanish when it ends.\nCooldown 60s"
@@ -1698,11 +1698,11 @@ msgstr "Also rallies allied troops (not workers)"
 msgid "흡혈 {0}%로 증가"
 msgstr "Lifesteal up to {0}%"
 
-msgid "진군 지속 시간 {0}초로 증가"
-msgstr "March lasts {0}s"
+msgid "돌격 나팔 지속 시간 {0}초로 증가"
+msgstr "Charge Bugle lasts {0}s"
 
-msgid "바람 걸음 지속 시간 +{0}초"
-msgstr "Wind Step lasts +{0}s"
+msgid "배기 질주 지속 시간 +{0}초"
+msgstr "Exhaust Dash lasts +{0}s"
 
 msgid "기본 피해·보호막의 {0}%만큼 증가 (누적)"
 msgstr "+{0}% of base damage and shield (in total)"
@@ -1722,8 +1722,8 @@ msgstr "A lifesteal hit gives a shield of 5% max HP for 4s"
 msgid "매 타격마다 0.6초간 15% 둔화"
 msgstr "Each hit slows by 15% for 0.6s"
 
-msgid "안개로 실제 깎은 체력의 20% 회복"
-msgstr "Heals 20% of the HP the mist actually removes"
+msgid "증기로 실제 깎은 체력의 20% 회복"
+msgstr "Heals 20% of the HP the vapor actually removes"
 
 msgid "맞은 적이 가하는 피해를 2초간 20% 감소"
 msgstr "Enemies hit deal 20% less damage for 2s"
@@ -1752,17 +1752,17 @@ msgstr "Shielded allies get +15% move speed for 3s"
 msgid "보호막을 받은 대상의 체력을 시전자 최대 체력 2%만큼 회복"
 msgstr "Heals shielded allies for 2% of the caster's max HP"
 
-msgid "진군 중 받는 피해 10% 감소"
-msgstr "Takes 10% less damage while marching"
+msgid "돌격 나팔 중 받는 피해 10% 감소"
+msgstr "Takes 10% less damage during Charge Bugle"
 
-msgid "진군을 받은 대상의 체력을 시전자 최대 체력 2%만큼 회복"
-msgstr "Heals marching allies for 2% of the caster's max HP"
+msgid "돌격 나팔을 받은 대상의 체력을 시전자 최대 체력 2%만큼 회복"
+msgstr "Heals Charge Bugle allies for 2% of the caster's max HP"
 
 msgid "대상이 받는 피해를 3초간 10% 증가"
 msgstr "The target takes 10% more damage for 3s"
 
-msgid "바람 걸음 동안 받는 피해 15% 감소"
-msgstr "Takes 15% less damage during Wind Step"
+msgid "배기 질주 동안 받는 피해 15% 감소"
+msgstr "Takes 15% less damage during Exhaust Dash"
 
 msgid "시전 시 최대 체력 6% 보호막, 3초"
 msgstr "Shield of 6% max HP for 3s on cast"

@@ -358,8 +358,8 @@ public partial class HeroSkillPanel : PanelContainer
         else if (_golemEffects.EmpowerReady) _status.Text = Lang.T("R · 강화 대기");
         else if (_marshalEffects.Marching(_tick) || _marshalEffects.Rallying(_tick))
         {
-            string march=_marshalEffects.Marching(_tick) ? Lang.F("E · 진군 {0}초",Math.Ceiling((_marshalEffects.MarchUntil-_tick)/30.0)) : "";
-            string rally=_marshalEffects.Rallying(_tick) ? Lang.F("R · 부대 소집 {0}초",Math.Ceiling((_marshalEffects.RallyUntil-_tick)/30.0)) : "";
+            string march=_marshalEffects.Marching(_tick) ? Lang.F("E · 돌격 나팔 {0}초",Math.Ceiling((_marshalEffects.MarchUntil-_tick)/30.0)) : "";
+            string rally=_marshalEffects.Rallying(_tick) ? Lang.F("R · 강제 징집 {0}초",Math.Ceiling((_marshalEffects.RallyUntil-_tick)/30.0)) : "";
             _status.Text=march+(march!="" && rally!="" ? " / " : "")+rally;
         }
         else if (_wolfEffects.DrainReady || _wolfEffects.AuraUntil != 0 && unchecked((int)(_wolfEffects.AuraUntil - _tick)) > 0)

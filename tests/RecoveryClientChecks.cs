@@ -64,8 +64,8 @@ public partial class RecoveryClientChecks : Main
             Receive("TICK 540");Check(Shop.RecallText==Lang.T("귀환 확인 중"),"Recall completion is not predicted");
             Receive("RECALL 701 0 0");Check(Shop.RecallText==Lang.T("귀환 [B]"),"Server cancels recall channel");
             Receive("MARSHAL 701 660 1440");
-            Check(Skills.StatusText==Lang.F("E · 진군 {0}초",4)+" / "+Lang.F("R · 부대 소집 {0}초",30),"Marshal persistent effects use server end ticks");
-            Receive("TICK 660");Check(Skills.StatusText==Lang.F("R · 부대 소집 {0}초",26),"March expires independently of rally");
+            Check(Skills.StatusText==Lang.F("E · 돌격 나팔 {0}초",4)+" / "+Lang.F("R · 강제 징집 {0}초",30),"Marshal persistent effects use server end ticks");
+            Receive("TICK 660");Check(Skills.StatusText==Lang.F("R · 강제 징집 {0}초",26),"March expires independently of rally");
             Receive("HIDE 701");Check(!Skills.HeroUnitId.HasValue && Skills.StatusText==Lang.T("영웅 대기 중"),"Hidden hero drops stale effects and controls");
             before=wire.Length;InvokeMain("RequestRecall");Check(wire.Length==before,"No recall without own hero");
             Receive("WELCOME 7 1 COMMANDER");Receive("UNIT 0 710 7 -5 -3 1");Receive("HP 710 500 500");
