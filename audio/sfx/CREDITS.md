@@ -1,0 +1,16 @@
+# 효과음 출처
+
+모두 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 퍼블릭 도메인 음원입니다. 출처 표기 의무는 없지만 다시 찾을 수 있게 적어 둡니다. 모든 파일은 모노 44.1kHz WAV로 바꾸고 끝을 짧게 페이드아웃했으며 크기를 비슷하게 맞췄습니다.
+
+| 파일 | 원본 | 올린 사람 | 손질 |
+| --- | --- | --- | --- |
+| `hit-melee.wav` | [Sword Hit](https://freesound.org/s/442769/) | qubodup | 앞 무음 자름, 0.6초, 높은 음 줄임 |
+| `hit-ranged.wav` | [arrow_damage.wav](https://freesound.org/s/161098/) | braqoon | 앞 무음 자름 |
+| `death-soldier.wav` | [Grunt1 - Death Pain.wav](https://freesound.org/s/416839/) | tonsil5 | 앞 무음 자름, 1초 |
+| `death-machine.wav` | [METLImpt_Metal Resonant Deep Thud_SDFY_Metal Resonant.wav](https://freesound.org/s/697751/) | SoundDesignForYou | 앞 무음 자름, 1.5초 |
+| `tribute-channel.wav` | [Sci-Fi Charge Up.wav](https://freesound.org/s/558679/) | Hemplock | 앞 무음 자름, 1.3초 |
+| `tribute-break.wav` | [Glass Shatter 3](https://freesound.org/s/444136/) | lurpsis | 앞 무음 자름, 0.6초 |
+| `ram-depart.wav` | [Steam Whistle.mp3](https://freesound.org/s/71778/) | Bidone | 앞 무음 자름, 3.2초 |
+| `ram-impact.wav` | [Metal Boom](https://freesound.org/s/209772/) | Johnnyfarmer | 앞 무음 자름, 1.9초 |
+
+`order-move-1.wav`·`order-move-2.wav`는 예전에 `tools/synth_sfx.py`로 합성한 소리입니다.

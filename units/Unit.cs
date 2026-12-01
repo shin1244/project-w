@@ -191,6 +191,7 @@ public partial class Unit : Node3D
         if ((state.Activity == UnitActivity.Inside) != wasInside) Visible = state.Activity != UnitActivity.Inside;
         SetProcess(state.Activity != UnitActivity.Idle && state.FocusId != 0 || HealingTargetId != 0);
         FaceActionTarget();
+        if (swung && IsVisibleInTree() && SoundBank.Swing(UnitType, state.Activity) is string sound) Sfx.At(sound, GlobalPosition);
         StateChanged?.Invoke(state, swung);
     }
 

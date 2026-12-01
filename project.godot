@@ -20,6 +20,7 @@ Settings="*res://settings/Settings.cs"
 Net="*res://network/NetClient.cs"
 MatchSession="*res://network/MatchSession.cs"
 OrderSound="*res://audio/OrderSound.cs"
+Sfx="*res://audio/Sfx.cs"
 
 [display]
 
