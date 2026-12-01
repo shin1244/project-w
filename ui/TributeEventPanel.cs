@@ -13,7 +13,8 @@ public partial class TributeEventPanel : Control
     private string _notice = "";
     private Label _status;
     private ProgressBar _progress;
-    private StyleBoxFlat _frame, _fill;
+    private HudFrame _frame;
+    private StyleBoxFlat _fill;
     private static readonly Color Amber = new("e5bc69");
 
     public override void _Ready()
@@ -25,13 +26,8 @@ public partial class TributeEventPanel : Control
         var panel = new PanelContainer { Name = "Frame", MouseFilter = MouseFilterEnum.Ignore };
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _frame = new StyleBoxFlat
-        {
-            BgColor = new Color("17212bbf"), BorderColor = new Color("70674f"),
-            BorderWidthBottom = 1, CornerRadiusTopLeft = 5, CornerRadiusTopRight = 5,
-            CornerRadiusBottomLeft = 5, CornerRadiusBottomRight = 5,
-            ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 4, ContentMarginBottom = 4
-        };
+        _frame = Hud.Frame(4, bandOnTop: false);
+        _frame.ContentMarginTop = 4;
         panel.AddThemeStyleboxOverride("panel", _frame);
         var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
         content.AddThemeConstantOverride("separation", 1);
@@ -42,11 +38,9 @@ public partial class TributeEventPanel : Control
             Name = "ChannelProgress", MouseFilter = MouseFilterEnum.Ignore,
             CustomMinimumSize = new Vector2(0, 3), MaxValue = 1, Step = .001, ShowPercentage = false
         };
-        _fill = new StyleBoxFlat { BgColor = Amber, CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2,
-            CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2 };
+        _fill = new StyleBoxFlat { BgColor = Amber };
         _progress.AddThemeStyleboxOverride("fill", _fill);
-        _progress.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color("0d161d"),
-            CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2 });
+        _progress.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = Hud.IronDeep });
         content.AddChild(_progress);
         Visible = _snapshot != null;
         Refresh();
@@ -106,10 +100,10 @@ public partial class TributeEventPanel : Control
         else
         {
             _status.Text = Lang.F("마석 · {0}", Countdown(_snapshot.NextSpawnTick));
-            color = new Color("c4c1b0");
+            color = Hud.Muted;
         }
         _status.AddThemeColorOverride("font_color", color);
-        _frame.BorderColor = color.Darkened(.35f);
+        _frame.Band = color.Darkened(.25f);
         _fill.BgColor = color;
         _progress.Visible = _snapshot.Channeling;
         _progress.Value = ChannelProgress;

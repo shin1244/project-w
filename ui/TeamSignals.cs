@@ -114,7 +114,7 @@ public partial class TeamSignals : Control
             Vector2 textSize = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
             Vector2 at = new((Size.X - textSize.X) * .5f, 96 + (i - first) * (size + 6));
             float alpha = 1 - Mathf.Max(0, Age(shown, now) - .8f) / .2f;
-            DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, 4, new Color("101820", alpha));
+            DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, 4, Hud.Outline with { A = alpha });
             DrawString(font, at, text, HorizontalAlignment.Left, -1, size, TeamSignalKinds.Color(shown.Signal.Kind) with { A = alpha });
         }
 
@@ -124,7 +124,7 @@ public partial class TeamSignals : Control
     private void DrawMarker(Vector2 at, TeamSignalKind kind, float age)
     {
         Color color = TeamSignalKinds.Color(kind);
-        Color outline = new("101820");
+        Color outline = Hud.Outline;
         // Two shrinking rings draw the eye first, then a steady icon stays until the signal ends.
         for (int ring = 0; ring < 2; ring++)
         {
@@ -147,7 +147,7 @@ public partial class TeamSignals : Control
                 break;
             case TeamSignalKind.Danger: // Warning triangle.
                 DrawColoredPolygon(new[] { at + new Vector2(0, -r), at + new Vector2(r, r * .8f), at + new Vector2(-r, r * .8f) }, color);
-                DrawLine(at + new Vector2(0, -r * .35f), at + new Vector2(0, r * .25f), new Color("101820"), 2);
+                DrawLine(at + new Vector2(0, -r * .35f), at + new Vector2(0, r * .25f), Hud.Outline, 2);
                 break;
             case TeamSignalKind.Going: // Arrow.
                 DrawLine(at + new Vector2(-r, 0), at + new Vector2(r, 0), color, 3, true);
@@ -155,28 +155,28 @@ public partial class TeamSignals : Control
                 break;
             default: // Crate.
                 DrawRect(new Rect2(at - Vector2.One * r * .85f, Vector2.One * r * 1.7f), color);
-                DrawLine(at + new Vector2(-r * .85f, -r * .2f), at + new Vector2(r * .85f, -r * .2f), new Color("101820"), 2);
+                DrawLine(at + new Vector2(-r * .85f, -r * .2f), at + new Vector2(r * .85f, -r * .2f), Hud.Outline, 2);
                 break;
         }
     }
 
     private void DrawWheel(Vector2 center, Font font)
     {
-        DrawCircle(center, WheelRadius + 26, new Color("101820b0"), antialiased: true);
-        DrawArc(center, WheelDeadZone, 0, Mathf.Tau, 24, new Color("e4ede480"), 1.5f, true);
+        DrawCircle(center, WheelRadius + 26, Hud.Iron with { A = .72f }, antialiased: true);
+        DrawArc(center, WheelDeadZone, 0, Mathf.Tau, 24, Hud.BrassDim, 1.5f, true);
         foreach (TeamSignalKind kind in Enum.GetValues<TeamSignalKind>())
         {
             bool allowed = kind != TeamSignalKind.Crate || _crateAllowed;
             bool chosen = _wheelChoice == kind;
             Vector2 at = center + WheelDirection(kind) * WheelRadius;
             Color color = allowed ? TeamSignalKinds.Color(kind) : new Color("6c7470");
-            DrawCircle(at, chosen ? 22 : 18, chosen ? color with { A = .35f } : new Color("101820"), antialiased: true);
+            DrawCircle(at, chosen ? 22 : 18, chosen ? color with { A = .35f } : Hud.IronDeep, antialiased: true);
             DrawArc(at, chosen ? 22 : 18, 0, Mathf.Tau, 32, color, chosen ? 2.5f : 1.5f, true);
             DrawIcon(at, kind, 8, color);
             string label = TeamSignalKinds.Label(kind);
             Vector2 size = font.GetStringSize(label, HorizontalAlignment.Left, -1, 12);
             Vector2 textAt = at + new Vector2(-size.X * .5f, kind == TeamSignalKind.Crate ? 36 : -26);
-            DrawStringOutline(font, textAt, label, HorizontalAlignment.Left, -1, 12, 3, new Color("101820"));
+            DrawStringOutline(font, textAt, label, HorizontalAlignment.Left, -1, 12, 3, Hud.Outline);
             DrawString(font, textAt, label, HorizontalAlignment.Left, -1, 12, color);
         }
     }

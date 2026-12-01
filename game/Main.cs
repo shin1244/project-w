@@ -104,8 +104,8 @@ public partial class Main : Node3D
             _awayNotice = new Label { Name = "AwayNotice", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore,
                 HorizontalAlignment = HorizontalAlignment.Center };
             _awayNotice.AddThemeFontSizeOverride("font_size", 12);
-            _awayNotice.AddThemeColorOverride("font_color", new Color("ffc393"));
-            _awayNotice.AddThemeColorOverride("font_outline_color", new Color("101820"));
+            _awayNotice.AddThemeColorOverride("font_color", Hud.Warning);
+            _awayNotice.AddThemeColorOverride("font_outline_color", Hud.Outline);
             _awayNotice.AddThemeConstantOverride("outline_size", 3);
             ui.AddChild(_awayNotice);
             _awayNotice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
@@ -120,6 +120,10 @@ public partial class Main : Node3D
             ui.AddChild(Spectator);
             Teammates = new TeamFrame { Name = "TeamFrame" };
             ui.AddChild(Teammates);
+            // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
+            var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
+            foreach (Node child in ui.GetChildren())
+                if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
         _playerInput.UnitClicked += SelectUnit;

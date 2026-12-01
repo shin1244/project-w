@@ -12,6 +12,8 @@ public partial class StockDisplay : PanelContainer
     private readonly Dictionary<uint, HBoxContainer> _rows = new();
     private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _genericIcon;
     private Label _supplyAmount;
+    private static readonly Vector2 IconSize = new(30, 30);
+    private const int AmountSize = 20;
     private bool _woodSeen;
 
     // 첫 판 안내(FirstMatchGuide)의 "나무 캐기": 받은 목재가 앞서 받은 값보다 늘었는지.
@@ -20,7 +22,10 @@ public partial class StockDisplay : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        // Same plate as the match clock beside it, hanging from the top edge.
+        var frame = Hud.Frame(4, bandOnTop: false);
+        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
+        AddThemeStyleboxOverride("panel", frame);
         _woodIcon = GD.Load<Texture2D>("res://ui/icons/wood.svg");
         _oilIcon = GD.Load<Texture2D>("res://ui/icons/oil.svg");
         _magicStoneIcon = GD.Load<Texture2D>("res://ui/icons/magic-stone.svg");
@@ -32,9 +37,9 @@ public partial class StockDisplay : PanelContainer
         var supply = new HBoxContainer { Name = "Supply", MouseFilter = MouseFilterEnum.Ignore };
         supply.AddThemeConstantOverride("separation", 8);
         supply.AddChild(new TextureRect { Name = "Icon", Texture = GD.Load<Texture2D>("res://ui/icons/population.svg"),
-            CustomMinimumSize = new Vector2(40, 36), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            CustomMinimumSize = IconSize, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore });
-        _supplyAmount = AmountLabel("Amount", "0 / 0", 24);
+        _supplyAmount = AmountLabel("Amount", "0 / 0", AmountSize);
         supply.AddChild(_supplyAmount);
         _resources.AddChild(supply);
         Clear();
@@ -54,7 +59,7 @@ public partial class StockDisplay : PanelContainer
     {
         if (_supplyAmount == null) return;
         _supplyAmount.Text = $"{used.ToString("N0", CultureInfo.InvariantCulture)} / {limit.ToString("N0", CultureInfo.InvariantCulture)}";
-        _supplyAmount.AddThemeColorOverride("font_color", new Color(used >= limit ? "ff9b82" : "fff3d6"));
+        _supplyAmount.AddThemeColorOverride("font_color", used >= limit ? Hud.Warning : Hud.Text);
     }
 
     public void HandleStock(string[] parts)
@@ -101,11 +106,11 @@ public partial class StockDisplay : PanelContainer
                 row = new HBoxContainer { Name = $"Resource{type}", MouseFilter = MouseFilterEnum.Ignore };
                 row.AddThemeConstantOverride("separation", 8);
                 row.AddChild(new TextureRect { Name = "Icon", Texture = type switch { 0 => _woodIcon, 2 => _oilIcon, 3 => _magicStoneIcon, _ => _genericIcon },
-                    CustomMinimumSize = new Vector2(40, 36), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    CustomMinimumSize = IconSize, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Pass,
                     TooltipText = ResourceNames.TryGetValue(type, out string resourceName) ? Lang.T(resourceName) : Lang.F("자원 {0}", type) });
                 if (type is not (0 or 2 or 3)) row.AddChild(AmountLabel("Type", type.ToString(CultureInfo.InvariantCulture), 13));
-                row.AddChild(AmountLabel("Amount", "", 24));
+                row.AddChild(AmountLabel("Amount", "", AmountSize));
                 _resources.AddChild(row);
                 _rows.Add(type, row);
             }
@@ -118,12 +123,7 @@ public partial class StockDisplay : PanelContainer
     {
         var label = new Label { Name = name, Text = text, MouseFilter = MouseFilterEnum.Ignore,
             VerticalAlignment = VerticalAlignment.Center };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color("fff3d6"));
-        label.AddThemeColorOverride("font_outline_color", new Color("16212a"));
-        label.AddThemeConstantOverride("outline_size", 5);
-        label.AddThemeColorOverride("font_shadow_color", new Color("101820cc"));
-        label.AddThemeConstantOverride("shadow_offset_y", 2);
+        Hud.Paint(label, size, Hud.Text);
         return label;
     }
 }

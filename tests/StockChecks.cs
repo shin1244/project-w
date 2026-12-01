@@ -50,7 +50,7 @@ public partial class StockChecks : Main
             Receive("SUPPLY 4 10");
             Check(population.Text == "4 / 10", "Server supply total displayed");
             Receive("SUPPLY 10 10");
-            Check(population.GetThemeColor("font_color") == new Color("ff9b82"), "Full supply warning");
+            Check(population.GetThemeColor("font_color") == Hud.Warning, "Full supply warning");
             Receive("SUPPLY 12 5");
             Check(population.Text == "12 / 5", "Destroyed supply buildings may leave usage above limit");
             foreach (string invalid in new[] { "SUPPLY", "SUPPLY 1", "SUPPLY -1 10", "SUPPLY 1 -10", "SUPPLY x 10", "SUPPLY 1.5 10", "SUPPLY 1 9223372036854775808", "SUPPLY 1 10 extra" })
@@ -58,7 +58,7 @@ public partial class StockChecks : Main
             Check(population.Text == "12 / 5", "Invalid supply messages leave totals unchanged");
             Receive("SUPPLY 3 15");
             Receive("SUPPLY 3 15");
-            Check(population.Text == "3 / 15" && population.GetThemeColor("font_color") == new Color("fff3d6"), "Supply recovery and duplicate totals");
+            Check(population.Text == "3 / 15" && population.GetThemeColor("font_color") == Hud.Text, "Supply recovery and duplicate totals");
             Receive("STOCK 0 100");
             Receive("STOCK 0 120");
             Receive("STOCK 0 120");

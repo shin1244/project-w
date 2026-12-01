@@ -28,17 +28,14 @@ public partial class UnitInfoPanel : PanelContainer
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         ClipContents = true;
-        Theme = GD.Load<Theme>("res://ui/SkillTooltipTheme.tres");
-        var frame = Style("18232ef5", "65776a");
-        frame.ContentMarginLeft = frame.ContentMarginRight = 8;
-        frame.ContentMarginTop = frame.ContentMarginBottom = 8;
-        AddThemeStyleboxOverride("panel", frame);
+        Theme = GD.Load<Theme>("res://ui/HudTheme.tres");
+        AddThemeStyleboxOverride("panel", Hud.Frame(8));
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);
 
         var body = new Control { Name = "Body", MouseFilter = MouseFilterEnum.Ignore };
         AddChild(body);
-        _empty = Text("Empty", "—", 13, "9db7b4");
+        _empty = Text("Empty", "—", Hud.BodySize, Hud.Faint);
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.VerticalAlignment = VerticalAlignment.Center;
         body.AddChild(_empty);
@@ -60,11 +57,11 @@ public partial class UnitInfoPanel : PanelContainer
             MouseFilter = MouseFilterEnum.Stop, MouseForcePassScrollEvents = false
         };
         header.AddChild(_portrait);
-        _name = Text("UnitName", "", 14, "ece6cf");
+        _name = Text("UnitName", "", Hud.TitleSize, Hud.Text);
         _name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _name.VerticalAlignment = VerticalAlignment.Center;
         _name.MouseFilter = MouseFilterEnum.Stop;
-        _level = Text("Level", "", 12, "d5be7c");
+        _level = Text("Level", "", Hud.BodySize, Hud.BrassLight);
         _level.VerticalAlignment = VerticalAlignment.Center;
         _level.TooltipText = Lang.T("팀 레벨");
         _level.MouseFilter = MouseFilterEnum.Stop;
@@ -72,14 +69,14 @@ public partial class UnitInfoPanel : PanelContainer
         header.AddChild(_name);
         header.AddChild(_level);
 
-        (_, _health, _healthText) = Vital(content, "Health", "HealthText", 16, "64cf79");
+        (_, _health, _healthText) = Vital(content, "Health", "HealthText", 16, Hud.Health);
         _health.GetParent<Control>().TooltipText = Lang.T("체력 · 보호막");
         _shieldFill = HealthDisplay.CreateShieldFill(_health);
-        _healthFill = Style("64cf79", "64cf79");
+        _healthFill = Keep(Hud.Fill(Hud.Health));
         _health.AddThemeStyleboxOverride("fill", _healthFill);
-        (_manaRow, _mana, _manaText) = Vital(content, "Mana", "ManaText", 14, "519bd1");
+        (_manaRow, _mana, _manaText) = Vital(content, "Mana", "ManaText", 14, Hud.Mana);
         _manaRow.TooltipText = Lang.T("마나 · 스킬 사용에 필요한 자원");
-        (_experienceRow, _experience, _experienceText) = Vital(content, "Experience", "ExperienceText", 14, "ac945a");
+        (_experienceRow, _experience, _experienceText) = Vital(content, "Experience", "ExperienceText", 14, Hud.Experience);
         _experienceRow.TooltipText = Lang.T("팀 경험치 · 다음 팀 레벨까지 필요한 경험치");
         var stats = new GridContainer { Name = "Stats", Columns = 3, MouseFilter = MouseFilterEnum.Ignore };
         stats.AddThemeConstantOverride("h_separation", 4);
@@ -172,7 +169,7 @@ public partial class UnitInfoPanel : PanelContainer
         _healthText.Text = unit == null ? "— / —" : SelectionDetails.HealthText(unit.HealthBar);
         float ratio = unit?.HealthBar.Ratio ?? 0;
         HealthDisplay.Apply(_health, _shieldFill, unit?.HealthBar.CurrentHP ?? 0, unit?.HealthBar.MaxHP ?? 0, unit?.HealthBar.Shield ?? 0);
-        _healthFill.BgColor = _healthFill.BorderColor = SelectionDetails.HealthColor(ratio);
+        _healthFill.BgColor = _healthFill.BorderColor = Hud.HealthColor(ratio);
         _manaRow.Visible = unit?.Mana is { Maximum: > 0 };
         _manaText.Text = unit?.Mana is { } mana ? $"{mana.Current} / {mana.Maximum}" : "— / —";
         _mana.Value = unit?.Mana is { Maximum: > 0 } manaValue ? 100.0 * manaValue.Current / manaValue.Maximum : 0;
@@ -200,43 +197,36 @@ public partial class UnitInfoPanel : PanelContainer
     private void SetStat(string key, string value, string title, string description) =>
         _stats[key].SetValue(value, $"{title} {value}\n{description}");
 
-    private (Control, ProgressBar, Label) Vital(VBoxContainer parent, string name, string textName, int height, string color)
+    private (Control, ProgressBar, Label) Vital(VBoxContainer parent, string name, string textName, int height, Color color)
     {
         var row = new Control { Name = name + "Row", CustomMinimumSize = new Vector2(0, height),
             MouseFilter = MouseFilterEnum.Stop, MouseForcePassScrollEvents = false };
         parent.AddChild(row);
         var bar = new ProgressBar { Name = name, Step = 0, ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore };
-        bar.AddThemeStyleboxOverride("background", Style("101c26", "36424a"));
-        bar.AddThemeStyleboxOverride("fill", Style(color, color));
+        bar.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
+        bar.AddThemeStyleboxOverride("fill", Keep(Hud.Fill(color)));
         row.AddChild(bar);
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var label = Text(textName, "", height <= 14 ? 10 : 11, "f2f4ee");
+        var label = Text(textName, "", height <= 14 ? 10 : Hud.CaptionSize, Hud.Text);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.VerticalAlignment = VerticalAlignment.Center;
-        label.AddThemeColorOverride("font_outline_color", new Color("101820"));
+        label.AddThemeColorOverride("font_outline_color", Hud.Outline);
         label.AddThemeConstantOverride("outline_size", 2);
         row.AddChild(label);
         label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         return (row, bar, label);
     }
 
-    private static Label Text(string name, string value, int size, string color)
+    private static Label Text(string name, string value, int size, Color color)
     {
         var label = new Label { Name = name, Text = value, MouseFilter = MouseFilterEnum.Ignore,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
+        Hud.Paint(label, size, color);
         return label;
     }
 
-    private StyleBoxFlat Style(string background, string border)
+    private StyleBoxFlat Keep(StyleBoxFlat style)
     {
-        var style = new StyleBoxFlat
-        {
-            BgColor = new Color(background), BorderColor = new Color(border),
-            BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
-        };
         _styles.Add(style);
         return style;
     }

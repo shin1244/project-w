@@ -28,7 +28,7 @@ public partial class SelectionDetailsChecks
         Fog.RefreshVision();
         InvokeMain("SelectBuilding", Buildings.LiveBuildings.Single(building => building.BuildingId == 9501));
         await Layout();
-        Check(Labels().Any(label => label.Visible && label.Text.StartsWith(Lang.T("체력"))) &&
+        Check(Labels().Any(label => label.Visible && label.Name == "HealthText" && label.Text.Contains(" / ")) &&
             !Labels().Any(label => label.Visible && label.Text.StartsWith(Lang.F("남은 채집량   {0}", ""))),
             "A building selected after a tree shows its own health again");
         Receive("REMOVE 9501");

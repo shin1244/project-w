@@ -899,8 +899,6 @@ msgstr "Select a worker and right-click to keep building"
 msgid "일꾼 우클릭: 목재 채집 (줄지 않음)"
 msgstr "Right-click with a worker: gather wood (never runs out)"
 
-msgid "우클릭으로 랠리 지정"
-msgstr "Right-click to set a rally"
 
 msgid "랠리: 자동 채집"
 msgstr "Rally: gather"
@@ -911,14 +909,15 @@ msgstr "Rally: move"
 msgid "남은 채집량   {0}"
 msgstr "Left to gather   {0}"
 
-msgid "체력   {0}"
-msgstr "HP   {0}"
 
 msgid "출구 없음 · Q: 출구 설치"
 msgstr "No exit · Q: open exit"
 
 msgid "출구 없음"
 msgstr "No exit"
+
+msgid "짝 땅굴 연결됨"
+msgstr "Linked to its pair"
 
 msgid "짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐"
 msgstr "Linked to its pair · right-click with units: move beside the pair · if one collapses, both do"
@@ -944,8 +943,6 @@ msgstr "Click to cancel · refunds 75% of the cost"
 msgid "빈 생산 슬롯"
 msgstr "Empty training slot"
 
-msgid "공격력 —   사거리 —   공격 간격 —"
-msgstr "Attack —   Range —   Interval —"
 
 msgid "공격력 {0}   사거리 {1}   공격 간격 {2}초"
 msgstr "Attack {0}   Range {1}   Interval {2}s"
@@ -1203,8 +1200,6 @@ msgstr "Recall [B]"
 msgid "정신집중을 마치면 부활 구역으로 귀환합니다. 이동·적 피격 등으로 취소됩니다."
 msgstr "Returns to the respawn zone after channeling. Moving or taking enemy hits cancels it."
 
-msgid "빈 칸"
-msgstr "Empty"
 
 msgid "전장 보급소"
 msgstr "Field Supply"
@@ -1233,8 +1228,6 @@ msgstr "No free gear slot"
 msgid "골드 부족"
 msgstr "Not enough gold"
 
-msgid "시작부터 구매 가능"
-msgstr "Available from the start"
 
 msgid "기본 장비"
 msgstr "Base gear"
@@ -1248,11 +1241,7 @@ msgstr "Recall {0:0.0}s"
 msgid "귀환 확인 중"
 msgstr "Confirming recall"
 
-msgid "아군 HQ {0}티어"
-msgstr "Allied HQ tier {0}"
 
-msgid "부활 구역 · 즉시 장착 / 장비를 눌러 판매"
-msgstr "Respawn zone · equips at once / click gear to sell"
 
 msgid "원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 일꾼으로 배달하세요."
 msgstr "Remote purchase · a delivery crate appears at your base.\nPick it up with your hero or have an allied worker deliver it."
@@ -1263,8 +1252,6 @@ msgstr "Gear"
 msgid "배송 / 장착 중"
 msgstr "Pending"
 
-msgid "장착됨"
-msgstr "Equipped"
 
 msgid "아이템 슬롯"
 msgstr "Item slot"
@@ -1427,8 +1414,6 @@ msgstr "W · lifesteal {0}% ready"
 msgid "E · 지속 피해 {0:0}초"
 msgstr "E · damage over time {0:0}s"
 
-msgid "체력 위험"
-msgstr "Low HP"
 
 msgid "R · 강화 공격 {0}회"
 msgstr "R · empowered attacks ×{0}"
@@ -1921,11 +1906,11 @@ msgstr "Reach team level 3"
 msgid "적 미니언과 영웅을 처치"
 msgstr "Defeat enemy minions and heroes"
 
-msgid "목표: 적 HQ를 부수면 승리합니다. Space로 내 영웅을 봅니다."
-msgstr "Goal: destroy the enemy HQ to win. Space centers the camera on your hero."
+msgid "목표: 적 HQ 파괴 · Space: 내 영웅 보기"
+msgstr "Goal: destroy the enemy HQ · Space: find your hero"
 
-msgid "목표: 병력을 모아 A → 땅 클릭으로 진격해 적 HQ를 부수면 승리합니다."
-msgstr "Goal: gather troops, press A and click the ground to advance, and destroy the enemy HQ to win."
+msgid "목표: 적 HQ 파괴 · A → 땅 클릭: 진격"
+msgstr "Goal: destroy the enemy HQ · A → click ground: advance"
 
 msgid "준비 끝! 이 안내는 다음 경기부터 나오지 않습니다."
 msgstr "All set! This guide will not show in later matches."

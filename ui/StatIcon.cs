@@ -23,8 +23,7 @@ public partial class StatIcon : Control
             VerticalAlignment = VerticalAlignment.Center,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
         };
-        _value.AddThemeFontSizeOverride("font_size", 11);
-        _value.AddThemeColorOverride("font_color", new Color("dce6df"));
+        Hud.Paint(_value, Hud.CaptionSize, Hud.Text);
         AddChild(_value);
         _value.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _value.OffsetLeft = 23;
@@ -47,7 +46,7 @@ public partial class StatIcon : Control
 
     public override void _Draw()
     {
-        Color ink = new(_hovered ? "ecdfaa" : "a9c7b4");
+        Color ink = _hovered ? Hud.BrassLight : Hud.Muted.Lightened(.2f);
         const float width = 1.6f;
         void Line(float x1, float y1, float x2, float y2) => DrawLine(new(x1, y1), new(x2, y2), ink, width, true);
         void Shape(params Vector2[] points) => DrawPolyline(points, ink, width, true);

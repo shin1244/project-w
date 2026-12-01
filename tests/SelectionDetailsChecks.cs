@@ -562,7 +562,7 @@ public partial class SelectionDetailsChecks : Main
     private IEnumerable<Label> Labels() => _details.FindChildren("*", "Label", true, false).OfType<Label>();
 
     // Detail lines as the panel prints them in the current language.
-    private static string Health(string value) => Lang.F("체력   {0}", value);
+    private static string Health(string value) => value;
     private static string Activity(string activity) => Lang.F("상태   {0}", Lang.T(activity));
     private static string Attack(string damage, string range, string interval) =>
         Lang.F("공격력 {0}   사거리 {1}   공격 간격 {2}초", damage, range, interval);

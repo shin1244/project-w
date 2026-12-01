@@ -19,12 +19,11 @@ public partial class BattleGuide : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         OffsetLeft = -166; OffsetRight = 166; OffsetTop = 12; OffsetBottom = 58;
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color("14222de6"), BorderColor = new Color("526857"),
-            BorderWidthBottom = 1, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6,
-            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 5, ContentMarginBottom = 6
-        });
+        // Hangs from the top edge, so its brass band runs along the bottom.
+        var frame = Hud.Frame(6, bandOnTop: false);
+        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
+        frame.ContentMarginTop = 5;
+        AddThemeStyleboxOverride("panel", frame);
         _content = new HBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
         _content.AddThemeConstantOverride("separation", 16);
         AddChild(_content);
@@ -38,7 +37,7 @@ public partial class BattleGuide : PanelContainer
             panel.AddThemeConstantOverride("separation", 3);
             _content.AddChild(panel);
             _teamPanels[i] = panel;
-            _experienceLabels[i] = Line(panel, $"Team{i + 1}Experience", 20, "ffffff");
+            _experienceLabels[i] = Line(panel, $"Team{i + 1}Experience", 20, Hud.Text);
             _experienceLabels[i].MouseFilter = MouseFilterEnum.Pass;
             var bar = new ProgressBar
             {
@@ -47,11 +46,11 @@ public partial class BattleGuide : PanelContainer
             };
             _experienceFills[i] = new StyleBoxFlat { BgColor = Colors.White };
             bar.AddThemeStyleboxOverride("fill", _experienceFills[i]);
-            bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color("0d161d") });
+            bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = Hud.IronDeep });
             panel.AddChild(bar);
             _experienceBars[i] = bar;
         }
-        _heading = Line(_content, "Heading", 19, "e4eadf");
+        _heading = Line(_content, "Heading", 19, Hud.BrassLight);
         _heading.CustomMinimumSize = new Vector2(80, 0);
         _heading.VerticalAlignment = VerticalAlignment.Center;
         Refresh();
@@ -132,12 +131,11 @@ public partial class BattleGuide : PanelContainer
         _heading.Text = $"{seconds / 60:00}:{seconds % 60:00}";
     }
 
-    private static Label Line(Node parent, string name, int size, string color)
+    private static Label Line(Node parent, string name, int size, Color color)
     {
         var label = new Label { Name = name, HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
+        Hud.Paint(label, size, color);
         parent.AddChild(label);
         return label;
     }

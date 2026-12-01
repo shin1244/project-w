@@ -16,15 +16,14 @@ public partial class SpectatorPanel : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         OffsetLeft = -292; OffsetRight = -12; OffsetTop = 58; OffsetBottom = 228;
         MouseFilter = MouseFilterEnum.Stop;
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat {
-            BgColor = new Color("14222df2"), BorderColor = new Color("65776a"),
-            BorderWidthBottom = 1, CornerRadiusTopLeft = 8, CornerRadiusBottomLeft = 8,
-            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 10, ContentMarginBottom = 10
-        });
+        var frame = Hud.Frame(10);
+        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
+        AddThemeStyleboxOverride("panel", frame);
         var content = new VBoxContainer { Name = "Content" };
         content.AddThemeConstantOverride("separation", 8);
         AddChild(content);
         _heading = new Label { Text = Lang.T("전체 맵 관전"), HorizontalAlignment = HorizontalAlignment.Center };
+        Hud.Paint(_heading, Hud.TitleSize, Hud.BrassLight);
         content.AddChild(_heading);
         _counts = new Label { Name = "Counts", HorizontalAlignment = HorizontalAlignment.Center };
         content.AddChild(_counts);

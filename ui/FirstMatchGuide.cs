@@ -26,6 +26,7 @@ public partial class FirstMatchGuide : PanelContainer
         _ => Array.Empty<Step>(),
     };
     private const float PollSeconds = .5f, FinishedSeconds = 6f;
+    private const float CommanderTop = 64, HeroTop = 176;
 
     // Main이 역할에 맞게 단계 i(0부터)가 끝났는지 알려 준다. 한 번 끝난 단계는 다시 지우지 않는다.
     public Func<int, bool> StepDone { get; set; }
@@ -44,17 +45,14 @@ public partial class FirstMatchGuide : PanelContainer
         Visible = false;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         OffsetLeft = -312; OffsetRight = -12; OffsetTop = 58;
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color("14222de6"), BorderColor = new Color("c9a04a"), BorderWidthLeft = 2,
-            CornerRadiusTopLeft = 6, CornerRadiusBottomLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomRight = 6,
-            ContentMarginLeft = 12, ContentMarginRight = 10, ContentMarginTop = 8, ContentMarginBottom = 10
-        });
+        var frame = Hud.Frame(10);
+        frame.ContentMarginLeft = 12;
+        AddThemeStyleboxOverride("panel", frame);
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", 6);
         AddChild(rows);
         var top = new HBoxContainer();
-        _heading = Line(top, "Heading", 17, "e0ba62");
+        _heading = Line(top, "Heading", Hud.TitleSize, Hud.BrassLight);
         _heading.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _close = new Button { Name = "Close", Flat = true, CustomMinimumSize = new Vector2(28, 24), FocusMode = FocusModeEnum.None };
         _close.Pressed += Dismiss;
@@ -64,12 +62,12 @@ public partial class FirstMatchGuide : PanelContainer
         {
             var step = new VBoxContainer { Name = $"Step{i + 1}" };
             step.AddThemeConstantOverride("separation", 0);
-            _titles[i] = Line(step, "Title", 15, "e4dfd3");
-            _hints[i] = Line(step, "Hint", 13, "8d8a82");
+            _titles[i] = Line(step, "Title", Hud.BodySize + 1, Hud.Text);
+            _hints[i] = Line(step, "Hint", Hud.BodySize - 1, Hud.Muted);
             rows.AddChild(step);
         }
-        _goal = Line(rows, "Goal", 13, "e4dfd3");
-        _footer = Line(rows, "Footer", 12, "8d8a82");
+        _goal = Line(rows, "Goal", Hud.BodySize - 1, Hud.Brass);
+        _footer = Line(rows, "Footer", Hud.BodySize - 1, Hud.Muted);
         if (Settings.Instance != null) Settings.Instance.LanguageChanged += Refresh;
         Refresh();
     }
@@ -79,11 +77,10 @@ public partial class FirstMatchGuide : PanelContainer
         if (Settings.Instance != null) Settings.Instance.LanguageChanged -= Refresh;
     }
 
-    private static Label Line(Control parent, string name, int size, string color)
+    private static Label Line(Control parent, string name, int size, Color color)
     {
         var label = new Label { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
+        Hud.Paint(label, size, color);
         parent.AddChild(label);
         return label;
     }
@@ -99,6 +96,8 @@ public partial class FirstMatchGuide : PanelContainer
         _finishedFor = -1;
         _steps = StepsFor(role);
         Visible = _steps.Length > 0 && Settings.Instance?.GuideDone(Key(role)) != true;
+        // A hero's gold and equipment bar holds the top-right corner, so the guide sits below it.
+        OffsetTop = role == PlayerRole.Hero ? HeroTop : CommanderTop;
         Refresh();
     }
 
@@ -148,13 +147,13 @@ public partial class FirstMatchGuide : PanelContainer
             _titles[i].GetParent<Control>().Visible = shown;
             if (!shown) continue;
             _titles[i].Text = (_done[i] ? "✓ " : "○ ") + _steps[i].Title;
-            _titles[i].AddThemeColorOverride("font_color", new Color(_done[i] ? "8fc97a" : "e4dfd3"));
+            _titles[i].AddThemeColorOverride("font_color", _done[i] ? Hud.Good : Hud.Text);
             _hints[i].Text = _steps[i].Hint;
             _hints[i].Visible = !_done[i];
         }
         _goal.Text = _role == PlayerRole.Hero
-            ? Lang.T("목표: 적 HQ를 부수면 승리합니다. Space로 내 영웅을 봅니다.")
-            : Lang.T("목표: 병력을 모아 A → 땅 클릭으로 진격해 적 HQ를 부수면 승리합니다.");
+            ? Lang.T("목표: 적 HQ 파괴 · Space: 내 영웅 보기")
+            : Lang.T("목표: 적 HQ 파괴 · A → 땅 클릭: 진격");
         _footer.Text = _finishedFor >= 0 ? Lang.T("준비 끝! 이 안내는 다음 경기부터 나오지 않습니다.") : "";
         _footer.Visible = _finishedFor >= 0;
     }
