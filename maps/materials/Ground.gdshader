@@ -27,7 +27,14 @@ uniform vec4 sleeper_color : source_color = vec4(0.25, 0.20, 0.16, 1.0);
 uniform vec4 rail_color : source_color = vec4(0.60, 0.61, 0.62, 1.0);
 uniform float red_brick_ratio : hint_range(0.0, 0.5) = 0.06;
 uniform float coal_ratio : hint_range(0.0, 1.0) = 0.3;
-uniform float bump_strength : hint_range(0.0, 1.0) = 0.30;
+uniform float bump_strength : hint_range(0.0, 1.0) = 0.14;
+// Paved and cinder surfaces stay quieter than the units on them: less saturation and contrast,
+// a little darker and pulled toward ash grey, so brown and grey units do not sink into the road.
+// Grass keeps its colour.
+uniform float surface_saturation : hint_range(0.0, 1.0) = 0.78;
+uniform float surface_brightness : hint_range(0.5, 1.0) = 0.9;
+uniform vec4 surface_haze_color : source_color = vec4(0.40, 0.37, 0.33, 1.0);
+uniform float surface_haze : hint_range(0.0, 1.0) = 0.2;
 
 const float GAUGE = 1.0;        // rail centre to rail centre
 const float TRACK_HALF = 1.35;  // cinder ballast either side of the centre line
@@ -204,6 +211,9 @@ void fragment() {
 	float kerb = road * (1.0 - smoothstep(0.56, 0.72, mask));
 	surface_color *= 1.0 - kerb * 0.12;
 
+	float surface_luma = dot(surface_color, vec3(0.299, 0.587, 0.114));
+	surface_color = mix(vec3(surface_luma), surface_color, surface_saturation) * surface_brightness;
+	surface_color = mix(surface_color, surface_haze_color.rgb, surface_haze);
 	vec3 color = mix(grass, surface_color, road);
 	height = mix(grass_height, surface_height, road);
 	vec3 n = normalize(NORMAL);
