@@ -1120,8 +1120,8 @@ msgstr "Waiting for the slot price"
 msgid "{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}"
 msgstr "Adds a minion of your choice to this lane for good for {0} {1:N0}\nYou have: {0} {2:N0}"
 
-msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하거나 적 요새를 무너뜨리면 얻습니다"
-msgstr "Needs {0} {1:N0} (you have {2:N0})\nEarn more by collecting the central Mana Stone or a large jungle gold nugget, or by bringing down an enemy Fortress"
+msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하면 얻고, 우리 요새가 무너질 때도 받습니다"
+msgstr "Needs {0} {1:N0} (you have {2:N0})\nEarn more by collecting the central Mana Stone or a large jungle gold nugget; you also get one when your own Fortress falls"
 
 msgid "HQ {0}티어 필요 · {1}"
 msgstr "Needs HQ tier {0} · {1}"
@@ -1497,6 +1497,9 @@ msgstr "Aura targets move 10% faster."
 msgid "자신과 일꾼에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다."
 msgstr "Does not affect the Marshal or workers; the same aura does not stack."
 
+msgid "부대 지휘: 곁 6m의 아군 미니언·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기)."
+msgstr "Squad command: +5% attack and 5% less damage taken for each allied minion or troop within 6m (up to 5)."
+
 msgid "P · 표적 고정"
 msgstr "P · Marked Quarry"
 
@@ -1668,8 +1671,8 @@ msgstr "Deals {0:0}% of attack to the chosen enemy. Killing an enemy hero with i
 msgid "R · 강제 징집"
 msgstr "R · Conscription"
 
-msgid "주변 6m의 아군 미니언·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초"
-msgstr "Rallies allied minions and troops within 6m.\nFor 30s they follow and focus the chosen enemy. Rallied units vanish when it ends.\nCooldown 60s"
+msgid "주변 6m의 아군 미니언·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 미니언은 소멸, 병력은 그 자리에 남음.\n재사용 60초"
+msgstr "Rallies allied minions and troops within 6m.\nFor 30s they follow and focus the chosen enemy. When it ends the minions vanish and the troops stay where they are.\nCooldown 60s"
 
 msgid "주변 6m의 아군 미니언을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초"
 msgstr "Rallies allied minions within 6m.\nFor 30s they follow and focus the chosen enemy. Rallied units vanish when it ends.\nCooldown 60s"
