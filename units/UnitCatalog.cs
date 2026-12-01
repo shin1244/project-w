@@ -55,7 +55,7 @@ public static class UnitCatalog
         Worker => Lang.T("일꾼"), Knight => Lang.T("스팀돌격병"), Archer => Lang.T("공압사수"), Medic => Lang.T("돌팔이 의사"), FlameAutomaton => Lang.T("화염기계"), SteamArtillery => Lang.T("증기포격차"), Refueler => Lang.T("급유 기계"),
         MinionMelee => Lang.T("근접 미니언"), MinionRanged => Lang.T("원거리 미니언"), MinionHealer => Lang.T("생명의 미니언"),
         MinionFurnace => Lang.T("화로 미니언"), MinionWarden => Lang.T("호위 미니언"), MinionArc => Lang.T("전격 미니언"),
-        HeroTest => Lang.T("돌연변이 늑대"), HeroGolem => Lang.T("룬 골렘"), HeroMarshal => Lang.T("사령관"), HeroRanger => Lang.T("레인저"), SiegeRam => Lang.T("공성추"),
+        HeroTest => Lang.T("돌연변이 늑대"), HeroGolem => Lang.T("증기 골렘"), HeroMarshal => Lang.T("사령관"), HeroRanger => Lang.T("현상금 사냥꾼"), SiegeRam => Lang.T("공성추"),
         JungleBoar => Lang.T("가시 멧돼지"), JungleTreant => Lang.T("고목 수호자"), _ => Lang.T("유닛")
     };
 }
