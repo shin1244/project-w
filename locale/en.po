@@ -2007,3 +2007,15 @@ msgstr "Repair"
 
 msgid "{0:0.##}초"
 msgstr "{0:0.##}s"
+
+msgid "여기 공격"
+msgstr "Attack here"
+
+msgid "위험"
+msgstr "Danger"
+
+msgid "가는 중"
+msgstr "On my way"
+
+msgid "상자 배달 요청"
+msgstr "Deliver a crate"

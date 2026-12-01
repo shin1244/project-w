@@ -31,6 +31,13 @@ public partial class PlayerInput : Node
 	public event Action<SkillInput> SkillRequested;
 	public event Action<int?> SkillTargetingChanged;
 	public event Action<bool> AttackTargetingChanged;
+	// Team signals: Alt+click sends one chosen from what is under the cursor (kind null);
+	// holding G, a left press opens a wheel and the release picks its direction (docs/signals.md).
+	public event Action<Node3D, Vector3, TeamSignalKind?> SignalRequested;
+	public event Action<Vector2?, TeamSignalKind?> SignalWheelChanged;
+	public bool IsSignalWheelOpen => _signalWheel.HasValue;
+	private Vector2? _signalWheel;
+	private TeamSignalKind? _signalChoice;
 	public bool IsAttackTargeting { get; private set; }
 	public bool Spectating { get; set; }
 	public bool IsSkillTargeting => _skillSlot.HasValue;
@@ -152,8 +159,54 @@ public partial class PlayerInput : Node
 			GetViewport().SetInputAsHandled();
 			return;
 		}
+		if (_signalWheel.HasValue)
+		{
+			HandleSignalWheelEvent(@event);
+			return;
+		}
 		if (_leftPressed)
 			HandleDragEvent(@event);
+	}
+
+	private void HandleSignalWheelEvent(InputEvent @event)
+	{
+		Vector2 center = _signalWheel.Value;
+		if (@event is InputEventKey { Pressed: true, Keycode: Key.Escape } ||
+			@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+			CloseSignalWheel();
+		else if (@event is InputEventMouseMotion motion)
+		{
+			_signalChoice = TeamSignals.WheelChoice(motion.Position - center);
+			SignalWheelChanged?.Invoke(center, _signalChoice);
+		}
+		else if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } release)
+		{
+			TeamSignalKind? choice = TeamSignals.WheelChoice(release.Position - center);
+			CloseSignalWheel();
+			QueueSignal(center, choice);
+		}
+		else return;
+		GetViewport().SetInputAsHandled();
+	}
+
+	private void CloseSignalWheel()
+	{
+		if (!_signalWheel.HasValue) return;
+		_signalWheel = null;
+		_signalChoice = null;
+		SignalWheelChanged?.Invoke(null, null);
+	}
+
+	private void QueueSignal(Vector2 position, TeamSignalKind? kind)
+	{
+		Vector3 origin = Camera.ProjectRayOrigin(position);
+		Vector3 direction = Camera.ProjectRayNormal(position);
+		_actions.Enqueue(() =>
+		{
+			if (GroundPlane.IntersectsRay(origin, direction) is not Vector3 point) return;
+			Node3D target = FindTarget(origin, direction, SelectionMask | BuildingMask | ObjectiveMask);
+			SignalRequested?.Invoke(target, point, kind);
+		});
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -236,7 +289,18 @@ public partial class PlayerInput : Node
 			return;
 		_lastGroup = 0;
 
-		if (mouse.ButtonIndex == MouseButton.Left)
+		if (mouse.ButtonIndex == MouseButton.Left && !Spectating && !IsSkillTargeting && !IsAttackTargeting &&
+			(mouse.AltPressed || Input.IsPhysicalKeyPressed(Key.G)))
+		{
+			if (mouse.AltPressed) QueueSignal(mouse.Position, null);
+			else
+			{
+				_signalWheel = mouse.Position;
+				_signalChoice = null;
+				SignalWheelChanged?.Invoke(mouse.Position, null);
+			}
+		}
+		else if (mouse.ButtonIndex == MouseButton.Left)
 		{
 			if (IsSkillTargeting)
 			{
@@ -351,6 +415,7 @@ public partial class PlayerInput : Node
 		Placement?.Cancel();
 		Commands?.CancelMenu();
 		CancelDrag();
+		CloseSignalWheel();
 		SetAttackTargeting(false);
 		SetSkillTargeting(null);
 		_lastGroup = 0;
