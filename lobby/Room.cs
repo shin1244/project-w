@@ -7,7 +7,7 @@ using System.Linq;
 // sit on top; chat and start below. Seats nobody took are played by the AI.
 public partial class Room : Control
 {
-    private static readonly uint[] Heroes = { UnitCatalog.HeroTest, UnitCatalog.HeroGolem, UnitCatalog.HeroMarshal };
+    private static readonly uint[] Heroes = { UnitCatalog.HeroTest, UnitCatalog.HeroGolem, UnitCatalog.HeroMarshal, UnitCatalog.HeroRanger };
     private static readonly Color Muted = LobbyPalette.Muted, Faint = LobbyPalette.Faint, Accent = LobbyPalette.BrassLight, Warn = LobbyPalette.Ember;
     private const int CommanderItem = 0, HeroItem = 1, StandItem = 2;
     private MatchSession _session;
