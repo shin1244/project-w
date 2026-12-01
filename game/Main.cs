@@ -47,6 +47,8 @@ public partial class Main : Node3D
     private Vector3? _guideHeroStart;
     private TributeEventView _tributeView;
     private TributeEventPanel _tributePanel;
+    // Team signals (pings) on the battlefield and minimap (docs/signals.md).
+    public TeamSignals Signals { get; private set; }
     private uint _serverTick;
     private bool _autoFrameStart, _startingViewPlaced;
     private readonly RangeIndicator _skillRange = new("SkillRangeRing", new Color(.22f, .95f, .78f, .95f));
@@ -93,6 +95,10 @@ public partial class Main : Node3D
         {
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
             ui.AddChild(_battleGuide);
+            // Before the panels so signal markers stay under the HUD.
+            Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
+            ui.AddChild(Signals);
+            if (Minimap != null) Minimap.Signals = Signals;
             _firstGuide = new FirstMatchGuide { StepDone = FirstGuideStepDone };
             ui.AddChild(_firstGuide);
             _awayNotice = new Label { Name = "AwayNotice", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -137,6 +143,8 @@ public partial class Main : Node3D
         _playerInput.ModifiedBoxSelectionRequested += ModifyBoxSelection;
         _playerInput.ControlGroupRequested += HandleControlGroup;
         _playerInput.CameraHomeRequested += FocusHome;
+        _playerInput.SignalRequested += RequestSignal;
+        _playerInput.SignalWheelChanged += ShowSignalWheel;
         if (Commands != null)
         {
             Commands.BuildRequested += BeginPlacement;
@@ -151,6 +159,7 @@ public partial class Main : Node3D
         {
             Minimap.CameraMoveRequested += MoveCameraFromMinimap;
             Minimap.MoveRequested += _playerInput.QueueMinimapMove;
+            Minimap.SignalRequested += RequestMinimapSignal;
         }
     }
 
@@ -510,6 +519,9 @@ public partial class Main : Node3D
                     RefreshAwayNotice();
                 }
                 break;
+            case "SIGNAL":
+                if (SignalSnapshot.TryParse(parts, out var signal)) Signals?.Add(signal, PlayerName(signal.Sender));
+                break;
             case "TEAM_RESPAWN":
                 if (TeamRespawnSnapshot.TryParse(parts, out var teamRespawn)) Teammates?.HandleRespawn(teamRespawn);
                 break;
@@ -842,6 +854,8 @@ public partial class Main : Node3D
         Teammates?.SetLocal(role, playerId, team);
         Shop?.SetRole(role==PlayerRole.Hero);
         Map?.SetLocalTeam(team);
+        Signals?.Clear(); // Signals are moments; a new role or snapshot starts without them.
+        Signals?.SetCrateAllowed(role == PlayerRole.Hero);
     }
 
     // 첫 판 안내의 단계 i가 끝났는지, 이미 받은 상태로만 판단한다 (ui/FirstMatchGuide.cs).
@@ -876,6 +890,33 @@ public partial class Main : Node3D
         if (_awayNotice == null) return;
         _awayNotice.Visible = _away.Count > 0;
         _awayNotice.Text = Lang.F("연결 끊김 · AI가 대신 조종 중: {0}", string.Join(", ", _away.OrderBy(id => id).Select(PlayerName)));
+    }
+
+    private void ShowSignalWheel(Vector2? center, TeamSignalKind? choice) => Signals?.ShowWheel(center, choice);
+
+    private void RequestMinimapSignal(Vector3 point) => RequestSignal(null, point, null);
+
+    // Kind null: attack an enemy or neutral, "going" to an objective or our own unit or building,
+    // otherwise danger. Only heroes ask for crates; the server checks the same rules.
+    private void RequestSignal(Node3D target, Vector3 point, TeamSignalKind? kind)
+    {
+        if (LocalRole is not (PlayerRole.Commander or PlayerRole.Hero)) return;
+        uint team = Units?.LocalTeam ?? 0;
+        uint targetId = target switch
+        {
+            Unit unit => unit.UnitId,
+            Building building => building.BuildingId,
+            _ => 0,
+        };
+        kind ??= target switch
+        {
+            Unit unit when unit.Team != team => TeamSignalKind.Attack,
+            Building building when building.SideId != team => TeamSignalKind.Attack,
+            Unit or Building or TributeEventView or GoldNuggetView or ItemCrateView => TeamSignalKind.Going,
+            _ => TeamSignalKind.Danger,
+        };
+        if (kind == TeamSignalKind.Crate && LocalRole != PlayerRole.Hero) return;
+        SendCommand(Protocol.BuildSignal(kind.Value, point.X, point.Z, targetId));
     }
 
     private string PlayerName(uint player)
@@ -992,10 +1033,13 @@ public partial class Main : Node3D
             _playerInput.ModifiedBoxSelectionRequested -= ModifyBoxSelection;
             _playerInput.ControlGroupRequested -= HandleControlGroup;
             _playerInput.CameraHomeRequested -= FocusHome;
+            _playerInput.SignalRequested -= RequestSignal;
+            _playerInput.SignalWheelChanged -= ShowSignalWheel;
             if (GodotObject.IsInstanceValid(Minimap))
             {
                 Minimap.CameraMoveRequested -= MoveCameraFromMinimap;
                 Minimap.MoveRequested -= _playerInput.QueueMinimapMove;
+                Minimap.SignalRequested -= RequestMinimapSignal;
             }
         }
 
