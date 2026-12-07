@@ -147,7 +147,7 @@ public partial class BattleStage : Main
     private void HideInterface()
     {
         foreach (Node node in FindChildren("*", "CanvasLayer", true, false))
-            if (node is CanvasLayer layer) layer.Visible = false;
+            if (node is CanvasLayer layer && layer.Name != "Atmosphere") layer.Visible = false;
     }
 
     // ── Scenes ──
