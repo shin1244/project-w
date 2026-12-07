@@ -78,6 +78,7 @@ func generate(data: Dictionary) -> Node3D:
 	build_terrain()
 	build_walls()
 	build_oilfields()
+	load("res://maps/LaneProps.gd").new().build(self, arena)
 	build_guides()
 	return arena
 
