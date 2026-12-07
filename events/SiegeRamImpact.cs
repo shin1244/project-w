@@ -20,6 +20,7 @@ public partial class SiegeRamImpact : Node3D
         var effect = new SiegeRamImpact { Name = "SiegeRamImpact", Team = team };
         parent.AddChild(effect);
         effect.GlobalPosition = position + Vector3.Up * .055f;
+        CameraShake.Kick(parent, position, .55f);
     }
 
     public override void _Ready()
