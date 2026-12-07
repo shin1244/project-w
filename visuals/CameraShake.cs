@@ -2,7 +2,7 @@ using Godot;
 
 // A short camera jolt for heavy blows near the view: artillery shells landing, siege ram impacts, units torn
 // apart by a blast. It moves only the camera's lens offset (HOffset/VOffset), never its position, so camera
-// controls, minimap framing and picking are unaffected. Presentation only.
+// controls, minimap framing and picking are unaffected. Presentation only; the lobby settings can turn it off.
 public partial class CameraShake : Node
 {
     private const float MaxOffset = .55f, Decay = 2.4f, Frequency = 31;
@@ -13,7 +13,7 @@ public partial class CameraShake : Node
     public static void Kick(Node from, Vector3 at, float strength)
     {
         Camera3D camera = from?.GetViewport()?.GetCamera3D();
-        if (camera == null || !camera.IsInsideTree()) return;
+        if (camera == null || !camera.IsInsideTree() || !Settings.CameraShakeEnabled) return;
         Vector2 screen = camera.UnprojectPosition(at);
         Vector2 size = camera.GetViewport().GetVisibleRect().Size;
         if (camera.IsPositionBehind(at) || screen.X < 0 || screen.Y < 0 || screen.X > size.X || screen.Y > size.Y) return;
