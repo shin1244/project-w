@@ -3,14 +3,29 @@
 [ext_resource type="PackedScene" path="res://units/models/ArrowVisual.tscn" id="1_arrow"]
 
 [sub_resource type="StandardMaterial3D" id="Wood"]
-albedo_color = Color(0.60, 0.42, 0.25, 1)
-roughness = 0.8
+albedo_color = Color(0.231, 0.263, 0.294, 1)
+metallic = 0.5
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.659, 0.514, 0.286, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="Cam"]
+material = SubResource("Brass")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.05
+radial_segments = 10
+rings = 1
 
 [sub_resource type="StandardMaterial3D" id="Leather"]
 albedo_color = Color(0.25, 0.18, 0.14, 1)
 
 [sub_resource type="StandardMaterial3D" id="Linen"]
-albedo_color = Color(0.90, 0.85, 0.69, 1)
+albedo_color = Color(0.56, 0.592, 0.612, 1)
+metallic = 0.6
 
 [sub_resource type="BoxMesh" id="Limb"]
 material = SubResource("Wood")
@@ -28,6 +43,14 @@ size = Vector3(0.013, 1, 0.013)
 
 [node name="Grip" type="MeshInstance3D" parent="."]
 mesh = SubResource("Grip")
+
+[node name="UpperCam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.37, 0.88, 0)
+mesh = SubResource("Cam")
+
+[node name="LowerCam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.37, -0.86, 0)
+mesh = SubResource("Cam")
 
 [node name="Limb0" type="MeshInstance3D" parent="."]
 position = Vector3(0.26, -0.775, 0)

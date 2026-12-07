@@ -18,19 +18,97 @@ albedo_color = Color(0.74, 0.53, 0.34, 1)
 [sub_resource type="StandardMaterial3D" id="String"]
 albedo_color = Color(0.85, 0.8, 0.63, 1)
 
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.16, 0.149, 0.133, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.659, 0.514, 0.286, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Lens"]
+albedo_color = Color(0.36, 0.42, 0.4, 1)
+metallic = 0.3
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Tag"]
+albedo_color = Color(0.86, 0.82, 0.7, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.085, 0.11, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="Grime"]
+albedo_color = Color(0.165, 0.149, 0.133, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Canvas"]
+albedo_color = Color(0.725, 0.655, 0.518, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Cap"]
+material = SubResource("Cloth")
+top_radius = 0.27
+bottom_radius = 0.23
+height = 0.16
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="Peak"]
+material = SubResource("Dark")
+size = Vector3(0.3, 0.03, 0.16)
+
+[sub_resource type="BoxMesh" id="GoggleStrap"]
+material = SubResource("Rubber")
+size = Vector3(0.43, 0.06, 0.43)
+
+[sub_resource type="CylinderMesh" id="GoggleLens"]
+material = SubResource("Lens")
+top_radius = 0.065
+bottom_radius = 0.075
+height = 0.07
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="Respirator"]
+material = SubResource("Rubber")
+size = Vector3(0.22, 0.14, 0.12)
+
+[sub_resource type="CylinderMesh" id="Filter"]
+material = SubResource("Brass")
+top_radius = 0.065
+bottom_radius = 0.055
+height = 0.11
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="TagPlate"]
+material = SubResource("Tag")
+size = Vector3(0.18, 0.12, 0.02)
+
+[sub_resource type="BoxMesh" id="TagDigit"]
+material = SubResource("Dark")
+size = Vector3(0.03, 0.07, 0.01)
+
+[sub_resource type="BoxMesh" id="Bandolier"]
+material = SubResource("Canvas")
+size = Vector3(0.09, 0.95, 0.7)
+
+[sub_resource type="BoxMesh" id="HemGrime"]
+material = SubResource("Grime")
+size = Vector3(0.62, 0.1, 0.62)
+
+[sub_resource type="BoxMesh" id="QuiverBand"]
+material = SubResource("Brass")
+size = Vector3(0.25, 0.05, 0.25)
+
 [sub_resource type="CylinderMesh" id="Tunic"]
 material = SubResource("Cloth")
 top_radius = 0.25
 bottom_radius = 0.37
 height = 0.75
 radial_segments = 8
-
-[sub_resource type="SphereMesh" id="Hood"]
-material = SubResource("Cloth")
-radius = 0.31
-height = 0.64
-radial_segments = 12
-rings = 6
 
 [sub_resource type="SphereMesh" id="Face"]
 material = SubResource("Skin")
@@ -48,7 +126,7 @@ material = SubResource("Cloth")
 size = Vector3(0.18, 0.52, 0.22)
 
 [sub_resource type="CylinderMesh" id="Quiver"]
-material = SubResource("Leather")
+material = SubResource("Canvas")
 top_radius = 0.12
 bottom_radius = 0.1
 height = 0.8
@@ -70,13 +148,61 @@ BodyRadius = 0.4
 position = Vector3(0, 0.98, 0)
 mesh = SubResource("Tunic")
 
+[node name="Bandolier" type="MeshInstance3D" parent="Visual/Tunic"]
+transform = Transform3D(0.8, 0.6, 0, -0.6, 0.8, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("Bandolier")
+
+[node name="HemGrime" type="MeshInstance3D" parent="Visual/Tunic"]
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 1.15, 0, -0.33, 0)
+mesh = SubResource("HemGrime")
+
+[node name="TagPlate" type="MeshInstance3D" parent="Visual/Tunic"]
+transform = Transform3D(1, 0, 0, 0, 0.97, 0.24, 0, -0.24, 0.97, -0.1, 0.2, -0.29)
+mesh = SubResource("TagPlate")
+
+[node name="DigitA" type="MeshInstance3D" parent="Visual/Tunic/TagPlate"]
+position = Vector3(-0.04, 0, -0.012)
+mesh = SubResource("TagDigit")
+
+[node name="DigitB" type="MeshInstance3D" parent="Visual/Tunic/TagPlate"]
+position = Vector3(0, 0, -0.012)
+mesh = SubResource("TagDigit")
+
+[node name="DigitC" type="MeshInstance3D" parent="Visual/Tunic/TagPlate"]
+position = Vector3(0.04, 0, -0.012)
+mesh = SubResource("TagDigit")
+
 [node name="Hood" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.66, 0.035)
-mesh = SubResource("Hood")
+transform = Transform3D(0.985, 0.17, 0, -0.17, 0.985, 0, 0, 0, 1, -0.02, 1.84, 0.01)
+mesh = SubResource("Cap")
+
+[node name="Peak" type="MeshInstance3D" parent="Visual/Hood"]
+transform = Transform3D(1, 0, 0, 0, 0.97, 0.24, 0, -0.24, 0.97, 0, -0.06, -0.26)
+mesh = SubResource("Peak")
 
 [node name="Face" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.64, -0.16)
+position = Vector3(0, 1.64, -0.02)
 mesh = SubResource("Face")
+
+[node name="GoggleStrap" type="MeshInstance3D" parent="Visual/Face"]
+position = Vector3(0, 0.07, 0)
+mesh = SubResource("GoggleStrap")
+
+[node name="GoggleLeft" type="MeshInstance3D" parent="Visual/Face/GoggleStrap"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.08, 0, -0.22)
+mesh = SubResource("GoggleLens")
+
+[node name="GoggleRight" type="MeshInstance3D" parent="Visual/Face/GoggleStrap"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0, -0.22)
+mesh = SubResource("GoggleLens")
+
+[node name="Respirator" type="MeshInstance3D" parent="Visual/Face"]
+position = Vector3(0, -0.09, -0.16)
+mesh = SubResource("Respirator")
+
+[node name="Filter" type="MeshInstance3D" parent="Visual/Face/Respirator"]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0, -0.03, -0.08)
+mesh = SubResource("Filter")
 
 [node name="LeftLeg" type="MeshInstance3D" parent="Visual"]
 position = Vector3(-0.16, 0.3, 0)
@@ -117,6 +243,14 @@ mesh = SubResource("Hand")
 position = Vector3(0.12, 1.18, 0.31)
 rotation = Vector3(0, 0, -0.2)
 mesh = SubResource("Quiver")
+
+[node name="BandTop" type="MeshInstance3D" parent="Visual/Quiver"]
+position = Vector3(0, 0.28, 0)
+mesh = SubResource("QuiverBand")
+
+[node name="BandBottom" type="MeshInstance3D" parent="Visual/Quiver"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("QuiverBand")
 
 [node name="ArrowA" type="MeshInstance3D" parent="Visual"]
 position = Vector3(0.17, 1.69, 0.31)
