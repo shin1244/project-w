@@ -186,7 +186,7 @@ public partial class WorkshopMachineVisual : Node3D
             _siegeShot = _unit.Siege?.Mode == SiegeMode.Deployed;
             ApplyArtilleryPose(0); // STATE already turned Aim; launch from this mode's current muzzle immediately.
             _muzzle = _siegeShot ? _artilleryPose.SiegeMuzzle : _artilleryPose.MobileMuzzle;
-            var shell = new WorkshopShellFlight { Name = "WorkshopShell" };
+            var shell = new WorkshopShellFlight { Name = "WorkshopShell", Shake = _siegeShot ? .3f : .1f };
             _unit.AddChild(shell);
             shell.Launch(_muzzle.GlobalPosition, TargetCenter(target), target);
         }

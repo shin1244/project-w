@@ -7,6 +7,9 @@ public partial class WorkshopShellFlight : Node3D
     private Node3D _target;
     private float _elapsed, _duration, _arc;
     private MeshInstance3D _projectile;
+    private bool _landed;
+    // How hard the camera jolts where the shell lands (CameraShake); deployed siege shots hit harder.
+    public float Shake { get; set; }
     private StandardMaterial3D _material;
     public void Launch(Vector3 start, Vector3 end, Node3D target)
     {
@@ -34,6 +37,11 @@ public partial class WorkshopShellFlight : Node3D
         GlobalPosition = _start.Lerp(_end, t) + Vector3.Up * (4 * _arc * t * (1-t));
         if (t >= 1)
         {
+            if (!_landed)
+            {
+                _landed = true;
+                if (Shake > 0) CameraShake.Kick(this, _end, Shake);
+            }
             float impact = (_elapsed - _duration) / .18f;
             if (impact >= 1) { QueueFree(); return; }
             _projectile.Scale = Vector3.One * (1 + impact * 6);

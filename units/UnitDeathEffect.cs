@@ -23,7 +23,9 @@ public static class UnitDeathEffect
         unit.GetNodeOrNull<AnimationPlayer>("AnimationPlayer")?.Pause();
         switch (unit.DeathCause)
         {
-            case DeathCause.Blast: return UnitBreakupEffect.TryShatter(unit) ?? Fall(unit, Hold(unit));
+            case DeathCause.Blast:
+                CameraShake.Kick(unit, unit.GlobalPosition, UnitCatalog.IsMechanical(unit.UnitType) ? .35f : .12f);
+                return UnitBreakupEffect.TryShatter(unit) ?? Fall(unit, Hold(unit));
             case DeathCause.Fire: return UnitBurnEffect.TryPlay(unit) ?? Fall(unit, Hold(unit));
             case DeathCause.Blade: return Fall(unit, UnitBreakupEffect.TrySever(unit) ? SeverHold(unit) : Hold(unit));
             default: return Fall(unit, Hold(unit));

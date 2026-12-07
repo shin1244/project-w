@@ -55,6 +55,7 @@ public partial class Building : Node3D
     private uint _localTeam;
     private TeamMaterials _teamMaterials;
     private ModelOutline _outline;
+    private HitReaction _hit;
     private BuildingFogReveal _fogReveal;
     public bool IsFogRevealed => _fogReveal?.Enabled ?? false;
     private Node3D _visual;
@@ -81,6 +82,8 @@ public partial class Building : Node3D
         _turret = GetNodeOrNull<Node3D>("Turret");
         _outline = new ModelOutline(_visual, _turret);
         _outline.ApplyNeutral();
+        // Brick and iron: the outline flashes and chips fly; a building does not squash.
+        _hit = new HitReaction(_visual, _outline.Meshes, metal: true, squash: 0, puffHeight: HealthBarHeight * .4f);
         _completedTurretVisible = _turret?.Visible ?? false;
         _ballista = GetNodeOrNull<Node3D>("Turret/Ballista");
         // HQ처럼 회전 포탑이 없는 건물은 고정된 발사 위치를 씁니다.
@@ -337,7 +340,11 @@ public partial class Building : Node3D
         _outline = null;
     }
 
-    public void ApplyHealth(HealthSnapshot health) => HealthBar.Apply(health.Current, health.Maximum);
+    public void ApplyHealth(HealthSnapshot health)
+    {
+        HealthBar.Apply(health.Current, health.Maximum);
+        _hit?.Observe(health.Current);
+    }
 
     public void ApplySnapshot(uint id, uint sideId, float x, float z, float yaw)
     {

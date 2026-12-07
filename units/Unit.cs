@@ -60,6 +60,7 @@ public partial class Unit : Node3D
     private TeamMaterials _teamMaterials;
     private HeroTeamRing _heroTeamRing;
     private ModelOutline _outline;
+    private HitReaction _hit;
     private bool _selected;
     private Vector3 _serverPosition;
     // 배치 검사는 50ms 늦은 표시 위치 대신 현재까지 수신한 서버 위치를 사용합니다.
@@ -78,12 +79,16 @@ public partial class Unit : Node3D
         else
             _teamMaterials = new TeamMaterials(GetNode<Node3D>("Visual"));
         _outline = new ModelOutline(GetNode<Node3D>("Visual"));
+        bool machine = UnitCatalog.IsMechanical(UnitType);
+        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine, machine ? .025f : .06f, HealthBarHeight * .5f);
         RefreshTeamPresentation();
     }
 
     public void ApplyHealth(HealthSnapshot health)
     {
-        if (!IsDying) HealthBar.Apply(health.Current, health.Maximum);
+        if (IsDying) return;
+        HealthBar.Apply(health.Current, health.Maximum);
+        _hit?.Observe(health.Current);
     }
 
     // 공격자가 가만히 있어도 대상의 보간된 화면 위치를 따라 바라봅니다.
@@ -268,6 +273,7 @@ public partial class Unit : Node3D
     {
         if (IsDying) return _deathTween;
         IsDying = true;
+        _hit?.Stop();
         _outline?.Clear();
         Siege = null;
         SiegeChanged?.Invoke(this);
