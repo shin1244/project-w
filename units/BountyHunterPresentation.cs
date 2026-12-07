@@ -1,10 +1,10 @@
 using Godot;
 
-// 현상금 사냥꾼(서버 타입 203, 코드 이름 HeroRanger). 공압사수 모델에 긴 총열, 결정 조준경,
-// 챙 넓은 모자, 금박 현상금 명판만 덧붙여 모델링을 최소화한다. 스킬 연출은 서버가 승인한 SKILL로만 재생한다.
+// 현상금 사냥꾼(서버 타입 203, 코드 이름 HeroRanger)의 스킬 연출. 모델은 BountyHunterModel이 만든다.
+// 스킬 연출은 서버가 승인한 SKILL로만 재생한다.
 public partial class BountyHunterPresentation : Node3D, ISkillPresentation
 {
-    private const string Brass = "b98a3e", Gold = "e5bc69", Leather = "3b2a20", Iron = "4a4c50", Crystal = "53e0c8";
+    private const string Gold = "e5bc69";
     private Unit _unit;
     private Node3D _muzzle;
     private MeshInstance3D _ring, _flash;
@@ -15,26 +15,7 @@ public partial class BountyHunterPresentation : Node3D, ISkillPresentation
     {
         _unit = GetParent<Unit>();
         var rig = _unit.GetNode<Node3D>("Visual/Rig");
-        var rifle = rig.GetNode<Node3D>("Rifle");
-        _muzzle = rifle.GetNode<Node3D>("Muzzle");
-
-        // Long barrel past the old muzzle; the muzzle marker moves to its tip so pellets leave from there.
-        Part(rifle, new CylinderMesh { TopRadius = .035f, BottomRadius = .045f, Height = .7f }, Iron, .8f,
-            new Vector3(0, .1f, -1.62f), new Vector3(Mathf.Pi / 2, 0, 0));
-        Part(rifle, new CylinderMesh { TopRadius = .06f, BottomRadius = .06f, Height = .08f }, Brass, .9f,
-            new Vector3(0, .1f, -1.96f), new Vector3(Mathf.Pi / 2, 0, 0));
-        _muzzle.Position = new Vector3(0, .1f, -2.0f);
-        // Brass scope with a crystal lens: the device-held magic of the art direction.
-        Part(rifle, new CylinderMesh { TopRadius = .045f, BottomRadius = .045f, Height = .42f }, Brass, .9f,
-            new Vector3(0, .24f, -.55f), new Vector3(Mathf.Pi / 2, 0, 0));
-        Part(rifle, new SphereMesh { Radius = .05f, Height = .1f }, Crystal, 0, new Vector3(0, .24f, -.77f), Vector3.Zero, true);
-
-        var head = rig.GetNode<Node3D>("Head");
-        Part(head, new CylinderMesh { TopRadius = .36f, BottomRadius = .36f, Height = .035f }, Leather, 0, new Vector3(0, .2f, 0), Vector3.Zero);
-        Part(head, new CylinderMesh { TopRadius = .17f, BottomRadius = .2f, Height = .2f }, Leather, 0, new Vector3(0, .31f, 0), Vector3.Zero);
-        Part(head, new CylinderMesh { TopRadius = .205f, BottomRadius = .205f, Height = .04f }, Gold, .9f, new Vector3(0, .23f, 0), Vector3.Zero);
-        // Gilded bounty plate on the chest: the noble house pays per head.
-        Part(rig.GetNode<Node3D>("Body"), new BoxMesh { Size = new Vector3(.2f, .14f, .03f) }, Gold, .9f, new Vector3(-.14f, .55f, -.27f), Vector3.Zero);
+        _muzzle = rig.GetNode<Node3D>("Rifle/Muzzle");
 
         _ring = new MeshInstance3D { Name = "SkillRing", Visible = false, Position = new Vector3(0, .07f, 0),
             Mesh = new TorusMesh { InnerRadius = .95f, OuterRadius = 1.05f, Rings = 40, RingSegments = 6 },
@@ -45,13 +26,6 @@ public partial class BountyHunterPresentation : Node3D, ISkillPresentation
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha } };
         _muzzle.AddChild(_flash);
-    }
-
-    private static void Part(Node3D parent, Mesh mesh, string color, float metallic, Vector3 position, Vector3 rotation, bool glow = false)
-    {
-        var material = new StandardMaterial3D { AlbedoColor = new Color(color), Metallic = metallic, Roughness = metallic > 0 ? .3f : .85f };
-        if (glow) { material.EmissionEnabled = true; material.Emission = new Color(color); material.EmissionEnergyMultiplier = 1.6f; }
-        parent.AddChild(new MeshInstance3D { Mesh = mesh, Position = position, Rotation = rotation, MaterialOverride = material });
     }
 
     public override void _Process(double delta)
