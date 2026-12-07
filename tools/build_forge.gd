@@ -1,10 +1,12 @@
 extends "res://tools/build_supply.gd"
-## The arsenal (조병창, server type 5, key "forge"): the company's arms works, where army attack
-## and armour research happens (docs/art-direction.md). Kept black and fiery, unlike the bright
-## branch: an iron-clad foundry hall under a sawtooth roof
-## with an open bay onto a glowing forge floor and a steam hammer that keeps striking
-## (ReciprocatingPart) throwing sparks, a riveted cupola furnace spitting embers from its stack and
-## a molten tap, and crated rifles, racked gun barrels and shells in the yard. Source grid 3x2, scaled to the server's 4x3.
+## The unlicensed lab (비허가 실험실, once the arsenal 조병창; server type 5, key "forge"): the old
+## arms works that a back-alley doctor now shares (docs/art-direction.md). Kept black and fiery,
+## unlike the bright branch: an iron-clad foundry hall under a sawtooth roof with an open bay onto a
+## glowing forge floor and a steam hammer that keeps striking (ReciprocatingPart) throwing sparks, a
+## riveted cupola furnace spitting embers from its stack and a molten tap, crated rifles and racked gun
+## barrels in the yard. The clinic: a brass still with a swan-neck pipe and a coil condenser dripping
+## teal tonic into a glass carboy, a wall shelf of flasks and a crooked hand-painted board over the bay.
+## Source grid 3x2, scaled to the server's 4x3.
 
 const SCENE := "res://buildings/Forge.tscn"
 const MESH := "res://buildings/meshes/Forge.res"
@@ -19,6 +21,7 @@ func _initialize() -> void:
 	forge_floor()
 	cupola()
 	munitions()
+	clinic()
 	save_compact(SCENE, MESH, "Forge", 5, "forge", Vector2i(3, 2))
 	add_moving_parts()
 	quit()
@@ -38,6 +41,7 @@ func arsenal_materials() -> void:
 	material("banner", Color("376a94"))
 	material("ember", Color("e8642a"), 0.0, 0.6, 1.6)
 	material("fire", Color("ffc86a"), 0.0, 0.5, 2.2)
+	material("tonic", Color("5fe3d0"), 0.0, 0.2, 1.3) # Magic-engineering teal, only ever inside glass. The model may hold 15 surfaces, so the clinic reuses the rest.
 
 func arsenal_yard() -> void:
 	box("cobble", Vector3(0, 0.03, 0), Vector3(3.0, 0.06, 2.0))
@@ -157,15 +161,53 @@ func munitions() -> void:
 		cylinder("iron", Vector3(0.2, y, z), 0.05, 0.065, 0.85, Basis(Vector3.FORWARD, PI * 0.5), 12)
 		cylinder("brass", Vector3(0.62, y, z), 0.07, 0.07, 0.03, Basis(Vector3.FORWARD, PI * 0.5), 12)
 		cylinder("brass", Vector3(-0.12, y, z), 0.07, 0.07, 0.03, Basis(Vector3.FORWARD, PI * 0.5), 12)
-	for row in range(3):
-		for k in range(3 - row):
-			var p := Vector3(0.95 + k * 0.08 + row * 0.04, 0.1 + row * 0.07, -0.85)
-			cylinder("brass", p, 0.035, 0.035, 0.1, Basis.IDENTITY, 8)
-			sphere("iron", p + Vector3(0, 0.06, 0), 0.034)
-	for i in range(5):
-		box("iron", Vector3(-0.15, 0.08 + (i / 3) * 0.04, -0.85 + (i % 3) * 0.06), Vector3(0.3, 0.035, 0.05))
 	cylinder("iron", Vector3(1.35, 0.21, -0.3), 0.11, 0.11, 0.3, Basis.IDENTITY, 12) # Quench drum.
 	cylinder("soot", Vector3(1.35, 0.365, -0.3), 0.095, 0.095, 0.01, Basis.IDENTITY, 12)
+
+func clinic() -> void:
+	# The still in the right of the yard: brass pot on a brick firebox, brass dome, a swan-neck pipe
+	# over to an iron condenser ringed with brass coils, dripping into a glass carboy of teal tonic.
+	var s := Vector3(1.02, 0, -0.68)
+	box("brick_dark", s + Vector3(0, 0.12, 0), Vector3(0.34, 0.12, 0.34))
+	box("fire", s + Vector3(0, 0.12, -0.172), Vector3(0.14, 0.06, 0.004))
+	cylinder("brass", s + Vector3(0, 0.3, 0), 0.15, 0.17, 0.24, Basis.IDENTITY, 14)
+	sphere("brass", s + Vector3(0, 0.44, 0), 0.12, 0.75)
+	cylinder("brass", s + Vector3(0, 0.55, 0), 0.03, 0.04, 0.1, Basis.IDENTITY, 8)
+	beam("brass", s + Vector3(0, 0.6, 0), s + Vector3(0.26, 0.5, 0.0), 0.022, 0.022)
+	var coil := s + Vector3(0.32, 0, 0.02)
+	cylinder("iron", coil + Vector3(0, 0.22, 0), 0.08, 0.09, 0.44, Basis.IDENTITY, 12)
+	for y in [0.12, 0.2, 0.28, 0.36]:
+		cylinder("brass", coil + Vector3(0, y, 0), 0.1, 0.1, 0.025, Basis.IDENTITY, 12)
+	beam("brass", coil + Vector3(0.0, 0.3, -0.08), coil + Vector3(-0.04, 0.23, -0.16), 0.015, 0.015)
+	var carboy := coil + Vector3(-0.04, 0, -0.2)
+	cylinder("tonic", carboy + Vector3(0, 0.08, 0), 0.08, 0.085, 0.16, Basis.IDENTITY, 12)
+	cylinder("glass", carboy + Vector3(0, 0.18, 0), 0.05, 0.08, 0.04, Basis.IDENTITY, 12)
+	cylinder("brass", carboy + Vector3(0, 0.21, 0), 0.03, 0.05, 0.04, Basis.IDENTITY, 8)
+	# A plank shelf of flasks bolted to the front wall left of the bay: teal tonic, brown tinctures.
+	var shelf_z := -0.39
+	for y in [0.55, 0.85]:
+		box("wood", Vector3(-1.2, y, shelf_z - 0.05), Vector3(0.42, 0.025, 0.1))
+		for k in range(4):
+			var x := -1.36 + k * 0.105
+			var key := "tonic" if (k + int(y * 10)) % 2 == 0 else "glass"
+			# A full flask shows its tonic through the glass, so the liquid is the outer surface.
+			cylinder(key, Vector3(x, y + 0.06, shelf_z - 0.05), 0.03, 0.038, 0.1, Basis.IDENTITY, 8)
+			cylinder("brass", Vector3(x, y + 0.12, shelf_z - 0.05), 0.012, 0.016, 0.03, Basis.IDENTITY, 6)
+	# The hand-painted clinic board over the bay, hung crooked on two chains: rough brush strokes and
+	# a big brass syringe instead of any cross.
+	var sign := Basis(Vector3.FORWARD, 0.06)
+	var board := Vector3(-0.45, 1.24, -0.42)
+	box("paper", board, Vector3(0.78, 0.22, 0.03), sign)
+	box("wood", board + Vector3(0, 0, 0.02), Vector3(0.84, 0.27, 0.02), sign)
+	for k in range(4):
+		box("soot", board + sign * Vector3(-0.3 + k * 0.1, 0.03, -0.017), Vector3(0.07, 0.025, 0.004), sign * Basis(Vector3.FORWARD, 0.15 * (k % 2) - 0.07))
+		box("soot", board + sign * Vector3(-0.3 + k * 0.1, -0.035, -0.017), Vector3(0.05, 0.02, 0.004), sign)
+	var syringe := board + sign * Vector3(0.22, 0, -0.02)
+	cylinder("brass", syringe, 0.035, 0.035, 0.2, sign * Basis(Vector3.FORWARD, PI * 0.5), 8)
+	cylinder("tonic", syringe + sign * Vector3(-0.02, 0, -0.004), 0.025, 0.025, 0.12, sign * Basis(Vector3.FORWARD, PI * 0.5), 8)
+	box("iron_light", syringe + sign * Vector3(-0.14, 0, 0), Vector3(0.09, 0.008, 0.008), sign)
+	for x in [-0.36, 0.36]:
+		beam("iron", board + sign * Vector3(x, 0.11, 0), board + Vector3(x * 1.05, 0.2, 0.02), 0.008, 0.008)
 
 func hammer_mesh() -> ArrayMesh:
 	# The striking ram: iron head and tup on a brass piston rod, rest pose on the billet.

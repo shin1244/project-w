@@ -71,7 +71,7 @@ colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0
 [sub_resource type="BoxShape3D" id="BoxShape3D_dwmtk"]
 size = Vector3(4, 4.14, 3)
 
-[node name="Forge" type="Node3D" unique_id=1790949816]
+[node name="Forge" type="Node3D" unique_id=1408881683]
 script = ExtResource("1_aspq1")
 BuildingType = 5
 HealthBarHeight = 4.59
@@ -79,18 +79,18 @@ metadata/role = "forge"
 metadata/footprint = Vector2i(4, 3)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=1027746637]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=525973243]
 transform = Transform3D(1.3333334, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 mesh = ExtResource("2_lvs7m")
 
-[node name="SteamHammer" type="MeshInstance3D" parent="Visual" unique_id=168293870]
+[node name="SteamHammer" type="MeshInstance3D" parent="Visual" unique_id=27653167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.285, -0.06)
 mesh = ExtResource("3_dwmtk")
 script = ExtResource("4_wyges")
 Travel = 0.32
 Period = 1.5
 
-[node name="HammerSparks" type="CPUParticles3D" parent="Visual" unique_id=261817684]
+[node name="HammerSparks" type="CPUParticles3D" parent="Visual" unique_id=618769075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.305, -0.12)
 cast_shadow = 0
 amount = 6
@@ -105,7 +105,7 @@ initial_velocity_max = 0.9
 scale_amount_min = 0.6
 color_ramp = SubResource("Gradient_hfdup")
 
-[node name="FurnaceSparks" type="CPUParticles3D" parent="Visual" unique_id=485762073]
+[node name="FurnaceSparks" type="CPUParticles3D" parent="Visual" unique_id=733367420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.78, 0.35)
 cast_shadow = 0
 amount = 10
@@ -120,7 +120,7 @@ initial_velocity_max = 1.4
 scale_amount_min = 0.6
 color_ramp = SubResource("Gradient_l081l")
 
-[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=1332333678]
+[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=1632173530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.8, 0.35)
 cast_shadow = 0
 amount = 12
@@ -137,15 +137,15 @@ scale_amount_max = 0.7
 scale_amount_curve = SubResource("Curve_bnxbx")
 color_ramp = SubResource("Gradient_ac528")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=1545655418]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=1395404349]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=653262702]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=376001843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.07, 0)
 shape = SubResource("BoxShape3D_dwmtk")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=2128831389]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1396179017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
