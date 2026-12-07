@@ -144,7 +144,8 @@ public partial class SettingsChecks : Node
             lobby.GetNode<Label>("%Description").Text == "Enter as a guest", "The lobby opens in English with a settings button");
 
         panel.OpenButton.EmitSignal(BaseButton.SignalName.Pressed);
-        Check(panel.Visible && panel.LanguagePicker.Selected == 0, "The panel opens on the current settings");
+        Check(panel.Visible && panel.LanguagePicker.Selected == 0 && panel.CameraShakeToggle.ButtonPressed &&
+            panel.CameraShakeToggle.Text == "Camera shake", "The panel opens on the current settings, camera shake on by default");
         // Rendered runs only: Godot --path . --resolution 1600x900 res://tests/SettingsChecks.tscn -- --capture
         if (OS.GetCmdlineUserArgs().Contains("--capture"))
         {
@@ -164,6 +165,15 @@ public partial class SettingsChecks : Node
         Check(panel.LanguagePicker.Selected == 1, "Reopening shows the saved choice");
         panel.LanguagePicker.EmitSignal(OptionButton.SignalName.ItemSelected, 0);
         Check(enter.Text == "Enter", "Choosing English changes it back");
+        panel.CameraShakeToggle.ButtonPressed = false;
+        _settings.Load(Path);
+        Check(!_settings.CameraShake && !Settings.CameraShakeEnabled && _settings.Language == Lang.English,
+            "Turning camera shake off is saved and read back");
+        panel.Close();
+        panel.OpenButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!panel.CameraShakeToggle.ButtonPressed, "Reopening shows camera shake off");
+        panel.CameraShakeToggle.ButtonPressed = true;
+        Check(_settings.CameraShake, "Turning it back on applies at once");
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }

@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // The player's own preferences, kept in user://settings.cfg across restarts: the interface
-// language the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
+// language and camera shake the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
 // language (docs/settings.md). Autoloaded first, so the other autoloads already see the chosen
 // language.
 public partial class Settings : Node
@@ -12,6 +12,10 @@ public partial class Settings : Node
     public static Settings Instance { get; private set; }
     public event Action LanguageChanged;
     public string Language { get; private set; } = Lang.Default;
+    // Short camera jolts for heavy blows (visuals/CameraShake.cs). On by default.
+    public bool CameraShake { get; private set; } = true;
+    // Read by presentation code that has no reference to the autoload; true when there is none (checks, previews).
+    public static bool CameraShakeEnabled => Instance?.CameraShake ?? true;
 
     private string _path = DefaultPath;
     // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "hero".
@@ -42,6 +46,7 @@ public partial class Settings : Node
         var config = new ConfigFile();
         config.Load(path);
         ApplyLanguage(config.GetValue("interface", "language", Lang.Default).AsString());
+        CameraShake = config.GetValue("display", "camera_shake", true).AsBool();
         _guidesDone.Clear();
         if (config.HasSection("guide"))
             foreach (string role in config.GetSectionKeys("guide"))
@@ -52,6 +57,7 @@ public partial class Settings : Node
     {
         var config = new ConfigFile();
         config.SetValue("interface", "language", Language);
+        config.SetValue("display", "camera_shake", CameraShake);
         foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
     }
@@ -62,6 +68,13 @@ public partial class Settings : Node
         ApplyLanguage(language);
         Save();
         if (Language != before) LanguageChanged?.Invoke();
+    }
+
+    public void SetCameraShake(bool enabled)
+    {
+        if (CameraShake == enabled) return;
+        CameraShake = enabled;
+        Save();
     }
 
     private void ApplyLanguage(string language)

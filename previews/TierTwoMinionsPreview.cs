@@ -30,8 +30,8 @@ public partial class TierTwoMinionsPreview : Node3D
             Mesh = new PlaneMesh { Size = new Vector2(200, 200), Material = new StandardMaterial3D { AlbedoColor = new Color("2b3a33"), Roughness = .95f } }
         });
 
-        string[] scenes = { "MinionKnight", "MinionFurnace", "MinionWarden", "MinionArcher", "MinionArc" };
-        string[] names = { "근접 미니언", "화로 미니언", "호위 미니언", "원거리 미니언", "전격 미니언" };
+        string[] scenes = { "MinionKnight", "MinionFurnace", "MinionWarden", "MinionArcher", "MinionArc", "MinionHealer" };
+        string[] names = { "근접 미니언", "화로 미니언", "호위 미니언", "원거리 미니언", "전격 미니언", "치유 미니언" };
         const float spacing = 2.6f;
         uint id = 1;
         for (int column = 0; column < scenes.Length; column++)
@@ -42,7 +42,7 @@ public partial class TierTwoMinionsPreview : Node3D
                 unit.Initialize(id++, 0, row == 0 ? 1u : 2u);
                 unit.SetLocalTeam(1);
                 AddChild(unit);
-                unit.ApplyServerPosition((column - 2) * spacing + (row == 0 ? -.45f : .45f), row == 0 ? 1.2f : -1.4f);
+                unit.ApplyServerPosition((column - 2.5f) * spacing + (row == 0 ? -.45f : .45f), row == 0 ? 1.2f : -1.4f);
                 unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, row == 0 ? 180 + 20 : 30, 0);
             }
 
@@ -68,7 +68,7 @@ public partial class TierTwoMinionsPreview : Node3D
         if (!Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture")) return;
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); // Let embers and smoke rise.
         // One bounce from in front of the arc minion to the side, as MINION_ARC would draw it.
-        AddChild(new MinionArcBolt { From = new Vector3(2 * spacing - .4f, 0, 2.6f), To = new Vector3(2 * spacing + 1.6f, 0, 3.6f) });
+        AddChild(new MinionArcBolt { From = new Vector3(1.5f * spacing - .4f, 0, 2.6f), To = new Vector3(1.5f * spacing + 1.6f, 0, 3.6f) });
         for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();

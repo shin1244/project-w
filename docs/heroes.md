@@ -57,7 +57,7 @@ I로 상점을 열고 B로 귀환합니다. 필드에서 구매한 아이템은 
 
 ## 현상금 사냥꾼 (203)
 
-현상금 사냥꾼(203, 코드 이름 `HeroRanger`)은 귀족 가문이 머릿수로 값을 치르는 원거리 용병입니다. 모델은 병력 공압사수(`units/models/ArcherRig.tscn`)를 1.3배로 키우고 애니메이션도 공압사수의 `PneumaticRifleAnimation`을 그대로 씁니다. `units/BountyHunterPresentation.cs`가 실행 중에 긴 총열, 청록 결정 렌즈를 끼운 황동 조준경, 챙 넓은 가죽 모자와 금띠, 가슴의 금박 현상금 명판만 덧붙입니다. 총구 표시(`Muzzle`)를 긴 총열 끝으로 옮겨 탄도 거기서 나갑니다. 선택·팀원 창 초상화는 아직 공압사수 그림입니다.
+현상금 사냥꾼(203, 코드 이름 `HeroRanger`)은 귀족 가문이 머릿수로 값을 치르는 원거리 용병입니다. 뼈대는 병력 공압사수(`units/models/ArcherRig.tscn`)를 1.3배로 키워 쓰고 애니메이션도 공압사수의 `PneumaticRifleAnimation`을 그대로 씁니다. 겉모습은 고유 모델입니다: `Visual` 아래의 `units/BountyHunterModel.cs`가 공압사수의 몸·머리·팔다리 메시를 숨기고, 긴 가죽 외투, 진영색 조끼와 얼굴 수건, 챙 넓은 모자, 탄띠, 금박 현상금 명판, 등의 압축 공기통, 긴 총열과 결정 조준경을 만듭니다. 총구 표시(`Muzzle`)를 긴 총열 끝으로 옮겨 탄도 거기서 나갑니다. 스킬 연출은 `units/BountyHunterPresentation.cs`가 맡습니다. 선택·팀원 창 초상화는 `ui/portraits/bounty-hunter.png`입니다(`tools/BakeSelectionPortraits.tscn -- --bounty-hunter-only`로 다시 굽습니다).
 
 | 키 | 기술 | 연출 |
 | --- | --- | --- |

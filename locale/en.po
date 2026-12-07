@@ -46,6 +46,9 @@ msgstr "Settings"
 msgid "언어"
 msgstr "Language"
 
+msgid "화면 흔들림"
+msgstr "Camera shake"
+
 msgid "닫기"
 msgstr "Close"
 

@@ -27,6 +27,8 @@ public partial class BakeSelectionPortraits : Node
             bool soldiersOnly = knightOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--soldiers-only") >= 0;
             bool defensesOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--defenses-only") >= 0;
             bool inspectionOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--inspection-only") >= 0;
+            bool hunterOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--bounty-hunter-only") >= 0;
+            if (hunterOnly) portraits.Add("bounty-hunter", GetPortrait(GD.Load<PackedScene>("res://units/HeroRanger.tscn")));
             bool heroOnly = golemOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--hero-only") >= 0;
             bool archerOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--archer-only") >= 0;
             bool rangedOnly = archerOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--ranged-only") >= 0;
@@ -49,7 +51,7 @@ public partial class BakeSelectionPortraits : Node
             {
                 foreach (string unit in new[] { "Worker", "Knight", "Archer" })
                     portraits.Add(unit.ToLowerInvariant() + "-enemy", GetPortrait(GD.Load<PackedScene>($"res://units/{unit}.tscn"), enemy: true));
-                foreach (string unit in new[] { "Knight", "Archer", "Furnace", "Warden", "Arc" })
+                foreach (string unit in new[] { "Knight", "Archer", "Healer", "Furnace", "Warden", "Arc" })
                     foreach (bool enemy in new[] { false, true })
                         portraits.Add($"minion-{unit.ToLowerInvariant()}{(enemy ? "-enemy" : "")}", GetPortrait(GD.Load<PackedScene>($"res://units/Minion{unit}.tscn"), enemy: enemy));
             }

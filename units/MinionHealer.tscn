@@ -3,55 +3,100 @@
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
 [ext_resource type="Script" path="res://units/MinionHealerAnimation.cs" id="2_animation"]
 
-[sub_resource type="StandardMaterial3D" id="Robe"]
-albedo_color = Color(0.12, 0.29, 0.22, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="TeamMantle"]
+[sub_resource type="StandardMaterial3D" id="Cloth"]
 resource_name = "team_cloth"
-albedo_color = Color(0.55, 0.74, 0.89, 1)
+albedo_color = Color(0.22, 0.42, 0.24, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="Skin"]
-albedo_color = Color(0.76, 0.61, 0.42, 1)
-
-[sub_resource type="StandardMaterial3D" id="Beard"]
-albedo_color = Color(0.84, 0.89, 0.78, 1)
+[sub_resource type="StandardMaterial3D" id="Canvas"]
+albedo_color = Color(0.725, 0.655, 0.518, 1)
 roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="Wood"]
-albedo_color = Color(0.28, 0.18, 0.11, 1)
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.74, 0.53, 0.34, 1)
 
-[sub_resource type="StandardMaterial3D" id="Gold"]
-albedo_color = Color(0.76, 0.61, 0.28, 1)
-metallic = 0.35
+[sub_resource type="StandardMaterial3D" id="Leather"]
+albedo_color = Color(0.29, 0.18, 0.1, 1)
 
-[sub_resource type="StandardMaterial3D" id="Crystal"]
-albedo_color = Color(0.4, 1, 0.63, 1)
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.16, 0.149, 0.133, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.659, 0.514, 0.286, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Copper"]
+albedo_color = Color(0.6, 0.33, 0.2, 1)
+metallic = 0.55
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Grime"]
+albedo_color = Color(0.165, 0.149, 0.133, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Tag"]
+albedo_color = Color(0.86, 0.82, 0.7, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Tonic"]
+albedo_color = Color(0.3, 0.95, 0.8, 1)
 emission_enabled = true
-emission = Color(0.17, 0.64, 0.32, 1)
-emission_energy_multiplier = 0.7
+emission = Color(0.12, 0.7, 0.58, 1)
+emission_energy_multiplier = 1.1
 
 [sub_resource type="CylinderMesh" id="Tunic"]
-material = SubResource("Robe")
+material = SubResource("Cloth")
 top_radius = 0.23
-bottom_radius = 0.41
+bottom_radius = 0.38
 height = 0.9
 radial_segments = 8
 
+[sub_resource type="BoxMesh" id="ApronMesh"]
+material = SubResource("Canvas")
+size = Vector3(0.26, 0.6, 0.04)
+
+[sub_resource type="BoxMesh" id="HemMesh"]
+material = SubResource("Grime")
+size = Vector3(0.27, 0.1, 0.045)
+
 [sub_resource type="CylinderMesh" id="Mantle"]
-material = SubResource("TeamMantle")
-top_radius = 0.21
-bottom_radius = 0.43
-height = 0.25
+material = SubResource("Canvas")
+top_radius = 0.2
+bottom_radius = 0.36
+height = 0.18
 radial_segments = 8
 
+[sub_resource type="BoxMesh" id="TagMesh"]
+material = SubResource("Tag")
+size = Vector3(0.14, 0.09, 0.02)
+
+[sub_resource type="BoxMesh" id="TagDigit"]
+material = SubResource("Grime")
+size = Vector3(0.025, 0.05, 0.01)
+
 [sub_resource type="SphereMesh" id="Hood"]
-material = SubResource("Robe")
-radius = 0.31
-height = 0.61
+material = SubResource("Canvas")
+radius = 0.25
+height = 0.26
+is_hemisphere = true
 radial_segments = 12
-rings = 6
+rings = 4
+
+[sub_resource type="CylinderMesh" id="CapBand"]
+material = SubResource("Cloth")
+top_radius = 0.255
+bottom_radius = 0.255
+height = 0.07
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CapVial"]
+material = SubResource("Tonic")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.1
+radial_segments = 6
 
 [sub_resource type="SphereMesh" id="Face"]
 material = SubResource("Skin")
@@ -60,49 +105,131 @@ height = 0.38
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CylinderMesh" id="BeardMesh"]
-material = SubResource("Beard")
-top_radius = 0.17
-bottom_radius = 0.02
-height = 0.35
-radial_segments = 6
+[sub_resource type="BoxMesh" id="MaskMesh"]
+material = SubResource("Rubber")
+size = Vector3(0.24, 0.15, 0.12)
+
+[sub_resource type="CylinderMesh" id="MaskFilter"]
+material = SubResource("Brass")
+top_radius = 0.055
+bottom_radius = 0.065
+height = 0.1
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="MaskStrap"]
+material = SubResource("Rubber")
+size = Vector3(0.42, 0.04, 0.42)
 
 [sub_resource type="BoxMesh" id="Boot"]
-material = SubResource("Wood")
+material = SubResource("Leather")
 size = Vector3(0.21, 0.44, 0.3)
 
+[sub_resource type="BoxMesh" id="Puttee"]
+material = SubResource("Canvas")
+size = Vector3(0.23, 0.14, 0.27)
+
 [sub_resource type="BoxMesh" id="Sleeve"]
-material = SubResource("Robe")
+material = SubResource("Cloth")
 size = Vector3(0.22, 0.5, 0.25)
 
+[sub_resource type="BoxMesh" id="Armband"]
+material = SubResource("Canvas")
+size = Vector3(0.235, 0.09, 0.265)
+
 [sub_resource type="BoxMesh" id="Hand"]
-material = SubResource("Skin")
+material = SubResource("Rubber")
 size = Vector3(0.15, 0.15, 0.17)
 
+[sub_resource type="CylinderMesh" id="TankMesh"]
+material = SubResource("Copper")
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.62
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="TankBand"]
+material = SubResource("Brass")
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="TankDome"]
+material = SubResource("Copper")
+radius = 0.17
+height = 0.17
+is_hemisphere = true
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CylinderMesh" id="Gauge"]
+material = SubResource("Tag")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.03
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="Valve"]
+material = SubResource("Brass")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.16
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="HoseMesh"]
+material = SubResource("Rubber")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.9
+radial_segments = 6
+
+[sub_resource type="BoxMesh" id="StrapMesh"]
+material = SubResource("Leather")
+size = Vector3(0.07, 0.95, 0.05)
+
+[sub_resource type="BoxMesh" id="BagMesh"]
+material = SubResource("Leather")
+size = Vector3(0.16, 0.24, 0.32)
+
+[sub_resource type="BoxMesh" id="BagFlap"]
+material = SubResource("Canvas")
+size = Vector3(0.17, 0.1, 0.33)
+
+[sub_resource type="BoxMesh" id="BagMark"]
+material = SubResource("Tonic")
+size = Vector3(0.02, 0.06, 0.12)
+
 [sub_resource type="CylinderMesh" id="StaffShaft"]
-material = SubResource("Wood")
-top_radius = 0.04
-bottom_radius = 0.05
-height = 1.65
+material = SubResource("Brass")
+top_radius = 0.03
+bottom_radius = 0.036
+height = 1.15
 radial_segments = 8
 
 [sub_resource type="TorusMesh" id="StaffCrown"]
-material = SubResource("Gold")
-inner_radius = 0.16
-outer_radius = 0.22
-rings = 16
+material = SubResource("Brass")
+inner_radius = 0.04
+outer_radius = 0.075
+rings = 12
 ring_segments = 6
 
-[sub_resource type="PrismMesh" id="StaffGem"]
-material = SubResource("Crystal")
-size = Vector3(0.25, 0.47, 0.25)
-
-[sub_resource type="SphereMesh" id="Brooch"]
-material = SubResource("Gold")
-radius = 0.095
-height = 0.19
+[sub_resource type="CylinderMesh" id="StaffGem"]
+material = SubResource("Tonic")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.24
 radial_segments = 8
-rings = 4
+
+[sub_resource type="CylinderMesh" id="NozzleMesh"]
+material = SubResource("Copper")
+top_radius = 0.1
+bottom_radius = 0.035
+height = 0.18
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="GripMesh"]
+material = SubResource("Leather")
+size = Vector3(0.07, 0.16, 0.07)
 
 [node name="MinionHealer" instance=ExtResource("1_base")]
 UnitType = 102
@@ -116,25 +243,103 @@ position = Vector3(0, 0.95, 0)
 [node name="Tunic" type="MeshInstance3D" parent="Visual/Rig/Body"]
 mesh = SubResource("Tunic")
 
+[node name="Apron" type="MeshInstance3D" parent="Visual/Rig/Body/Tunic"]
+transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, 0, -0.1, -0.3)
+mesh = SubResource("ApronMesh")
+
+[node name="ApronGrime" type="MeshInstance3D" parent="Visual/Rig/Body/Tunic/Apron"]
+position = Vector3(0, -0.25, -0.005)
+mesh = SubResource("HemMesh")
+
 [node name="Mantle" type="MeshInstance3D" parent="Visual/Rig/Body"]
-position = Vector3(0, 0.31, 0)
+position = Vector3(0, 0.33, 0)
 mesh = SubResource("Mantle")
 
 [node name="Brooch" type="MeshInstance3D" parent="Visual/Rig/Body"]
-position = Vector3(0, 0.29, -0.35)
-mesh = SubResource("Brooch")
+position = Vector3(-0.12, 0.2, -0.29)
+rotation = Vector3(-0.17, 0, 0.08)
+mesh = SubResource("TagMesh")
+
+[node name="DigitA" type="MeshInstance3D" parent="Visual/Rig/Body/Brooch"]
+position = Vector3(-0.03, 0, -0.012)
+mesh = SubResource("TagDigit")
+
+[node name="DigitB" type="MeshInstance3D" parent="Visual/Rig/Body/Brooch"]
+position = Vector3(0.03, 0, -0.012)
+mesh = SubResource("TagDigit")
+
+[node name="Strap" type="MeshInstance3D" parent="Visual/Rig/Body"]
+transform = Transform3D(0.82, -0.57, 0, 0.57, 0.82, 0, 0, 0, 1, 0.02, 0.05, -0.27)
+mesh = SubResource("StrapMesh")
+
+[node name="Satchel" type="MeshInstance3D" parent="Visual/Rig/Body"]
+position = Vector3(-0.36, -0.28, -0.04)
+mesh = SubResource("BagMesh")
+
+[node name="Flap" type="MeshInstance3D" parent="Visual/Rig/Body/Satchel"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("BagFlap")
+
+[node name="Mark" type="MeshInstance3D" parent="Visual/Rig/Body/Satchel"]
+position = Vector3(-0.085, -0.04, 0)
+mesh = SubResource("BagMark")
+
+[node name="Tank" type="MeshInstance3D" parent="Visual/Rig/Body"]
+position = Vector3(0, 0.12, 0.33)
+mesh = SubResource("TankMesh")
+
+[node name="Dome" type="MeshInstance3D" parent="Visual/Rig/Body/Tank"]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("TankDome")
+
+[node name="BandTop" type="MeshInstance3D" parent="Visual/Rig/Body/Tank"]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("TankBand")
+
+[node name="BandBottom" type="MeshInstance3D" parent="Visual/Rig/Body/Tank"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("TankBand")
+
+[node name="Gauge" type="MeshInstance3D" parent="Visual/Rig/Body/Tank"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.06, 0.02, 0.17)
+mesh = SubResource("Gauge")
+
+[node name="Valve" type="MeshInstance3D" parent="Visual/Rig/Body/Tank"]
+position = Vector3(0.05, 0.42, 0)
+mesh = SubResource("Valve")
+
+[node name="Hose" type="MeshInstance3D" parent="Visual/Rig/Body/Tank"]
+transform = Transform3D(0.77, 0.64, 0, -0.64, 0.77, 0, 0, 0, 1, 0.3, -0.36, -0.12)
+mesh = SubResource("HoseMesh")
 
 [node name="Hood" type="MeshInstance3D" parent="Visual/Rig/Body"]
-position = Vector3(0, 0.72, 0.045)
+position = Vector3(0, 0.82, 0.01)
+rotation = Vector3(0.08, 0, -0.07)
 mesh = SubResource("Hood")
 
+[node name="Band" type="MeshInstance3D" parent="Visual/Rig/Body/Hood"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("CapBand")
+
+[node name="Vial" type="MeshInstance3D" parent="Visual/Rig/Body/Hood"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.03, -0.26)
+mesh = SubResource("CapVial")
+
 [node name="Face" type="MeshInstance3D" parent="Visual/Rig/Body"]
-position = Vector3(0, 0.73, -0.175)
+position = Vector3(0, 0.66, -0.02)
 mesh = SubResource("Face")
 
 [node name="Beard" type="MeshInstance3D" parent="Visual/Rig/Body"]
-position = Vector3(0, 0.49, -0.245)
-mesh = SubResource("BeardMesh")
+position = Vector3(0, 0.6, -0.2)
+mesh = SubResource("MaskMesh")
+
+[node name="Filter" type="MeshInstance3D" parent="Visual/Rig/Body/Beard"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, -0.02, -0.1)
+mesh = SubResource("MaskFilter")
+
+[node name="MaskStrap" type="MeshInstance3D" parent="Visual/Rig/Body"]
+position = Vector3(0, 0.63, -0.02)
+mesh = SubResource("MaskStrap")
 
 [node name="LeftArm" type="Node3D" parent="Visual/Rig/Body"]
 position = Vector3(-0.35, 0.34, 0)
@@ -142,6 +347,10 @@ position = Vector3(-0.35, 0.34, 0)
 [node name="Sleeve" type="MeshInstance3D" parent="Visual/Rig/Body/LeftArm"]
 position = Vector3(-0.035, -0.24, 0)
 mesh = SubResource("Sleeve")
+
+[node name="Armband" type="MeshInstance3D" parent="Visual/Rig/Body/LeftArm/Sleeve"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("Armband")
 
 [node name="Hand" type="MeshInstance3D" parent="Visual/Rig/Body/LeftArm"]
 position = Vector3(-0.035, -0.49, 0)
@@ -159,18 +368,27 @@ position = Vector3(0.035, -0.49, -0.045)
 mesh = SubResource("Hand")
 
 [node name="Staff" type="Node3D" parent="Visual/Rig/Body/RightArm"]
-position = Vector3(0.15, -0.42, -0.12)
+position = Vector3(0.06, -0.47, -0.1)
+rotation = Vector3(-0.45, 0, -0.3)
 
 [node name="Shaft" type="MeshInstance3D" parent="Visual/Rig/Body/RightArm/Staff"]
+position = Vector3(0, 0.3, 0)
 mesh = SubResource("StaffShaft")
 
+[node name="Grip" type="MeshInstance3D" parent="Visual/Rig/Body/RightArm/Staff"]
+mesh = SubResource("GripMesh")
+
 [node name="Crown" type="MeshInstance3D" parent="Visual/Rig/Body/RightArm/Staff"]
-position = Vector3(0, 0.79, 0)
+position = Vector3(0, 0.8, 0)
 rotation = Vector3(1.570796, 0, 0)
 mesh = SubResource("StaffCrown")
 
+[node name="Nozzle" type="MeshInstance3D" parent="Visual/Rig/Body/RightArm/Staff"]
+position = Vector3(0, 0.94, 0)
+mesh = SubResource("NozzleMesh")
+
 [node name="Crystal" type="MeshInstance3D" parent="Visual/Rig/Body/RightArm/Staff"]
-position = Vector3(0, 0.89, 0)
+position = Vector3(0, 0.45, 0)
 mesh = SubResource("StaffGem")
 
 [node name="LeftLeg" type="Node3D" parent="Visual/Rig"]
@@ -180,12 +398,20 @@ position = Vector3(-0.16, 0.44, 0)
 position = Vector3(0, -0.22, -0.025)
 mesh = SubResource("Boot")
 
+[node name="Puttee" type="MeshInstance3D" parent="Visual/Rig/LeftLeg"]
+position = Vector3(0, -0.08, -0.025)
+mesh = SubResource("Puttee")
+
 [node name="RightLeg" type="Node3D" parent="Visual/Rig"]
 position = Vector3(0.16, 0.44, 0)
 
 [node name="Boot" type="MeshInstance3D" parent="Visual/Rig/RightLeg"]
 position = Vector3(0, -0.22, -0.025)
 mesh = SubResource("Boot")
+
+[node name="Puttee" type="MeshInstance3D" parent="Visual/Rig/RightLeg"]
+position = Vector3(0, -0.08, -0.025)
+mesh = SubResource("Puttee")
 
 [node name="MinionHealerAnimation" type="Node" parent="."]
 script = ExtResource("2_animation")

@@ -1,16 +1,18 @@
 using Godot;
 
 // The lobby screens' settings: a header button opens a card over the screen with the interface
-// language. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
+// language and the camera shake switch. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
 public partial class SettingsPanel : Control
 {
     private Settings _settings;
     private Button _open, _close;
     private Label _title, _languageCaption;
     private OptionButton _language;
+    private CheckButton _shake;
 
     public Button OpenButton => _open;
     public OptionButton LanguagePicker => _language;
+    public CheckButton CameraShakeToggle => _shake;
 
     // Adds the button to the screen's header and the hidden panel over the whole screen.
     public static SettingsPanel Attach(Control screen)
@@ -57,6 +59,10 @@ public partial class SettingsPanel : Control
         foreach (var (_, name) in Lang.Supported) _language.AddItem(name);
         _language.ItemSelected += index => _settings?.SetLanguage(Lang.Supported[(int)index].Code);
         content.AddChild(_language);
+        _shake = new CheckButton { ThemeTypeVariation = "SecondaryButton", CustomMinimumSize = new Vector2(0, 38) };
+        _shake.AddThemeFontSizeOverride("font_size", 15);
+        _shake.Toggled += enabled => _settings?.SetCameraShake(enabled);
+        content.AddChild(_shake);
         content.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         _close = new Button { CustomMinimumSize = new Vector2(0, 42) };
         _close.Pressed += Close;
@@ -76,6 +82,7 @@ public partial class SettingsPanel : Control
         _open.Text = Lang.T("설정");
         _title.Text = Lang.T("설정");
         _languageCaption.Text = Lang.T("언어");
+        _shake.Text = Lang.T("화면 흔들림");
         _close.Text = Lang.T("닫기");
     }
 
@@ -83,6 +90,7 @@ public partial class SettingsPanel : Control
     {
         int language = System.Array.FindIndex(Lang.Supported, l => l.Code == (_settings?.Language ?? Lang.Default));
         _language.Select(language);
+        _shake.SetPressedNoSignal(_settings?.CameraShake ?? true);
         Show();
         _close.GrabFocus();
     }

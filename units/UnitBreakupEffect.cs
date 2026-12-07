@@ -62,8 +62,8 @@ public static class UnitBreakupEffect
         }),
         [UnitCatalog.MinionHealer] = new(false, 5, new[]
         {
-            new[] { "Rig/Body/Hood", "Rig/Body/Face", "Rig/Body/Beard" }, new[] { "Rig/Body/LeftArm" }, new[] { "Rig/Body/RightArm" },
-            new[] { "Rig/LeftLeg" }, new[] { "Rig/RightLeg" }, new[] { "Rig/Body" }
+            new[] { "Rig/Body/Hood", "Rig/Body/Face", "Rig/Body/Beard", "Rig/Body/MaskStrap" }, new[] { "Rig/Body/LeftArm" }, new[] { "Rig/Body/RightArm" },
+            new[] { "Rig/LeftLeg" }, new[] { "Rig/RightLeg" }, new[] { "Rig/Body/Tank" }, new[] { "Rig/Body/Satchel" }, new[] { "Rig/Body" }
         }),
         // The walking artillery loses legs to a blade; a shell also strips the guns and gears off the hull.
         [UnitCatalog.SteamArtillery] = new(true, 9, Each("Rig/Legs/Left0", "Rig/Legs/Left1", "Rig/Legs/Left2", "Rig/Legs/Left3",
