@@ -60,11 +60,24 @@ height = 0.75
 radial_segments = 8
 
 [sub_resource type="SphereMesh" id="Hood"]
-material = SubResource("Cloth")
-radius = 0.31
-height = 0.64
+material = SubResource("Iron")
+radius = 0.26
+height = 0.3
 radial_segments = 12
-rings = 6
+rings = 4
+is_hemisphere = true
+
+[sub_resource type="CylinderMesh" id="HelmetBrim"]
+material = SubResource("Iron")
+top_radius = 0.3
+bottom_radius = 0.32
+height = 0.03
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="HelmetStripe"]
+material = SubResource("Cloth")
+size = Vector3(0.07, 0.06, 0.5)
 
 [sub_resource type="SphereMesh" id="Face"]
 material = SubResource("Skin")
@@ -75,7 +88,7 @@ rings = 6
 
 [sub_resource type="BoxMesh" id="GoggleStrap"]
 material = SubResource("Leather")
-size = Vector3(0.46, 0.07, 0.06)
+size = Vector3(0.43, 0.06, 0.43)
 
 [sub_resource type="CylinderMesh" id="GoggleLens"]
 material = SubResource("Lens")
@@ -166,24 +179,31 @@ position = Vector3(0, 0.98, 0)
 mesh = SubResource("Tunic")
 
 [node name="Hood" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.66, 0.035)
+position = Vector3(0, 1.82, -0.01)
 mesh = SubResource("Hood")
 
+[node name="Brim" type="MeshInstance3D" parent="Visual/Hood"]
+mesh = SubResource("HelmetBrim")
+
+[node name="Stripe" type="MeshInstance3D" parent="Visual/Hood"]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0.17, 0)
+mesh = SubResource("HelmetStripe")
+
 [node name="Face" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.64, -0.16)
+position = Vector3(0, 1.64, -0.02)
 mesh = SubResource("Face")
 
 [node name="GoggleStrap" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.72, -0.2)
+position = Vector3(0, 1.71, -0.02)
 mesh = SubResource("GoggleStrap")
 
 [node name="GoggleLeft" type="MeshInstance3D" parent="Visual"]
-position = Vector3(-0.09, 1.72, -0.34)
+position = Vector3(-0.08, 1.71, -0.24)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("GoggleLens")
 
 [node name="GoggleRight" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0.09, 1.72, -0.34)
+position = Vector3(0.08, 1.71, -0.24)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("GoggleLens")
 
