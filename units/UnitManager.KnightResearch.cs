@@ -28,16 +28,16 @@ public partial class UnitManager
         return Buildings.CommanderOil < state.Oil ? Lang.T("기름 부족") : null;
     }
 
-    public void RequestItemDiscountResearch()
+    public void RequestItemDiscountResearch(Building lab = null)
     {
-        var lab = Buildings?.SelectedBuilding;
+        lab ??= Buildings?.SelectedBuilding;
         if (ItemResearchBlockReason(lab) == null)
             CommandRequested?.Invoke(Protocol.BuildItemDiscountResearch(lab.BuildingId));
     }
 
-    public void RequestKnightResearch()
+    public void RequestKnightResearch(Building lab = null)
     {
-        var lab = Buildings?.SelectedBuilding;
+        lab ??= Buildings?.SelectedBuilding;
         if (KnightResearchBlockReason(lab) == null)
             CommandRequested?.Invoke(Protocol.BuildKnightResearch(lab.BuildingId));
     }

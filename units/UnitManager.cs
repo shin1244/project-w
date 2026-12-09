@@ -184,16 +184,16 @@ public partial class UnitManager : Node3D
         return Buildings.CommanderWood < next.NextWood ? Lang.T("나무 부족") : Buildings.CommanderOil < next.NextOil ? Lang.T("기름 부족") : null;
     }
 
-    public void RequestUpgradeArmy(bool attack)
+    public void RequestUpgradeArmy(bool attack, Building forge = null)
     {
-        var forge = Buildings?.SelectedBuilding;
+        forge ??= Buildings?.SelectedBuilding;
         if (ArmyUpgradeBlockReason(forge, attack) == null)
             CommandRequested?.Invoke(Protocol.BuildUpgradeArmy(forge.BuildingId, attack));
     }
 
-    public void RequestUpgradeTownHall()
+    public void RequestUpgradeTownHall(Building hall = null)
     {
-        var hall = Buildings?.SelectedBuilding;
+        hall ??= Buildings?.SelectedBuilding;
         if (TownHallUpgradeBlockReason(hall) == null)
             CommandRequested?.Invoke(Protocol.BuildUpgradeTownHall(hall.BuildingId));
     }
@@ -224,10 +224,36 @@ public partial class UnitManager : Node3D
         }
     }
 
+    // 생산 패널(F3)이 고른 건물은 선택하지 않아도 그 건물의 업그레이드·연구 조건과 요청을 씁니다(ForPanelBuilding).
     private bool CanUseSelectedBuilding(Building building) => _localPlayerId != 0 && _localTeam != 0 &&
-        _selectedUnitIds.Count == 0 && InspectedUnit == null && GodotObject.IsInstanceValid(Buildings) &&
-        GodotObject.IsInstanceValid(building) && building == Buildings.SelectedBuilding && Buildings.CanInspect(building) &&
-        building.SideId == _localTeam;
+        GodotObject.IsInstanceValid(Buildings) && GodotObject.IsInstanceValid(building) && Buildings.CanInspect(building) &&
+        building.SideId == _localTeam &&
+        (building == _panelBuilding || _selectedUnitIds.Count == 0 && InspectedUnit == null && building == Buildings.SelectedBuilding);
+
+    private Building _panelBuilding;
+
+    public T ForPanelBuilding<T>(Building building, Func<T> read)
+    {
+        Building old = _panelBuilding;
+        _panelBuilding = building;
+        try { return read(); }
+        finally { _panelBuilding = old; }
+    }
+
+    // 생산 패널(F3): 이 타입의 우리 건물 중 지금 쓸 수 있는 첫 건물(ID 순, 완성된 것 먼저). 쓸 수 있는 게 없으면 첫 건물,
+    // 하나도 없으면 null. reason은 그 건물로 했을 때 막히는 이유입니다.
+    public Building PanelPick(uint buildingType, Func<Building, string> reason)
+    {
+        if (!GodotObject.IsInstanceValid(Buildings) || _localTeam == 0) return null;
+        Building first = null;
+        foreach (Building b in Buildings.LiveBuildings.Where(b => GodotObject.IsInstanceValid(b) && !b.IsQueuedForDeletion() &&
+            b.SideId == _localTeam && b.BuildingType == buildingType).OrderBy(b => b.IsUnderConstruction).ThenBy(b => b.BuildingId))
+        {
+            first ??= b;
+            if (ForPanelBuilding(b, () => reason(b)) == null) return b;
+        }
+        return first;
+    }
 
     public bool CanCancelTraining(Building building, uint jobId) => jobId != 0 && CanUseSelectedBuilding(building) &&
         !building.IsUnderConstruction && building.ProductionJobs.Any(job => job.Id == jobId && job.OwnerId == _localPlayerId);
