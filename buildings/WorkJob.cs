@@ -1,13 +1,14 @@
 using System.Globalization;
 using Godot;
 
-// 작업판의 작업 하나(JOB). 건설은 건물 중심 좌표, 길은 조각의 왼쪽 아래 칸 번호를 씁니다.
+// 작업판의 작업 하나(JOB). 건설은 건물 중심 좌표, 다듬기는 조각의 왼쪽 아래 칸 번호, 그루터기 뽑기는 나무 중심 좌표를 씁니다.
 public readonly record struct WorkJob(uint Id, int Kind, uint Target, float X, float Z, uint Worker, uint Building, bool Danger = false)
 {
-    public const int Build = 1, Road = 2;
+    public const int Build = 1, Road = 2, Stump = 3;
 
     public bool IsBuild => Kind == Build;
     public bool IsRoad => Kind == Road;
+    public bool IsStump => Kind == Stump;
     public bool Placed => Building != 0;
     public Vector2I Cell => new((int)X, (int)Z);
 
@@ -20,7 +21,7 @@ public readonly record struct WorkJob(uint Id, int Kind, uint Target, float X, f
         if (parts.Length < 3 || !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out id) ||
             !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int kind)) return false;
         if (kind == 0) return parts.Length == 3;
-        if (parts.Length != 9 || kind is not (Build or Road) || parts[8] is not ("0" or "1") ||
+        if (parts.Length != 9 || kind is not (Build or Road or Stump) || parts[8] is not ("0" or "1") ||
             !uint.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out uint target) ||
             !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) || !float.IsFinite(x) ||
             !float.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) || !float.IsFinite(z) ||

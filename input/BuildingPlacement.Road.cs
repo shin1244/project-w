@@ -26,7 +26,7 @@ public partial class BuildingPlacement
         }
         if (Buildings.RoadTerms == null)
         {
-            Notice(Lang.T("길 정보 수신 대기"), true);
+            Notice(Lang.T("다듬기 정보 수신 대기"), true);
             return false;
         }
         Active = true;
@@ -53,7 +53,7 @@ public partial class BuildingPlacement
         if (!GroundPoint(screenPosition, out Vector3 point))
         {
             HideRoadMarks(0);
-            BlockReason = Lang.T("전장에서 길을 그을 곳을 선택하세요.");
+            BlockReason = Lang.T("전장에서 다듬을 곳을 선택하세요.");
             SetStatus(BlockReason, false);
             return;
         }
@@ -70,14 +70,14 @@ public partial class BuildingPlacement
         }
         HideRoadMarks(shown);
         long wood = terms.Wood * _roadOpen.Count, oil = terms.Oil * _roadOpen.Count;
-        BlockReason = _roadOpen.Count == 0 ? blocked ?? Lang.T("이미 길입니다.") :
+        BlockReason = _roadOpen.Count == 0 ? blocked ?? Lang.T("이미 다듬은 땅이거나 도로입니다.") :
             Buildings.CommanderWood < terms.Wood ? Lang.T("목재 부족") :
             Buildings.CommanderOil < terms.Oil ? Lang.T("기름 부족") : null;
         CanPlace = BlockReason == null;
         string cost = oil > 0 ? Lang.F("목재 {0} · 기름 {1}", wood, oil) : Lang.F("목재 {0}", wood);
         string action = _roadAnchor == null
-            ? Lang.T("길 · 눌러서 끌고 놓으면 건설")
-            : Lang.F("길 {0}조각 · {1} · 놓으면 건설", _roadOpen.Count, cost);
+            ? Lang.T("다듬기 · 눌러서 끌고 놓으면 맡김")
+            : Lang.F("다듬기 {0}조각 · {1} · 놓으면 맡김", _roadOpen.Count, cost);
         SetStatus(CanPlace ? Lang.F("{0} · 우클릭/Esc: 취소", action) : Lang.F("건설 불가: {0}", BlockReason), !CanPlace);
     }
 
@@ -89,7 +89,7 @@ public partial class BuildingPlacement
         var pieces = new List<Vector2I>(_roadOpen);
         if (!Units.RequestRoad(_worker, pieces)) { Cancel(); return false; }
         Cancel();
-        Notice(Lang.F("길 {0}조각 건설을 요청했습니다.", pieces.Count), false);
+        Notice(Lang.F("다듬기 {0}조각을 맡겼습니다.", pieces.Count), false);
         return true;
     }
 

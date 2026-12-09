@@ -1,8 +1,8 @@
 using Godot;
 using System;
 
-// F6: art for the worker economy. A worker-laid road (finished, half built, planned), a logging zone
-// with a drag preview, stumps in the felled clearing, and workers at work.
+// F6: art for the worker economy. Ground workers trimmed (finished, half done, planned), a gathering
+// zone with a drag preview and a clearing zone beside it, stumps in the felled clearing, and workers at work.
 // Lit and graded like game/Main.tscn and seen from the game camera's angle.
 // --capture saves docs/images/worker-economy.png; add --workers for the worker close-up
 // (docs/images/worker-model.png) or --stages for stumps beside grown trees (docs/images/tree-regrowth.png).
@@ -101,6 +101,14 @@ public partial class WorkerEconomyPreview : Node3D
             for (int z = 1; z < 9; z++)
                 zones.SetZone(new Vector2I(x, z), true);
         zones.SetPreview(new Rect2I(17, 1, 6, 5), false);
+        // A clearing zone beside it on the right, in its own colour (MapWorld's ClearingZoneColor).
+        var clearing = new LoggingZones { Name = "ClearingZones", Lift = 0.014f };
+        AddChild(clearing);
+        clearing.Configure(origin, 1f, grid);
+        clearing.SetZoneColor(new Color(0.78f, 0.42f, 0.28f));
+        for (int x = 23; x < 28; x++)
+            for (int z = 1; z < 9; z++)
+                clearing.SetZone(new Vector2I(x, z), true);
 
         uint id = 1;
         var rng = new RandomNumberGenerator { Seed = 41 };

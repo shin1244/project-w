@@ -27,13 +27,13 @@ public partial class BuildingPlacement
         _preview.Hide();
         if (!GroundPoint(screenPosition, out Vector3 point))
         {
-            BlockReason = Lang.T("취소할 부지나 길을 누르세요.");
+            BlockReason = Lang.T("취소할 부지나 다듬기 조각을 누르세요.");
             SetStatus(BlockReason, false);
             return;
         }
         CanPlace = FindJob(point, out WorkJob job);
-        BlockReason = CanPlace ? null : Lang.T("취소할 부지나 길을 누르세요.");
-        string what = job.IsRoad ? Lang.T("길 조각") : BuildingCatalog.Name(job.Target);
+        BlockReason = CanPlace ? null : Lang.T("취소할 부지나 다듬기 조각을 누르세요.");
+        string what = job.IsRoad ? Lang.T("다듬기 조각") : BuildingCatalog.Name(job.Target);
         SetStatus(CanPlace ? Lang.F("{0} 취소 · 좌클릭: 취소 · 우클릭/Esc: 끝내기", what) : Lang.F("{0} · 우클릭/Esc: 끝내기", BlockReason), false);
     }
 

@@ -19,7 +19,7 @@ public partial class MapWorld : Node3D
     private MapFile _map;
     private bool _accepted;
     private bool[] _visionBlocked;
-    private bool[] _paved; // Cells workers paved (ROAD); map R cells are roads too.
+    private bool[] _paved; // Cells workers trimmed (ROAD); fast like map R cells, but buildable.
     public uint OcclusionVersion { get; private set; }
     public Vector2 GridOrigin => new(_map.OriginX, _map.OriginZ);
     public float CellSize => _map.CellSize;
@@ -35,10 +35,11 @@ public partial class MapWorld : Node3D
     public void CopyVisionObstacles(bool[] destination) => _visionBlocked.CopyTo(destination, 0);
     public bool IsTerrainBlocked(int x, int z) => _map == null || x < 0 || z < 0 ||
         x >= GridSize.X || z >= GridSize.Y || _visionBlocked[z * GridSize.X + x];
-    // Roads remain walkable and transparent to vision, but cannot host new buildings.
-    // Map R cells and cells workers paved (ROAD) are both roads; units walk faster on them.
-    public bool IsRoad(int x, int z) => _map != null && x >= 0 && z >= 0 &&
-        x < GridSize.X && z < GridSize.Y && (_map.Rows[z][x] == 'R' || _paved[z * GridSize.X + x]);
+    // Map R cells and cells workers trimmed (ROAD) are both fast ground; both stay walkable and
+    // transparent to vision. Only map roads refuse buildings: trimmed ground is open ground.
+    public bool IsRoad(int x, int z) => IsMapRoad(x, z) || IsPaved(x, z);
+    public bool IsMapRoad(int x, int z) => _map != null && x >= 0 && z >= 0 &&
+        x < GridSize.X && z < GridSize.Y && _map.Rows[z][x] == 'R';
     public bool IsPaved(int x, int z) => _map != null && x >= 0 && z >= 0 &&
         x < GridSize.X && z < GridSize.Y && _paved[z * GridSize.X + x];
 
@@ -51,6 +52,7 @@ public partial class MapWorld : Node3D
         var image = Image.CreateEmpty(width, height, false, Image.Format.Rgb8);
         var groundColor = new Color("49783e");
         var roadColor = new Color("8b8e8c");
+        var trimmedColor = new Color("7a6a52");
         var treeColor = new Color(0.13f, 0.22f, 0.17f);
         var wallColor = new Color(0.12f, 0.15f, 0.18f);
         for (int z = 0; z < height; z++)
@@ -60,7 +62,7 @@ public partial class MapWorld : Node3D
                 Color color = _map.Rows[z][x] == '#' ? wallColor : _map.Rows[z][x] == 'W' ? new Color("727d80") :
                     _visionBlocked[z * width + x] ? treeColor :
                     IsOilfieldSurface(center) ? new Color("1b302e") :
-                    IsRoad(x, z) ? roadColor : groundColor;
+                    IsMapRoad(x, z) ? roadColor : IsPaved(x, z) ? trimmedColor : groundColor;
                 image.SetPixel(x, z, color);
             }
         return image;
@@ -318,7 +320,7 @@ public partial class MapWorld : Node3D
         return true;
     }
 
-    // ROAD cx cz cells: a worker paved cells x cells from (cx, cz). Roads never go away yet (0 is kept for that).
+    // ROAD cx cz cells: a worker trimmed cells x cells from (cx, cz). Trimmed ground never goes away yet (0 is kept for that).
     public bool ApplyRoad(string[] parts)
     {
         if (!_accepted || parts.Length != 4 ||
