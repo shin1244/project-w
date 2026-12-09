@@ -3,14 +3,16 @@ using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 
-// ARMY_RALLY CLEAR | MOVE x z: 지휘관의 병력 공용 랠리(그 지휘관에게만). 인력 사무소·공장에 건물 랠리가 없으면 새 병력이
-// 여기로 갑니다. 생산 패널을 보는 동안에는 병력 랠리를 흰 선, HQ의 노동자 랠리를 주황 선으로 모두 그립니다.
+// ARMY_RALLY CLEAR | MOVE x z | FOLLOW 영웅플레이어ID: 지휘관의 병력 공용 랠리(그 지휘관에게만). 인력 사무소·공장에 건물 랠리가
+// 없으면 새 병력이 여기로 가고, FOLLOW면 그 아군 영웅의 호위대가 됩니다. 생산 패널을 보는 동안에는 병력 랠리를 흰 선(FOLLOW는
+// 지금 보이는 영웅까지), HQ의 노동자 랠리를 주황 선으로 모두 그립니다.
 public partial class BuildingManager
 {
     public static readonly Color ArmyRallyColor = new("f2efe6");
     public static readonly Color WorkerRallyColor = new("ff9a3c");
 
     public Vector3? ArmyRally { get; private set; }
+    public uint ArmyRallyHero { get; private set; } // FOLLOW의 영웅 플레이어 ID. 0이면 지점 랠리이거나 없음
     public event Action ArmyRallyChanged;
     private readonly List<RallyMarker> _overviewMarkers = new();
     private bool _rallyOverview;
@@ -18,15 +20,19 @@ public partial class BuildingManager
 
     public bool HandleArmyRally(string[] parts)
     {
-        Vector3? next;
+        Vector3? next = null;
+        uint hero = 0;
         if (parts.Length == 2 && parts[1] == "CLEAR") next = null;
+        else if (parts.Length == 3 && parts[1] == "FOLLOW" && uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out hero) && hero != 0)
+            next = null;
         else if (parts.Length == 4 && parts[1] == "MOVE" &&
             float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) && float.IsFinite(x) &&
             float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) && float.IsFinite(z))
             next = new Vector3(x, 0, z);
         else return false;
-        if (ArmyRally == next) return true;
+        if (ArmyRally == next && ArmyRallyHero == hero) return true;
         ArmyRally = next;
+        ArmyRallyHero = hero;
         ArmyRallyChanged?.Invoke();
         RefreshRallyOverview();
         return true;
@@ -34,8 +40,9 @@ public partial class BuildingManager
 
     private void ClearArmyRally()
     {
-        if (ArmyRally == null) return;
+        if (ArmyRally == null && ArmyRallyHero == 0) return;
         ArmyRally = null;
+        ArmyRallyHero = 0;
         ArmyRallyChanged?.Invoke();
         RefreshRallyOverview();
     }
@@ -56,11 +63,20 @@ public partial class BuildingManager
         {
             if (!GodotObject.IsInstanceValid(b) || b.IsQueuedForDeletion() || b.SideId != _localTeam || !b.IsProducer) continue;
             bool worker = b.BuildingType == BuildingCatalog.TownHall;
-            Vector3? to = b.Rally is RallySnapshot { Enabled: true } rally ? rally.Position : worker ? null : ArmyRally;
+            Vector3? to = b.Rally is RallySnapshot { Enabled: true } rally ? rally.Position : worker ? null : ArmyRallyPoint();
             if (to is Vector3 point) lines.Add((b, point, worker));
         }
         lines.Sort((a, b) => a.Item1.BuildingId.CompareTo(b.Item1.BuildingId));
         return lines;
+    }
+
+    // 병력 공용 랠리가 가리키는 지금 지점. FOLLOW는 그 영웅이 보일 때만 영웅 발밑입니다.
+    public Vector3? ArmyRallyPoint()
+    {
+        if (ArmyRallyHero == 0) return ArmyRally;
+        if (!GodotObject.IsInstanceValid(Units) || Units.LiveHeroOf(ArmyRallyHero) is not Unit hero) return null;
+        Vector3 at = hero.GlobalPosition;
+        return new Vector3(at.X, 0, at.Z);
     }
 
     private void RefreshRallyOverview()

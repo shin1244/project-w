@@ -10,6 +10,9 @@ public partial class HeroShopPanel : Control
     public IReadOnlyDictionary<uint, HeroItemDefinition> Catalog => _catalog;
     public event Action<string> CommandRequested;
     public event Action RecallRequested;
+    public event Action EscortReleaseRequested;
+    public int EscortCount { get; private set; } // 서버 ESCORT의 지금 값: 내 영웅을 따라다니는 지휘관 병력 수
+    public bool EscortShown => _escort?.Visible == true;
     public bool IsOpen => _shop?.Visible == true;
     public string RecallText => _recall?.Text ?? "";
     private readonly Dictionary<uint,HeroItemDefinition> _catalog=new();
@@ -17,7 +20,7 @@ public partial class HeroShopPanel : Control
     private readonly List<Button> _slots=new();
     private PanelContainer _shop;
     private VBoxContainer _list;
-    private Button _toggle,_recall;
+    private Button _toggle,_recall,_escort;
     private Label _gold,_hint,_notice;
     private bool _heroRole,_canRecall;
     private RecallSnapshot _channel;
@@ -48,6 +51,9 @@ public partial class HeroShopPanel : Control
             button.AddThemeFontSizeOverride("font_size",Hud.CaptionSize+1);
             equipment.AddChild(button);_slots.Add(button);
         }
+        _escort=Button("",RequestEscortRelease);_escort.Name="Escort";_escort.Visible=false;
+        _escort.TooltipText=Lang.T("지휘관이 붙여 준 병력이 따라다니며 내가 치는 적을 함께 칩니다. 누르면 모두 해산해 그 자리에서 경계합니다.");
+        content.AddChild(_escort);
         _notice=new Label { AutowrapMode=TextServer.AutowrapMode.WordSmart,Visible=false };
         Hud.Paint(_notice,Hud.CaptionSize+1,Hud.Warning);content.AddChild(_notice);
         _shop=new PanelContainer { Name="Shop",Visible=false };
@@ -73,7 +79,7 @@ public partial class HeroShopPanel : Control
     }
     public void SetRole(bool hero)
     {
-        _heroRole=hero;Inventory=null;_channel=default;_canRecall=false;_noticeUntil=0;_tick=0;
+        _heroRole=hero;Inventory=null;_channel=default;_canRecall=false;_noticeUntil=0;_tick=0;EscortCount=0;
         _catalog.Clear();RebuildCatalog();_shop?.Hide();Refresh();
     }
     public void ApplyCatalog(HeroItemDefinition[] items)
@@ -86,6 +92,8 @@ public partial class HeroShopPanel : Control
     { bool next=_heroRole && canRecall;if (_canRecall==next) return;_canRecall=next;Refresh(); }
     public void SetRecall(RecallSnapshot channel) { _channel=channel;Refresh(); }
     public void SetTick(uint tick) { _tick=tick;Refresh(); }
+    public void SetEscort(int count) { if (!_heroRole || count<0 || count==EscortCount) return;EscortCount=count;Refresh(); }
+    public void RequestEscortRelease() { if (_heroRole && EscortCount>0) EscortReleaseRequested?.Invoke(); }
     public void Notice(string text)
     { if (!_heroRole || _notice==null) return;_notice.Text=text;_noticeUntil=Time.GetTicksMsec()/1000.0+5;Refresh(); }
     public override void _Process(double delta)
@@ -99,6 +107,7 @@ public partial class HeroShopPanel : Control
         Key code=key.PhysicalKeycode!=Key.None ? key.PhysicalKeycode : key.Keycode;
         if (code==Key.I) Toggle();
         else if (code==Key.B) { if (_canRecall) RecallRequested?.Invoke(); }
+        else if (code==Key.N && EscortCount>0) RequestEscortRelease();
         else if (code==Key.Escape && IsOpen) _shop.Hide();
         else return;
         GetViewport().SetInputAsHandled();
@@ -156,6 +165,8 @@ public partial class HeroShopPanel : Control
         _gold.Text=Inventory==null ? Lang.T("골드 —") : $"{Inventory.Gold:N0} G";
         _toggle.Disabled=Inventory==null;
         _recall.Disabled=!_canRecall || _channel.Active;
+        _escort.Visible=_heroRole && EscortCount>0;
+        _escort.Text=Lang.F("호위대 {0}기 · 해산 [N]",EscortCount);
         _recall.Text=_channel.Active ? _channel.Remaining(_tick)>0 ? Lang.F("귀환 {0:0.0}초",_channel.Remaining(_tick)) : Lang.T("귀환 확인 중") : Lang.T("귀환 [B]");
         // Buying at the respawn zone explains itself; only the remote delivery rule needs words.
         _hint.Visible=Inventory?.CanShop!=true;

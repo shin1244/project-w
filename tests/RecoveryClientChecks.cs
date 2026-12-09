@@ -63,12 +63,16 @@ public partial class RecoveryClientChecks : Main
             Check(Shop.RecallText.Contains("4.0"),"Recall remaining time follows server tick");
             Receive("TICK 540");Check(Shop.RecallText==Lang.T("귀환 확인 중"),"Recall completion is not predicted");
             Receive("RECALL 701 0 0");Check(Shop.RecallText==Lang.T("귀환 [B]"),"Server cancels recall channel");
+            CheckEscort(wire);
             Receive("MARSHAL 701 660 1440");
             Check(Skills.StatusText==Lang.F("E · 돌격 나팔 {0}초",4)+" / "+Lang.F("R · 강제 징집 {0}초",30),"Marshal persistent effects use server end ticks");
             Receive("TICK 660");Check(Skills.StatusText==Lang.F("R · 강제 징집 {0}초",26),"March expires independently of rally");
             Receive("HIDE 701");Check(!Skills.HeroUnitId.HasValue && Skills.StatusText==Lang.T("영웅 대기 중"),"Hidden hero drops stale effects and controls");
             before=wire.Length;InvokeMain("RequestRecall");Check(wire.Length==before,"No recall without own hero");
-            Receive("WELCOME 7 1 COMMANDER");Receive("UNIT 0 710 7 -5 -3 1");Receive("HP 710 500 500");
+            Receive("WELCOME 7 1 COMMANDER");
+            Check(Shop.EscortCount==0 && !Shop.EscortShown,"A role change forgets the escort until the server sends it again");
+            Receive("ESCORT 7 4");Check(Shop.EscortCount==0,"A commander has no escort button");
+            Receive("UNIT 0 710 7 -5 -3 1");Receive("HP 710 500 500");
             Units.SelectSingle(Units.LiveUnits.Single(u=>u.UnitId==710));await Flush();
             before=wire.Length;RightClick(Crates[900]);await Flush();
             Check(After(wire,before)=="DELIVER_ITEM 900 710\n","Selected worker sends one delivery command via viewport");
@@ -156,6 +160,25 @@ public partial class RecoveryClientChecks : Main
         Receive("BUILDING_HIDE 714");Receive("SKILL 701 0 714");
         Check(ShotTarget()==null,"Removed building cannot remain a shot target");
     }
+    // 영웅 호위대: 내 영웅의 ESCORT 수만 장비 칸 아래 버튼으로 보이고, 버튼·N은 ESCORT_RELEASE 하나만 보냅니다.
+    // 수는 서버 값만 따르고, 다른 영웅의 값·잘못된 메시지는 무시합니다. 역할이 바뀌면 0으로 돌아가는 것은 본문에서 봅니다.
+    private void CheckEscort(MemoryStream wire)
+    {
+        var button=(Button)Shop.FindChild("Escort",true,false);
+        Check(button!=null && !Shop.EscortShown && Shop.EscortCount==0,"No escort hides the release button");
+        long before=wire.Length;InvokeMain("RequestEscortRelease");
+        Check(wire.Length==before,"Nothing to release sends nothing");
+        Receive("ESCORT 8 3");Check(Shop.EscortCount==0 && !Shop.EscortShown,"Another hero's escort count is ignored");
+        Receive("ESCORT 7 3");
+        Check(Shop.EscortCount==3 && Shop.EscortShown && button.Text==Lang.F("호위대 {0}기 · 해산 [N]",3),"My hero's escort shows its size");
+        Receive("ESCORT 7 -1");Receive("ESCORT 7");Receive("ESCORT x 2");
+        Check(Shop.EscortCount==3,"Malformed escort messages keep the last count");
+        before=wire.Length;button.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(After(wire,before)=="ESCORT_RELEASE\n" && Shop.EscortCount==3,"The button sends one release without predicting the result");
+        Receive("ESCORT 7 0");Check(!Shop.EscortShown,"The server's zero hides the button");
+        Receive("ESCORT 7 2");Check(Shop.EscortCount==2,"A new count replaces the last one");
+    }
+
     private void CheckItemTiers(MemoryStream wire)
     {
         Begin();

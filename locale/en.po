@@ -1262,6 +1262,12 @@ msgstr "Recall {0:0.0}s"
 msgid "귀환 확인 중"
 msgstr "Confirming recall"
 
+msgid "호위대 {0}기 · 해산 [N]"
+msgstr "Escort {0} · Release [N]"
+
+msgid "지휘관이 붙여 준 병력이 따라다니며 내가 치는 적을 함께 칩니다. 누르면 모두 해산해 그 자리에서 경계합니다."
+msgstr "Troops your commander attached follow you and attack what you attack. Click to release them all; they guard where they stand."
+
 
 
 msgid "원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 노동자로 배달하세요."

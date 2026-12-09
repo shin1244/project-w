@@ -336,6 +336,12 @@ public partial class UnitManager : Node3D
             !Resources.TryGetResource(tree.ResourceId, out var registered) || registered != tree)) tree = null;
         if (!worker && tree == null)
         {
+            // 아군 영웅을 찍으면 새 병력이 그 영웅의 호위대가 됩니다(ARMY_RALLY FOLLOW 영웅플레이어ID).
+            if (AlliedHero(target) is Unit hero)
+            {
+                CommandRequested?.Invoke(Protocol.BuildArmyRallyFollow(hero.OwnerId));
+                return true;
+            }
             if (target != null) point = target.GlobalPosition;
             CommandRequested?.Invoke(Protocol.BuildArmyRally(point.X, point.Z));
             return true;
@@ -496,6 +502,37 @@ public partial class UnitManager : Node3D
         CommandRequested?.Invoke(Protocol.BuildAttackMove(_selectedUnitIds, point.X, point.Z));
     }
 
+    // 다른 플레이어가 조종하는 살아 있는 아군 영웅. 호위대(FOLLOW·ARMY_RALLY FOLLOW)의 대상입니다.
+    public Unit AlliedHero(Node3D target) =>
+        target is Unit unit && GodotObject.IsInstanceValid(unit) && !unit.IsQueuedForDeletion() && !unit.IsDying &&
+        UnitCatalog.IsHero(unit.UnitType) && _localTeam != 0 && unit.Team == _localTeam && unit.OwnerId != _localPlayerId &&
+        _units.TryGetValue(unit.UnitId, out Unit registered) && registered == unit ? unit : null;
+
+    // 그 플레이어의 살아 있는 영웅 유닛(호위 랠리 선). 죽어 있거나 보이지 않으면 null
+    public Unit LiveHeroOf(uint ownerId) => ownerId == 0 ? null : _units.Values.FirstOrDefault(u =>
+        GodotObject.IsInstanceValid(u) && !u.IsQueuedForDeletion() && !u.IsDying && u.OwnerId == ownerId && UnitCatalog.IsHero(u.UnitType));
+
+    // 지휘관이 병력을 골라 아군 영웅을 우클릭하면 그 영웅의 호위대로 붙입니다. 함께 고른 노동자는 지금처럼 그 자리로 갑니다.
+    // 병력이 없거나 영웅 유저면 false를 돌려 보통 이동으로 처리합니다. 대상·소유권은 서버가 다시 검사합니다.
+    public bool RequestFollow(Unit target, Vector3 point)
+    {
+        if (_controlledHeroType.HasValue || Spectating || AlliedHero(target) is not Unit hero) return false;
+        ValidateSelection();
+        var army = new List<uint>();
+        var others = new List<uint>();
+        foreach (uint id in _selectedUnitIds.OrderBy(id => id))
+        {
+            if (!_units.TryGetValue(id, out Unit unit) || !CanControl(unit)) continue;
+            if (UnitCatalog.IsBarracksUnit(unit.UnitType) || UnitCatalog.IsWorkshopUnit(unit.UnitType)) army.Add(id);
+            else others.Add(id);
+        }
+        if (army.Count == 0) return false;
+        _targetIndicator.Clear();
+        CommandRequested?.Invoke(Protocol.BuildFollow(hero.UnitId, army));
+        if (others.Count > 0) CommandRequested?.Invoke(Protocol.BuildMove(others, point.X, point.Z));
+        return true;
+    }
+
     // 모든 일반 우클릭의 진입점. 새 대상의 기본 행동은 이곳에 추가합니다.
     public void RequestContextOrder(Node3D target, Vector3 point)
     {
@@ -556,7 +593,7 @@ public partial class UnitManager : Node3D
                     !_units.TryGetValue(unit.UnitId, out Unit registered) || registered != unit)
                     return;
                 if (IsEnemy(unit)) RequestAttack(unit);
-                else RequestMove(point);
+                else if (!RequestFollow(unit, point)) RequestMove(point);
                 break;
             case ResourceNode resource:
                 if (_controlledHeroType.HasValue) RequestMove(point);
