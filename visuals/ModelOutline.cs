@@ -2,28 +2,25 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// 높은 RTS 카메라에서도 유닛의 진영과 건물의 윤곽이 읽히도록 모델에 테두리를 씌웁니다.
-// 유닛은 현재 플레이어 기준 아군·적군 색, 중립(정글)과 건물은 어두운 기름때 색을 씁니다.
-// 영웅은 다른 AOS처럼 진영색 없이 어두운 테두리를 유닛 두께로 씁니다(진영은 체력바 색).
+// 높은 RTS 카메라에서도 유닛과 건물의 윤곽이 읽히도록 모델에 테두리를 씌웁니다.
+// 모든 유닛은 진영과 무관하게 얇은 검은 테두리 하나를 씁니다. 편은 옷의 진영색(영웅은 체력바 색)으로 읽습니다.
+// 건물은 어두운 기름때 색 테두리입니다.
 // 재질은 종류마다 하나를 모든 모델이 공유하고, 메시마다 MaterialOverlay 한 칸만 씁니다.
 public sealed class ModelOutline : IDisposable
 {
-    public static readonly Color FriendlyColor = new("2a6fb8");
-    public static readonly Color EnemyColor = new("b8352e");
+    public static readonly Color UnitColor = new("0a0a0a");
     public static readonly Color NeutralColor = new("1d1b19");
-    private const float UnitWidth = 2.2f, NeutralWidth = 1.6f;
+    private const float UnitWidth = 1.4f, NeutralWidth = 1.6f;
     // 화면에서 거의 보이지 않는 작은 부품과 바닥에 붙은 판은 테두리를 그려도 읽히지 않고 그리기 횟수만 늘립니다.
     private const float MinimumPartSize = .12f, FlatHeight = .03f;
 
-    private static ShaderMaterial _friendly, _enemy, _neutral, _hero;
+    private static ShaderMaterial _unit, _neutral;
     private readonly List<MeshInstance3D> _meshes = new();
     private ShaderMaterial _current;
     private bool _disposed;
 
-    public static ShaderMaterial Friendly => _friendly ??= Create(FriendlyColor, UnitWidth);
-    public static ShaderMaterial Enemy => _enemy ??= Create(EnemyColor, UnitWidth);
+    public static ShaderMaterial UnitMaterial => _unit ??= Create(UnitColor, UnitWidth);
     public static ShaderMaterial Neutral => _neutral ??= Create(NeutralColor, NeutralWidth);
-    public static ShaderMaterial Hero => _hero ??= Create(NeutralColor, UnitWidth);
 
     public ModelOutline(params Node[] roots)
     {
@@ -33,15 +30,9 @@ public sealed class ModelOutline : IDisposable
 
     public IReadOnlyList<MeshInstance3D> Meshes => _meshes;
 
-    // 유닛: 진영 관계에 따라 색을 고릅니다. 팀 0(정글)이나 아직 진영을 모를 때는 중립 색입니다.
-    public void ApplyTeam(uint objectTeam, uint localTeam)
-    {
-        Set(objectTeam == 0 || localTeam == 0 ? Neutral : objectTeam == localTeam ? Friendly : Enemy);
-    }
+    public void ApplyUnit() => Set(UnitMaterial);
 
     public void ApplyNeutral() => Set(Neutral);
-
-    public void ApplyHero() => Set(Hero);
 
     // 사망 연출(그을림, 부서짐)은 테두리 없이 보여 줍니다.
     public void Clear() => Set(null);

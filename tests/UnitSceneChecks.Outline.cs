@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 public partial class UnitSceneChecks
 {
-    // Outlines follow the unit's side as the local player sees it, and step aside for death effects.
+    // Every unit wears the same black outline whatever its side; outlines step aside for death effects.
     private async Task CheckTeamOutlines()
     {
         static IEnumerable<MeshInstance3D> Meshes(Node root) =>
@@ -13,7 +13,7 @@ public partial class UnitSceneChecks
         static Material[] Overlays(Unit unit) =>
             Meshes(unit.GetNode("Visual")).Select(mesh => mesh.MaterialOverlay).Where(material => material != null).ToArray();
         static bool Outlined(Unit unit, Material outline) => Overlays(unit) is { Length: > 0 } overlays && overlays.All(m => m == outline);
-        static bool Plain(Unit unit) => !Overlays(unit).Any(m => m == ModelOutline.Friendly || m == ModelOutline.Enemy || m == ModelOutline.Neutral);
+        static bool Plain(Unit unit) => !Overlays(unit).Any(m => m == ModelOutline.UnitMaterial || m == ModelOutline.Neutral);
         Unit Spawn(uint type, uint id, uint owner, int x, uint team)
         {
             Receive($"UNIT {type} {id} {owner} {x} 15 {team}");
@@ -22,24 +22,25 @@ public partial class UnitSceneChecks
         }
 
         Unit own = Spawn(1, 9700, 7, -12, 1), enemy = Spawn(1, 9701, 8, -9, 2), minion = Spawn(100, 9702, 0, -6, 2);
-        Check(Outlined(own, ModelOutline.Friendly) && Outlined(enemy, ModelOutline.Enemy) && Outlined(minion, ModelOutline.Enemy),
-            "Units are outlined in their side's colour as the local team sees it");
+        Check(Outlined(own, ModelOutline.UnitMaterial) && Outlined(enemy, ModelOutline.UnitMaterial) &&
+            Outlined(minion, ModelOutline.UnitMaterial), "Units of either side share one black outline");
         Check(Meshes(own).Concat(Meshes(enemy)).Where(mesh => mesh.MaterialOverlay != null).All(ModelOutlineAccepts),
             "Only opaque lit model parts carry an outline, never effects or flat decals");
         Check(own.GetNode<MeshInstance3D>("SelectionRing").MaterialOverlay == null, "Selection rings stay unoutlined");
 
         Units.SetSpectator(true);
-        Check(Outlined(own, ModelOutline.Friendly) && Outlined(enemy, ModelOutline.Enemy), "Spectators see team 1 and team 2 apart");
+        Check(Outlined(own, ModelOutline.UnitMaterial) && Outlined(enemy, ModelOutline.UnitMaterial),
+            "Spectators see the same black outline");
         Units.SetSpectator(false);
 
         Receive("UNIT 1 9700 8 -12 15 2");
-        Check(Outlined(own, ModelOutline.Enemy), "A side change recolours the outline");
+        Check(Outlined(own, ModelOutline.UnitMaterial), "A side change keeps the black outline");
 
         // Heroes read like other AOS heroes: no side colour on the model; the health bar carries the side.
         Unit mine = Spawn(UnitCatalog.HeroGolem, 9703, 7, -3, 1), ally = Spawn(UnitCatalog.HeroMarshal, 9704, 9, 0, 1),
             rival = Spawn(UnitCatalog.HeroGolem, 9705, 8, 3, 2);
-        Check(Outlined(mine, ModelOutline.Hero) && Outlined(ally, ModelOutline.Hero) && Outlined(rival, ModelOutline.Hero),
-            "Heroes of either side share one dark outline");
+        Check(Outlined(mine, ModelOutline.UnitMaterial) && Outlined(ally, ModelOutline.UnitMaterial) &&
+            Outlined(rival, ModelOutline.UnitMaterial), "Heroes of either side share the black outline");
         static Color[] Cloth(Unit unit) => Meshes(unit.GetNode("Visual"))
             .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh?.GetSurfaceCount() ?? 0).Select(mesh.GetActiveMaterial))
             .OfType<StandardMaterial3D>().Where(m => m.ResourceName == "team_cloth").Select(m => m.AlbedoColor).Distinct().ToArray();
