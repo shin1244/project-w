@@ -489,6 +489,17 @@ public partial class Main : Node3D
             case "CLEAR_ZONE_ROW":
                 if (!Map.ApplyZoneRow(parts, ZoneKind.Clear)) RejectMap();
                 return;
+            case "STORE_ZONE_ROW":
+                if (!Map.ApplyZoneRow(parts, ZoneKind.Store)) RejectMap();
+                return;
+            case "PILE":
+                if (!Map.ApplyPile(parts)) RejectMap();
+                return;
+            case "STORE_FULL":
+                Placement?.Notice(parts.Length > 1 && parts[1] == "2"
+                    ? Lang.T("저장 구역이 가득 찼습니다 · 기름을 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요.")
+                    : Lang.T("저장 구역이 가득 찼습니다 · 목재를 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."), true);
+                return;
             case "JOB":
                 if (Buildings != null && !Buildings.HandleJob(parts)) GD.PushWarning("잘못된 JOB 메시지: " + message);
                 return;
