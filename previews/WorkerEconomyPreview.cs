@@ -164,11 +164,11 @@ public partial class WorkerEconomyPreview : Node3D
         camera.LookAtFromPosition(new Vector3(0, 8, 9.5f), new Vector3(0, .85f, 0), Vector3.Up);
     }
 
-    // Each species felled, sprouting, as a sapling twice, and grown back.
+    // Each species felled, sprouting, as a sapling just planted and about to grow, and grown back.
     private void BuildStages()
     {
-        float[] growth = { 0f, .35f, .6f, .9f };
-        string[] labels = { "벌목됨", "새순", "묘목", "어린 나무", "다 자람" };
+        float[] growth = { 0f, .35f, .6f, .97f };
+        string[] labels = { "벌목됨", "새순", "묘목", "묘목(곧 자람)", "다 자람" };
         const float spacing = 2.7f;
         for (int species = 0; species < 4; species++)
         {

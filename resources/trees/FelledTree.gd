@@ -2,7 +2,8 @@
 extends Node3D
 
 # What is left of a felled tree while it grows back: a fresh stump, a weathered stump with
-# shoots, then a staked company sapling that grows until the full tree returns.
+# shoots, then a small staked company sapling, until the full tree returns. Every stage stays
+# low so a felled cell always reads as open ground that can be built on.
 # Visual only. The server decides when a tree is felled and when it regrows; set `growth`
 # from that (0 just felled, 1 grown back) and swap back to the species' Tree scene at 1.
 # A building on the cleared cell removes this node entirely.
@@ -25,7 +26,9 @@ enum Stage { STUMP, SHOOTS, SAPLING }
 const SHOOTS_FROM := 0.2
 const SAPLING_FROM := 0.55
 # Sapling height as a share of the grown tree at SAPLING_FROM and just before it is grown.
-const SAPLING_SCALE := Vector2(0.32, 0.72)
+# Kept knee-high on purpose: until the tree is back the cell can be built on, so nothing here
+# may read as a standing tree.
+const SAPLING_SCALE := Vector2(0.14, 0.26)
 
 const BARK := [Color(0.29, 0.235, 0.16), Color(0.275, 0.22, 0.16), Color(0.72, 0.725, 0.635), Color(0.43, 0.375, 0.31)]
 const RADIUS := [0.29, 0.23, 0.205, 0.23]
@@ -70,9 +73,9 @@ func _refresh() -> void:
 		var t := inverse_lerp(SAPLING_FROM, 1.0, growth)
 		var height := lerpf(SAPLING_SCALE.x, SAPLING_SCALE.y, t)
 		# Young trees are slender: the crown fills out later than the trunk lengthens.
-		_sapling.scale = Vector3(height * lerpf(0.55, 0.85, t), height, height * lerpf(0.55, 0.85, t))
+		_sapling.scale = Vector3(height * lerpf(0.8, 1.0, t), height, height * lerpf(0.8, 1.0, t))
 		_stake.mesh = _cached("stake", species, 0, 0)
-		_stake.scale = Vector3(1, maxf(1.0, height * 1.6), 1)
+		_stake.scale = Vector3(1, 0.75, 1)
 
 func _child(current: MeshInstance3D, child_name: String) -> MeshInstance3D:
 	if current != null and is_instance_valid(current):
