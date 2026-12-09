@@ -7,6 +7,7 @@ public static class Protocol
     public static string BuildUpgradeArmy(uint forgeId, bool attack)
         => FormattableString.Invariant($"UPGRADE_ARMY {forgeId} {(attack ? ArmyUpgradeSnapshot.AttackKind : ArmyUpgradeSnapshot.HpKind)}");
     public static string BuildKnightResearch(uint labId) => FormattableString.Invariant($"RESEARCH_KNIGHT_CHARGE {labId}");
+    public static string BuildItemDiscountResearch(uint labId) => FormattableString.Invariant($"RESEARCH_ITEM_DISCOUNT {labId}");
     public static string BuildBuyItem(uint itemId) => FormattableString.Invariant($"BUY_ITEM {itemId}");
     public static string BuildSellItem(int slot) => FormattableString.Invariant($"SELL_ITEM {slot}");
     public static string BuildRecall(uint heroId) => FormattableString.Invariant($"RECALL {heroId}");
