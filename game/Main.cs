@@ -30,6 +30,7 @@ public partial class Main : Node3D
     public HeroShopPanel Shop { get; private set; }
     public SpectatorPanel Spectator { get; private set; }
     public TeamFrame Teammates { get; private set; }
+    public JobListPanel JobList { get; private set; }
     public IReadOnlyDictionary<uint,ItemCrateView> Crates => _crates;
     private readonly Dictionary<uint,ItemCrateView> _crates=new();
     public IReadOnlyDictionary<uint,GoldNuggetView> Nuggets => _nuggets;
@@ -120,6 +121,9 @@ public partial class Main : Node3D
             ui.AddChild(Spectator);
             Teammates = new TeamFrame { Name = "TeamFrame" };
             ui.AddChild(Teammates);
+            JobList = new JobListPanel { Buildings = Buildings, Units = Units, Map = Map };
+            ui.AddChild(JobList);
+            JobList.FocusRequested += FocusJob;
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())
@@ -132,7 +136,7 @@ public partial class Main : Node3D
         _playerInput.ResourceClicked += SelectResource;
         _playerInput.SelectionCleared += ClearSelection;
         _playerInput.BoxSelectionRequested += SelectBox;
-        _playerInput.ContextClicked += Units.RequestContextOrder;
+        _playerInput.ContextClicked += OnContextClicked;
         _playerInput.AttackTargetClicked += Units.RequestAttack;
         _playerInput.AttackGroundClicked += Units.RequestAttackMove;
         _playerInput.StopRequested += Units.RequestStop;
@@ -158,6 +162,7 @@ public partial class Main : Node3D
             Commands.JobCancelRequested += BeginJobCancel;
             Commands.GatherIdleRequested += RequestGatherIdle;
             Commands.TunnelExitRequested += BeginTunnelExit;
+            Commands.ProductionViewChanged += OnProductionViewChanged;
         }
         if (Minions != null)
         {
@@ -217,8 +222,28 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Commander) SendCommand(command);
     }
 
+    // 생산 패널에서는 우클릭이 랠리 지정입니다: 지형은 병력 공용 랠리, 나무나 Ctrl+우클릭은 노동자 랠리.
+    private void OnContextClicked(Node3D target, Vector3 point)
+    {
+        if (Commands is { ProductionView: true })
+            Units.RequestProductionRally(target, point, Input.IsKeyPressed(Key.Ctrl));
+        else
+            Units.RequestContextOrder(target, point);
+    }
+
+    // 생산 패널과 미니언 보기, 랠리 선 표시는 함께 켜지고 꺼집니다.
+    private void OnProductionViewChanged(bool on)
+    {
+        Minions?.SetView(on);
+        Buildings?.SetRallyOverview(on);
+        if (Placement != null) Placement.BoardWork = on;
+        if (JobList != null) JobList.Shown = on;
+        if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !on;
+    }
+
     private void OnMinionViewChanged(bool showMinions)
     {
+        Commands?.SetProductionView(showMinions);
         if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showMinions;
         _playerInput?.ResetInteraction();
         Placement?.Cancel();
@@ -252,6 +277,12 @@ public partial class Main : Node3D
         if (!Units.RecallControlGroup(number)) return;
         Buildings?.ClearSelection();
         if (focus && Units.TryGetSelectionCenter(out Vector3 center)) CameraNavigation.FocusGround(Units.Camera, center);
+    }
+
+    private void FocusJob(Vector3 point)
+    {
+        Spectator?.StopFollowing();
+        CameraNavigation.FocusGround(Units.Camera, point);
     }
 
     private void MoveCameraFromMinimap(Vector3 point)
@@ -647,8 +678,14 @@ public partial class Main : Node3D
             case "RALLY":
                 Buildings?.HandleRally(parts);
                 break;
+            case "ARMY_RALLY":
+                if (Buildings != null && !Buildings.HandleArmyRally(parts)) GD.PushWarning("잘못된 ARMY_RALLY 메시지: " + message);
+                break;
             case "TUNNEL_LINK":
                 Buildings?.HandleTunnelLink(parts);
+                break;
+            case "PUMP_STAFF":
+                if (Buildings != null && !Buildings.HandlePumpStaff(parts)) GD.PushWarning("잘못된 PUMP_STAFF 메시지: " + message);
                 break;
             case "POS":
                 Units.HandlePosition(parts);
@@ -894,6 +931,7 @@ public partial class Main : Node3D
             Minions.Clear();
             Minions.ConfigureLanes(Map?.LaneNames ?? Array.Empty<string>());
             Minions.SetRole(role == PlayerRole.Commander);
+            Commands?.RestartProductionView();
             if (Buildings != null) Minions.SetTeamTier(Buildings.TeamTier(team).Tier);
         }
         if (Stock != null) Stock.Visible = role == PlayerRole.Commander;
@@ -1064,8 +1102,10 @@ public partial class Main : Node3D
             Commands.JobCancelRequested -= BeginJobCancel;
             Commands.GatherIdleRequested -= RequestGatherIdle;
             Commands.TunnelExitRequested -= BeginTunnelExit;
+            Commands.ProductionViewChanged -= OnProductionViewChanged;
         }
         if (GodotObject.IsInstanceValid(Buildings)) Buildings.RoadJobChanged -= OnRoadJobChanged;
+        if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
         if (GodotObject.IsInstanceValid(Minions))
         {
             Minions.CommandRequested -= SendMinionCommand;
@@ -1078,7 +1118,7 @@ public partial class Main : Node3D
             _playerInput.ResourceClicked -= SelectResource;
             _playerInput.SelectionCleared -= ClearSelection;
             _playerInput.BoxSelectionRequested -= SelectBox;
-            _playerInput.ContextClicked -= Units.RequestContextOrder;
+            _playerInput.ContextClicked -= OnContextClicked;
             _playerInput.AttackTargetClicked -= Units.RequestAttack;
             _playerInput.AttackGroundClicked -= Units.RequestAttackMove;
             _playerInput.StopRequested -= Units.RequestStop;

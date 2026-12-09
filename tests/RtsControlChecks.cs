@@ -181,9 +181,17 @@ public partial class RtsControlChecks : Main
             Check(Encoding.UTF8.GetString(wire.ToArray()).Split('\n').Count(line => line.StartsWith("MOVE ")) == 1,
                 "Exactly one MOVE reaches the existing network writer");
             Units.ClearSelection();
+            // 선택을 모두 풀면 생산 패널이라 미니맵 우클릭은 병력 공용 랠리, TAB으로 명령 패널이면 아무것도 보내지 않습니다.
+            bool production = Commands.ProductionView;
             Click(MiniPoint(destination), MouseButton.Right);
             await Flush();
-            Check(_commands.Count == 1, "No selection sends no minimap command");
+            Check(_commands.Count == (production ? 2 : 1) && (!production || _commands[^1].StartsWith("ARMY_RALLY MOVE ")),
+                "No selection sets the army rally on the production panel from the minimap");
+            if (production) { Commands.ToggleProductionView(); _commands.RemoveAt(_commands.Count - 1); }
+            Click(MiniPoint(destination), MouseButton.Right);
+            await Flush();
+            Check(_commands.Count == 1, "No selection on the command panel sends no minimap command");
+            if (production) Commands.ToggleProductionView();
 
             // 제거, 숨김, 소유권 변경 후 같은 ID가 재사용되어도 이전 부대에 복귀하지 않습니다.
             Units.SelectSingle(Unit(101));
