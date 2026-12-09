@@ -268,7 +268,7 @@ public partial class CommandPanelChecks : Main
     private void Expect(string message, params (int Slot, string Text)[] entries)
     {
         // 아무것도 고르지 않은 지휘관은 빈 패널 대신 생산 패널(생산·건설·벌목 구역·쉬는 노동자 채집·작업 취소)을 봅니다.
-        if (entries.Length == 0 && CommanderIdle && Commands.ProductionView) entries = CommanderBoard;
+        if (entries.Length == 0 && CommanderIdle && Commands.ProductionView) entries = PageEntries(Commands.Page);
         var expected = entries.ToDictionary(entry => entry.Slot, entry => entry.Text);
         bool townHall = !Commands.ProductionView && expected.GetValueOrDefault(7) == Cap("노동자", "Q");
         if (townHall) expected[1] = Lang.F("{0}티어 업그레이드", 2) + "(Z)";
@@ -276,11 +276,13 @@ public partial class CommandPanelChecks : Main
         {
             string text = expected.GetValueOrDefault(number, "");
             // 생산 패널 칸은 우리 건물 전체의 대기 수를 상태로 붙입니다.
-            if (Commands.ProductionView && text.Length > 0 && ProductionUnit(number) is uint queuedUnit && Units.PanelQueued(queuedUnit) is int queued and > 0)
+            if (UnitsPage && text.Length > 0 && ProductionUnit(number) is uint queuedUnit && Units.PanelQueued(queuedUnit) is int queued and > 0)
                 text += " " + Lang.F("대기 {0}", queued);
             bool disabled = text.Length == 0 || (townHall && number == 1) ||
-                (Commands.ProductionView && ProductionUnit(number) is uint unit && Units.PanelTrainBlockReason(unit, Units.PanelProducer(unit)) != null) ||
-                (Commands.IsBuildMenuOpen && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null) ||
+                (UnitsPage && ProductionUnit(number) is uint unit && Units.PanelTrainBlockReason(unit, Units.PanelProducer(unit)) != null) ||
+                (Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Upgrades && button.Disabled) ||
+                ((Commands.IsBuildMenuOpen || BuildPage) && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null) ||
+                (BuildPage && text == Cap("길", "W") && Buildings.RoadTerms == null) ||
                 (Commands.IsBuildMenuOpen && text == Cap("길", "W") && Buildings.RoadTerms == null);
             Check(Caption(number) == text && button.Disabled == disabled && ((CommandSlot)button).CommandName.Length == 0 == (text.Length == 0),
                 $"{message}: slot {number} expected '{text}', got '{Caption(number)}' (disabled={button.Disabled})");
@@ -303,12 +305,7 @@ public partial class CommandPanelChecks : Main
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "F sends idle workers to the logging zone");
-        _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(Placement.CancellingJobs && _commands.Count == sent + 1, "V picks up the job cancel tool without sending anything");
-        Placement.Cancel();
-        _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(Commands.IsBuildMenuOpen, "Z opens the tier-one menu with no worker selected");
-        Commands.CancelMenu();
+        CheckProductionPages();
 
         // 우클릭: 지형은 병력 공용 랠리, Ctrl(노동자)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
         Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), false) && _commands[^1] == Protocol.BuildArmyRally(3, -4),
@@ -346,6 +343,49 @@ public partial class CommandPanelChecks : Main
         Expect("Reconnecting as commander returns to the production panel", CommanderBoard);
     }
 
+    // F1 건설 · F2 유닛 · F3 업그레이드: 키로 쪽을 바꾸고, 각 쪽은 같은 칸 키를 씁니다. 명령 패널에서 누르면 생산 패널로 돌아옵니다.
+    private void CheckProductionPages()
+    {
+        Check(Commands.Page == CommandPanel.ProductionPage.Units, "The production panel opens on F2 units");
+        Check(Press(Key.F1) && Commands.Page == CommandPanel.ProductionPage.Build, "F1 opens the build page");
+        Expect("F1 lists every building, road, logging zone and job cancel", BuildBoard);
+        int sent = _commands.Count;
+        _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Placement.CancellingJobs && _commands.Count == sent, "V picks up the job cancel tool without sending anything");
+        Placement.Cancel();
+        if (!_slots[7].Disabled)
+        {
+            _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
+            Check(Placement.Active && Commands.ProductionView, "Q on the build page starts placing a branch on the production panel");
+            Placement.Cancel();
+        }
+        Check(Press(Key.F3) && Commands.Page == CommandPanel.ProductionPage.Upgrades, "F3 opens the upgrade page");
+        Expect("F3 lists the HQ tier and the research", UpgradeBoard());
+        ExpectUpgradeNames();
+        if (Units.PanelPick(BuildingCatalog.Forge, forge => Units.ArmyUpgradeBlockReason(forge, true)) == null)
+            Check(_slots[8].Disabled && ((CommandSlot)_slots[8]).Warning == Lang.F("{0} 필요", BuildingCatalog.Name(BuildingCatalog.Forge)),
+                "Research without its building is locked with a reason");
+        Check(Units.PanelPick(BuildingCatalog.TownHall, Units.TownHallUpgradeBlockReason)?.BuildingId == 201,
+            "F3 uses the friendly hall without selecting it");
+        sent = _commands.Count;
+        if (_slots[8].Disabled)
+        {
+            _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
+            Check(_commands.Count == sent, "A locked research sends nothing");
+        }
+        Commands.ToggleProductionView();
+        Check(!Commands.ProductionView && Press(Key.F2) && Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units,
+            "F2 from the command panel opens the production panel on units");
+    }
+
+    private bool Press(Key key)
+    {
+        var press = new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true };
+        bool handled = Commands.TryHandleShortcut(press);
+        Commands.TryHandleShortcut(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = false });
+        return handled;
+    }
+
     // 생산 패널의 작업 목록: JOB을 줄로 보여 주고(위험·대기·가는 중·짓는 중), ✕는 JOB_CANCEL, 끝난 작업은 사라집니다.
     private void CheckJobList()
     {
@@ -368,16 +408,46 @@ public partial class CommandPanelChecks : Main
     private bool CommanderIdle => Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating &&
         Units.SelectedUnitIds.Count == 0 && Units.InspectedUnit == null && !IsInstanceValid(Buildings.SelectedBuilding);
 
-    // 생산 패널: Q 노동자, W·E·R 인력 사무소, A·S·D 공장 유닛과 작업판(Z X C F V).
+    private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
+    private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
+
+    // 생산 패널 F2(기본): Q 노동자, W·E·R 인력 사무소, A·S·D 공장 유닛, F 쉬는 노동자 채집.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
         (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)"),
-        (6, UnitCatalog.Name(UnitCatalog.Refueler) + "(D)"),
-        (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("벌목 구역", "C")),
-        (11, Cap("쉬는 노동자 채집", "F")), (12, Cap("작업 취소", "V"))
+        (6, UnitCatalog.Name(UnitCatalog.Refueler) + "(D)"), (11, Cap("쉬는 노동자 채집", "F"))
     };
+
+    // F1: 모든 건물·길과 벌목 구역(C)·작업 취소(V)
+    private static (int Slot, string Text)[] BuildBoard => new[]
+    {
+        (7, BuildingCatalog.Name(BuildingCatalog.Store) + "(Q)"), (8, Cap("길", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
+        (10, BuildingCatalog.Name(BuildingCatalog.Tower) + "(R)"), (4, BuildingCatalog.Name(BuildingCatalog.Barracks) + "(A)"),
+        (5, BuildingCatalog.Name(BuildingCatalog.Forge) + "(S)"), (6, BuildingCatalog.Name(BuildingCatalog.Workshop) + "(D)"),
+        (11, BuildingCatalog.Name(BuildingCatalog.ResearchLab) + "(F)"), (1, BuildingCatalog.Name(BuildingCatalog.CoalDrill) + "(Z)"),
+        (2, BuildingCatalog.Name(BuildingCatalog.Tunnel) + "(X)"), (3, Cap("벌목 구역", "C")), (12, Cap("작업 취소", "V"))
+    };
+
+    private (int Slot, string Text)[] PageEntries(CommandPanel.ProductionPage page) => page switch
+    {
+        CommandPanel.ProductionPage.Build => BuildBoard,
+        CommandPanel.ProductionPage.Upgrades => UpgradeBoard(),
+        _ => CommanderBoard
+    };
+
+    // F3: Q HQ 티어 · W 공격력 · E 체력 · R 와이어 돌진 · A 아이템 할인. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
+    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 10, 4 }.Select(number => (number, Caption(number))).ToArray();
+
+    private void ExpectUpgradeNames()
+    {
+        foreach ((int number, string name, string key) in new[] { (8, "공격력 연구", "W"), (9, "체력 연구", "E"), (10, "와이어 돌진", "R"), (4, "아이템 할인", "A") })
+            Check(Caption(number).StartsWith(Cap(name, key)), $"F3 {key} is {name}: {Caption(number)}");
+        var tier = Buildings.TeamTier(Units.LocalTeam);
+        string hq = tier.TopTier ? Lang.F("{0}티어", tier.Tier) + "(Q)" : Lang.F("{0}티어 업그레이드", tier.Upgrading ? tier.TargetTier : tier.Tier + 1) + "(Q)";
+        Check(Caption(7).StartsWith(hq), $"F3 Q is the HQ tier upgrade: {Caption(7)}");
+    }
 
     private static uint? ProductionUnit(int number) => number switch
     {

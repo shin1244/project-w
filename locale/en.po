@@ -2279,3 +2279,12 @@ msgstr "Cancel job (full refund before it is placed)"
 
 msgid "노동자 기다림"
 msgstr "Waiting for a worker"
+
+msgid "건설"
+msgstr "Build"
+
+msgid "HQ 업그레이드"
+msgstr "HQ upgrade"
+
+msgid "쓸 수 있는 우리 건물에서 진행 · 건물을 골라 직접 할 수도 있음"
+msgstr "Uses a free building of ours · You can still select a building to do it there"
