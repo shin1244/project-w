@@ -272,11 +272,11 @@ public partial class SelectionDetails : PanelContainer
             SetText(_activity, _building.IsUnderConstruction ? Lang.F("공사 중   {0}%", _building.ConstructionPercent) :
                 _building.IsDefense && _building.HasServerState ? ActivityText(_building.State, true) : "");
             SetText(_extra, _building.IsUnderConstruction && _building.SideId == Units.LocalTeam
-                ? Lang.T("일꾼을 선택하고 우클릭하여 이어 짓기") :
+                ? Lang.T("노동자를 선택하고 우클릭하여 이어 짓기") :
                 _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) :
                 _building.SideId != Units.LocalTeam ? "" :
                 _building.BuildingType == BuildingCatalog.Tunnel ? TunnelText(_building) :
-                _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("일꾼 우클릭: 목재 채집 (줄지 않음)") : "");
+                _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("노동자 우클릭: 목재 채집 (줄지 않음)") : "");
             _extra.TooltipText = _building.BuildingType == BuildingCatalog.ResearchLab && Buildings.KnightResearch(_building.SideId) is KnightResearchSnapshot research
                 ? CommandPanel.KnightResearchDescription(research)
                 : _building.BuildingType == BuildingCatalog.Tunnel && Buildings.TunnelPartner(_building) != null
@@ -337,7 +337,8 @@ public partial class SelectionDetails : PanelContainer
         _production.Visible = true;
         int count = _building.ProductionQueue.Count;
         string name = UnitName(_building.ProductionQueue[0]);
-        SetText(_productionText, $"{name} · {(_building.ProductionPercent == 100 ? Lang.T("출구 대기") : Lang.T("생산 중"))}   {count} / {ProductionSnapshot.MaxQueue}");
+        string phase = !FrontInside(_building) ? Lang.T("노동자 오는 중") : _building.ProductionPercent == 100 ? Lang.T("출구 대기") : Lang.T("생산 중");
+        SetText(_productionText, $"{name} · {phase}   {count} / {ProductionSnapshot.MaxQueue}");
         _productionProgress.Value = _building.ProductionPercent;
         for (int i = 0; i < _queuePortraits.Count; i++)
         {
@@ -345,10 +346,16 @@ public partial class SelectionDetails : PanelContainer
             _queuePortraits[i].Texture = occupied ? _portraits.GetPortrait(UnitScene(_building.ProductionQueue[i])) : null;
             bool canCancel = occupied && Units.CanCancelTraining(_building, _building.ProductionJobs[i].Id);
             _queueFrames[i].MouseDefaultCursorShape = canCancel ? CursorShape.PointingHand : CursorShape.Arrow;
-            _queueFrames[i].TooltipText = occupied ? $"{(i == 0 ? Lang.T("생산 중") : Lang.F("대기 {0}", i))} · {UnitName(_building.ProductionQueue[i])}" +
+            bool walking = occupied && i < _building.ProductionJobs.Count && !_building.ProductionJobs[i].Inside;
+            string place = walking ? Lang.T("노동자 오는 중") : i == 0 ? Lang.T("생산 중") : Lang.F("대기 {0}", i);
+            _queuePortraits[i].Modulate = walking ? new Color(1, 1, 1, .45f) : Colors.White;
+            _queueFrames[i].TooltipText = occupied ? $"{place} · {UnitName(_building.ProductionQueue[i])}" +
                 (canCancel ? "\n" + Lang.T("클릭하여 취소 · 지불 비용 75% 반환") : "") : Lang.T("빈 생산 슬롯");
         }
     }
+
+    // The worker for the front order may still be on its way; nothing is produced until it is inside.
+    private static bool FrontInside(Building building) => building.ProductionJobs.Count == 0 || building.ProductionJobs[0].Inside;
 
     public static string StatsText(StatsSnapshot? snapshot, bool mobile)
     {

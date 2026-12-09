@@ -20,12 +20,11 @@ public partial class CommandPanelChecks
             "Workshop production waits for authoritative training definitions");
 
         // Arbitrary terms prove that UI and validation follow the wire, not balance constants.
-        Receive("TRAIN_DEF 4 8 37 11 2 13.5");
-        Receive("TRAIN_DEF 5 8 61 23 4 19.5");
+        Receive("TRAIN_DEF 4 8 37 11 13.5 1");
+        Receive("TRAIN_DEF 5 8 61 23 19.5 1");
         Receive("STOCK 0 37");
         Receive("STOCK 2 10");
-        Receive("SUPPLY 3 5");
-        Check(_slots[7].Disabled && _slots[7].TooltipText.Contains(TrainTerms(37, 11, 2, 13.5)),
+        Check(_slots[7].Disabled && _slots[7].TooltipText.Contains(TrainTerms(37, 11, 13.5)),
             "Production shows server oil/time terms and locks insufficient oil");
         KeyStroke(input, Key.Q);
         Units.RequestTrain(UnitCatalog.FlameAutomaton);
@@ -34,37 +33,32 @@ public partial class CommandPanelChecks
         Receive("STOCK 0 36");
         Check(_slots[7].Disabled, "Insufficient wood also blocks workshop production");
         Receive("STOCK 0 37");
-        Receive("SUPPLY 4 5");
-        KeyStroke(input, Key.Q);
-        Check(_slots[7].Disabled && _commands.Count == before, "Supply uses the server's queued population count");
-        Receive("SUPPLY 3 5");
         TrainingDefinition accepted = Buildings.TrainingTerms(UnitCatalog.FlameAutomaton).Value;
-        foreach (string invalid in new[] { "TRAIN_DEF 4 8 -1 0 0 1", "TRAIN_DEF 4 8 0 -1 0 1", "TRAIN_DEF 4 8 0 0 -1 1",
-            "TRAIN_DEF 4 8 0 0 0 NaN", "TRAIN_DEF 4 8 0 0 0 Infinity", "TRAIN_DEF 4 8 0 0 0 0",
-            "TRAIN_DEF 4 8 0 0 0 1 extra", "TRAIN_DEF 4 9 0 0 0 1", "TRAIN_DEF 999 8 0 0 0 1" }) Receive(invalid);
+        foreach (string invalid in new[] { "TRAIN_DEF 4 8 -1 0 1 1", "TRAIN_DEF 4 8 0 -1 1 1", "TRAIN_DEF 4 8 0 0 1 2",
+            "TRAIN_DEF 4 8 0 0 NaN 1", "TRAIN_DEF 4 8 0 0 Infinity 1", "TRAIN_DEF 4 8 0 0 0 1", "TRAIN_DEF 4 8 0 0 1",
+            "TRAIN_DEF 4 8 0 0 1 1 extra", "TRAIN_DEF 4 9 0 0 1 1", "TRAIN_DEF 999 8 0 0 1 1" }) Receive(invalid);
         Check(Buildings.TrainingTerms(UnitCatalog.FlameAutomaton) == accepted && !_slots[7].Disabled,
             "Malformed training definitions cannot partially replace accepted terms");
         long wire = _wire.Length;
         KeyStroke(input, Key.Q);
         Check(_commands.Count == before + 1 && _commands[^1] == "TRAIN 9300 4" &&
             System.Text.Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)wire)) == "TRAIN 9300 4" + System.Environment.NewLine &&
-            Buildings.CommanderWood == 37 && Buildings.CommanderOil == 11 && Buildings.CommanderSupplyUsed == 3,
+            Buildings.CommanderWood == 37 && Buildings.CommanderOil == 11,
             "Workshop Q sends one framed TRAIN and does not optimistically spend resources");
         Receive("STOCK 0 61");
         Receive("STOCK 2 23");
-        Receive("SUPPLY 1 5");
         KeyStroke(input, Key.W);
         Check(_commands[^1] == "TRAIN 9300 5", "Workshop W produces the second server-defined unit");
-        Receive("TRAIN_DEF 6 8 29 7 1 8.5");
+        Receive("TRAIN_DEF 6 8 29 7 8.5 1");
         before = _commands.Count;
         KeyStroke(input, Key.E);
         Check(Caption(9).StartsWith(UnitCatalog.Name(UnitCatalog.Refueler)) && _slots[9].Disabled && _commands.Count == before,
             "The refueler waits for a standing research lab");
         Receive("BUILDING 9 9302 1 -25 14 0");
-        Check(!_slots[9].Disabled && _slots[9].TooltipText.Contains(TrainTerms(29, 7, 1, 8.5)), "A research lab and the server's terms open the refueler");
+        Check(!_slots[9].Disabled && _slots[9].TooltipText.Contains(TrainTerms(29, 7, 8.5)), "A research lab and the server's terms open the refueler");
         KeyStroke(input, Key.E);
         Check(_commands[^1] == "TRAIN 9300 6", "Workshop E produces the refueler");
-        Receive("QUEUE 9300 25 9401:4:7 9402:5:7");
+        Receive("QUEUE 9300 25 9401:4:7:1 9402:5:7:1");
         Check(Buildings.SelectedBuilding.ProductionQueue.Count == 2 && !_slots[3].Disabled,
             "Workshop queues accept both machine types and expose cancellation");
         KeyStroke(input, Key.Escape);
@@ -75,7 +69,7 @@ public partial class CommandPanelChecks
         Units.RequestTrain(UnitCatalog.SteamArtillery);
         Check(_commands.Count == before, "An unfinished workshop cannot train machines");
         Receive("CONSTRUCTION 9300 100 7");
-        Receive("QUEUE 9300 30 9401:4:7 9402:5:7 9403:4:7 9404:5:7 9405:4:7");
+        Receive("QUEUE 9300 30 9401:4:7:1 9402:5:7:1 9403:4:7:1 9404:5:7:1 9405:4:7:1");
         KeyStroke(input, Key.Q);
         Check(_slots[7].Disabled && _slots[8].Disabled && _commands.Count == before, "A full workshop queue blocks both unit buttons");
         Receive("QUEUE 9300 0");

@@ -59,8 +59,6 @@ public partial class BuildingManager
         _knightResearch.Clear();
         CommanderWood = 0;
         CommanderOil = 0;
-        CommanderSupplyUsed = CommanderSupplyLimit = 0;
-        HasCommanderSupply = false;
         RefreshWork();
         RequirementsChanged?.Invoke();
         ProductionChanged?.Invoke();

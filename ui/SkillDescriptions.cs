@@ -12,7 +12,7 @@ public static class SkillDescriptions
             int maximum=rank switch { 0=>50,1 or 2=>60,_=>70 };
             return Lang.T("P · 허기")+"\n"+Lang.F("공격을 쉬는 동안 초당 공격력 +{0}%, 최대 +{1}%.\n일반 공격 또는 Q 명중 시 초기화.",rate,maximum)+
                 (rank >= 4 ? "\n"+Lang.T("최대 중첩 명중 시 대상 최대 체력 10% 추가 피해.\nQ 배율은 추가 피해에 곱하지 않으며, 대상 피해 감소·보호막이 적용됩니다.") : "")+
-                "\n"+Lang.T("일꾼 공격에는 적용되지 않으며 중첩을 소모하지 않습니다.");
+                "\n"+Lang.T("노동자 공격에는 적용되지 않으며 중첩을 소모하지 않습니다.");
         }
         if (heroType == UnitCatalog.HeroGolem)
             return Lang.T("P · 리벳 장갑")+"\n"+Lang.F("받는 피해 {0}% 감소.",rank >= 3 ? 15 : rank >= 1 ? 12 : 10)+
@@ -24,7 +24,7 @@ public static class SkillDescriptions
             return Lang.T("P · 전선 지휘")+"\n"+(rank >= 4
                     ? Lang.F("주변 5m 아군 미니언·병력·영웅에게 공격 피해 +{0}, 받는 피해 −{0}.",amount)
                     : Lang.F("주변 5m 아군 미니언·병력에게 공격 피해 +{0}, 받는 피해 −{0}.",amount))+
-                (rank >= 2 ? "\n"+Lang.T("오라 대상 이동 속도 +10%.") : "")+"\n"+Lang.T("자신과 일꾼에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")+
+                (rank >= 2 ? "\n"+Lang.T("오라 대상 이동 속도 +10%.") : "")+"\n"+Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")+
                 "\n"+Lang.T("부대 지휘: 곁 6m의 아군 미니언·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기).");
         }
         if (heroType == UnitCatalog.HeroRanger)
@@ -111,7 +111,7 @@ public static class SkillDescriptions
             if (rank >= 2) text += "\n"+Lang.F("특성 2: {0}",Upgrade(skillId,2));
             if (rank >= 4) text += "\n"+Lang.F("특성 4: {0}",Upgrade(skillId,4));
         }
-        if (UnitCatalog.IsHero(heroType ?? uint.MaxValue)) text += "\n"+Lang.T("일꾼은 영웅 스킬 효과의 대상에서 제외됩니다.");
+        if (UnitCatalog.IsHero(heroType ?? uint.MaxValue)) text += "\n"+Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.");
         return text;
     }
     public static string Upgrade(string id, int next)
@@ -119,10 +119,10 @@ public static class SkillDescriptions
         if (id is "wolf-devour" or "golem-up" or "marshal-command" or "ranger-snipe")
             return next != 1 ? Lang.T("최대 강화") : id switch
             {
-                "wolf-devour" => Lang.T("주변 8m 아군 미니언·병력 전체 포식 (일꾼 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"),
+                "wolf-devour" => Lang.T("주변 8m 아군 미니언·병력 전체 포식 (노동자 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"),
                 "golem-up" => Lang.T("다음 Q/W/E 2회 강화"),
                 "ranger-snipe" => Lang.T("사거리 14m → 18m, 피해 20% 증가"),
-                _ => Lang.T("아군 병력도 소집 가능 (일꾼 제외)")
+                _ => Lang.T("아군 병력도 소집 가능 (노동자 제외)")
             };
         if (next is < 1 or > 4) return Lang.T("최대 강화");
         if (next % 2 == 1) return id switch

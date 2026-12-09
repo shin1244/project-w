@@ -21,7 +21,7 @@ public partial class CommanderHud : Main
             Receive("UNIT 0 401 7 -5 4 1"); Receive("UNIT 0 402 7 -6 5 1");
             Receive("UNIT 1 403 7 4 4 1"); Receive("UNIT 1 404 7 5 5 1"); Receive("UNIT 2 405 7 4 6 1");
             foreach (uint id in new uint[] { 401, 402, 403, 404, 405 }) Receive($"HP {id} {(id == 404 ? 40 : 90)} 100");
-            Receive("STOCK 0 480"); Receive("STOCK 2 120"); Receive("STOCK 3 3"); Receive("SUPPLY 6 20");
+            Receive("STOCK 0 480"); Receive("STOCK 2 120"); Receive("STOCK 3 3");
             Receive("TEAM_LEVEL 1 4"); Receive("TEAM_LEVEL 2 5"); Receive("TICK 5400");
             Units.Camera.Size = 30;
             CameraNavigation.FocusGround(Units.Camera, new Vector3(0, 0, 3));

@@ -1,7 +1,8 @@
 using System;
 using System.Globalization;
 
-public readonly record struct TrainingDefinition(uint UnitType, uint BuildingType, long Wood, long Oil, long Supply, double Seconds)
+// TRAIN_DEF: the server's terms for one unit. FromWorker units are made by a worker walking into the building.
+public readonly record struct TrainingDefinition(uint UnitType, uint BuildingType, long Wood, long Oil, double Seconds, bool FromWorker)
 {
     public static bool TryParse(string[] parts, out TrainingDefinition definition)
     {
@@ -12,10 +13,9 @@ public readonly record struct TrainingDefinition(uint UnitType, uint BuildingTyp
             building is not (BuildingCatalog.TownHall or BuildingCatalog.Barracks or BuildingCatalog.Workshop) ||
             !long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out long wood) ||
             !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out long oil) ||
-            !long.TryParse(parts[5], NumberStyles.None, CultureInfo.InvariantCulture, out long supply) ||
-            !double.TryParse(parts[6], NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) ||
-            !double.IsFinite(seconds) || seconds <= 0) return false;
-        definition = new(unit, building, wood, oil, supply, seconds);
+            !double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) ||
+            !double.IsFinite(seconds) || seconds <= 0 || parts[6] is not ("0" or "1")) return false;
+        definition = new(unit, building, wood, oil, seconds, parts[6] == "1");
         return true;
     }
 }
