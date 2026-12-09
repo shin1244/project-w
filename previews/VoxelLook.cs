@@ -12,8 +12,9 @@ using System.Text;
 // when two parts claim the same block the smaller part wins, which keeps buckles, eyes and badges.
 // Same-coloured neighbouring faces are merged (greedy meshing), shiny metal gets a matte copy, and
 // the team outline switches to VoxelOutline.gdshader, which follows smoothed corner normals.
-// Run: res://previews/VoxelStage.tscn -- --voxel=0.12 --tile=0.25 --ground=mode [--capture=DIR --frames=12,90]
-// User args: --voxel=SIZE (block edge in world units, 0 = off), --tile=SIZE (ground block),
+// Run: open res://previews/VoxelStage.tscn and press F6 (block 0.12, tiles 0.25), or from the command line
+// with -- --voxel=0.08 --tile=0.25 [--capture=DIR --frames=12,90].
+// User args: --voxel=SIZE (block edge in world units, 0 = today's look), --tile=SIZE (ground block),
 // --ground=mode|avg (tile colour: most common colour in the tile, or smoothed average), --bumps,
 // --no-outline, --ssao, --stats (print triangle and draw counts).
 public partial class VoxelLook : Node
@@ -24,14 +25,16 @@ public partial class VoxelLook : Node
         Vector3I.Right, Vector3I.Left, Vector3I.Up, Vector3I.Down, Vector3I.Back, Vector3I.Forward
     };
 
-    public float VoxelSize, TileSize = .5f;
+    public float VoxelSize = .12f, TileSize = .25f;
     private bool _ssao, _stats, _noOutline, _bumps;
-    private string _ground = "avg";
+    private string _ground = "mode";
     private Node3D _world;
     private readonly Dictionary<Node, int> _pending = new();
     private readonly Dictionary<string, Mesh[]> _cache = new();
     private readonly Dictionary<ulong, Mesh> _multiCache = new();
     private bool _terrainStarted;
+    private readonly System.Diagnostics.Stopwatch _work = new();
+    private int _built;
     private int _frames;
 
     private struct Cell
@@ -84,7 +87,8 @@ public partial class VoxelLook : Node
         if (_stats && ++_frames % 30 == 0)
             GD.Print($"VOXEL_STATS frame={_frames} primitives={Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} " +
                 $"draws={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} " +
-                $"objects={Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame)}");
+                $"objects={Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame)} " +
+                $"voxel_ms={_work.Elapsed.TotalMilliseconds:F0} models_built={_built} cached={_cache.Count}");
         if (VoxelSize <= 0) return;
         if (!_terrainStarted && FindTerrain() is { } terrain)
         {
@@ -178,7 +182,10 @@ public partial class VoxelLook : Node
         string key = signature.ToString();
         if (!_cache.TryGetValue(key, out Mesh[] meshes))
         {
+            _work.Start();
             meshes = Build(parts.Select(p => p.Mesh).ToArray(), relative, voxel);
+            _work.Stop();
+            _built++;
             _cache[key] = meshes;
         }
         for (int i = 0; i < parts.Count; i++)
