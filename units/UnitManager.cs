@@ -262,6 +262,69 @@ public partial class UnitManager : Node3D
         CommandRequested?.Invoke(Protocol.BuildTrain(producer.BuildingId, unitType));
     }
 
+    // 생산 패널: 이 유닛을 만들 수 있는 우리 완성 건물 중 대기열이 가장 짧은 곳(같으면 ID가 작은 곳). 선택과 무관합니다.
+    public Building PanelProducer(uint unitType)
+    {
+        if (!GodotObject.IsInstanceValid(Buildings) || _localTeam == 0) return null;
+        Building best = null;
+        foreach (Building b in Buildings.LiveBuildings)
+        {
+            if (!GodotObject.IsInstanceValid(b) || b.IsQueuedForDeletion() || b.SideId != _localTeam || b.IsUnderConstruction ||
+                !b.CanTrain(unitType) || Buildings.IsTownHallUpgrading(b)) continue;
+            if (best == null || b.ProductionQueue.Count < best.ProductionQueue.Count ||
+                b.ProductionQueue.Count == best.ProductionQueue.Count && b.BuildingId < best.BuildingId) best = b;
+        }
+        return best;
+    }
+
+    // 생산 패널의 이 유닛 대기 수(우리 건물 전체)
+    public int PanelQueued(uint unitType) => !GodotObject.IsInstanceValid(Buildings) ? 0 :
+        Buildings.LiveBuildings.Where(b => GodotObject.IsInstanceValid(b) && b.SideId == _localTeam)
+            .Sum(b => b.ProductionQueue.Count(type => type == unitType));
+
+    public string PanelTrainBlockReason(uint unitType, Building producer)
+    {
+        if (!CommanderControl || Spectating || _localPlayerId == 0) return Lang.T("지휘관만 생산할 수 있습니다");
+        if (producer == null)
+            return Lang.F("{0} 필요", BuildingCatalog.Name(unitType == UnitCatalog.Worker ? BuildingCatalog.TownHall :
+                UnitCatalog.IsWorkshopUnit(unitType) ? BuildingCatalog.Workshop : BuildingCatalog.Barracks));
+        if (producer.ProductionQueue.Count >= ProductionSnapshot.MaxQueue) return Lang.T("생산 대기열 가득 참");
+        return Buildings.UnitRequirementBlockReason(unitType) ?? Buildings.TrainingTermsBlockReason(producer, unitType);
+    }
+
+    public bool RequestPanelTrain(uint unitType)
+    {
+        Building producer = PanelProducer(unitType);
+        if (PanelTrainBlockReason(unitType, producer) != null) return false;
+        CommandRequested?.Invoke(Protocol.BuildTrain(producer.BuildingId, unitType));
+        return true;
+    }
+
+    // 생산 패널의 우클릭: 노동자 랠리(나무나 Ctrl)는 우리 HQ마다 RALLY, 아니면 병력 공용 랠리(ARMY_RALLY).
+    public bool RequestProductionRally(Node3D target, Vector3 point, bool worker)
+    {
+        if (!CommanderControl || Spectating || _localTeam == 0 || !point.IsFinite() || !GodotObject.IsInstanceValid(Buildings)) return false;
+        if (target != null && (!GodotObject.IsInstanceValid(target) || !target.IsInsideTree() || target.IsQueuedForDeletion())) return false;
+        ResourceNode tree = target as ResourceNode;
+        if (tree != null && (!GodotObject.IsInstanceValid(Resources) || tree.Amount <= 0 ||
+            !Resources.TryGetResource(tree.ResourceId, out var registered) || registered != tree)) tree = null;
+        if (!worker && tree == null)
+        {
+            if (target != null) point = target.GlobalPosition;
+            CommandRequested?.Invoke(Protocol.BuildArmyRally(point.X, point.Z));
+            return true;
+        }
+        bool sent = false;
+        foreach (Building hall in Buildings.LiveBuildings.Where(b => GodotObject.IsInstanceValid(b) && b.SideId == _localTeam &&
+            b.BuildingType == BuildingCatalog.TownHall).OrderBy(b => b.BuildingId))
+        {
+            CommandRequested?.Invoke(tree != null ? Protocol.BuildRallyGather(hall.BuildingId, tree.ResourceId) :
+                Protocol.BuildRallyMove(hall.BuildingId, point.X, point.Z));
+            sent = true;
+        }
+        return sent;
+    }
+
     public bool TryGetSelectedWorker(out Unit worker)
     {
         worker = null;

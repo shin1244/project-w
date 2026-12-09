@@ -38,6 +38,7 @@ public partial class BuildingManager : Node3D
     public override void _Process(double delta)
     {
         if (_selected != null && !CanInspect(_selected)) ClearSelection();
+        UpdateRallyOverview(delta);
     }
 
     public bool TryGetBuilding(uint id, out Building building) => _buildings.TryGetValue(id, out building);
@@ -52,6 +53,7 @@ public partial class BuildingManager : Node3D
     {
         if (_localTeam == team) return;
         _localTeam = team;
+        ClearArmyRally();
         foreach (Building building in _buildings.Values)
         {
             building.SetLocalTeam(team);
@@ -204,6 +206,7 @@ public partial class BuildingManager : Node3D
             (rally.ResourceId != 0 && building.BuildingType != BuildingCatalog.TownHall)) return;
         building.Rally = rally.Enabled ? rally : null;
         if (_selected == building) RefreshRally();
+        RefreshRallyOverview();
     }
 
     private void RefreshRally()
@@ -233,6 +236,7 @@ public partial class BuildingManager : Node3D
         _buildingDefinitions.Clear();
         RoadTerms = null;
         ClearJobs();
+        ClearArmyRally();
         bool selectionChanged = _selected != null;
         ClearSelectionCore();
         foreach (uint id in new List<uint>(_buildings.Keys)) Remove(id);

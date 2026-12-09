@@ -62,8 +62,10 @@ public partial class MinionPanel : Control
         _tabs.AnchorRight = 1;
         _tabs.OffsetTop = -34;
         _tabs.OffsetBottom = -6;
-        _defaultTab = MakeButton("DefaultTab", Lang.T("부대"), new Vector2(86, 28));
-        _minionTab = MakeButton("MinionTab", Lang.T("미니언"), new Vector2(86, 28));
+        _defaultTab = MakeButton("DefaultTab", Lang.T("명령"), new Vector2(86, 28));
+        _minionTab = MakeButton("MinionTab", Lang.T("생산"), new Vector2(86, 28));
+        _defaultTab.TooltipText = Lang.T("명령 패널: 고른 유닛·건물에 명령 (TAB)");
+        _minionTab.TooltipText = Lang.T("생산 패널: 미니언·병력 생산·건설·벌목 구역 (TAB)");
         _tabs.AddChild(_defaultTab);
         _tabs.AddChild(_minionTab);
         _defaultTab.Pressed += () => SetView(false);
@@ -178,7 +180,8 @@ public partial class MinionPanel : Control
         SetHint("");
     }
 
-    private void SetView(bool minions)
+    // 미니언 보기는 지휘관 생산 패널(TAB)과 함께 켜지고 꺼집니다.
+    public void SetView(bool minions)
     {
         CancelSlotDrag();
         bool next = _enabled && minions;
