@@ -441,7 +441,7 @@ public partial class MinionPanel : Control
             if (add && !full) button.TooltipText = AddCost is not { } price ? Lang.T("슬롯 추가 가격을 받는 중")
                 : CanAffordAdd ? Lang.F("{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}",
                     ResourceName(price.ResourceId), price.Amount, MagicStones)
-                : Lang.F("{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하면 얻고, 우리 요새가 무너질 때도 받습니다",
+                : Lang.F("{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하면 얻습니다",
                     ResourceName(price.ResourceId), price.Amount, MagicStones);
         }
         if (!IsPickerOpen || !_lanes.TryGetValue(_pickerLane, out var selected)) return;
