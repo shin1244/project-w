@@ -90,6 +90,7 @@ public partial class CommandPanelChecks : Main
             await CheckCancellation();
             CheckWorkshopUnits();
             CheckKnightResearch();
+            CheckItemResearch();
             foreach (uint id in new uint[] { 202, 203 })
             {
                 SelectBuilding(201);
@@ -144,8 +145,9 @@ public partial class CommandPanelChecks : Main
             Check(Buildings.UnitRequirementBlockReason(0) == null, "New sessions discard old requirement definitions");
             Check(Buildings.TrainingTerms(UnitCatalog.FlameAutomaton) == null && Buildings.TrainingTerms(UnitCatalog.SteamArtillery) == null,
                 "Map synchronization discards production costs");
-            Check(Buildings.KnightResearch(1) == null && Buildings.KnightResearch(2) == null,
-                "Map synchronization discards both teams' charge unlocks, research progress and costs");
+            Check(Buildings.KnightResearch(1) == null && Buildings.KnightResearch(2) == null &&
+                Buildings.ItemResearch(1) == null && Buildings.ItemResearch(2) == null,
+                "Map synchronization discards both teams' lab research unlocks, progress and costs");
             Receive("TEAM_TIER 2 3 203 0 0 0");
             Check(Buildings.BuildingRequirementBlockReason(BuildingCatalog.Workshop) == Lang.T("건설 조건 수신 대기") &&
                 Buildings.BuildingRequirementBlockReason(BuildingCatalog.ResearchLab) == Lang.T("건설 조건 수신 대기"),

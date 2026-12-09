@@ -4,8 +4,7 @@ public partial class BuildingManager
     // 그래서 적 건물은 연구할 때만 움직이고, 생산 중인지는 드러나지 않습니다.
     private bool IsWorking(Building building) => building.ProductionQueue.Count > 0 || IsTownHallUpgrading(building) ||
         building.BuildingType == BuildingCatalog.Forge && ArmyUpgrade(building.SideId).ForgeBusy(building.BuildingId) ||
-        building.BuildingType == BuildingCatalog.ResearchLab &&
-        KnightResearch(building.SideId) is { Researching: true } research && research.LabId == building.BuildingId;
+        building.BuildingType == BuildingCatalog.ResearchLab && LabResearching(building);
 
     private void UpdateWork(Building building)
     {

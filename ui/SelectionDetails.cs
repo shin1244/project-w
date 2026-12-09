@@ -273,12 +273,13 @@ public partial class SelectionDetails : PanelContainer
                 _building.IsDefense && _building.HasServerState ? ActivityText(_building.State, true) : "");
             SetText(_extra, _building.IsUnderConstruction && _building.SideId == Units.LocalTeam
                 ? Lang.T("노동자를 선택하고 우클릭하여 이어 짓기") :
-                _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) :
+                _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) + "\n" + ItemResearchText(_building.SideId) :
                 _building.SideId != Units.LocalTeam ? "" :
                 _building.BuildingType == BuildingCatalog.Tunnel ? TunnelText(_building) :
                 _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("노동자 우클릭: 목재 채집 (줄지 않음)") : "");
             _extra.TooltipText = _building.BuildingType == BuildingCatalog.ResearchLab && Buildings.KnightResearch(_building.SideId) is KnightResearchSnapshot research
-                ? CommandPanel.KnightResearchDescription(research)
+                ? CommandPanel.KnightResearchDescription(research) +
+                    (Buildings.ItemResearch(_building.SideId) is ItemResearchSnapshot discount ? "\n" + CommandPanel.ItemResearchDescription(discount) : "")
                 : _building.BuildingType == BuildingCatalog.Tunnel && Buildings.TunnelPartner(_building) != null
                     ? Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐") : "";
             // The flag on the ground shows a rally; the title names it only once one is set.
@@ -320,6 +321,15 @@ public partial class SelectionDetails : PanelContainer
             _production.Visible = true;
             SetText(_productionText, Lang.F("와이어 돌진 연구 · {0:0}초 남음", research.Remaining));
             _productionProgress.Value = research.Percent;
+            foreach (var frame in _queueFrames) frame.Visible = false;
+            return;
+        }
+        if (_building.BuildingType == BuildingCatalog.ResearchLab && !_building.IsUnderConstruction &&
+            Buildings.ItemResearch(_building.SideId) is { Researching: true } discount && discount.LabId == _building.BuildingId)
+        {
+            _production.Visible = true;
+            SetText(_productionText, Lang.F("아이템 할인 연구 · {0:0}초 남음", discount.Remaining));
+            _productionProgress.Value = discount.Progress;
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -474,6 +484,14 @@ public partial class SelectionDetails : PanelContainer
         { Researching: true } state => Lang.F("와이어 돌진 · 연구 중 {0:0}초", state.Remaining),
         KnightResearchSnapshot => Lang.T("와이어 돌진 · 기술연구소 연구 필요"),
         _ => Lang.T("와이어 돌진 · 정보 수신 대기")
+    };
+
+    private string ItemResearchText(uint team) => Buildings?.ItemResearch(team) switch
+    {
+        { Unlocked: true } state => Lang.F("아이템 할인 · 영웅 아이템 {0}% 할인 중", state.Percent),
+        { Researching: true } state => Lang.F("아이템 할인 · 연구 중 {0:0}초", state.Remaining),
+        ItemResearchSnapshot => Lang.T("아이템 할인 · 연구 전"),
+        _ => Lang.T("아이템 할인 · 정보 수신 대기")
     };
 
     private string KnightChargeText(Unit unit)

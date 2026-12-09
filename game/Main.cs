@@ -488,6 +488,9 @@ public partial class Main : Node3D
             case "KNIGHT_RESEARCH":
                 Buildings?.HandleKnightResearch(parts);
                 break;
+            case "ITEM_RESEARCH":
+                Buildings?.HandleItemResearch(parts);
+                break;
             case "HERO_ITEMS":
                 if (LocalRole==PlayerRole.Hero && HeroInventorySnapshot.TryParse(parts,out var inventory)) Shop?.ApplyInventory(inventory);
                 break;
