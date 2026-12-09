@@ -10,7 +10,7 @@ public sealed class ModelOutline : IDisposable
 {
     public static readonly Color UnitColor = new("0a0a0a");
     public static readonly Color NeutralColor = new("1d1b19");
-    private const float UnitWidth = 1.4f, NeutralWidth = 1.6f;
+    private const float UnitWidth = .8f, NeutralWidth = 1.6f;
     // 화면에서 거의 보이지 않는 작은 부품과 바닥에 붙은 판은 테두리를 그려도 읽히지 않고 그리기 횟수만 늘립니다.
     private const float MinimumPartSize = .12f, FlatHeight = .03f;
 
