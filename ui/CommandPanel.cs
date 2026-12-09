@@ -22,7 +22,7 @@ public partial class CommandPanel : PanelContainer
     public event Action<Building> TunnelExitRequested;
     public bool IsBuildMenuOpen => _buildTier != 0;
     // Commander: 아무것도 고르지 않은 지휘관. 노동자 없이 작업판에 건설·길을 맡기고 쉬는 노동자를 채집에 보냅니다.
-    private enum DisplayMode { Unset, Empty, Commander, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Construction }
+    private enum DisplayMode { Unset, Empty, Commander, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
     // Slots keep their old numpad numbers (7 8 9 / 4 5 6 / 1 2 3, plus 10 11 12) as identities for commands and
     // hotkeys; ArrangeSlots decides where each one sits in the 4x3 grid.
     private static readonly int[] SlotNumbers = { 7, 8, 9, 10, 4, 5, 6, 11, 1, 2, 3, 12 };
@@ -81,6 +81,7 @@ public partial class CommandPanel : PanelContainer
             Buildings.ProductionChanged += RefreshProduction;
             Buildings.RequirementsChanged += RefreshProduction;
             Buildings.TunnelLinkChanged += RefreshProduction;
+            Buildings.PumpStaffChanged += RefreshProduction;
         }
         GetWindow().FocusExited += OnFocusExited;
         RefreshSelection();
@@ -137,6 +138,7 @@ public partial class CommandPanel : PanelContainer
                         BuildingCatalog.Forge => DisplayMode.Forge,
                         BuildingCatalog.ResearchLab => DisplayMode.ResearchLab,
                         BuildingCatalog.Tunnel => DisplayMode.Tunnel,
+                        BuildingCatalog.OilDerrick or BuildingCatalog.CoalDrill => DisplayMode.Pump,
                         _ => DisplayMode.Empty
                     };
             }
@@ -175,6 +177,8 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ResearchLab, 7) => (Lang.T("와이어 돌진"), "Q", Icon("research-wire")),
                 (DisplayMode.ResearchLab, 8) => (Lang.T("아이템 할인"), "W", Icon("research-discount")),
                 (DisplayMode.Tunnel, 7) => (Lang.T("출구 설치"), "Q", BuildingIcon(BuildingCatalog.Tunnel)),
+                (DisplayMode.Pump, 7) => (Lang.T("인원 늘리기"), "Q", Icon("command-staff-add")),
+                (DisplayMode.Pump, 8) => (Lang.T("인원 줄이기"), "W", Icon("command-staff-remove")),
                 (DisplayMode.Construction, 3) => (Lang.T("건설 취소"), "Esc", Icon("command-cancel")),
                 _ => ("", "", null)
             };
@@ -228,6 +232,21 @@ public partial class CommandPanel : PanelContainer
         Key.Q => 7, Key.W => 8, Key.E => 9, Key.R => 10, Key.A => 4, Key.S => 5, Key.D => 6, Key.F => 11,
         Key.Z => 1, Key.X => 2, Key.C => 3, Key.V => 12, _ => 0
     };
+
+    // 시추탑·석탄 시추기: Q는 일할 노동자 하나 더, W는 하나 덜(PUMP_WORKERS). 아래 띠에 지금/목표 인원을 보여 줍니다.
+    private void RefreshPumpStaff(Building pump)
+    {
+        PumpStaff? staff = pump.Staff;
+        int wanted = staff?.Wanted ?? 0;
+        Slot(7).Disabled = !Units.CanSetPumpStaff(pump, wanted + 1);
+        Slot(8).Disabled = !Units.CanSetPumpStaff(pump, wanted - 1);
+        string state = staff is PumpStaff s ? Lang.F("일하는 노동자 {0} / 목표 {1} (최대 {2})", s.Working, s.Wanted, s.Max) : Lang.T("인원 정보 수신 대기");
+        string role = pump.BuildingType == BuildingCatalog.OilDerrick ? Lang.T("기름") : Lang.T("목재");
+        string who = Units.CommanderControl ? "" : Lang.T("지휘관만 인원을 정할 수 있습니다") + "\n";
+        Slot(7).Status = Slot(8).Status = staff is PumpStaff shown ? $"{shown.Working}/{shown.Wanted}" : "";
+        Slot(7).Detail = who + state + "\n" + Lang.F("쉬는 노동자(없으면 벌목 중인 노동자)를 보내 {0} 채집", role);
+        Slot(8).Detail = who + state + "\n" + Lang.T("작업판이 보낸 노동자부터 짐을 반납한 뒤 벌목으로 돌려보냅니다");
+    }
 
     private void RefreshProduction()
     {
@@ -286,6 +305,11 @@ public partial class CommandPanel : PanelContainer
         {
             RefreshKnightResearch(Slot(7));
             RefreshItemResearch(Slot(8));
+            return;
+        }
+        if (_display == DisplayMode.Pump)
+        {
+            RefreshPumpStaff(Buildings.SelectedBuilding);
             return;
         }
         if (_display == DisplayMode.Tunnel)
@@ -519,6 +543,8 @@ public partial class CommandPanel : PanelContainer
         else if (_display == DisplayMode.ResearchLab && number == 7) Units.RequestKnightResearch();
         else if (_display == DisplayMode.ResearchLab && number == 8) Units.RequestItemDiscountResearch();
         else if (_display == DisplayMode.Tunnel && number == 7) TunnelExitRequested?.Invoke(Buildings.SelectedBuilding);
+        else if (_display == DisplayMode.Pump && number is 7 or 8 && Buildings.SelectedBuilding.Staff is PumpStaff staff)
+            Units.RequestPumpStaff(Buildings.SelectedBuilding, staff.Wanted + (number == 7 ? 1 : -1));
         else if (_display == DisplayMode.Barracks && number is 7 or 8 or 9)
             Units.RequestTrain(number == 7 ? UnitCatalog.Knight : number == 8 ? UnitCatalog.Archer : UnitCatalog.Medic);
         else if (_display == DisplayMode.Workshop && number is 7 or 8 or 9)
@@ -624,6 +650,7 @@ public partial class CommandPanel : PanelContainer
             Buildings.ProductionChanged -= RefreshProduction;
             Buildings.RequirementsChanged -= RefreshProduction;
             Buildings.TunnelLinkChanged -= RefreshProduction;
+            Buildings.PumpStaffChanged -= RefreshProduction;
         }
         GetWindow().FocusExited -= OnFocusExited;
         SetMenuOpen(0);

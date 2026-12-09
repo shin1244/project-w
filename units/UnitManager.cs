@@ -321,6 +321,17 @@ public partial class UnitManager : Node3D
     public bool CanOpenTunnelExit(Building tunnel) => CommanderControl && !Spectating && CanUseSelectedBuilding(tunnel) &&
         tunnel.BuildingType == BuildingCatalog.Tunnel && !tunnel.IsUnderConstruction && Buildings.TunnelPartner(tunnel) == null;
 
+    // PUMP_WORKERS: 선택한 우리 시추탑·석탄 시추기의 일할 노동자 수. 서버가 보낸 최대 안에서만 보냅니다.
+    public bool CanSetPumpStaff(Building pump, int count) => CommanderControl && !Spectating && CanUseSelectedBuilding(pump) &&
+        BuildingManager.IsPump(pump.BuildingType) && pump.Staff is PumpStaff staff && count >= 0 && count <= staff.Max && count != staff.Wanted;
+
+    public bool RequestPumpStaff(Building pump, int count)
+    {
+        if (!CanSetPumpStaff(pump, count)) return false;
+        CommandRequested?.Invoke(Protocol.BuildPumpWorkers(pump.BuildingId, count));
+        return true;
+    }
+
     public bool RequestTunnelExit(Building tunnel, Vector3 position)
     {
         if (!position.IsFinite() || !CanOpenTunnelExit(tunnel)) return false;

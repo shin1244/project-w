@@ -60,6 +60,7 @@ public partial class BuildingManager : Node3D
                 building.ApplyProduction(new ProductionSnapshot(building.BuildingId, 0, Array.Empty<uint>()));
                 building.Rally = null;
                 building.TunnelPartner = 0;
+                building.Staff = null;
             }
         }
         RefreshWork();
