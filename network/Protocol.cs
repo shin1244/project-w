@@ -66,8 +66,16 @@ public static class Protocol
     public static string BuildConstruct(uint buildingId, uint workerId)
         => FormattableString.Invariant($"CONSTRUCT {buildingId} {workerId}");
 
+    // BUILD 건물타입 x z [노동자ID]: 노동자ID 0이면 빼서 작업판이 가까운 노동자를 고르게 합니다.
     public static string BuildConstruction(uint buildingType, float x, float z, uint workerId)
-        => FormattableString.Invariant($"BUILD {buildingType} {x} {z} {workerId}");
+        => workerId == 0 ? FormattableString.Invariant($"BUILD {buildingType} {x} {z}")
+            : FormattableString.Invariant($"BUILD {buildingType} {x} {z} {workerId}");
+
+    // JOB_CANCEL 작업ID: 작업판의 건설·길 작업 취소
+    public static string BuildCancelJob(uint jobId) => FormattableString.Invariant($"JOB_CANCEL {jobId}");
+
+    // GATHER_IDLE: 쉬는 노동자 전부 벌목 구역으로
+    public const string GatherIdle = "GATHER_IDLE";
 
     // TRAIN 건물ID 유닛타입. 요청자의 ID는 서버 접속 정보로 판별합니다.
     public static string BuildTrain(uint buildingId, uint unitType)
@@ -97,9 +105,9 @@ public static class Protocol
     public static string BuildLoggingZone(bool add, Vector2I from, Vector2I to)
         => FormattableString.Invariant($"LOG_ZONE {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
 
-    // ROAD 노동자ID cx cz [cx cz ...]: 조각의 왼쪽 아래 칸 번호 목록
+    // ROAD [노동자ID] cx cz [cx cz ...]: 조각의 왼쪽 아래 칸 번호 목록. 노동자ID 0이면 빼서 작업판이 나눕니다
     public static string BuildRoad(uint workerId, IEnumerable<Vector2I> pieces)
-        => $"ROAD {workerId.ToString(CultureInfo.InvariantCulture)} " + string.Join(" ",
+        => "ROAD " + (workerId == 0 ? "" : workerId.ToString(CultureInfo.InvariantCulture) + " ") + string.Join(" ",
             pieces.Select(p => FormattableString.Invariant($"{p.X} {p.Y}")));
 
     public static string BuildTunnelExit(uint tunnelId, float x, float z)

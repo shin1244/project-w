@@ -339,6 +339,21 @@ public partial class MapWorld : Node3D
 
     public event Action RoadsChanged;
 
+    // 작업판의 길 조각(JOB 종류 2): 깔기 전에는 말뚝과 줄(계획)로 보입니다. 이미 깐 칸은 그대로 둡니다.
+    public void SetPlannedRoad(Vector2I piece, int pieceCells, bool planned)
+    {
+        if (!_accepted || _builtRoads == null || pieceCells < 1) return;
+        for (int z = piece.Y; z < piece.Y + pieceCells; z++)
+            for (int x = piece.X; x < piece.X + pieceCells; x++)
+            {
+                var cell = new Vector2I(x, z);
+                if (x < 0 || z < 0 || x >= GridSize.X || z >= GridSize.Y || _paved[z * GridSize.X + x]) continue;
+                _builtRoads.SetRoad(cell, planned ? BuiltRoads.RoadState.Planned : BuiltRoads.RoadState.None);
+            }
+    }
+
+    public BuiltRoads.RoadState RoadOverlayState(Vector2I cell) => _builtRoads?.GetRoad(cell) ?? BuiltRoads.RoadState.None;
+
     private void ResetRoads()
     {
         bool any = false;

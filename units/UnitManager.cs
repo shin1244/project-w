@@ -271,16 +271,36 @@ public partial class UnitManager : Node3D
         return worker != null;
     }
 
+    // 노동자ID 0이면 작업판에 맡깁니다(지휘관만). 아니면 선택한 내 노동자가 맡습니다.
     public bool RequestBuild(uint type, Vector3 position, uint workerId)
     {
-        if (!BuildingCatalog.IsPlayerBuildable(type) || !position.IsFinite() || !_selectedUnitIds.Contains(workerId) ||
-            !GodotObject.IsInstanceValid(Buildings) || Buildings.BuildingRequirementBlockReason(type) != null ||
-            !_units.TryGetValue(workerId, out Unit worker) || worker.UnitType != 0 || !CanControl(worker)) return false;
+        if (!BuildingCatalog.IsPlayerBuildable(type) || !position.IsFinite() || !BoardWorker(workerId) ||
+            !GodotObject.IsInstanceValid(Buildings) || Buildings.BuildingRequirementBlockReason(type) != null) return false;
         CommandRequested?.Invoke(Protocol.BuildConstruction(type, position.X, position.Z, workerId));
         return true;
     }
 
-    // 길은 선택한 내 노동자 한 명이 조각 순서대로 깝니다. 자리·비용은 서버가 다시 검사합니다.
+    // 작업판 명령을 보낼 수 있는지: 0은 작업판(지휘관), 아니면 선택한 내 노동자.
+    private bool BoardWorker(uint workerId) => workerId == 0 ? CommanderControl :
+        _selectedUnitIds.Contains(workerId) && _units.TryGetValue(workerId, out Unit worker) && worker.UnitType == 0 && CanControl(worker);
+
+    // JOB_CANCEL: 작업판의 우리 작업을 취소합니다. 시작 전이면 서버가 비용을 모두 돌려줍니다.
+    public bool RequestCancelJob(uint jobId)
+    {
+        if (!CommanderControl || jobId == 0) return false;
+        CommandRequested?.Invoke(Protocol.BuildCancelJob(jobId));
+        return true;
+    }
+
+    // GATHER_IDLE: 쉬는 노동자 전부를 벌목 구역으로 보냅니다.
+    public bool RequestGatherIdle()
+    {
+        if (!CommanderControl) return false;
+        CommandRequested?.Invoke(Protocol.GatherIdle);
+        return true;
+    }
+
+    // 길 조각마다 작업판 작업이 생깁니다. 노동자를 골랐으면 그 노동자가 첫 조각을 맡습니다. 자리·비용은 서버가 다시 검사합니다.
     // LOG_ZONE: 지휘관이 우리 팀 벌목 구역에 칸 사각형을 더하거나 뺍니다. 두 모서리 칸을 포함합니다.
     public bool RequestLoggingZone(bool add, Vector2I from, Vector2I to)
     {
@@ -292,9 +312,7 @@ public partial class UnitManager : Node3D
     public bool RequestRoad(uint workerId, IReadOnlyList<Vector2I> pieces)
     {
         if (pieces == null || pieces.Count == 0 || !GodotObject.IsInstanceValid(Buildings) ||
-            Buildings.RoadTerms is not RoadDefinition terms || pieces.Count > terms.MaxPieces ||
-            !_selectedUnitIds.Contains(workerId) ||
-            !_units.TryGetValue(workerId, out Unit worker) || worker.UnitType != 0 || !CanControl(worker)) return false;
+            Buildings.RoadTerms is not RoadDefinition terms || pieces.Count > terms.MaxPieces || !BoardWorker(workerId)) return false;
         CommandRequested?.Invoke(Protocol.BuildRoad(workerId, pieces));
         return true;
     }

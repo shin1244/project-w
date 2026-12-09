@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// 길 깔기: 노동자를 고르고 W(길)를 누른 뒤 땅을 눌러 끌고 놓으면, 그 선을 따라 길 조각 목록을 ROAD로 보냅니다.
+// 길 깔기: 건설 메뉴의 W(길)를 누른 뒤 땅을 눌러 끌고 놓으면, 그 선을 따라 길 조각 목록을 ROAD로 보냅니다.
 // 조각은 맵 원점에서 조각 크기 격자에 맞춰 이어진 선끼리 칸이 어긋나지 않게 합니다. 최종 판정은 서버가 합니다.
 public partial class BuildingPlacement
 {
@@ -19,9 +19,9 @@ public partial class BuildingPlacement
     public bool BeginRoad()
     {
         Cancel();
-        if (!Map.IsSynchronized || !Units.TryGetSelectedWorker(out Unit worker))
+        if (!Map.IsSynchronized || !TryBoardWorker(out uint worker))
         {
-            Notice(Lang.T("건설할 내 노동자를 선택하세요."), true);
+            Notice(Lang.T("지휘관만 건설을 맡길 수 있습니다."), true);
             return false;
         }
         if (Buildings.RoadTerms == null)
@@ -31,7 +31,7 @@ public partial class BuildingPlacement
         }
         Active = true;
         _road = true;
-        _worker = worker.UnitId;
+        _worker = worker;
         _tunnel = 0;
         UpdatePreview(GetViewport().GetMousePosition());
         return true;

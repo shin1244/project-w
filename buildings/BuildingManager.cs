@@ -231,6 +231,7 @@ public partial class BuildingManager : Node3D
         _trainingDefinitions.Clear();
         _buildingDefinitions.Clear();
         RoadTerms = null;
+        ClearJobs();
         bool selectionChanged = _selected != null;
         ClearSelectionCore();
         foreach (uint id in new List<uint>(_buildings.Keys)) Remove(id);

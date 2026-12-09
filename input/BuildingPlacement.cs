@@ -35,12 +35,13 @@ public partial class BuildingPlacement : Node3D
         }
     }
 
+    // 노동자를 골랐으면 그 노동자가, 아니면 작업판이 가까운 노동자를 골라 짓습니다(지휘관만).
     public bool Begin(uint type)
     {
         Cancel();
-        if (!Map.IsSynchronized || !Units.TryGetSelectedWorker(out Unit worker))
+        if (!Map.IsSynchronized || !TryBoardWorker(out uint worker))
         {
-            Notice(Lang.T("건설할 내 노동자를 선택하세요."), true);
+            Notice(Lang.T("지휘관만 건설을 맡길 수 있습니다."), true);
             return false;
         }
         if (!BuildingCatalog.IsPlayerBuildable(type) || !_preview.Select(type, out _footprint)) return false;
@@ -51,7 +52,7 @@ public partial class BuildingPlacement : Node3D
         }
         Active = true;
         _type = type;
-        _worker = worker.UnitId;
+        _worker = worker;
         _tunnel = 0;
         UpdatePreview(GetViewport().GetMousePosition());
         return true;
@@ -92,6 +93,7 @@ public partial class BuildingPlacement : Node3D
         CanPlace = false;
         if (_road) { UpdateRoadPreview(screenPosition); return; }
         if (_zoneTool) { UpdateZonePreview(screenPosition); return; }
+        if (_jobCancel) { UpdateJobCancelPreview(screenPosition); return; }
         if (!GodotObject.IsInstanceValid(Camera) || !GetViewport().GetVisibleRect().HasPoint(screenPosition) ||
             GetViewport().GuiGetHoveredControl() != null ||
             Ground.IntersectsRay(Camera.ProjectRayOrigin(screenPosition), Camera.ProjectRayNormal(screenPosition)) is not Vector3 point)
@@ -116,6 +118,7 @@ public partial class BuildingPlacement : Node3D
         if (!Map.IsSynchronized || !SourceAvailable()) { Cancel(); return false; }
         if (_road) return TryPlaceRoad(screenPosition);
         if (_zoneTool) return TryPlaceZone(screenPosition);
+        if (_jobCancel) return TryCancelJob(screenPosition);
         UpdatePreview(screenPosition); // 클릭 순간의 장애물/위치로 다시 검사합니다.
         if (!CanPlace) return false;
         bool exit = _tunnel != 0;
@@ -129,15 +132,24 @@ public partial class BuildingPlacement : Node3D
     }
 
     private string BuildingName => BuildingCatalog.Name(_type);
-    private bool SourceAvailable() => _zoneTool ? Units.CommanderControl : _tunnel != 0
+    private bool SourceAvailable() => _zoneTool || _jobCancel ? Units.CommanderControl : _tunnel != 0
         ? Buildings.SelectedBuilding is Building tunnel && tunnel.BuildingId == _tunnel && Units.CanOpenTunnelExit(tunnel)
         : WorkerAvailable();
 
     private bool WorkerAvailable()
     {
+        if (_worker == 0) return Units.CommanderControl; // 작업판에 맡기는 중
         if (!Units.TryGetUnit(_worker, out Unit worker) || worker.UnitType != 0 || !Units.CanControl(worker)) return false;
         foreach (uint id in Units.SelectedUnitIds) if (id == _worker) return true;
         return false;
+    }
+
+    // 고른 내 노동자, 없으면 0(작업판). 지휘관이 아니면 false
+    private bool TryBoardWorker(out uint worker)
+    {
+        // 노동자가 아닌 유닛만 골랐을 때는 열지 않습니다. 아무것도 고르지 않은 지휘관은 작업판(0)에 맡깁니다.
+        worker = Units.TryGetSelectedWorker(out Unit selected) ? selected.UnitId : 0;
+        return worker != 0 || Units.CommanderControl && Units.SelectedUnitIds.Count == 0;
     }
 
     private void ValidateWorker() { if (Active && !SourceAvailable()) Cancel(); }
@@ -147,6 +159,7 @@ public partial class BuildingPlacement : Node3D
         Active = false;
         EndRoad();
         EndZone();
+        EndJobCancel();
         _preview?.Hide();
         CanPlace = false;
         BlockReason = null;
