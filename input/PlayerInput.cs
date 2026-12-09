@@ -146,6 +146,15 @@ public partial class PlayerInput : Node
 			GetViewport().SetInputAsHandled();
 			return;
 		}
+		// TAB: 지휘관의 생산 패널과 명령 패널을 오갑니다. 글을 입력하는 중에는 건드리지 않습니다.
+		if (@event is InputEventKey { Pressed: true } tabKey &&
+			(tabKey.PhysicalKeycode == Key.Tab || tabKey.Keycode == Key.Tab) &&
+			GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit) &&
+			Commands?.TryToggleProductionView(tabKey) == true)
+		{
+			GetViewport().SetInputAsHandled();
+			return;
+		}
 		if (@event is InputEventKey { Pressed: true, Keycode: Key.Escape } &&
 			Commands?.TryHandleShortcut(@event) == true)
 		{

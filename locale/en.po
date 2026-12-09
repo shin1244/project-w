@@ -2222,3 +2222,21 @@ msgstr "Sends an idle worker (else one felling trees) to gather {0}"
 
 msgid "작업판이 보낸 노동자부터 짐을 반납한 뒤 벌목으로 돌려보냅니다"
 msgstr "Releases the workers the board sent first, after they drop off their load, to fell trees"
+
+msgid "명령"
+msgstr "Command"
+
+msgid "생산"
+msgstr "Production"
+
+msgid "명령 패널: 고른 유닛·건물에 명령 (TAB)"
+msgstr "Command panel: orders for the selected units or building (TAB)"
+
+msgid "생산 패널: 미니언·병력 생산·건설·벌목 구역 (TAB)"
+msgstr "Production panel: minions, training, construction and logging zones (TAB)"
+
+msgid "대기열이 가장 짧은 건물에서 생산 · 건물을 골라 직접 생산할 수도 있음"
+msgstr "Trains at the building with the shortest queue · You can still select a building to train there"
+
+msgid "지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 노동자 랠리"
+msgstr "Right-click ground: shared army rally · Right-click a tree or Ctrl+right-click: worker rally"

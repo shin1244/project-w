@@ -1,6 +1,6 @@
 using Godot;
 
-// 선택한 아군 생산 건물의 확정된 랠리만 표시한다. 물리 충돌/입력 대상은 만들지 않는다.
+// 아군 생산 건물의 확정된 랠리를 표시한다(선택한 건물 하나, 또는 생산 패널의 모든 랠리). 물리 충돌/입력 대상은 만들지 않는다.
 public partial class RallyMarker : Node3D
 {
     private readonly StandardMaterial3D _material = new()
@@ -31,19 +31,23 @@ public partial class RallyMarker : Node3D
         AddMesh(_flag, pennant);
     }
 
-    public void ShowPoint(Vector3 from, RallySnapshot rally)
+    public void ShowPoint(Vector3 from, RallySnapshot rally) =>
+        ShowLine(from, rally.Position, new Color(rally.ResourceId != 0 ? "72f1ac" : "ffda73"));
+
+    public Color LineColor => _material.AlbedoColor;
+
+    public void ShowLine(Vector3 from, Vector3 to, Color color)
     {
         Visible = true;
-        Color color = new(rally.ResourceId != 0 ? "72f1ac" : "ffda73");
         _material.AlbedoColor = color;
-        _flag.Position = ToLocal(rally.Position);
-        if (_hasPoint && _from == from && _to == rally.Position) return;
+        _flag.Position = ToLocal(to);
+        if (_hasPoint && _from == from && _to == to) return;
         _hasPoint = true;
         _from = from;
-        _to = rally.Position;
+        _to = to;
         _line.ClearSurfaces();
         Vector3 start = ToLocal(from) + Vector3.Up * .12f;
-        Vector3 end = ToLocal(rally.Position) + Vector3.Up * .12f;
+        Vector3 end = ToLocal(to) + Vector3.Up * .12f;
         float distance = start.DistanceTo(end);
         if (!float.IsFinite(distance) || distance < .01f) return;
         Vector3 direction = (end - start) / distance;

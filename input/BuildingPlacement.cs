@@ -12,6 +12,8 @@ public partial class BuildingPlacement : Node3D
     public bool CanPlace { get; private set; }
     public string BlockReason { get; private set; }
     public Vector3 PlacementPosition { get; private set; }
+    // 지휘관 생산 패널에서 연 건설·길은 고른 유닛과 상관없이 작업판에 맡깁니다.
+    public bool BoardWork { get; set; }
     private PlacementPreviewImage _preview;
     private Vector2 _footprint;
     private uint _type, _worker, _tunnel; // _tunnel: the tunnel whose exit is being placed, or 0 for a worker's BUILD.
@@ -148,6 +150,8 @@ public partial class BuildingPlacement : Node3D
     private bool TryBoardWorker(out uint worker)
     {
         // 노동자가 아닌 유닛만 골랐을 때는 열지 않습니다. 아무것도 고르지 않은 지휘관은 작업판(0)에 맡깁니다.
+        worker = 0;
+        if (BoardWork && Units.CommanderControl) return true;
         worker = Units.TryGetSelectedWorker(out Unit selected) ? selected.UnitId : 0;
         return worker != 0 || Units.CommanderControl && Units.SelectedUnitIds.Count == 0;
     }

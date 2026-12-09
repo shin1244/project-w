@@ -104,8 +104,7 @@ public partial class CommandPanelChecks : Main
             ExpectUnit("Switching directly from a hall to a unit replaces its commands");
             CheckNoWorkerTrain("Unit selection cannot retain the hall action");
             InvokeMain("ClearSelection");
-            Expect("Clearing selection removes the visible commands");
-            CheckNoWorkerTrain("Clearing selection prevents worker requests");
+            Expect("Clearing selection returns the commander to the production panel");
             CheckCommanderBoard();
 
             SelectUnit(101);
@@ -268,15 +267,19 @@ public partial class CommandPanelChecks : Main
 
     private void Expect(string message, params (int Slot, string Text)[] entries)
     {
-        // 아무것도 고르지 않은 지휘관은 빈 패널 대신 작업판(건설·벌목 구역·쉬는 노동자 채집·작업 취소)을 봅니다.
-        if (entries.Length == 0 && CommanderIdle) entries = CommanderBoard;
+        // 아무것도 고르지 않은 지휘관은 빈 패널 대신 생산 패널(생산·건설·벌목 구역·쉬는 노동자 채집·작업 취소)을 봅니다.
+        if (entries.Length == 0 && CommanderIdle && Commands.ProductionView) entries = CommanderBoard;
         var expected = entries.ToDictionary(entry => entry.Slot, entry => entry.Text);
-        bool townHall = expected.GetValueOrDefault(7) == Cap("노동자", "Q");
+        bool townHall = !Commands.ProductionView && expected.GetValueOrDefault(7) == Cap("노동자", "Q");
         if (townHall) expected[1] = Lang.F("{0}티어 업그레이드", 2) + "(Z)";
         foreach ((int number, Button button) in _slots)
         {
             string text = expected.GetValueOrDefault(number, "");
+            // 생산 패널 칸은 우리 건물 전체의 대기 수를 상태로 붙입니다.
+            if (Commands.ProductionView && text.Length > 0 && ProductionUnit(number) is uint queuedUnit && Units.PanelQueued(queuedUnit) is int queued and > 0)
+                text += " " + Lang.F("대기 {0}", queued);
             bool disabled = text.Length == 0 || (townHall && number == 1) ||
+                (Commands.ProductionView && ProductionUnit(number) is uint unit && Units.PanelTrainBlockReason(unit, Units.PanelProducer(unit)) != null) ||
                 (Commands.IsBuildMenuOpen && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null) ||
                 (Commands.IsBuildMenuOpen && text == Cap("길", "W") && Buildings.RoadTerms == null);
             Check(Caption(number) == text && button.Disabled == disabled && ((CommandSlot)button).CommandName.Length == 0 == (text.Length == 0),
@@ -285,12 +288,19 @@ public partial class CommandPanelChecks : Main
         ExpectKeyCells(message);
     }
 
-    // 아무것도 고르지 않은 지휘관의 작업판: F는 GATHER_IDLE, V는 작업 취소 도구, Z는 노동자 없는 건설 메뉴. 영웅 역할은 빈 패널.
+    // 아무것도 고르지 않은 지휘관의 생산 패널: Q~D는 대기열이 가장 짧은 건물에서 생산, F는 GATHER_IDLE, V는 작업 취소 도구,
+    // Z는 노동자 없는 건설 메뉴. TAB은 명령 패널과 오가고, 유닛을 고르면 명령 패널, 선택을 풀면 생산 패널로 돌아갑니다.
     private void CheckCommanderBoard()
     {
-        Check(CommanderIdle, "The cleared commander is idle");
-        Expect("A commander with nothing selected sees the work board", CommanderBoard);
+        Check(CommanderIdle && Commands.ProductionView, "The cleared commander is on the production panel");
+        Expect("A commander with nothing selected sees the production panel", CommanderBoard);
         int sent = _commands.Count;
+        Building hall = Units.PanelProducer(UnitCatalog.Worker);
+        Check(hall?.BuildingId == 201, "The panel trains workers at the friendly hall");
+        _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildTrain(201, UnitCatalog.Worker),
+            "Q on the production panel trains a worker without selecting the hall");
+        sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "F sends idle workers to the logging zone");
         _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
@@ -299,22 +309,59 @@ public partial class CommandPanelChecks : Main
         _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
         Check(Commands.IsBuildMenuOpen, "Z opens the tier-one menu with no worker selected");
         Commands.CancelMenu();
+
+        // 우클릭: 지형은 병력 공용 랠리, Ctrl(노동자)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
+        Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), false) && _commands[^1] == Protocol.BuildArmyRally(3, -4),
+            "A production-panel right-click on the ground sets the shared army rally");
+        Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), true) && _commands[^1] == Protocol.BuildRallyMove(201, 3, -4),
+            "Ctrl+right-click sets the worker rally on every friendly hall");
+        sent = _commands.Count;
+        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "MOVE", "3", "-4" }) && Buildings.ArmyRally == new Vector3(3, 0, -4),
+            "ARMY_RALLY MOVE stores the shared army rally");
+        Check(!Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "MOVE", "nan", "1" }) && !Buildings.HandleArmyRally(new[] { "ARMY_RALLY" }) &&
+            Buildings.ArmyRally == new Vector3(3, 0, -4), "Malformed ARMY_RALLY is rejected without changing the rally");
+        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "CLEAR" }) && Buildings.ArmyRally == null, "ARMY_RALLY CLEAR removes it");
+        Check(_commands.Count == sent, "Receiving the rally sends nothing");
+
+        Check(Commands.ToggleProductionView() && !Commands.ProductionView, "TAB switches to the command panel");
+        Expect("The command panel with nothing selected is empty");
+        CheckNoWorkerTrain("The empty command panel cannot train");
+        Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB switches back to the production panel");
+        SelectUnit(101);
+        Check(!Commands.ProductionView, "Selecting a unit switches to the command panel");
+        InvokeMain("ClearSelection");
+        Check(Commands.ProductionView, "Clearing the selection switches back to the production panel");
+
         Receive("WELCOME 7 1 HERO 200");
-        Check(!CommanderIdle, "A hero player has no work board");
+        Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView(), "A hero player has no production panel or TAB");
         Expect("A hero player with nothing selected sees an empty panel");
+        sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1, "An empty slot sends nothing");
+        Check(_commands.Count == sent, "An empty slot sends nothing");
         Receive("WELCOME 7 1 COMMANDER");
-        Expect("Becoming commander again shows the work board", CommanderBoard);
+        Expect("Becoming commander again shows the production panel", CommanderBoard);
+        Receive("WELCOME 7 1 COMMANDER");
+        Expect("Reconnecting as commander returns to the production panel", CommanderBoard);
     }
 
     private bool CommanderIdle => Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating &&
         Units.SelectedUnitIds.Count == 0 && Units.InspectedUnit == null && !IsInstanceValid(Buildings.SelectedBuilding);
 
+    // 생산 패널: Q 노동자, W·E·R 인력 사무소, A·S·D 공장 유닛과 작업판(Z X C F V).
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
+        (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
+        (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
+        (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)"),
+        (6, UnitCatalog.Name(UnitCatalog.Refueler) + "(D)"),
         (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("벌목 구역", "C")),
         (11, Cap("쉬는 노동자 채집", "F")), (12, Cap("작업 취소", "V"))
+    };
+
+    private static uint? ProductionUnit(int number) => number switch
+    {
+        7 => UnitCatalog.Worker, 8 => UnitCatalog.Knight, 9 => UnitCatalog.Archer, 10 => UnitCatalog.Medic,
+        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, 6 => UnitCatalog.Refueler, _ => null
     };
 
     // A command's caption in the current language: its name and hotkey, e.g. 공장(A).
