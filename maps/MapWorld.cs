@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Linq;
+using System.Globalization;
 
 // 맵의 기본 상태를 로컬에서 생성하고 서버 변경분을 적용합니다.
 public partial class MapWorld : Node3D
@@ -18,6 +19,9 @@ public partial class MapWorld : Node3D
     private MapFile _map;
     private bool _accepted;
     private bool[] _visionBlocked;
+    private bool[] _paved; // Cells workers paved (ROAD); map R cells are roads too.
+    private Image _roadMask, _roadMaskBase; // Base: the map file's own roads, restored on resync.
+    private ImageTexture _roadMaskTexture;
     public uint OcclusionVersion { get; private set; }
     public Vector2 GridOrigin => new(_map.OriginX, _map.OriginZ);
     public float CellSize => _map.CellSize;
@@ -34,8 +38,11 @@ public partial class MapWorld : Node3D
     public bool IsTerrainBlocked(int x, int z) => _map == null || x < 0 || z < 0 ||
         x >= GridSize.X || z >= GridSize.Y || _visionBlocked[z * GridSize.X + x];
     // Roads remain walkable and transparent to vision, but cannot host new buildings.
+    // Map R cells and cells workers paved (ROAD) are both roads; units walk faster on them.
     public bool IsRoad(int x, int z) => _map != null && x >= 0 && z >= 0 &&
-        x < GridSize.X && z < GridSize.Y && _map.Rows[z][x] == 'R';
+        x < GridSize.X && z < GridSize.Y && (_map.Rows[z][x] == 'R' || _paved[z * GridSize.X + x]);
+    public bool IsPaved(int x, int z) => _map != null && x >= 0 && z >= 0 &&
+        x < GridSize.X && z < GridSize.Y && _paved[z * GridSize.X + x];
 
     // 칸당 한 픽셀. 나무의 전체 점유 영역과 벌목 후 빈 땅을 반영합니다.
     public Image CreateMinimapTerrainImage()
@@ -212,6 +219,11 @@ public partial class MapWorld : Node3D
         using var generated = builder.Call("generate", mapData);
         Node3D terrain = generated.As<Node3D>();
         AddChild(terrain);
+        _roadMaskTexture = terrain.GetNodeOrNull<MeshInstance3D>("TerrainSurface")?.Mesh?.SurfaceGetMaterial(0) is ShaderMaterial ground
+            ? ground.GetShaderParameter("road_mask").As<ImageTexture>() : null;
+        _roadMask = _roadMaskTexture?.GetImage();
+        _roadMaskBase = _roadMask?.Duplicate() as Image;
+        _paved = new bool[map.Rows.Length * map.Rows[0].Length];
         foreach (var area in map.ActivityAreas.Where(a=>a.Kind=="spawn"))
         {
             Vector3 center=new(area.Center[0],0,area.Center[1]);
@@ -267,6 +279,7 @@ public partial class MapWorld : Node3D
         if (_map == null || parts.Length != 3 || parts[1] != "2" || parts[2] != MapHash)
             return Fail(Lang.T("서버와 맵 파일 또는 맵 프로토콜이 다릅니다. 같은 maps/test.json을 사용하세요."));
         ResetTrees(); // 재접속 시 기본 상태에서 현재 변경분을 다시 적용합니다.
+        ResetRoads();
         SyncError = null;
         _accepted = true;
         return true;
@@ -292,6 +305,43 @@ public partial class MapWorld : Node3D
         else
             return Fail(Lang.T("제거된 나무의 자원량 변경"));
         return true;
+    }
+
+    // ROAD cx cz cells: a worker paved cells x cells from (cx, cz). Roads never go away yet (0 is kept for that).
+    public bool ApplyRoad(string[] parts)
+    {
+        if (!_accepted || parts.Length != 4 ||
+            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int pieceCells) || pieceCells < 1 ||
+            !int.TryParse(parts[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int cx) ||
+            !int.TryParse(parts[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int cz) ||
+            cx < 0 || cz < 0 || cx + pieceCells > GridSize.X || cz + pieceCells > GridSize.Y)
+            return Fail(Lang.T("잘못된 ROAD 메시지"));
+        for (int z = cz; z < cz + pieceCells; z++)
+            for (int x = cx; x < cx + pieceCells; x++)
+            {
+                _paved[z * GridSize.X + x] = true;
+                _roadMask?.SetPixel(x, z, Colors.White);
+            }
+        if (_roadMask != null) _roadMaskTexture.Update(_roadMask);
+        RoadsChanged?.Invoke();
+        return true;
+    }
+
+    public event Action RoadsChanged;
+
+    private void ResetRoads()
+    {
+        bool any = false;
+        for (int z = 0; z < GridSize.Y; z++)
+            for (int x = 0; x < GridSize.X; x++)
+            {
+                if (!_paved[z * GridSize.X + x]) continue;
+                _paved[z * GridSize.X + x] = false;
+                _roadMask?.SetPixel(x, z, _roadMaskBase.GetPixel(x, z));
+                any = true;
+            }
+        if (any && _roadMask != null) _roadMaskTexture.Update(_roadMask);
+        if (any) RoadsChanged?.Invoke();
     }
 
     private void SetTreeObstacle(int x, int z, bool blocked)

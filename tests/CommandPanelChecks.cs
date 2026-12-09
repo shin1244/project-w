@@ -271,7 +271,8 @@ public partial class CommandPanelChecks : Main
         {
             string text = expected.GetValueOrDefault(number, "");
             bool disabled = text.Length == 0 || (townHall && number == 1) ||
-                (Commands.IsBuildMenuOpen && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null);
+                (Commands.IsBuildMenuOpen && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null) ||
+                (Commands.IsBuildMenuOpen && text == Cap("길", "W") && Buildings.RoadTerms == null);
             Check(Caption(number) == text && button.Disabled == disabled && ((CommandSlot)button).CommandName.Length == 0 == (text.Length == 0),
                 $"{message}: slot {number} expected '{text}', got '{Caption(number)}' (disabled={button.Disabled})");
         }
@@ -617,8 +618,22 @@ public partial class CommandPanelChecks : Main
             ExpectTierMenu("The lower-left worker button opens the tier-one construction menu");
             Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 37, 0, 12.5)),
                 "The branch's tooltip shows the server's cost and time");
-            Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == "",
-                "The removed quarters are neither offered nor accepted from the wire");
+            Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == Cap("길", "W") && _slots[8].Disabled &&
+                _slots[8].TooltipText.Contains(Lang.T("길 정보 수신 대기")),
+                "The removed quarters are not accepted from the wire and their W cell waits for the road terms");
+            Receive("ROAD_DEF 13 0 3.5 2 15 64");
+            Receive("ROAD_DEF 13 0 3.5 2 15");
+            Check(!_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 13, 0, 3.5)) &&
+                _slots[8].TooltipText.Contains(Lang.F("길 위에서 모든 유닛 이동 속도 +{0}%", 15)) && Buildings.RoadTerms?.MaxPieces == 64,
+                "ROAD_DEF opens the road cell with the server's cost, time and speed bonus; a malformed line changes nothing");
+            int roads = 0;
+            void OnRoad() => roads++;
+            Commands.RoadRequested += OnRoad;
+            KeyStroke(input, Key.W);
+            Commands.RoadRequested -= OnRoad;
+            Check(roads == 1 && !Commands.IsBuildMenuOpen, "W in the tier-one menu starts road placement once and leaves the menu");
+            Placement?.Cancel();
+            _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Knight)) &&
                 _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Medic)), "The barracks tooltip lists the units it trains");
             Check(TermIcons(_slots[7]) == "wood,time", "A wood-only building shows only wood and time in its cost row");
@@ -730,7 +745,7 @@ public partial class CommandPanelChecks : Main
 
     private void ExpectTierMenu(string message)
     {
-        Expect(message, (7, Cap("브랜치", "Q")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
+        Expect(message, (7, Cap("브랜치", "Q")), (8, Cap("길", "W")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
             (5, Cap("비허가 실험실", "S")), (3, Cap("뒤로", "C")));
     }
 

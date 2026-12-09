@@ -280,6 +280,17 @@ public partial class UnitManager : Node3D
         return true;
     }
 
+    // 길은 선택한 내 노동자 한 명이 조각 순서대로 깝니다. 자리·비용은 서버가 다시 검사합니다.
+    public bool RequestRoad(uint workerId, IReadOnlyList<Vector2I> pieces)
+    {
+        if (pieces == null || pieces.Count == 0 || !GodotObject.IsInstanceValid(Buildings) ||
+            Buildings.RoadTerms is not RoadDefinition terms || pieces.Count > terms.MaxPieces ||
+            !_selectedUnitIds.Contains(workerId) ||
+            !_units.TryGetValue(workerId, out Unit worker) || worker.UnitType != 0 || !CanControl(worker)) return false;
+        CommandRequested?.Invoke(Protocol.BuildRoad(workerId, pieces));
+        return true;
+    }
+
     // 선택한 아군 땅굴이 완성됐고 아직 출구가 없을 때만 출구를 냅니다. 자리·시야는 서버가 다시 검사합니다.
     public bool CanOpenTunnelExit(Building tunnel) => CommanderControl && !Spectating && CanUseSelectedBuilding(tunnel) &&
         tunnel.BuildingType == BuildingCatalog.Tunnel && !tunnel.IsUnderConstruction && Buildings.TunnelPartner(tunnel) == null;

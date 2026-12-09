@@ -2096,3 +2096,42 @@ msgstr "1 worker"
 
 msgid "노동자 오는 중"
 msgstr "Worker on the way"
+
+msgid "길"
+msgstr "Road"
+
+msgid "길 위에서 모든 유닛 이동 속도 +{0}%"
+msgstr "Every unit moves {0}% faster on roads"
+
+msgid "{0}×{0}칸 조각을 끌어서 선으로"
+msgstr "Drag a line of {0}×{0} pieces"
+
+msgid "조각마다 다 깔 때 비용 지불 · 건물을 지을 수 없음"
+msgstr "Each piece is paid when finished · nothing can be built on roads"
+
+msgid "길 정보 수신 대기"
+msgstr "Waiting for road terms"
+
+msgid "전장에서 길을 그을 곳을 선택하세요."
+msgstr "Choose where to lay the road on the battlefield."
+
+msgid "이미 길입니다."
+msgstr "Already a road."
+
+msgid "목재 {0} · 기름 {1}"
+msgstr "Wood {0} · Oil {1}"
+
+msgid "목재 {0}"
+msgstr "Wood {0}"
+
+msgid "길 · 눌러서 끌고 놓으면 건설"
+msgstr "Road · press, drag and release to build"
+
+msgid "길 {0}조각 · {1} · 놓으면 건설"
+msgstr "Road {0} pieces · {1} · release to build"
+
+msgid "길 {0}조각 건설을 요청했습니다."
+msgstr "Asked for {0} road pieces."
+
+msgid "잘못된 ROAD 메시지"
+msgstr "Invalid ROAD message"
