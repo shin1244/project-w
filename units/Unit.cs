@@ -73,12 +73,20 @@ public partial class Unit : Node3D
         SetProcess(false);
         PlacementRadius = BodyRadius > 0 ? BodyRadius :
             ((CapsuleShape3D)GetNode<CollisionShape3D>("SelectionArea/CollisionShape3D").Shape).Radius;
+        // 크기와 겹침(docs/art-direction.md#크기와-겹침): 모델만 줄이고 체력바 높이를 따라 내린다.
+        var visual = GetNode<Node3D>("Visual");
+        float scale = UnitCatalog.ModelScale(UnitType);
+        if (!Mathf.IsEqualApprox(scale, 1))
+        {
+            visual.Scale *= scale;
+            HealthBarHeight *= scale;
+        }
         HealthBar = HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsHero(UnitType))
             _heroTeamRing = new HeroTeamRing(GetNode<MeshInstance3D>("SelectionRing"));
         else
-            _teamMaterials = new TeamMaterials(GetNode<Node3D>("Visual"));
-        _outline = new ModelOutline(GetNode<Node3D>("Visual"));
+            _teamMaterials = new TeamMaterials(visual);
+        _outline = new ModelOutline(visual);
         bool machine = UnitCatalog.IsMechanical(UnitType);
         _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine, machine ? .025f : .06f, HealthBarHeight * .5f);
         RefreshTeamPresentation();

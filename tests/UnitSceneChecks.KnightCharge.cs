@@ -46,7 +46,7 @@ public partial class UnitSceneChecks
         Receive("STATE 9400 DASH 0 9401 0");
         target.ApplyServerPosition(-8, -1);
         knight._Process(0);
-        Check((-knight.GetNode<Node3D>("Visual").GlobalBasis.Z).IsEqualApprox(Vector3.Forward),
+        Check((-knight.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized()).IsEqualApprox(Vector3.Forward),
             "The charging knight faces its fixed anchor instead of bending toward a moving target");
         Receive("HIDE 9401");
         Check(knight.KnightChargeTarget == null, "Hiding the target removes the wire target immediately");
