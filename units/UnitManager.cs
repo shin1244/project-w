@@ -381,7 +381,7 @@ public partial class UnitManager : Node3D
         return true;
     }
 
-    // GATHER_IDLE: 쉬는 노동자 전부를 벌목 구역으로 보냅니다.
+    // GATHER_IDLE: 쉬는 노동자 전부를 채집·벌목 구역으로 보냅니다.
     public bool RequestGatherIdle()
     {
         if (!CommanderControl) return false;
@@ -390,11 +390,11 @@ public partial class UnitManager : Node3D
     }
 
     // 길 조각마다 작업판 작업이 생깁니다. 노동자를 골랐으면 그 노동자가 첫 조각을 맡습니다. 자리·비용은 서버가 다시 검사합니다.
-    // LOG_ZONE: 지휘관이 우리 팀 벌목 구역에 칸 사각형을 더하거나 뺍니다. 두 모서리 칸을 포함합니다.
-    public bool RequestLoggingZone(bool add, Vector2I from, Vector2I to)
+    // LOG_ZONE·CLEAR_ZONE: 지휘관이 우리 팀 채집·벌목 구역에 칸 사각형을 더하거나 뺍니다. 두 모서리 칸을 포함합니다.
+    public bool RequestZone(ZoneKind kind, bool add, Vector2I from, Vector2I to)
     {
-        if (!CommanderControl) return false;
-        CommandRequested?.Invoke(Protocol.BuildLoggingZone(add, from, to));
+        if (!CommanderControl || kind == ZoneKind.None) return false;
+        CommandRequested?.Invoke(Protocol.BuildZone(kind, add, from, to));
         return true;
     }
 

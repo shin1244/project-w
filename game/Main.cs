@@ -189,10 +189,12 @@ public partial class Main : Node3D
         Placement?.BeginRoad();
     }
 
+    // 구역 도구를 쥔 채 C를 다시 누르면 다음 구역 종류로 바꿉니다.
     private void BeginZonePlacement()
     {
+        bool cycle = Placement?.PlacingZone == true;
         _playerInput?.ResetInteraction();
-        Placement?.BeginZone();
+        Placement?.BeginZone(cycle);
     }
 
     private void BeginJobCancel()
@@ -203,7 +205,7 @@ public partial class Main : Node3D
 
     private void RequestGatherIdle()
     {
-        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 노동자를 벌목 구역으로 보냈습니다."), false);
+        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 노동자를 채집·벌목 구역으로 보냈습니다."), false);
     }
 
     private void OnRoadJobChanged(Vector2I piece, bool planned)
@@ -482,7 +484,10 @@ public partial class Main : Node3D
                 if (!Map.ApplyStump(parts)) RejectMap();
                 return;
             case "LOG_ZONE_ROW":
-                if (!Map.ApplyLoggingZoneRow(parts)) RejectMap();
+                if (!Map.ApplyZoneRow(parts, ZoneKind.Gather)) RejectMap();
+                return;
+            case "CLEAR_ZONE_ROW":
+                if (!Map.ApplyZoneRow(parts, ZoneKind.Clear)) RejectMap();
                 return;
             case "JOB":
                 if (Buildings != null && !Buildings.HandleJob(parts)) GD.PushWarning("잘못된 JOB 메시지: " + message);

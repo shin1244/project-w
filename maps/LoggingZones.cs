@@ -1,7 +1,8 @@
 using Godot;
 
-// 림월드식 벌목 구역 표시. 구역 칸은 황동색 빗금과 테두리, 끌어서 지정하는 동안은
-// 더할 칸을 밝게, 뺄 칸을 붉게 미리 보여 줍니다. 표시만 하며, 구역은 서버가 정합니다.
+// 림월드식 구역 표시(채집·벌목 구역마다 한 장). 구역 칸은 옅은 빗금과 테두리(채집은 황동색, 벌목은
+// SetZoneColor로 정한 색), 끌어서 지정하는 동안은 더할 칸을 밝게, 뺄 칸을 붉게 미리 보여 줍니다.
+// 표시만 하며, 구역은 서버가 정합니다.
 public partial class LoggingZones : CellMaskLayer
 {
     private static readonly Shader ZoneShader = GD.Load<Shader>("res://maps/materials/LoggingZone.gdshader");
@@ -18,6 +19,8 @@ public partial class LoggingZones : CellMaskLayer
     }
 
     public bool IsZone(Vector2I cell) => GetCell(cell).R > .5f;
+
+    public void SetZoneColor(Color color) => (MaterialOverride as ShaderMaterial)?.SetShaderParameter("zone_color", color);
 
     // 끌어서 지정하는 사각형. size가 0이면 미리보기를 지웁니다.
     public void SetPreview(Rect2I cells, bool removes)

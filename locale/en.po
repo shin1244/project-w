@@ -2288,3 +2288,81 @@ msgstr "HQ upgrade"
 
 msgid "쓸 수 있는 우리 건물에서 진행 · 건물을 골라 직접 할 수도 있음"
 msgstr "Uses a free building of ours · You can still select a building to do it there"
+
+msgid "구역"
+msgstr "Zones"
+
+msgid "채집 구역은 그루터기가 다시 자라고, 벌목 구역은 그루터기까지 뽑아 공터로 만듦 · C를 다시 누르면 종류 바꾸기 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄"
+msgstr "Gathering zones leave stumps that regrow; clearing zones pull the stumps for open ground · press C again to switch kind · drag to add, start inside the zone to clear · only your team sees it"
+
+msgid "다듬기"
+msgstr "Trim"
+
+msgid "아직 세우지 않은 부지나 다듬지 않은 땅을 눌러 취소 · 비용 전액 환불"
+msgstr "Click a site not yet raised or ground not yet trimmed to cancel it · full refund"
+
+msgid "할 일 없이 서 있는 노동자 전부를 채집·벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음"
+msgstr "Sends every idle worker to the nearest tree in a gathering or clearing zone · construction and production may take them"
+
+msgid "다듬은 땅 위에서 모든 유닛 이동 속도 +{0}%"
+msgstr "Every unit moves {0}% faster on trimmed ground"
+
+msgid "조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 그루터기도 없어지고 건물은 지을 수 있음"
+msgstr "Each piece is paid when ordered · full refund if cancelled before work starts · removes stumps; buildings can still go on it"
+
+msgid "다듬기 정보 수신 대기"
+msgstr "Waiting for trimming terms"
+
+msgid "전장에서 다듬을 곳을 선택하세요."
+msgstr "Choose where to trim on the battlefield."
+
+msgid "이미 다듬은 땅이거나 도로입니다."
+msgstr "Already trimmed ground or a road."
+
+msgid "다듬기 · 눌러서 끌고 놓으면 맡김"
+msgstr "Trim · press, drag and release to order"
+
+msgid "다듬기 {0}조각 · {1} · 놓으면 맡김"
+msgstr "Trim {0} pieces · {1} · release to order"
+
+msgid "다듬기 {0}조각을 맡겼습니다."
+msgstr "Ordered {0} pieces of trimming."
+
+msgid "지휘관만 구역을 정할 수 있습니다."
+msgstr "Only the commander can set zones."
+
+msgid "벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로"
+msgstr "Clearing zone (pulls stumps too) · drag to add, start inside the zone to clear · C: gathering zone"
+
+msgid "채집 구역(그루터기는 다시 자람) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 벌목 구역으로"
+msgstr "Gathering zone (stumps regrow) · drag to add, start inside the zone to clear · C: clearing zone"
+
+msgid "잘못된 {0} 메시지"
+msgstr "Invalid {0} message"
+
+msgid "다듬기 조각 {0}개"
+msgstr "{0} trimming pieces"
+
+msgid "다듬는 중"
+msgstr "Trimming"
+
+msgid "그루터기 뽑기 {0}개"
+msgstr "{0} stumps to pull"
+
+msgid "뽑는 중"
+msgstr "Pulling"
+
+msgid "생산 패널: 미니언·병력 생산·건설·구역 (TAB)"
+msgstr "Production panel: minions, army, construction, zones (TAB)"
+
+msgid "다듬기 조각"
+msgstr "Trimming piece"
+
+msgid "쉬는 노동자를 채집·벌목 구역으로 보냈습니다."
+msgstr "Sent idle workers to the gathering and clearing zones."
+
+msgid "취소할 부지나 다듬기 조각을 누르세요."
+msgstr "Click a site or a trimming piece to cancel."
+
+msgid "공격받는 중"
+msgstr "Under attack"

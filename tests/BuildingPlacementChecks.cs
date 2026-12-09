@@ -315,9 +315,10 @@ public partial class BuildingPlacementChecks : Main
 
         Receive($"ROAD {a.X} {a.Y} 2");
         Check(Map.IsRoad(a.X, a.Y) && Map.IsRoad(a.X + 1, a.Y + 1) && !Map.IsRoad(a.X + 2, a.Y),
-            "ROAD paves its cells x cells from the lower-left cell");
+            "ROAD trims its cells x cells from the lower-left cell");
         Vector2 paved = Map.GridOrigin + (Vector2)a * Map.CellSize + Vector2.One * Map.CellSize;
-        Check(Issue(paved.X, paved.Y)?.Contains(Lang.T("도로에는 건물을 지을 수 없습니다.")) == true, "Nothing can be built on a paved road");
+        Check(Issue(paved.X, paved.Y)?.Contains(Lang.T("도로에는 건물을 지을 수 없습니다.")) != true && !Map.IsMapRoad(a.X, a.Y),
+            "Trimmed ground is fast but open ground: buildings may go on it, unlike map roads");
         Check(Placement.BeginRoad(), "Road placement starts again");
         before = _commands.Count;
         Placement.StartRoadStroke(Screen(-18.5f, 8.5f));
@@ -364,7 +365,20 @@ public partial class BuildingPlacementChecks : Main
         Check(!Placement.Active && !Placement.PlacingZone, "Right-click or Esc puts the zone tool down");
 
         Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
-        Check(!Map.ApplyLoggingZoneRow($"LOG_ZONE_ROW {a.Y} {Map.GridSize.X - 1} 2".Split(' ')) && !Map.IsSynchronized,
+        Check(Placement.BeginZone() && Placement.ZoneTool == ZoneKind.Gather, "The zone tool picks up the last kind, gathering at first");
+        Check(Placement.BeginZone() && Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "Pressing C again with the tool switches to the clearing zone");
+        before = _commands.Count;
+        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(!Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
+            _commands[^1] == $"CLEAR_ZONE 1 {a.X} {a.Y} {a.X} {a.Y}", $"A clearing stroke over a gathering cell adds the clearing zone: {_commands[^1]}");
+        Receive($"LOG_ZONE_ROW {a.Y}");
+        Receive($"CLEAR_ZONE_ROW {a.Y} {a.X} 1");
+        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Clear && Map.ZoneLayer(ZoneKind.Clear).IsZone(a) && !Map.ZoneLayer(ZoneKind.Gather).IsZone(a) &&
+            Map.IsLoggingZone(a.X, a.Y), "CLEAR_ZONE_ROW repaints the cell as clearing zone, where trees are still felled");
+        Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
+        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Gather && !Map.ZoneLayer(ZoneKind.Clear).IsZone(a), "A cell holds one zone kind");
+        Placement.Cancel();
+        Check(!Map.ApplyZoneRow($"LOG_ZONE_ROW {a.Y} {Map.GridSize.X - 1} 2".Split(' '), ZoneKind.Gather) && !Map.IsSynchronized,
             "A LOG_ZONE_ROW past the map edge stops the map sync");
         BeginSession();
         Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");

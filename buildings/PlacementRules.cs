@@ -30,7 +30,7 @@ public static class PlacementRules
         for (int z = Mathf.FloorToInt(from.Y + .0001f); z < Mathf.CeilToInt(to.Y - .0001f); z++)
             for (int x = Mathf.FloorToInt(from.X + .0001f); x < Mathf.CeilToInt(to.X - .0001f); x++)
             {
-                if (!oilDerrick && map.IsRoad(x, z)) return Lang.T("도로에는 건물을 지을 수 없습니다.");
+                if (!oilDerrick && map.IsMapRoad(x, z)) return Lang.T("도로에는 건물을 지을 수 없습니다.");
                 if (map.IsTerrainBlocked(x, z)) return Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.");
             }
         if (GodotObject.IsInstanceValid(buildings))
