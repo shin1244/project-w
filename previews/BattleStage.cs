@@ -85,6 +85,7 @@ public partial class BattleStage : Main
     private readonly Dictionary<uint, Ring> _rings = new();
     private readonly Dictionary<uint, (uint Id, Vector2 Pos)> _bases = new();
     private readonly RandomNumberGenerator _rng = new() { Seed = 7 };
+    private HashSet<int> _frames;
     private uint _tick, _nextId = 50000, _sceneTick, _crate;
     private double _accumulator;
     private Camera3D _camera;
@@ -128,6 +129,7 @@ public partial class BattleStage : Main
         HideInterface();
         string[] args = OS.GetCmdlineUserArgs();
         string capture = args.FirstOrDefault(a => a.StartsWith("--capture="))?[10..];
+        _frames = args.FirstOrDefault(a => a.StartsWith("--frames="))?[9..].Split(',').Select(int.Parse).ToHashSet();
         int[] scenes = args.FirstOrDefault(a => a.StartsWith("--scenes="))?[9..].Split(',').Select(int.Parse).ToArray()
             ?? new[] { 1, 2, 3, 4, 5, 6 };
         do
@@ -436,8 +438,13 @@ public partial class BattleStage : Main
             }
             if (folder != null) AimCamera(shots, (float)clock);
             HideLabels();
+            // Experiment (block-look review): `--frames=30,90` renders only those frames and the few before them.
+            bool keep = _frames == null || _frames.Contains(frame);
+            if (folder != null && _frames != null)
+                RenderingServer.RenderLoopEnabled = _frames.Any(f => f >= frame && f - frame <= 8);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (folder != null)
+            if (folder != null && !keep) frame++;
+            else if (folder != null)
             {
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 using Image image = GetViewport().GetTexture().GetImage();
