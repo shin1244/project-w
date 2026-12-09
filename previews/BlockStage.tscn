@@ -1,9 +1,9 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://previews/BattleStage.tscn" id="1_stage"]
-[ext_resource type="Script" path="res://previews/VoxelLook.cs" id="2_voxel"]
+[ext_resource type="Script" path="res://visuals/BlockLook.cs" id="2_blocks"]
 
 [node name="BattleStage" instance=ExtResource("1_stage")]
 
-[node name="VoxelLook" type="Node" parent="."]
-script = ExtResource("2_voxel")
+[node name="BlockLook" type="Node" parent="."]
+script = ExtResource("2_blocks")

@@ -16,8 +16,9 @@ using System.Text.Json;
 // rings do not knot. Steam artillery stands behind its army, deploys into siege mode and shells the
 // thickest knot of enemies; the shell lands after its flight and hits everyone within the server's
 // blast radius (workshop_units.go). Kills send the server's DEATH cause (death_cause.go).
-// F6 plays the six scenes in a loop. `-- --capture=DIR` records each scene's frames as JPGs, and
-// `--scenes=4,5,6` limits either to those scenes.
+// F6 plays the six scenes in a loop. `-- --capture=DIR` records each scene's frames as JPGs,
+// `--scenes=4,5,6` limits either to those scenes and `--frames=30,90` saves only those frames.
+// previews/BlockStage.tscn is this stage in block graphics (docs/art-direction.md#블록-그래픽).
 public partial class BattleStage : Main
 {
     private const int TickRate = 30;
@@ -438,7 +439,7 @@ public partial class BattleStage : Main
             }
             if (folder != null) AimCamera(shots, (float)clock);
             HideLabels();
-            // Experiment (block-look review): `--frames=30,90` renders only those frames and the few before them.
+            // `--frames=30,90` renders only those frames and the few before them, which keeps slow captures short.
             bool keep = _frames == null || _frames.Contains(frame);
             if (folder != null && _frames != null)
                 RenderingServer.RenderLoopEnabled = _frames.Any(f => f >= frame && f - frame <= 8);
