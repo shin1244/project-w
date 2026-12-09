@@ -2240,3 +2240,42 @@ msgstr "Trains at the building with the shortest queue · You can still select a
 
 msgid "지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 노동자 랠리"
 msgstr "Right-click ground: shared army rally · Right-click a tree or Ctrl+right-click: worker rally"
+
+msgid "작업 {0} · 위험 {1}"
+msgstr "Jobs {0} · Danger {1}"
+
+msgid "작업 {0}"
+msgstr "Jobs {0}"
+
+msgid "건설 {0}개 더"
+msgstr "{0} more builds"
+
+msgid "위험 {0}"
+msgstr "Danger {0}"
+
+msgid "노동자 없음"
+msgstr "No workers"
+
+msgid "까는 중"
+msgstr "Paving"
+
+msgid "길 조각 {0}개"
+msgstr "{0} road pieces"
+
+msgid "위험 · 노동자가 피함"
+msgstr "Danger · worker fled"
+
+msgid "짓는 중"
+msgstr "Building"
+
+msgid "노동자 가는 중"
+msgstr "Worker on the way"
+
+msgid "눌러서 그 자리로 카메라 이동"
+msgstr "Click to move the camera there"
+
+msgid "작업 취소 (세우기 전이면 비용을 모두 돌려받음)"
+msgstr "Cancel job (full refund before it is placed)"
+
+msgid "노동자 기다림"
+msgstr "Waiting for a worker"

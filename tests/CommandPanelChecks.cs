@@ -323,7 +323,9 @@ public partial class CommandPanelChecks : Main
         Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "CLEAR" }) && Buildings.ArmyRally == null, "ARMY_RALLY CLEAR removes it");
         Check(_commands.Count == sent, "Receiving the rally sends nothing");
 
+        CheckJobList();
         Check(Commands.ToggleProductionView() && !Commands.ProductionView, "TAB switches to the command panel");
+        Check(!JobList.Visible, "The job list hides on the command panel");
         Expect("The command panel with nothing selected is empty");
         CheckNoWorkerTrain("The empty command panel cannot train");
         Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB switches back to the production panel");
@@ -342,6 +344,25 @@ public partial class CommandPanelChecks : Main
         Expect("Becoming commander again shows the production panel", CommanderBoard);
         Receive("WELCOME 7 1 COMMANDER");
         Expect("Reconnecting as commander returns to the production panel", CommanderBoard);
+    }
+
+    // 생산 패널의 작업 목록: JOB을 줄로 보여 주고(위험·대기·가는 중·짓는 중), ✕는 JOB_CANCEL, 끝난 작업은 사라집니다.
+    private void CheckJobList()
+    {
+        Check(JobList != null && !JobList.Visible, "The job list waits for jobs");
+        Receive($"JOB 950 1 {BuildingCatalog.Store} -16 10 0 0 0");
+        Receive($"JOB 951 1 {BuildingCatalog.Barracks} -6 10 101 0 1");
+        Receive("JOB 952 2 0 3 4 0 0 0");
+        Check(JobList.Visible && JobList.RowTexts.Count == 3, $"The production panel lists builds and one road row: {string.Join(" | ", JobList.RowTexts)}");
+        Check(JobList.HeaderText == Lang.F("작업 {0} · 위험 {1}", 3, 1), $"The header counts jobs and danger: {JobList.HeaderText}");
+        Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("위험 · 노동자가 피함"),
+            "A job whose worker fled shows danger");
+        Check(JobList.RowTexts[2].StartsWith(Lang.F("길 조각 {0}개", 1)), "Road pieces are summed in one row");
+        int sent = _commands.Count;
+        JobList.GetNode<Button>("Content/Rows/Row0/Cancel").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildCancelJob(950), "✕ cancels that job");
+        foreach (uint id in new uint[] { 950, 951, 952 }) Receive($"JOB {id} 0");
+        Check(!JobList.Visible, "The list hides once every job is done");
     }
 
     private bool CommanderIdle => Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating &&

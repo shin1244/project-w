@@ -30,6 +30,7 @@ public partial class Main : Node3D
     public HeroShopPanel Shop { get; private set; }
     public SpectatorPanel Spectator { get; private set; }
     public TeamFrame Teammates { get; private set; }
+    public JobListPanel JobList { get; private set; }
     public IReadOnlyDictionary<uint,ItemCrateView> Crates => _crates;
     private readonly Dictionary<uint,ItemCrateView> _crates=new();
     public IReadOnlyDictionary<uint,GoldNuggetView> Nuggets => _nuggets;
@@ -120,6 +121,9 @@ public partial class Main : Node3D
             ui.AddChild(Spectator);
             Teammates = new TeamFrame { Name = "TeamFrame" };
             ui.AddChild(Teammates);
+            JobList = new JobListPanel { Buildings = Buildings, Units = Units, Map = Map };
+            ui.AddChild(JobList);
+            JobList.FocusRequested += FocusJob;
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())
@@ -233,6 +237,7 @@ public partial class Main : Node3D
         Minions?.SetView(on);
         Buildings?.SetRallyOverview(on);
         if (Placement != null) Placement.BoardWork = on;
+        if (JobList != null) JobList.Shown = on;
         if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !on;
     }
 
@@ -272,6 +277,12 @@ public partial class Main : Node3D
         if (!Units.RecallControlGroup(number)) return;
         Buildings?.ClearSelection();
         if (focus && Units.TryGetSelectionCenter(out Vector3 center)) CameraNavigation.FocusGround(Units.Camera, center);
+    }
+
+    private void FocusJob(Vector3 point)
+    {
+        Spectator?.StopFollowing();
+        CameraNavigation.FocusGround(Units.Camera, point);
     }
 
     private void MoveCameraFromMinimap(Vector3 point)
@@ -1094,6 +1105,7 @@ public partial class Main : Node3D
             Commands.ProductionViewChanged -= OnProductionViewChanged;
         }
         if (GodotObject.IsInstanceValid(Buildings)) Buildings.RoadJobChanged -= OnRoadJobChanged;
+        if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
         if (GodotObject.IsInstanceValid(Minions))
         {
             Minions.CommandRequested -= SendMinionCommand;
