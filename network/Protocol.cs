@@ -110,6 +110,7 @@ public static class Protocol
         => "ROAD " + (workerId == 0 ? "" : workerId.ToString(CultureInfo.InvariantCulture) + " ") + string.Join(" ",
             pieces.Select(p => FormattableString.Invariant($"{p.X} {p.Y}")));
 
+    public static string BuildPumpWorkers(uint buildingId, int count) => FormattableString.Invariant($"PUMP_WORKERS {buildingId} {count}");
     public static string BuildTunnelExit(uint tunnelId, float x, float z)
         => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");
 

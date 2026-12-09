@@ -31,6 +31,7 @@ public partial class Building : Node3D
     public bool IsWorking { get; private set; } = true;
     public RallySnapshot? Rally { get; internal set; }
     public uint TunnelPartner { get; internal set; } // 땅굴만: 서버 TUNNEL_LINK의 짝 ID, 없으면 0.
+    public PumpStaff? Staff { get; internal set; } // 시추탑·석탄 시추기만: 서버 PUMP_STAFF, 받기 전에는 null.
     public bool CanTrain(uint type) => BuildingType == BuildingCatalog.TownHall ? type == 0 :
         BuildingType == BuildingCatalog.Barracks && UnitCatalog.IsBarracksUnit(type) ||
         BuildingType == BuildingCatalog.Workshop && UnitCatalog.IsWorkshopUnit(type);

@@ -2201,3 +2201,24 @@ msgstr "Sends every idle worker to the nearest tree in the logging zone · const
 
 msgid "아직 세우지 않은 부지나 깔지 않은 길을 눌러 취소 · 비용 전액 환불"
 msgstr "Click a site not yet raised or a road not yet paved to cancel it · full refund"
+
+msgid "인원 늘리기"
+msgstr "More workers"
+
+msgid "인원 줄이기"
+msgstr "Fewer workers"
+
+msgid "일하는 노동자 {0} / 목표 {1} (최대 {2})"
+msgstr "Workers here {0} / wanted {1} (max {2})"
+
+msgid "인원 정보 수신 대기"
+msgstr "Waiting for staff info"
+
+msgid "지휘관만 인원을 정할 수 있습니다"
+msgstr "Only the commander can set the staff"
+
+msgid "쉬는 노동자(없으면 벌목 중인 노동자)를 보내 {0} 채집"
+msgstr "Sends an idle worker (else one felling trees) to gather {0}"
+
+msgid "작업판이 보낸 노동자부터 짐을 반납한 뒤 벌목으로 돌려보냅니다"
+msgstr "Releases the workers the board sent first, after they drop off their load, to fell trees"

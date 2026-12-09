@@ -650,6 +650,9 @@ public partial class Main : Node3D
             case "TUNNEL_LINK":
                 Buildings?.HandleTunnelLink(parts);
                 break;
+            case "PUMP_STAFF":
+                if (Buildings != null && !Buildings.HandlePumpStaff(parts)) GD.PushWarning("잘못된 PUMP_STAFF 메시지: " + message);
+                break;
             case "POS":
                 Units.HandlePosition(parts);
                 Fog?.Invalidate();

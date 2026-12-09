@@ -192,8 +192,9 @@ public partial class CommandPanelChecks : Main
                 "Disconnect clears upgrade terms and balances");
             CheckNoWorkerTrain("Disconnect prevents requests using stale identity or hall selection");
             CheckBuildingWork();
+            CheckPumpStaff();
 
-            GD.Print("PASS: production/construction commands, cancellation ownership, server-defined town hall wood/oil terms, insufficient-resource gates, legacy snapshots, progress, removal, reconnect and production/research building motion");
+            GD.Print("PASS: production/construction commands, cancellation ownership, server-defined town hall wood/oil terms, insufficient-resource gates, legacy snapshots, progress, removal, reconnect, production/research building motion and pump staff");
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
