@@ -164,7 +164,7 @@ public partial class UnitManager : Node3D
         var tier = Buildings.TeamTier(hall.SideId);
         if (tier.Upgrading) return Lang.T("HQ 업그레이드 중");
         if (tier.TopTier) return Lang.T("최고 단계");
-        if (hall.ProductionQueue.Count != 0) return Lang.T("일꾼 생산 대기열을 비워주세요");
+        if (hall.ProductionQueue.Count != 0) return Lang.T("노동자 생산 대기열을 비워주세요");
         if (!tier.HasUpgradeTerms) return Lang.T("업그레이드 정보 수신 대기");
         if (Buildings.CommanderWood < tier.NextWood) return Lang.T("나무 부족");
         return Buildings.CommanderOil < tier.NextOil ? Lang.T("기름 부족") : null;

@@ -21,12 +21,12 @@ public partial class CommandPanelChecks
         Check(WorkParts(9406).OfType<CpuParticles3D>().All(smoke => smoke.Emitting),
             "Buildings that never produce or research keep their smoke");
 
-        Receive("QUEUE 9400 10 9900:0:9");
-        Receive("QUEUE 9401 0 9901:4:9");
+        Receive("QUEUE 9400 10 9900:0:9:1");
+        Receive("QUEUE 9401 0 9901:4:9:1");
         ExpectWork("Queued workers and machines start the hall and the workshop", 9402, 9403, 9404, 9405);
         Receive("QUEUE 9400 0");
         ExpectWork("An emptied queue stops the hall", 9400, 9402, 9403, 9404, 9405);
-        Receive("QUEUE 9404 10 9902:4:20");
+        Receive("QUEUE 9404 10 9902:4:20:1");
         ExpectWork("An enemy queue line cannot reveal enemy production", 9400, 9402, 9403, 9404, 9405);
 
         Receive("TEAM_TIER 1 1 9400 2 6.5 13 37 11 13");
@@ -42,7 +42,7 @@ public partial class CommandPanelChecks
         Receive("BUILDING 8 9401 2 -10 20 0");
         ExpectWork("A captured workshop drops our queue and stops", 9400, 9401, 9402, 9403, 9404);
         Receive("BUILDING 8 9401 1 -10 20 0");
-        Receive("QUEUE 9401 0 9903:4:9");
+        Receive("QUEUE 9401 0 9903:4:9:1");
         Receive("WELCOME 10 2 COMMANDER");
         ExpectWork("A new role forgets the previous team's queue and the research until fresh snapshots",
             9400, 9401, 9402, 9403, 9404, 9405);

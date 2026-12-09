@@ -39,26 +39,12 @@ public partial class StockChecks : Main
             AddChild(Units);
             typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, GetNode<NetClient>("/root/Net"));
 
-            Label population = Stock.GetNode<Label>("Resources/Supply/Amount");
-            Receive("SUPPLY 4 10");
-            Check(population.Text == "0 / 0", "Supply follows world sync gate");
+            Check(!Stock.HasNode("Resources/Supply"), "The HUD shows no supply: the rule was removed");
             Receive("STOCK 0 99");
             Receive("STOCK 2 99");
             Check(label.Text == "0" && oil.Text == "0", "Both stocks follow world sync gate");
             Receive($"MAP 2 {Map.MapHash}");
             Receive("WORLD_READY");
-            Receive("SUPPLY 4 10");
-            Check(population.Text == "4 / 10", "Server supply total displayed");
-            Receive("SUPPLY 10 10");
-            Check(population.GetThemeColor("font_color") == Hud.Warning, "Full supply warning");
-            Receive("SUPPLY 12 5");
-            Check(population.Text == "12 / 5", "Destroyed supply buildings may leave usage above limit");
-            foreach (string invalid in new[] { "SUPPLY", "SUPPLY 1", "SUPPLY -1 10", "SUPPLY 1 -10", "SUPPLY x 10", "SUPPLY 1.5 10", "SUPPLY 1 9223372036854775808", "SUPPLY 1 10 extra" })
-                Receive(invalid);
-            Check(population.Text == "12 / 5", "Invalid supply messages leave totals unchanged");
-            Receive("SUPPLY 3 15");
-            Receive("SUPPLY 3 15");
-            Check(population.Text == "3 / 15" && population.GetThemeColor("font_color") == Hud.Text, "Supply recovery and duplicate totals");
             Receive("STOCK 0 100");
             Receive("STOCK 0 120");
             Receive("STOCK 0 120");
@@ -80,17 +66,13 @@ public partial class StockChecks : Main
 
             Receive($"MAP 2 {Map.MapHash}");
             Receive("WORLD_READY");
-            Check(population.Text == "0 / 0", "Supply reset on map sync");
             Check(label.Text == "0" && oil.Text == "0" && !Stock.HasNode("Resources/Resource7"), "Reconnect resets omitted oil and clears unknown entries");
             Receive("STOCK 0 35");
             Receive("STOCK 2 18");
-            Receive("SUPPLY 7 15");
             typeof(Main).GetMethod("OnConnectionClosed", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(this, new object[] { "Stock test disconnect" });
             Receive("STOCK 0 999");
             Receive("STOCK 2 999");
-            Receive("SUPPLY 9 15");
-            Check(population.Text == "0 / 0", "Disconnect clears and blocks supply");
             Check(label.Text == "0" && oil.Text == "0" && !Map.IsSynchronized, "Disconnect clears both stale totals and blocks updates");
             GD.Print("PASS: stock scene wiring, sync gate, totals, spending, zero, validation, multiple types, reconnect and disconnect");
             GetTree().Quit();

@@ -1,9 +1,10 @@
 using System.Globalization;
 using System.Collections.Generic;
 
-public readonly record struct ProductionJob(uint Id, uint UnitType, uint OwnerId);
+// Inside is false while the worker who becomes this unit is still walking to the building.
+public readonly record struct ProductionJob(uint Id, uint UnitType, uint OwnerId, bool Inside = true);
 
-// QUEUE buildingID percent jobID:unitType:ownerID ...; empty queues have no jobs.
+// QUEUE buildingID percent jobID:unitType:ownerID:inside ...; empty queues have no jobs.
 public readonly record struct ProductionSnapshot(uint BuildingId, int Percent, uint[] UnitTypes, ProductionJob[] Jobs = null)
 {
     public const int MaxQueue = 5;
@@ -25,10 +26,11 @@ public readonly record struct ProductionSnapshot(uint BuildingId, int Percent, u
             if (detailed)
             {
                 string[] fields = token.Split(':');
-                if (fields.Length != 3 || !uint.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out uint jobId) ||
+                if (fields.Length != 4 || !uint.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out uint jobId) ||
                     jobId == 0 || !ids.Add(jobId) || !uint.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out types[i]) || !UnitCatalog.IsTrainable(types[i]) ||
-                    !uint.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint owner) || owner == 0) return false;
-                jobs[i] = new(jobId, types[i], owner);
+                    !uint.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint owner) || owner == 0 ||
+                    fields[3] is not ("0" or "1")) return false;
+                jobs[i] = new(jobId, types[i], owner, fields[3] == "1");
             }
             else
             {

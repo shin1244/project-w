@@ -159,7 +159,7 @@ public partial class HeroShopPanel : Control
         _recall.Text=_channel.Active ? _channel.Remaining(_tick)>0 ? Lang.F("귀환 {0:0.0}초",_channel.Remaining(_tick)) : Lang.T("귀환 확인 중") : Lang.T("귀환 [B]");
         // Buying at the respawn zone explains itself; only the remote delivery rule needs words.
         _hint.Visible=Inventory?.CanShop!=true;
-        _hint.Text=Lang.T("원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 일꾼으로 배달하세요.");
+        _hint.Text=Lang.T("원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 노동자로 배달하세요.");
         _notice.Visible=_noticeUntil>Time.GetTicksMsec()/1000.0;
         for (int i=0;i<_slots.Count;i++)
         {

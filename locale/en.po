@@ -405,7 +405,7 @@ msgstr "Send failed: {0}"
 
 # ---------------------------------------------------------------- unit and building names (units/UnitCatalog.cs, buildings/BuildingCatalog.cs)
 
-msgid "일꾼"
+msgid "노동자"
 msgstr "Worker"
 
 msgid "스팀돌격병"
@@ -633,7 +633,7 @@ msgstr "{0:0}s"
 msgid "최고 단계"
 msgstr "Max level"
 
-msgid "HQ 업그레이드 중에는 일꾼을 생산할 수 없습니다."
+msgid "HQ 업그레이드 중에는 노동자를 생산할 수 없습니다."
 msgstr "Workers cannot be trained while the HQ upgrades."
 
 msgid "지휘관만 생산할 수 있습니다"
@@ -642,8 +642,8 @@ msgstr "Only the Director can train units"
 msgid "생산 대기열 가득 참"
 msgstr "Training queue full"
 
-msgid "목재 {0:N0} · 기름 {1:N0} · 인구 {2} · {3:0.##}초"
-msgstr "Wood {0:N0} · Oil {1:N0} · Supply {2} · {3:0.##}s"
+msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초"
+msgstr "Wood {0:N0} · Oil {1:N0} · 1 worker · {2:0.##}s"
 
 msgid "공격력"
 msgstr "Attack"
@@ -660,7 +660,7 @@ msgstr "Level {0}"
 msgid "미니언 {0} 단계당 {1}"
 msgstr "Minion {0} per level: {1}"
 
-msgid "병력 기본 {0} +{1}% (일꾼·영웅 제외) · 현재 {2}/{3}단계"
+msgid "병력 기본 {0} +{1}% (노동자·영웅 제외) · 현재 {2}/{3}단계"
 msgstr "Troops: base {0} +{1}% (not workers or heroes) · level {2}/{3}"
 
 msgid "근접"
@@ -704,7 +704,7 @@ msgstr "HQ under construction"
 msgid "HQ 업그레이드 중"
 msgstr "HQ upgrading"
 
-msgid "일꾼 생산 대기열을 비워주세요"
+msgid "노동자 생산 대기열을 비워주세요"
 msgstr "Empty the worker training queue first"
 
 msgid "업그레이드 정보 수신 대기"
@@ -718,9 +718,6 @@ msgstr "Not enough wood"
 
 msgid "기름 부족"
 msgstr "Not enough oil"
-
-msgid "인구 부족"
-msgstr "Not enough supply"
 
 # 조병창 is the Forge's older name (BuildingCatalog.Forge).
 msgid "아군 조병창을 선택하세요"
@@ -768,9 +765,6 @@ msgstr "Waiting for training info"
 msgid "생산 건물 불일치"
 msgstr "Wrong production building"
 
-msgid "인구 정보 수신 대기"
-msgstr "Waiting for supply info"
-
 msgid "HQ {0}티어 완료 필요"
 msgstr "Requires a tier {0} HQ"
 
@@ -809,7 +803,7 @@ msgstr "Overlaps another building."
 msgid "유닛이 있는 곳에는 지을 수 없습니다."
 msgstr "You cannot build where units are standing."
 
-msgid "건설할 내 일꾼을 선택하세요."
+msgid "건설할 내 노동자를 선택하세요."
 msgstr "Select one of your workers to build."
 
 msgid "전장에서 건설 위치를 선택하세요."
@@ -896,10 +890,10 @@ msgstr "Carrying   —"
 msgid "공사 중   {0}%"
 msgstr "Under construction   {0}%"
 
-msgid "일꾼을 선택하고 우클릭하여 이어 짓기"
+msgid "노동자를 선택하고 우클릭하여 이어 짓기"
 msgstr "Select a worker and right-click to keep building"
 
-msgid "일꾼 우클릭: 목재 채집 (줄지 않음)"
+msgid "노동자 우클릭: 목재 채집 (줄지 않음)"
 msgstr "Right-click with a worker: gather wood (never runs out)"
 
 
@@ -1198,7 +1192,7 @@ msgstr "Ranged fighter whose arrows bounce electricity to nearby enemies"
 msgid "라인을 따라 전진하는 미니언"
 msgstr "A minion that advances along its lane"
 
-msgid "주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·일꾼·정글몹 제외)"
+msgid "주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·노동자·정글몹 제외)"
 msgstr "Every second, deals {1:0.#}% of its own max HP to enemy units within {0:0.#}m (not buildings, workers or jungle monsters)"
 
 msgid "주변 {0:0.#}m 아군 영웅·병력이 받는 피해의 {1:0.#}%를 대신 받음 (여러 기여도 가장 가까운 한 기만)"
@@ -1273,7 +1267,7 @@ msgstr "Confirming recall"
 
 
 
-msgid "원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 일꾼으로 배달하세요."
+msgid "원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 노동자로 배달하세요."
 msgstr "Remote purchase · a delivery crate appears at your base.\nPick it up with your hero or have an allied worker deliver it."
 
 msgid "장비"
@@ -1497,7 +1491,7 @@ msgstr "While not attacking, attack rises +{0}% per second, up to +{1}%.\nResets
 msgid "최대 중첩 명중 시 대상 최대 체력 10% 추가 피해.\nQ 배율은 추가 피해에 곱하지 않으며, 대상 피해 감소·보호막이 적용됩니다."
 msgstr "A hit at full stacks deals extra damage equal to 10% of the target's max HP.\nThe Q multiplier does not apply to it; the target's damage reduction and shields do."
 
-msgid "일꾼 공격에는 적용되지 않으며 중첩을 소모하지 않습니다."
+msgid "노동자 공격에는 적용되지 않으며 중첩을 소모하지 않습니다."
 msgstr "Attacks on workers neither get it nor spend the stacks."
 
 msgid "P · 리벳 장갑"
@@ -1524,7 +1518,7 @@ msgstr "Allied minions and troops within 5m deal +{0} damage and take −{0} dam
 msgid "오라 대상 이동 속도 +10%."
 msgstr "Aura targets move 10% faster."
 
-msgid "자신과 일꾼에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다."
+msgid "자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다."
 msgstr "Does not affect the Marshal or workers; the same aura does not stack."
 
 msgid "부대 지휘: 곁 6m의 아군 미니언·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기)."
@@ -1713,10 +1707,10 @@ msgstr "Talent 2: {0}"
 msgid "특성 4: {0}"
 msgstr "Talent 4: {0}"
 
-msgid "일꾼은 영웅 스킬 효과의 대상에서 제외됩니다."
+msgid "노동자는 영웅 스킬 효과의 대상에서 제외됩니다."
 msgstr "Workers are never affected by hero skills."
 
-msgid "주변 8m 아군 미니언·병력 전체 포식 (일꾼 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"
+msgid "주변 8m 아군 미니언·병력 전체 포식 (노동자 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"
 msgstr "Devours all allied minions and troops within 8m (not workers) · shield of the highest HP ×1, attack ×2 · as many empowered attacks as units eaten"
 
 msgid "다음 Q/W/E 2회 강화"
@@ -1725,7 +1719,7 @@ msgstr "Empowers the next 2 Q/W/E casts"
 msgid "사거리 14m → 18m, 피해 20% 증가"
 msgstr "Range 14m → 18m, damage +20%"
 
-msgid "아군 병력도 소집 가능 (일꾼 제외)"
+msgid "아군 병력도 소집 가능 (노동자 제외)"
 msgstr "Also rallies allied troops (not workers)"
 
 msgid "흡혈 {0}%로 증가"
@@ -1880,7 +1874,7 @@ msgstr "Large gold nugget · {0} gold · {1} XP\n+ a Mana Stone for the team's D
 msgid "작은 금덩어리 · {0}골드 · 경험치 {1}\n우클릭 3초 수집"
 msgstr "Small gold nugget · {0} gold · {1} XP\nRight-click to collect (3s)"
 
-msgid "우클릭 · 줍기 / 일꾼 배달"
+msgid "우클릭 · 줍기 / 노동자 배달"
 msgstr "Right-click: pick up / have a worker deliver"
 
 msgid "배달 중"
@@ -1906,13 +1900,13 @@ msgstr "Close the guide (it will not show in later matches)"
 msgid "나무 캐기"
 msgstr "Gather wood"
 
-msgid "일꾼을 선택하고 나무를 우클릭"
+msgid "노동자를 선택하고 나무를 우클릭"
 msgstr "Select a worker and right-click a tree"
 
 msgid "인력 사무소 짓기"
 msgstr "Build a Barracks"
 
-msgid "일꾼 선택 → Z → A, 빈 땅을 클릭"
+msgid "노동자 선택 → Z → A, 빈 땅을 클릭"
 msgstr "Select a worker → Z → A, then click open ground"
 
 msgid "병력 뽑기"
@@ -2004,7 +1998,7 @@ msgstr "Amount change for a removed tree"
 msgid "맵 확인 전 동기화 완료 메시지"
 msgstr "Sync-complete message before the map check"
 
-msgid "나무 우클릭: 새 일꾼 자동 채집"
+msgid "나무 우클릭: 새 노동자 자동 채집"
 msgstr "Right-click a tree: new workers gather automatically"
 
 msgid "HQ·요새·감시탑 최대 체력과 공격력: 기본값의 +20%"
@@ -2046,14 +2040,8 @@ msgstr "Cannot move while deployed"
 msgid "아군 기계 수리"
 msgstr "Repairs allied machines"
 
-msgid "일꾼 자원 반납"
+msgid "노동자 자원 반납"
 msgstr "Workers drop off resources"
-
-msgid "인구 +{0}"
-msgstr "Supply +{0}"
-
-msgid "인구 증가"
-msgstr "Adds supply"
 
 msgid "유전 지대에만 건설"
 msgstr "Built only on an oilfield"
@@ -2102,3 +2090,9 @@ msgstr "On my way"
 
 msgid "상자 배달 요청"
 msgstr "Deliver a crate"
+
+msgid "노동자 1"
+msgstr "1 worker"
+
+msgid "노동자 오는 중"
+msgstr "Worker on the way"

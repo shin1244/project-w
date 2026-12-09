@@ -40,7 +40,7 @@ public partial class BuildingPlacement : Node3D
         Cancel();
         if (!Map.IsSynchronized || !Units.TryGetSelectedWorker(out Unit worker))
         {
-            Notice(Lang.T("건설할 내 일꾼을 선택하세요."), true);
+            Notice(Lang.T("건설할 내 노동자를 선택하세요."), true);
             return false;
         }
         if (!BuildingCatalog.IsPlayerBuildable(type) || !_preview.Select(type, out _footprint)) return false;

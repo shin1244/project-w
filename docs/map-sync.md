@@ -26,7 +26,7 @@
 
 `2`는 나무의 점유 크기를 지원하는 맵 동기화 프로토콜 버전입니다. 해시 확인 전 서버는 플레이어 유닛을 생성하지 않고 게임 명령도 적용하지 않습니다. 클라이언트는 변경분 수신 완료 전 명령 전송을 막습니다. 맵 불일치는 화면에 표시하고 연결을 종료합니다.
 
-`Main.RequestedRole`과 `RequestedHeroType`을 MAP_READY에 보내고 WELCOME을 받은 뒤 HUD를 전환합니다. `game/Main.tscn`은 COMMANDER, 같은 장면을 상속하는 `game/AOS.tscn`은 HERO 200을 요청합니다. 재동기화 때 확정된 역할·유닛·HUD 수치는 비우되 접속 요청값은 유지합니다. 현재 서버는 편마다 지휘관 1명·영웅 최대 2명을 배정하고, 지휘관에게 일꾼, 영웅 유저에게 선택한 영웅 1기를 생성합니다. 잘못된 영웅이나 만석은 ERR로 거절합니다.
+`Main.RequestedRole`과 `RequestedHeroType`을 MAP_READY에 보내고 WELCOME을 받은 뒤 HUD를 전환합니다. `game/Main.tscn`은 COMMANDER, 같은 장면을 상속하는 `game/AOS.tscn`은 HERO 200을 요청합니다. 재동기화 때 확정된 역할·유닛·HUD 수치는 비우되 접속 요청값은 유지합니다. 현재 서버는 편마다 지휘관 1명·영웅 최대 2명을 배정하고, 지휘관에게 노동자, 영웅 유저에게 선택한 영웅 1기를 생성합니다. 잘못된 영웅이나 만석은 ERR로 거절합니다.
 
 플레이 중에도 `TREE <id> <남은 양>`을 보냅니다. 이 값은 감소량이 아닌 현재 남은 양입니다. 나무 위치·외형·전체 목록은 전송하지 않습니다. 서버는 제거 기록도 0으로 유지하여 나중에 접속한 클라이언트에 전달합니다. 재접속 시 로컬 나무를 기본 상태로 되돌린 뒤 현재 변경분을 적용합니다. 자동 재접속 UI는 아직 없습니다.
 
@@ -59,6 +59,6 @@ JSON만 변경했다면 서버 프로젝트의 `maps/test.json`을 교체하고 
 go test ./... -run "^(TestArenaBastionExpansionSites|TestArenaObjectiveAndJungleAccess|TestMapSync|TestFindPathTestMap)$" -count=1
 ```
 
-`TestArenaBastionExpansionSites`는 두 성곽 확장 부지의 회전 대칭, 요새 사이의 접근 경로, 건설 가능한 면적과 일꾼의 실제 인력 사무소 건설 완료를 확인합니다. `TestArenaObjectiveAndJungleAccess`는 이벤트·정글 구역의 최소 전투 공간, 양쪽 입구의 골렘 통과, 대칭과 건설 금지를 확인합니다. `TestMapSync`는 실제 접속 초기화·변경 기록·늦은 입장을, `TestFindPathTestMap`은 현재 맵에서의 경로 탐색을 확인합니다.
+`TestArenaBastionExpansionSites`는 두 성곽 확장 부지의 회전 대칭, 요새 사이의 접근 경로, 건설 가능한 면적과 노동자의 실제 인력 사무소 건설 완료를 확인합니다. `TestArenaObjectiveAndJungleAccess`는 이벤트·정글 구역의 최소 전투 공간, 양쪽 입구의 골렘 통과, 대칭과 건설 금지를 확인합니다. `TestMapSync`는 실제 접속 초기화·변경 기록·늦은 입장을, `TestFindPathTestMap`은 현재 맵에서의 경로 탐색을 확인합니다.
 
 Godot 게임을 내보낼 때는 비리소스 파일 포함 필터에 `maps/*.json`을 추가해야 합니다. `previews/Arena.tscn`은 편집용 캐시를 계속 사용하며, 갱신하려면 `tools/build_arena.gd`를 실행합니다.

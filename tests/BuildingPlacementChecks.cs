@@ -17,10 +17,17 @@ public partial class BuildingPlacementChecks : Main
     private void Receive(string message) => Invoke("OnMessage", message);
     private Unit Unit(uint id = 101) { Check(Units.TryGetUnit(id, out Unit unit), $"Unit {id} exists"); return unit; }
     private Button Slot(int number) => Commands.GetNode<Button>($"Slots/Slot{number}");
-    private void ChooseBuilding(int number = 8)
+    // With no number this picks the 3x3 coal drill from the tier-two menu (slot 7); numbers pick tier-one slots.
+    private void ChooseBuilding(int number = 0)
     {
-        if (!Commands.IsBuildMenuOpen) Slot(1).EmitSignal(BaseButton.SignalName.Pressed);
-        Check(Commands.IsBuildMenuOpen, "A selected worker can open the tier-one menu");
+        int menu = 1;
+        if (number == 0)
+        {
+            Receive($"REQUIRES_TIER BUILDING {BuildingCatalog.CoalDrill} 1");
+            (menu, number) = (2, 7);
+        }
+        if (!Commands.IsBuildMenuOpen) Slot(menu).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Commands.IsBuildMenuOpen, "A selected worker can open the build menu");
         Slot(number).EmitSignal(BaseButton.SignalName.Pressed);
         Check(!Commands.IsBuildMenuOpen && Placement.Active, "Choosing a building returns to the base panel and starts placement");
     }
@@ -65,7 +72,7 @@ public partial class BuildingPlacementChecks : Main
             Receive("UNIT 0 102 7 -12 4 1");
             Receive("UNIT 1 201 7 -14 2 1");
             Invoke("SelectUnit", Unit(201));
-            Check(Slot(1).Disabled && !Placement.Begin(BuildingCatalog.Store) && !Placement.Begin(BuildingCatalog.Supply), "Combat units cannot start construction");
+            Check(Slot(1).Disabled && !Placement.Begin(BuildingCatalog.Store) && !Placement.Begin(BuildingCatalog.CoalDrill), "Combat units cannot start construction");
             Invoke("SelectUnit", Unit());
             Units.ToggleSelection(Unit(102));
             Units.ToggleSelection(Unit(201));
@@ -75,31 +82,31 @@ public partial class BuildingPlacementChecks : Main
             ChooseBuilding();
             Placement.UpdatePreview(Screen(-10.5f, -3.5f));
             Check(Placement.Active && Placement.CanPlace && Placement.PlacementPosition == new Vector3(-10.5f, 0, -3.5f),
-                "The supply preview follows the cursor's ground center and snaps to the map grid");
-            Receive("REQUIRES BUILDING 3 5");
-            Check(!Placement.Begin(BuildingCatalog.Supply) && !Units.RequestBuild(BuildingCatalog.Supply, new Vector3(-10.5f, 0, -3.5f), 101),
+                "The coal drill preview follows the cursor's ground center and snaps to the map grid");
+            Receive("REQUIRES BUILDING 10 5");
+            Check(!Placement.Begin(BuildingCatalog.CoalDrill) && !Units.RequestBuild(BuildingCatalog.CoalDrill, new Vector3(-10.5f, 0, -3.5f), 101),
                 "Missing prerequisites block both direct placement and command requests");
             Receive("BUILDING 5 900 1 8 12 0");
-            Check(Placement.Begin(BuildingCatalog.Supply), "Completed prerequisites allow placement");
+            Check(Placement.Begin(BuildingCatalog.CoalDrill), "Completed prerequisites allow placement");
             Receive("REMOVE 900");
             Check(!Placement.TryPlace(Screen(-10.5f, -3.5f)) && Placement.Active &&
                 Placement.BlockReason.Contains(Lang.T("비허가 실험실")) && _commands.Count == 0,
                 "Losing prerequisites during placement blocks the click without sending BUILD");
-            Receive("REQUIRES BUILDING 3");
+            Receive("REQUIRES BUILDING 10");
             Placement.UpdatePreview(Screen(-10.5f, -3.5f));
             Check(Placement.CanPlace, "Placement recovers when the live requirements are satisfied again");
             var ghost = Placement.GetNode<PlacementPreviewImage>("PreviewCanvas/BuildPreview");
             foreach (uint type in new[] { BuildingCatalog.Barracks, BuildingCatalog.Forge, BuildingCatalog.Workshop })
                 Check(ghost.Select(type, out Vector2 size) && size == SceneFootprint(type),
                     "Cached construction previews and live scenes use the same footprint");
-            ghost.Select(BuildingCatalog.Supply, out _);
+            ghost.Select(BuildingCatalog.CoalDrill, out _);
             Check(Issue(-20, 0)?.Contains(Lang.T("맵 밖에는 지을 수 없습니다.")) == true, "Entire footprint must fit inside the map");
             Check(Issue(1, -8)?.Contains(Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.")) == true, "Walls block construction");
             Check(Issue(1, 0)?.Contains(Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.")) == true, "A two-cell tree blocks its whole footprint");
             Receive("TREE 581 0");
             Check(Issue(1, 0) == null, "Server-confirmed tree removal opens its footprint");
             Check(Issue(-12, 2)?.Contains(Lang.T("유닛이 있는 곳에는 지을 수 없습니다.")) == true, "The builder itself also occupies ground");
-            Receive("BUILDING 3 501 1 -10.5 -3.5 0");
+            Receive("BUILDING 10 501 1 -10.5 -3.5 0");
             Receive("HP 501 150 200");
             long before = _wire.Length;
             Click(-10.5f, -3.5f);
@@ -116,17 +123,17 @@ public partial class BuildingPlacementChecks : Main
             Check(Placement.CanPlace, "Hidden/removed units no longer occupy the client's known world");
             before = _wire.Length;
             Click(-10.5f, -3.5f);
-            Check(!Placement.Active && _commands.Count == 1 && _commands[0] == "BUILD 3 -10.5 -3.5 101", "One click sends one request using one deterministic selected worker");
-            Check(Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == "BUILD 3 -10.5 -3.5 101" + System.Environment.NewLine,
+            Check(!Placement.Active && _commands.Count == 1 && _commands[0] == "BUILD 10 -10.5 -3.5 101", "One click sends one request using one deterministic selected worker");
+            Check(Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == "BUILD 10 -10.5 -3.5 101" + System.Environment.NewLine,
                 "Main and NetClient write the exact requested BUILD wire format");
             Check(Buildings.LiveBuildings.Count == 0 && Units.SelectedUnitIds.Count == 3, "Request creates no speculative building and preserves selection");
 
-            Receive("BUILDING 3 502 1 -10.5 -3.5 0");
-            Check(Buildings.TryGetBuilding(502, out Building supply) && supply.BuildingType == BuildingCatalog.Supply, "A server BUILDING response creates quarters");
-            Invoke("SelectBuilding", supply);
+            Receive("BUILDING 10 502 1 -10.5 -3.5 0");
+            Check(Buildings.TryGetBuilding(502, out Building drill) && drill.BuildingType == BuildingCatalog.CoalDrill, "A server BUILDING response creates the coal drill");
+            Invoke("SelectBuilding", drill);
             var details = GetNode<SelectionDetails>("SelectionUI/SelectionDetails");
             var title = (Label)typeof(SelectionDetails).GetField("_title", Private).GetValue(details);
-            Check(title.Text == Lang.T("숙소"), "New building selection uses its correct name");
+            Check(title.Text == Lang.T("석탄 시추기"), "New building selection uses its correct name");
             Invoke("SelectUnit", Unit());
             ChooseBuilding(4);
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");

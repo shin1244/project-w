@@ -1,6 +1,6 @@
-# 일꾼 애니메이션
+# 노동자 애니메이션
 
-`previews/WorkerAnimations.tscn`을 열고 F6을 누르면 서버 없이 기존 일꾼 자세를 확인할 수 있습니다. 시추 작업·기름통 운반·기름 보유량은 `previews/OilGathering.tscn`에서 예시 메시지로 확인합니다.
+`previews/WorkerAnimations.tscn`을 열고 F6을 누르면 서버 없이 기존 노동자 자세를 확인할 수 있습니다. 시추 작업·기름통 운반·기름 보유량은 `previews/OilGathering.tscn`에서 예시 메시지로 확인합니다.
 
 | 클립 | 표시 조건 |
 | --- | --- |

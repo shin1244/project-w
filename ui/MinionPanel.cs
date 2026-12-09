@@ -610,7 +610,7 @@ public partial class MinionPanel : Control
     // Effect numbers come from MINION_UPGRADE; the server applies the effect.
     private static string Effect(MinionUpgradeSnapshot upgrade) => upgrade.UnitType switch
     {
-        103 => Lang.F("주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·일꾼·정글몹 제외)", upgrade.Radius, upgrade.Percent),
+        103 => Lang.F("주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·노동자·정글몹 제외)", upgrade.Radius, upgrade.Percent),
         104 => Lang.F("주변 {0:0.#}m 아군 영웅·병력이 받는 피해의 {1:0.#}%를 대신 받음 (여러 기여도 가장 가까운 한 기만)", upgrade.Radius, upgrade.Percent),
         105 => Lang.F("공격이 맞으면 {0:0.#}m 안의 다른 적에게 공격력의 {1:0.#}%, 다시 {2:0.#}%로 튕김 (소수점 내림·최소 1, 이미 맞은 적 제외, 건물·정글몹 제외)",
             upgrade.Radius, upgrade.Percent, upgrade.Percent * upgrade.Percent / 100),

@@ -30,8 +30,8 @@ public partial class SupportUpdateChecks : Main
             Check(((CommandSlot)doctorSlot).Caption==UnitCatalog.Name(UnitCatalog.Medic)+"(E)" && doctorSlot.Disabled && wire.Length==before &&
                 Buildings.SelectedBuilding.CanTrain(UnitCatalog.Medic),"The barracks offers the quack doctor but waits for its server terms");
             // Arbitrary terms: the button follows the wire, not balance constants.
-            Receive("REQUIRES UNIT 3 4 5");Receive("TRAIN_DEF 3 4 12 5 1 7");Receive("STOCK 0 12");Receive("STOCK 2 5");Receive("SUPPLY 0 10");
-            Check(!doctorSlot.Disabled && doctorSlot.TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 인구 {2} · {3:0.##}초",12,5,1,7)),
+            Receive("REQUIRES UNIT 3 4 5");Receive("TRAIN_DEF 3 4 12 5 7 1");Receive("STOCK 0 12");Receive("STOCK 2 5");
+            Check(!doctorSlot.Disabled && doctorSlot.TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초",12,5,7)),
                 "A standing unlicensed lab and the server's terms open the quack doctor");
             doctorSlot.EmitSignal(BaseButton.SignalName.Pressed);
             Check(After(wire,before)=="TRAIN 901 3\n","The quack doctor trains at the selected barracks");
@@ -114,7 +114,7 @@ public partial class SupportUpdateChecks : Main
         Receive("BUILDING 4 901 1 -5 -4 0");Receive("BUILDING 5 902 1 5 -4 0");
         Receive("UNIT 1 701 7 -3 2 1");Receive("HP 701 600 1100");
         Receive("UNIT 202 702 8 3 2 1");Receive("HP 702 2200 3200");
-        Receive("TICK 600");Receive("MINION_WAVE 900");Receive("SUPPLY 4 20");Receive("STOCK 0 500");
+        Receive("TICK 600");Receive("MINION_WAVE 900");Receive("STOCK 0 500");
         Receive("MINION_LANE 0 1 7 100 100 100 101 101 101 102");
         Units.Camera.Size=23;CameraNavigation.FocusGround(Units.Camera,new Vector3(0,0,-1));
         Invoke("SelectBuilding",Buildings.GetChildren().OfType<Building>().Single(b=>b.BuildingId==901));

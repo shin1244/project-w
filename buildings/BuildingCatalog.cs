@@ -5,7 +5,8 @@ public static class BuildingCatalog
         Barracks = 4, Forge = 5, Tower = 6, OilDerrick = 7, Workshop = 8, ResearchLab = 9, CoalDrill = 10, Tunnel = 11;
     public const uint Last = Tunnel;
 
-    public static bool IsPlayerBuildable(uint type) => type is >= Store and <= Last;
+    // Supply (3) was removed with the supply rule (2026-12-09); its number stays unused.
+    public static bool IsPlayerBuildable(uint type) => type is >= Store and <= Last and not Supply;
     // Buildings the server opens at an HQ tier; their menu stays locked until REQUIRES_TIER arrives.
     public static bool IsTierTwo(uint type) => type is Workshop or ResearchLab or CoalDrill or Tunnel;
     public static string Name(uint type) => type switch
