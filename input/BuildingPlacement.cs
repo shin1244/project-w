@@ -73,6 +73,7 @@ public partial class BuildingPlacement : Node3D
 
     public override void _Process(double delta)
     {
+        UpdateZoneEmphasis();
         if (Active)
         {
             if (!Map.IsSynchronized || !SourceAvailable()) { Cancel(); return; }
@@ -90,6 +91,7 @@ public partial class BuildingPlacement : Node3D
         if (!Active) return;
         CanPlace = false;
         if (_road) { UpdateRoadPreview(screenPosition); return; }
+        if (_zoneTool) { UpdateZonePreview(screenPosition); return; }
         if (!GodotObject.IsInstanceValid(Camera) || !GetViewport().GetVisibleRect().HasPoint(screenPosition) ||
             GetViewport().GuiGetHoveredControl() != null ||
             Ground.IntersectsRay(Camera.ProjectRayOrigin(screenPosition), Camera.ProjectRayNormal(screenPosition)) is not Vector3 point)
@@ -113,6 +115,7 @@ public partial class BuildingPlacement : Node3D
         if (!Active) return false;
         if (!Map.IsSynchronized || !SourceAvailable()) { Cancel(); return false; }
         if (_road) return TryPlaceRoad(screenPosition);
+        if (_zoneTool) return TryPlaceZone(screenPosition);
         UpdatePreview(screenPosition); // 클릭 순간의 장애물/위치로 다시 검사합니다.
         if (!CanPlace) return false;
         bool exit = _tunnel != 0;
@@ -126,7 +129,7 @@ public partial class BuildingPlacement : Node3D
     }
 
     private string BuildingName => BuildingCatalog.Name(_type);
-    private bool SourceAvailable() => _tunnel != 0
+    private bool SourceAvailable() => _zoneTool ? Units.CommanderControl : _tunnel != 0
         ? Buildings.SelectedBuilding is Building tunnel && tunnel.BuildingId == _tunnel && Units.CanOpenTunnelExit(tunnel)
         : WorkerAvailable();
 
@@ -143,6 +146,7 @@ public partial class BuildingPlacement : Node3D
     {
         Active = false;
         EndRoad();
+        EndZone();
         _preview?.Hide();
         CanPlace = false;
         BlockReason = null;

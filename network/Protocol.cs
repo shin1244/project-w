@@ -93,6 +93,10 @@ public static class Protocol
         return FormattableString.Invariant($"GATHER {targetId} {string.Join(" ", unitIds)}");
     }
 
+    // LOG_ZONE 1|0 x0 z0 x1 z1: 벌목 구역 지정(1)·해제(0). 두 모서리 칸 포함
+    public static string BuildLoggingZone(bool add, Vector2I from, Vector2I to)
+        => FormattableString.Invariant($"LOG_ZONE {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
+
     // ROAD 노동자ID cx cz [cx cz ...]: 조각의 왼쪽 아래 칸 번호 목록
     public static string BuildRoad(uint workerId, IEnumerable<Vector2I> pieces)
         => $"ROAD {workerId.ToString(CultureInfo.InvariantCulture)} " + string.Join(" ",

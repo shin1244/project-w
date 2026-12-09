@@ -153,6 +153,7 @@ public partial class Main : Node3D
         {
             Commands.BuildRequested += BeginPlacement;
             Commands.RoadRequested += BeginRoadPlacement;
+            Commands.ZoneRequested += BeginZonePlacement;
             Commands.TunnelExitRequested += BeginTunnelExit;
         }
         if (Minions != null)
@@ -178,6 +179,12 @@ public partial class Main : Node3D
     {
         _playerInput?.ResetInteraction();
         Placement?.BeginRoad();
+    }
+
+    private void BeginZonePlacement()
+    {
+        _playerInput?.ResetInteraction();
+        Placement?.BeginZone();
     }
 
     private void BeginTunnelExit(Building tunnel)
@@ -420,6 +427,12 @@ public partial class Main : Node3D
             case "ROAD":
                 if (!Map.ApplyRoad(parts)) RejectMap();
                 Minimap?.Invalidate();
+                return;
+            case "STUMP":
+                if (!Map.ApplyStump(parts)) RejectMap();
+                return;
+            case "LOG_ZONE_ROW":
+                if (!Map.ApplyLoggingZoneRow(parts)) RejectMap();
                 return;
             case "WORLD_READY":
                 if (parts.Length != 1 || !Map.CompleteSync()) { RejectMap(); return; }
@@ -1025,6 +1038,7 @@ public partial class Main : Node3D
         {
             Commands.BuildRequested -= BeginPlacement;
             Commands.RoadRequested -= BeginRoadPlacement;
+            Commands.ZoneRequested -= BeginZonePlacement;
             Commands.TunnelExitRequested -= BeginTunnelExit;
         }
         if (GodotObject.IsInstanceValid(Minions))

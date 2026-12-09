@@ -201,7 +201,8 @@ public partial class CommandPanelChecks : Main
     private void ExpectUnit(string message)
     {
         if (Units.TryGetSelectedWorker(out _))
-            Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
+            Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("벌목 구역", "C")),
+                (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
         else Expect(message, (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
     }
 
@@ -632,6 +633,13 @@ public partial class CommandPanelChecks : Main
             KeyStroke(input, Key.W);
             Commands.RoadRequested -= OnRoad;
             Check(roads == 1 && !Commands.IsBuildMenuOpen, "W in the tier-one menu starts road placement once and leaves the menu");
+            Placement?.Cancel();
+            int zones = 0;
+            void OnZone() => zones++;
+            Commands.ZoneRequested += OnZone;
+            KeyStroke(input, Key.C);
+            Commands.ZoneRequested -= OnZone;
+            Check(zones == 1 && !Commands.IsBuildMenuOpen, "C on the worker panel picks up the logging zone tool once");
             Placement?.Cancel();
             _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Knight)) &&

@@ -281,6 +281,14 @@ public partial class UnitManager : Node3D
     }
 
     // 길은 선택한 내 노동자 한 명이 조각 순서대로 깝니다. 자리·비용은 서버가 다시 검사합니다.
+    // LOG_ZONE: 지휘관이 우리 팀 벌목 구역에 칸 사각형을 더하거나 뺍니다. 두 모서리 칸을 포함합니다.
+    public bool RequestLoggingZone(bool add, Vector2I from, Vector2I to)
+    {
+        if (!CommanderControl) return false;
+        CommandRequested?.Invoke(Protocol.BuildLoggingZone(add, from, to));
+        return true;
+    }
+
     public bool RequestRoad(uint workerId, IReadOnlyList<Vector2I> pieces)
     {
         if (pieces == null || pieces.Count == 0 || !GodotObject.IsInstanceValid(Buildings) ||

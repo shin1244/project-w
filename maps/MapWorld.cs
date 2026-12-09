@@ -20,8 +20,6 @@ public partial class MapWorld : Node3D
     private bool _accepted;
     private bool[] _visionBlocked;
     private bool[] _paved; // Cells workers paved (ROAD); map R cells are roads too.
-    private Image _roadMask, _roadMaskBase; // Base: the map file's own roads, restored on resync.
-    private ImageTexture _roadMaskTexture;
     public uint OcclusionVersion { get; private set; }
     public Vector2 GridOrigin => new(_map.OriginX, _map.OriginZ);
     public float CellSize => _map.CellSize;
@@ -219,11 +217,8 @@ public partial class MapWorld : Node3D
         using var generated = builder.Call("generate", mapData);
         Node3D terrain = generated.As<Node3D>();
         AddChild(terrain);
-        _roadMaskTexture = terrain.GetNodeOrNull<MeshInstance3D>("TerrainSurface")?.Mesh?.SurfaceGetMaterial(0) is ShaderMaterial ground
-            ? ground.GetShaderParameter("road_mask").As<ImageTexture>() : null;
-        _roadMask = _roadMaskTexture?.GetImage();
-        _roadMaskBase = _roadMask?.Duplicate() as Image;
         _paved = new bool[map.Rows.Length * map.Rows[0].Length];
+        CreateOverlays(terrain);
         foreach (var area in map.ActivityAreas.Where(a=>a.Kind=="spawn"))
         {
             Vector3 center=new(area.Center[0],0,area.Center[1]);
@@ -261,16 +256,24 @@ public partial class MapWorld : Node3D
         for (int z = 0; z < _map.Rows.Length; z++)
             for (int x = 0; x < _map.Rows[z].Length; x++)
                 if (_map.Rows[z][x] == 'T')
-                {
-                    SetTreeObstacle(x, z, true);
-                    uint id = checked((uint)(z * _map.Rows[0].Length + x + 1));
-                    var tree = Resources.SpawnOrUpdate(id, TreeVariant(x, z), new Vector3(
-                        _map.OriginX + (x + _map.TreeSize * 0.5f) * _map.CellSize, 0,
-                        _map.OriginZ + (z + _map.TreeSize * 0.5f) * _map.CellSize));
-                    if (tree == null) throw new InvalidOperationException(Lang.T("나무 씬이 지정되지 않았습니다."));
-                    tree.SetAmount(_map.TreeAmount);
-                }
+                    SpawnTree(x, z);
+        ClearStumps();
     }
+
+    // 맵 처음 양의 나무를 (x, z) 칸에 세웁니다. 시작할 때와 그루터기에서 다시 자랄 때 씁니다.
+    private void SpawnTree(int x, int z)
+    {
+        SetTreeObstacle(x, z, true);
+        var tree = Resources.SpawnOrUpdate(TreeId(x, z), TreeVariant(x, z), TreeCenter(x, z));
+        if (tree == null) throw new InvalidOperationException(Lang.T("나무 씬이 지정되지 않았습니다."));
+        tree.SetAmount(_map.TreeAmount);
+    }
+
+    private uint TreeId(int x, int z) => checked((uint)(z * _map.Rows[0].Length + x + 1));
+
+    private Vector3 TreeCenter(int x, int z) => new(
+        _map.OriginX + (x + _map.TreeSize * 0.5f) * _map.CellSize, 0,
+        _map.OriginZ + (z + _map.TreeSize * 0.5f) * _map.CellSize);
 
     public bool AcceptMap(string[] parts)
     {
@@ -280,6 +283,7 @@ public partial class MapWorld : Node3D
             return Fail(Lang.T("서버와 맵 파일 또는 맵 프로토콜이 다릅니다. 같은 maps/test.json을 사용하세요."));
         ResetTrees(); // 재접속 시 기본 상태에서 현재 변경분을 다시 적용합니다.
         ResetRoads();
+        ResetLoggingZone();
         SyncError = null;
         _accepted = true;
         return true;
@@ -302,6 +306,13 @@ public partial class MapWorld : Node3D
         }
         else if (Resources.TryGetResource(id, out ResourceNode tree))
             tree.SetAmount(amount);
+        else if (amount == _map.TreeAmount)
+        {
+            // 그루터기에서 다시 자랐습니다(STUMP -1 다음에 옵니다).
+            RemoveStump(id);
+            SpawnTree(index % _map.Rows[0].Length, index / _map.Rows[0].Length);
+            OcclusionVersion++;
+        }
         else
             return Fail(Lang.T("제거된 나무의 자원량 변경"));
         return true;
@@ -320,9 +331,8 @@ public partial class MapWorld : Node3D
             for (int x = cx; x < cx + pieceCells; x++)
             {
                 _paved[z * GridSize.X + x] = true;
-                _roadMask?.SetPixel(x, z, Colors.White);
+                _builtRoads?.SetRoad(new Vector2I(x, z), BuiltRoads.RoadState.Done);
             }
-        if (_roadMask != null) _roadMaskTexture.Update(_roadMask);
         RoadsChanged?.Invoke();
         return true;
     }
@@ -337,10 +347,9 @@ public partial class MapWorld : Node3D
             {
                 if (!_paved[z * GridSize.X + x]) continue;
                 _paved[z * GridSize.X + x] = false;
-                _roadMask?.SetPixel(x, z, _roadMaskBase.GetPixel(x, z));
                 any = true;
             }
-        if (any && _roadMask != null) _roadMaskTexture.Update(_roadMask);
+        _builtRoads?.Clear();
         if (any) RoadsChanged?.Invoke();
     }
 

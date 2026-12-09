@@ -11,6 +11,7 @@ public partial class CommandPanel : PanelContainer
 
     public event Action<uint> BuildRequested;
     public event Action RoadRequested;
+    public event Action ZoneRequested;
     public event Action BuildMenuOpened;
     public event Action AttackRequested;
     public event Action StopRequested;
@@ -144,6 +145,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.Units or DisplayMode.Workers, 6) => (Lang.T("홀드"), "D", Icon("command-hold")),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
+                (DisplayMode.Workers, 3) => (Lang.T("벌목 구역"), "C", Icon("command-logging-zone")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
                     (BuildingCatalog.Name(BuildingTypeForSlot(next, number)), CellKey(number), BuildingIcon(BuildingTypeForSlot(next, number))),
@@ -177,6 +179,7 @@ public partial class CommandPanel : PanelContainer
             Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
                 BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("길");
             Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab);
+            Slot(3).Detail = Lang.T("노동자는 구역 안 나무만 벱니다 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄");
         }
         RefreshProduction();
     }
@@ -500,6 +503,7 @@ public partial class CommandPanel : PanelContainer
             Units.RequestTrain(number == 7 ? UnitCatalog.Knight : number == 8 ? UnitCatalog.Archer : UnitCatalog.Medic);
         else if (_display == DisplayMode.Workshop && number is 7 or 8 or 9)
             Units.RequestTrain(number == 7 ? UnitCatalog.FlameAutomaton : number == 8 ? UnitCatalog.SteamArtillery : UnitCatalog.Refueler);
+        else if (_display == DisplayMode.Workers && number == 3) ZoneRequested?.Invoke();
         else if (_display == DisplayMode.Workers && number is 1 or 2)
         {
             SetMenuOpen(number);
