@@ -203,7 +203,7 @@ public partial class FogSyncChecks : Main
                 "Reappearance uses fresh position/HP/state without replaying unseen attacks");
             own._Process(0);
             Vector3 direction = (returned.GlobalPosition - own.GlobalPosition).Normalized();
-            Check((-own.GetNode<Node3D>("Visual").GlobalBasis.Z).Dot(direction) > .999f, "A reappearing focus resolves to its new instance");
+            Check((-own.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized()).Dot(direction) > .999f, "A reappearing focus resolves to its new instance");
             Receive("REMOVE 201");
             Check(returned.IsDying, "REMOVE still uses the normal death effect");
 

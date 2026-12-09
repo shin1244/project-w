@@ -74,7 +74,7 @@ public partial class InterpolationChecks : Main
         At(enemy, 11, "Own units and minions share one render time");
         Check(redraws == 1, "Interpolated movement invalidates dependent displays without a new POS");
         Check(own.GetNode<Area3D>("SelectionArea").GlobalPosition.IsEqualApprox(own.GlobalPosition), "Selection area follows interpolated root");
-        Check((-own.GetNode<Node3D>("Visual").GlobalBasis.Z).Dot(Vector3.Right) > .999f, "Movement facing follows rendered displacement");
+        Check((-own.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized()).Dot(Vector3.Right) > .999f, "Movement facing follows rendered displacement");
         Step(TickSeconds / 2);
         At(own, 1.5f, "Second frame keeps moving without waiting for the next TICK");
         Receive("TICK 102");
@@ -99,7 +99,7 @@ public partial class InterpolationChecks : Main
         At(own, 3, "Restart reaches the exact endpoint");
         Receive("STATE 101 ATTACK 0 202 1");
         own._Process(0);
-        Check(own.State.FocusId == 202 && (-own.GetNode<Node3D>("Visual").GlobalBasis.Z).Dot(Vector3.Right) > .999f,
+        Check(own.State.FocusId == 202 && (-own.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized()).Dot(Vector3.Right) > .999f,
             "Action facing resolves the displayed target position");
     }
 

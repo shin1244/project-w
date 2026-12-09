@@ -1,3 +1,5 @@
+using Godot;
+
 // 서버 타입 번호: 용병 0~99 / 하수인 100~199 / 영웅 200~299 / 이벤트 유닛 300~.
 // 소유권과 유닛 종류는 별개다.
 public static class UnitCatalog
@@ -35,6 +37,32 @@ public static class UnitCatalog
     // 정글몹: 팀 0. 먼저 맞기 전에는 공격하지 않는다.
     public static bool IsNeutral(uint type) => type is JungleBoar or JungleTreant;
     public static bool IsAutonomous(uint type) => IsMinion(type) || IsObjective(type) || IsNeutral(type);
+
+    // 화면 모델 크기(docs/art-direction.md#크기와-겹침). 모델이 서버 몸(반지름)의 두 배쯤이라 무리가 한 덩어리로
+    // 겹쳐 보였으므로, 수가 많은 노동자·병력·미니언은 몸에 가깝게 줄인다. 영웅·공성추·정글 몬스터는 그대로
+    // 두어 크기만으로도 중요한 유닛이 먼저 보인다. 보이는 모습만 바뀌고 선택 범위·충돌·사거리는 같다.
+    public static float ModelScale(uint type) => type switch
+    {
+        Worker => .85f,
+        Knight => .75f,
+        Archer => .8f,
+        Medic => .85f,
+        FlameAutomaton or Refueler => .9f,
+        SteamArtillery => .75f,
+        _ when IsMinion(type) => .72f,
+        _ => 1f
+    };
+
+    // 영웅은 다른 AOS처럼 진영색을 입지 않고 영웅마다 고유색을 쓴다(진영은 체력바 색으로 구분).
+    // 진영색(파랑·빨강)과 헷갈리지 않는 색만 고른다.
+    public static Color HeroColor(uint type) => type switch
+    {
+        HeroTest => new Color("8fa83a"),    // 약품에 절은 돌연변이 늑대: 산성 초록
+        HeroGolem => new Color("c58a3a"),   // 증기 골렘: 보일러 황동빛 호박색
+        HeroMarshal => new Color("6b4f9a"), // 귀족 사령관: 가문 보라
+        HeroRanger => new Color("b09a6a"),  // 현상금 사냥꾼: 바랜 모래색
+        _ => new Color("9a9a9a")
+    };
     public static string Description(uint type) => type switch
     {
         Knight => Lang.T("검과 방패를 갖춘 근접 보병\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"),
