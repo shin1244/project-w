@@ -1,25 +1,24 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-// Roads laid by workers during a match (maps/BuiltRoads.cs). Visual only: the server owns which
-// cells are road. A finished cell is square stone setts in cinder joints, held by a timber kerb
-// wherever it meets ground that is not road. While building, setts fill in over a cinder bed as
-// progress rises; a planned cell shows only the surveyor's stakes and string line.
-// Toned like Ground.gdshader's paved surfaces so units still read on top of it.
+// Ground workers trimmed during a match (maps/BuiltRoads.cs). Visual only: the server owns which
+// cells are trimmed. Trimmed ground is not a road: it is tamped earth with cinder grit and rake
+// marks, like the base yards in Ground.gdshader, feathered into the grass with no kerb, so it reads
+// as open ground you can build on while map roads (stone and rail) still read as roads. While
+// trimming, patches of raked earth spread as progress rises; a planned cell shows only the
+// surveyor's stakes and string line.
 uniform sampler2D cells : filter_nearest, repeat_disable; // R: state / 3, G: build progress
 uniform vec2 map_origin;
 uniform float cell_size = 1.0;
 uniform ivec2 grid_size;
-uniform vec4 sett_dark : source_color = vec4(0.40, 0.38, 0.35, 1.0);
-uniform vec4 sett_light : source_color = vec4(0.56, 0.53, 0.48, 1.0);
-uniform vec4 joint_color : source_color = vec4(0.27, 0.26, 0.24, 1.0);
+uniform vec4 earth_dark : source_color = vec4(0.36, 0.30, 0.23, 1.0);
+uniform vec4 earth_light : source_color = vec4(0.50, 0.43, 0.33, 1.0);
 uniform vec4 cinder_color : source_color = vec4(0.42, 0.40, 0.37, 1.0);
-uniform vec4 kerb_color : source_color = vec4(0.33, 0.25, 0.18, 1.0);
 uniform vec4 string_color : source_color = vec4(0.86, 0.78, 0.58, 1.0);
 uniform vec4 stake_color : source_color = vec4(0.35, 0.26, 0.2, 1.0);
 uniform vec4 coal_color : source_color = vec4(0.25, 0.24, 0.23, 1.0);
-uniform float setts_per_cell = 3.0;
-uniform float kerb_width : hint_range(0.0, 0.3) = 0.12;
+uniform float kerb_width : hint_range(0.0, 0.3) = 0.12; // where the planning string runs
+uniform float edge_feather : hint_range(0.0, 0.5) = 0.18;
 uniform float bump_strength : hint_range(0.0, 1.0) = 0.18;
 uniform float surface_saturation : hint_range(0.0, 1.0) = 0.78;
 uniform float surface_brightness : hint_range(0.5, 1.0) = 0.9;
@@ -91,48 +90,27 @@ void fragment() {
 		ROUGHNESS = 0.95;
 	} else {
 
-		// Cinder bed under everything.
-		vec3 cinder = cinder_color.rgb * (0.88 + grain * 0.14);
-		cinder = mix(cinder, cinder * 0.75, step(0.8, hash(floor(p * 7.0))) * 0.5);
-		float height = grain * 0.008;
-
-		// Setts: square stones in running courses, a third of a cell each.
-		vec2 sett_uv = g * setts_per_cell;
-		float row = floor(sett_uv.y);
-		sett_uv.x += mod(row, 2.0) * 0.5;
-		vec2 sett_id = vec2(floor(sett_uv.x), row);
-		vec2 local = fract(sett_uv) - 0.5;
-		float sett_edge = 0.5 - max(abs(local.x), abs(local.y));
-		float joint = 1.0 - smoothstep(0.05, 0.05 + max(fwidth(sett_edge), 0.01), sett_edge);
-		float tone = hash(sett_id + 3.1);
-		vec3 sett = mix(sett_dark.rgb, sett_light.rgb, 0.25 + tone * 0.6) * (0.95 + grain * 0.08);
-		sett *= mix(vec3(0.98, 1.0, 1.02), vec3(1.03, 1.0, 0.96), hash(sett_id + 7.7));
-		float dome = 1.0 - smoothstep(0.0, 0.5, length(local));
-		sett += vec3(0.02) * dome;
-		// While building, a sett is laid once progress passes its own threshold.
-		float laid = state == 3 ? 1.0 : step(hash(sett_id + 19.3) * 0.95 + 0.02, progress);
-		vec3 paving = mix(sett, joint_color.rgb * (0.9 + grain * 0.2), joint);
-		float paving_height = dome * 0.012 - joint * 0.02;
-		vec3 color = mix(cinder, paving, laid);
-		height = mix(height, paving_height, laid);
+		// Tamped earth with cinder grit, scraped in one direction by the rake.
+		vec3 earth = mix(earth_dark.rgb, earth_light.rgb, grain) * (0.94 + noise(p * 13.0) * 0.1);
+		float rake = sin((p.x * 0.8 + p.y * 0.25) * 18.0 + noise(p * 1.7) * 3.0);
+		earth *= 1.0 - smoothstep(0.55, 1.0, rake) * 0.08;
+		float grit = step(0.86, hash(floor(p * 9.0)));
+		earth = mix(earth, cinder_color.rgb * 0.8, grit * 0.45);
+		float height = grain * 0.006 - smoothstep(0.55, 1.0, rake) * 0.004 + grit * 0.004;
 		// Coal dust from the carts settles in loose drifts.
 		float drift = noise(p * 0.7 + 23.0) * 0.6 + noise(p * 2.3) * 0.4;
-		color = mix(color, coal_color.rgb, smoothstep(0.68, 0.85, drift) * 0.35);
+		earth = mix(earth, coal_color.rgb, smoothstep(0.7, 0.88, drift) * 0.25);
+		// While trimming, raked patches spread as progress rises.
+		float laid = state == 3 ? 1.0 : step(noise(p * 1.9 + 5.0) * 0.9 + 0.05, progress);
+		vec3 color = earth;
+		// Feathered edge: no kerb, the grass just thins into the trimmed patch.
+		float feather = smoothstep(0.0, edge_feather + aa, edge + (grain - 0.5) * 0.08);
+		float cover = laid * feather;
 
-		// Timber kerb: planks along every edge that meets non-road, spiked with iron.
-		float kerb_built = state == 3 ? 1.0 : step(0.75, progress);
-		float kerb = (1.0 - smoothstep(kerb_width - aa, kerb_width + aa, edge)) * kerb_built;
-		float along = abs(f.x - 0.5) < abs(f.y - 0.5) ? g.x : g.y;
-		float plank = fract(along * 2.0);
-		float seam = 1.0 - smoothstep(0.02, 0.05, min(plank, 1.0 - plank));
-		vec3 timber = kerb_color.rgb * (0.85 + noise(vec2(along * 30.0, edge * 4.0)) * 0.25);
-		timber *= 1.0 - seam * 0.45;
-		color = mix(color, timber, kerb);
-		height = mix(height, 0.02 - seam * 0.015, kerb);
-
-		// Stakes and string stay up until the kerb is laid.
-		float marks = (1.0 - kerb_built) * max(string_line, stake);
+		// Stakes and string stay up until the ground is done.
+		float marks = (state == 3 ? 0.0 : 1.0) * max(string_line, stake);
 		color = mix(color, mix(string_color.rgb, stake_color.rgb, stake), marks);
+		if (cover < 0.02 && marks < 0.5) discard;
 
 		float luma = dot(color, vec3(0.299, 0.587, 0.114));
 		color = mix(vec3(luma), color, surface_saturation) * surface_brightness;
@@ -147,7 +125,8 @@ void fragment() {
 		vec3 gradient = (r1 * dFdx(height) + r2 * dFdy(height)) * sign(det) / max(abs(det), 0.000001);
 		NORMAL = normalize(n - gradient * bump_strength);
 		ALBEDO = color;
-		ROUGHNESS = mix(0.92, 0.85, laid);
-		SPECULAR = 0.15;
+		ALPHA = max(cover, marks);
+		ROUGHNESS = 0.95;
+		SPECULAR = 0.1;
 	}
 }

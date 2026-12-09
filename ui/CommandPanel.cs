@@ -22,7 +22,7 @@ public partial class CommandPanel : PanelContainer
     public event Action<Building> TunnelExitRequested;
     public event Action<bool> ProductionViewChanged;
     public bool IsBuildMenuOpen => _buildTier != 0;
-    // 생산 패널(TAB): 지휘관의 노동자·병력 생산(가장 한가한 건물로), 건설·벌목 구역·쉬는 노동자 채집·작업 취소.
+    // 생산 패널(TAB): 지휘관의 노동자·병력 생산(가장 한가한 건물로), 건설·구역·쉬는 노동자 채집·작업 취소.
     // 유닛이나 건물을 고르면 명령 패널(고른 것의 명령)로, 선택을 모두 풀면 생산 패널로 바뀝니다. TAB은 언제든 오갑니다.
     public bool ProductionView { get; private set; }
     private bool _wasCommander;
@@ -220,7 +220,7 @@ public partial class CommandPanel : PanelContainer
         return true;
     }
 
-    // 노동자 패널: 건설 메뉴(Z·X)·벌목 구역·쉬는 노동자 채집·작업 취소. 생산 패널은 쪽마다 나눠 둡니다.
+    // 노동자 패널: 건설 메뉴(Z·X)·구역(채집·벌목)·쉬는 노동자 채집·작업 취소. 생산 패널은 쪽마다 나눠 둡니다.
     private static bool BoardPanel(DisplayMode mode) => mode is DisplayMode.Workers;
 
     private void RefreshSelection()
@@ -273,13 +273,13 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionUpgrades, 4) => (Lang.T("아이템 할인"), "A", Icon("research-discount")),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
-                (DisplayMode.Workers or DisplayMode.ProductionBuild, 3) => (Lang.T("벌목 구역"), "C", Icon("command-logging-zone")),
+                (DisplayMode.Workers or DisplayMode.ProductionBuild, 3) => (Lang.T("구역"), "C", Icon("command-logging-zone")),
                 (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "F", Icon("command-gather-idle")),
                 (DisplayMode.Workers or DisplayMode.ProductionBuild, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo or DisplayMode.ProductionBuild, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
                     (BuildingCatalog.Name(BuildingTypeForSlot(next, number)), CellKey(number), BuildingIcon(BuildingTypeForSlot(next, number))),
-                (DisplayMode.BuildTierOne or DisplayMode.ProductionBuild, 8) => (Lang.T("길"), "W", Icon("command-road")),
+                (DisplayMode.BuildTierOne or DisplayMode.ProductionBuild, 8) => (Lang.T("다듬기"), "W", Icon("command-road")),
                 (DisplayMode.TownHall, 7) => (UnitCatalog.Name(UnitCatalog.Worker), "Q", UnitIcon(UnitCatalog.Worker)),
                 (DisplayMode.TownHall, 1) => (Lang.T("업그레이드"), "Z", Icon("command-upgrade")),
                 (DisplayMode.Barracks, 7) => (UnitCatalog.Name(UnitCatalog.Knight), "Q", UnitIcon(UnitCatalog.Knight)),
@@ -312,16 +312,16 @@ public partial class CommandPanel : PanelContainer
             if (next == DisplayMode.Workers)
             {
                 Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
-                    BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("길") + " · " + who;
+                    BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("다듬기") + " · " + who;
                 Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab) + " · " + who;
             }
             if (next != DisplayMode.ProductionUnits)
             {
-                Slot(3).Detail = Lang.T("노동자는 구역 안 나무만 벱니다 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄");
-                Slot(12).Detail = Lang.T("아직 세우지 않은 부지나 깔지 않은 길을 눌러 취소 · 비용 전액 환불");
+                Slot(3).Detail = Lang.T("채집 구역은 그루터기가 다시 자라고, 벌목 구역은 그루터기까지 뽑아 공터로 만듦 · C를 다시 누르면 종류 바꾸기 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄");
+                Slot(12).Detail = Lang.T("아직 세우지 않은 부지나 다듬지 않은 땅을 눌러 취소 · 비용 전액 환불");
             }
             if (next != DisplayMode.ProductionBuild)
-                Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
+                Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 채집·벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
         }
         RefreshProduction();
     }
@@ -336,10 +336,10 @@ public partial class CommandPanel : PanelContainer
         slot.Terms = road is RoadDefinition r ? new CommandTerms(r.Wood, r.Oil, r.Seconds) : null;
         slot.Heading = "";
         slot.Points = road is RoadDefinition d
-            ? new[] { Lang.F("길 위에서 모든 유닛 이동 속도 +{0}%", d.SpeedPercent), Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
-                Lang.T("조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 건물을 지을 수 없음") }
+            ? new[] { Lang.F("다듬은 땅 위에서 모든 유닛 이동 속도 +{0}%", d.SpeedPercent), Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
+                Lang.T("조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 그루터기도 없어지고 건물은 지을 수 있음") }
             : System.Array.Empty<string>();
-        slot.Warning = road == null ? Lang.T("길 정보 수신 대기") : "";
+        slot.Warning = road == null ? Lang.T("다듬기 정보 수신 대기") : "";
     }
 
     private static string BuildingList(params uint[] types) => string.Join(" · ", types.Select(BuildingCatalog.Name));
@@ -698,8 +698,8 @@ public partial class CommandPanel : PanelContainer
         (DisplayMode.BuildTierTwo, 8) => BuildingCatalog.Tunnel,
         (DisplayMode.BuildTierTwo, 4) => BuildingCatalog.Workshop,
         (DisplayMode.BuildTierTwo, 5) => BuildingCatalog.ResearchLab,
-        // 생산 패널 F1: 1티어 Q 브랜치 · W 길 · E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실,
-        // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, C 벌목 구역 · V 작업 취소
+        // 생산 패널 F1: 1티어 Q 브랜치 · W 다듬기 · E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실,
+        // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, C 구역(다시 누르면 채집↔벌목) · V 작업 취소
         (DisplayMode.ProductionBuild, 7) => BuildingCatalog.Store,
         (DisplayMode.ProductionBuild, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.ProductionBuild, 10) => BuildingCatalog.Tower,

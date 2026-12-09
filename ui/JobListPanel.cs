@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // 지휘관 생산 패널의 작업 목록: 우리 팀 작업판(JOB)을 명령 패널 바로 위에 짧게 보여 줍니다.
-// 건설은 한 줄씩(누르면 그 자리로 카메라, ✕는 JOB_CANCEL), 길 조각은 한 줄로 모읍니다.
+// 건설은 한 줄씩(누르면 그 자리로 카메라, ✕는 JOB_CANCEL), 다듬기 조각과 그루터기 뽑기는 종류마다 한 줄로 모읍니다.
 // 상태: 위험(맡았던 노동자가 맞고 피함) · 노동자 없음 · 대기 · 노동자 가는 중 · 짓는 중.
 public partial class JobListPanel : PanelContainer
 {
@@ -94,17 +94,23 @@ public partial class JobListPanel : PanelContainer
             AddRow(Lang.F("건설 {0}개 더", builds.Count - MaxBuildRows), "", Hud.Muted, null, 0);
 
         List<WorkJob> roads = jobs.Where(job => job.IsRoad).ToList();
-        if (roads.Count > 0)
-        {
-            int roadDanger = roads.Count(job => job.Danger), waiting = roads.Count(job => job.Worker == 0 && !job.Danger);
-            (string status, Color color) = roadDanger > 0 ? (Lang.F("위험 {0}", roadDanger), Hud.Bad) :
-                waiting > 0 ? (noWorkers ? Lang.T("노동자 없음") : Lang.F("대기 {0}", waiting), Hud.Warning) : (Lang.T("까는 중"), Hud.Good);
-            AddRow(Lang.F("길 조각 {0}개", roads.Count), status, color, RoadPoint(roads[0]), 0);
-        }
+        if (roads.Count > 0) AddGroup(roads, Lang.F("다듬기 조각 {0}개", roads.Count), Lang.T("다듬는 중"), noWorkers, RoadPoint(roads[0]));
+        List<WorkJob> stumps = jobs.Where(job => job.IsStump).ToList();
+        if (stumps.Count > 0)
+            AddGroup(stumps, Lang.F("그루터기 뽑기 {0}개", stumps.Count), Lang.T("뽑는 중"), noWorkers, new Vector3(stumps[0].X, 0, stumps[0].Z));
+    }
+
+    // 조각처럼 작은 작업은 한 줄로 묶어 셉니다.
+    private void AddGroup(List<WorkJob> group, string name, string working, bool noWorkers, Vector3? focus)
+    {
+        int danger = group.Count(job => job.Danger), waiting = group.Count(job => job.Worker == 0 && !job.Danger);
+        (string status, Color color) = danger > 0 ? (Lang.F("위험 {0}", danger), Hud.Bad) :
+            waiting > 0 ? (noWorkers ? Lang.T("노동자 없음") : Lang.F("대기 {0}", waiting), Hud.Warning) : (working, Hud.Good);
+        AddRow(name, status, color, focus, 0);
     }
 
     private static (string, Color) Status(WorkJob job, bool noWorkers) =>
-        job.Danger ? (Lang.T("위험 · 노동자가 피함"), Hud.Bad) :
+        job.Danger ? (Lang.T("공격받는 중"), Hud.Bad) :
         job.Worker == 0 ? noWorkers ? (Lang.T("노동자 없음"), Hud.Warning) : (Lang.T("노동자 기다림"), Hud.Muted) :
         job.Placed ? (Lang.T("짓는 중"), Hud.Good) : (Lang.T("노동자 가는 중"), Hud.Text);
 

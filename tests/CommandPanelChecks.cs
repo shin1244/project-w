@@ -202,7 +202,7 @@ public partial class CommandPanelChecks : Main
     private void ExpectUnit(string message)
     {
         if (Units.TryGetSelectedWorker(out _))
-            Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("벌목 구역", "C")),
+            Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("구역", "C")),
                 (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")),
                 (11, Cap("쉬는 노동자 채집", "F")), (12, Cap("작업 취소", "V")));
         else Expect(message, (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
@@ -282,8 +282,8 @@ public partial class CommandPanelChecks : Main
                 (UnitsPage && ProductionUnit(number) is uint unit && Units.PanelTrainBlockReason(unit, Units.PanelProducer(unit)) != null) ||
                 (Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Upgrades && button.Disabled) ||
                 ((Commands.IsBuildMenuOpen || BuildPage) && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null) ||
-                (BuildPage && text == Cap("길", "W") && Buildings.RoadTerms == null) ||
-                (Commands.IsBuildMenuOpen && text == Cap("길", "W") && Buildings.RoadTerms == null);
+                (BuildPage && text == Cap("다듬기", "W") && Buildings.RoadTerms == null) ||
+                (Commands.IsBuildMenuOpen && text == Cap("다듬기", "W") && Buildings.RoadTerms == null);
             Check(Caption(number) == text && button.Disabled == disabled && ((CommandSlot)button).CommandName.Length == 0 == (text.Length == 0),
                 $"{message}: slot {number} expected '{text}', got '{Caption(number)}' (disabled={button.Disabled})");
         }
@@ -395,9 +395,15 @@ public partial class CommandPanelChecks : Main
         Receive("JOB 952 2 0 3 4 0 0 0");
         Check(JobList.Visible && JobList.RowTexts.Count == 3, $"The production panel lists builds and one road row: {string.Join(" | ", JobList.RowTexts)}");
         Check(JobList.HeaderText == Lang.F("작업 {0} · 위험 {1}", 3, 1), $"The header counts jobs and danger: {JobList.HeaderText}");
-        Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("위험 · 노동자가 피함"),
+        Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("공격받는 중"),
             "A job whose worker fled shows danger");
-        Check(JobList.RowTexts[2].StartsWith(Lang.F("길 조각 {0}개", 1)), "Road pieces are summed in one row");
+        Check(JobList.RowTexts[2].StartsWith(Lang.F("다듬기 조각 {0}개", 1)), "Trimming pieces are summed in one row");
+        Receive("JOB 953 3 4321 -10.5 4.5 0 0 0");
+        Receive("JOB 954 3 4322 -12 4 101 0 0");
+        Check(JobList.RowTexts.Count == 4 && JobList.RowTexts[3] == Lang.F("그루터기 뽑기 {0}개", 2) + " · " + Lang.F("대기 {0}", 1),
+            $"Stump pulls from the clearing zone are summed in one row: {string.Join(" | ", JobList.RowTexts)}");
+        Receive("JOB 953 0");
+        Receive("JOB 954 0");
         int sent = _commands.Count;
         JobList.GetNode<Button>("Content/Rows/Row0/Cancel").EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildCancelJob(950), "✕ cancels that job");
@@ -423,11 +429,11 @@ public partial class CommandPanelChecks : Main
     // F1: 모든 건물·길과 벌목 구역(C)·작업 취소(V)
     private static (int Slot, string Text)[] BuildBoard => new[]
     {
-        (7, BuildingCatalog.Name(BuildingCatalog.Store) + "(Q)"), (8, Cap("길", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
+        (7, BuildingCatalog.Name(BuildingCatalog.Store) + "(Q)"), (8, Cap("다듬기", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
         (10, BuildingCatalog.Name(BuildingCatalog.Tower) + "(R)"), (4, BuildingCatalog.Name(BuildingCatalog.Barracks) + "(A)"),
         (5, BuildingCatalog.Name(BuildingCatalog.Forge) + "(S)"), (6, BuildingCatalog.Name(BuildingCatalog.Workshop) + "(D)"),
         (11, BuildingCatalog.Name(BuildingCatalog.ResearchLab) + "(F)"), (1, BuildingCatalog.Name(BuildingCatalog.CoalDrill) + "(Z)"),
-        (2, BuildingCatalog.Name(BuildingCatalog.Tunnel) + "(X)"), (3, Cap("벌목 구역", "C")), (12, Cap("작업 취소", "V"))
+        (2, BuildingCatalog.Name(BuildingCatalog.Tunnel) + "(X)"), (3, Cap("구역", "C")), (12, Cap("작업 취소", "V"))
     };
 
     private (int Slot, string Text)[] PageEntries(CommandPanel.ProductionPage page) => page switch
@@ -794,13 +800,13 @@ public partial class CommandPanelChecks : Main
             ExpectTierMenu("The lower-left worker button opens the tier-one construction menu");
             Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 37, 0, 12.5)),
                 "The branch's tooltip shows the server's cost and time");
-            Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == Cap("길", "W") && _slots[8].Disabled &&
-                _slots[8].TooltipText.Contains(Lang.T("길 정보 수신 대기")),
+            Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == Cap("다듬기", "W") && _slots[8].Disabled &&
+                _slots[8].TooltipText.Contains(Lang.T("다듬기 정보 수신 대기")),
                 "The removed quarters are not accepted from the wire and their W cell waits for the road terms");
             Receive("ROAD_DEF 13 0 3.5 2 15 64");
             Receive("ROAD_DEF 13 0 3.5 2 15");
             Check(!_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 13, 0, 3.5)) &&
-                _slots[8].TooltipText.Contains(Lang.F("길 위에서 모든 유닛 이동 속도 +{0}%", 15)) && Buildings.RoadTerms?.MaxPieces == 64,
+                _slots[8].TooltipText.Contains(Lang.F("다듬은 땅 위에서 모든 유닛 이동 속도 +{0}%", 15)) && Buildings.RoadTerms?.MaxPieces == 64,
                 "ROAD_DEF opens the road cell with the server's cost, time and speed bonus; a malformed line changes nothing");
             int roads = 0;
             void OnRoad() => roads++;
@@ -928,7 +934,7 @@ public partial class CommandPanelChecks : Main
 
     private void ExpectTierMenu(string message)
     {
-        Expect(message, (7, Cap("브랜치", "Q")), (8, Cap("길", "W")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
+        Expect(message, (7, Cap("브랜치", "Q")), (8, Cap("다듬기", "W")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
             (5, Cap("비허가 실험실", "S")), (3, Cap("뒤로", "C")));
     }
 
