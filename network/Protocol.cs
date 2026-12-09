@@ -1,5 +1,8 @@
+using Godot;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 public static class Protocol
 {
@@ -89,6 +92,11 @@ public static class Protocol
     {
         return FormattableString.Invariant($"GATHER {targetId} {string.Join(" ", unitIds)}");
     }
+
+    // ROAD 노동자ID cx cz [cx cz ...]: 조각의 왼쪽 아래 칸 번호 목록
+    public static string BuildRoad(uint workerId, IEnumerable<Vector2I> pieces)
+        => $"ROAD {workerId.ToString(CultureInfo.InvariantCulture)} " + string.Join(" ",
+            pieces.Select(p => FormattableString.Invariant($"{p.X} {p.Y}")));
 
     public static string BuildTunnelExit(uint tunnelId, float x, float z)
         => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");

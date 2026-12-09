@@ -10,6 +10,7 @@ public partial class CommandPanel : PanelContainer
     [Export] public BuildingManager Buildings;
 
     public event Action<uint> BuildRequested;
+    public event Action RoadRequested;
     public event Action BuildMenuOpened;
     public event Action AttackRequested;
     public event Action StopRequested;
@@ -146,6 +147,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
                     (BuildingCatalog.Name(BuildingTypeForSlot(next, number)), CellKey(number), BuildingIcon(BuildingTypeForSlot(next, number))),
+                (DisplayMode.BuildTierOne, 8) => (Lang.T("길"), "W", Icon("command-road")),
                 (DisplayMode.TownHall, 7) => (UnitCatalog.Name(UnitCatalog.Worker), "Q", UnitIcon(UnitCatalog.Worker)),
                 (DisplayMode.TownHall, 1) => (Lang.T("업그레이드"), "Z", Icon("command-upgrade")),
                 (DisplayMode.Barracks, 7) => (UnitCatalog.Name(UnitCatalog.Knight), "Q", UnitIcon(UnitCatalog.Knight)),
@@ -173,10 +175,26 @@ public partial class CommandPanel : PanelContainer
         if (next == DisplayMode.Workers)
         {
             Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
-                BuildingCatalog.Barracks, BuildingCatalog.Forge);
+                BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("길");
             Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab);
         }
         RefreshProduction();
+    }
+
+    // The tier-one W cell where the supply house used to be paves roads (ROAD).
+    private const int RoadSlot = 8;
+
+    private void RefreshRoad(CommandSlot slot)
+    {
+        RoadDefinition? road = Buildings.RoadTerms;
+        slot.Disabled = road == null;
+        slot.Terms = road is RoadDefinition r ? new CommandTerms(r.Wood, r.Oil, r.Seconds) : null;
+        slot.Heading = "";
+        slot.Points = road is RoadDefinition d
+            ? new[] { Lang.F("길 위에서 모든 유닛 이동 속도 +{0}%", d.SpeedPercent), Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
+                Lang.T("조각마다 다 깔 때 비용 지불 · 건물을 지을 수 없음") }
+            : System.Array.Empty<string>();
+        slot.Warning = road == null ? Lang.T("길 정보 수신 대기") : "";
     }
 
     private static string BuildingList(params uint[] types) => string.Join(" · ", types.Select(BuildingCatalog.Name));
@@ -216,6 +234,7 @@ public partial class CommandPanel : PanelContainer
         {
             for (int i = 0; i < _slots.Length; i++)
             {
+                if (_display == DisplayMode.BuildTierOne && SlotNumbers[i] == RoadSlot) { RefreshRoad(_slots[i]); continue; }
                 uint type = BuildingTypeForSlot(_display, SlotNumbers[i]);
                 if (!BuildingCatalog.IsPlayerBuildable(type)) continue;
                 string reason = Buildings.BuildingRequirementBlockReason(type);
@@ -490,6 +509,13 @@ public partial class CommandPanel : PanelContainer
         else if (BuildMenu)
         {
             if (number == 3) { CancelMenu(); return; }
+            if (_display == DisplayMode.BuildTierOne && number == RoadSlot)
+            {
+                if (Buildings.RoadTerms == null) return;
+                CancelMenu();
+                RoadRequested?.Invoke();
+                return;
+            }
             uint type = BuildingTypeForSlot(_display, number);
             if (!BuildingCatalog.IsPlayerBuildable(type)) return;
             // 배치 모드로 들어가기 전에 기본 패널로 돌아갑니다.

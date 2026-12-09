@@ -89,6 +89,7 @@ public partial class BuildingPlacement : Node3D
     {
         if (!Active) return;
         CanPlace = false;
+        if (_road) { UpdateRoadPreview(screenPosition); return; }
         if (!GodotObject.IsInstanceValid(Camera) || !GetViewport().GetVisibleRect().HasPoint(screenPosition) ||
             GetViewport().GuiGetHoveredControl() != null ||
             Ground.IntersectsRay(Camera.ProjectRayOrigin(screenPosition), Camera.ProjectRayNormal(screenPosition)) is not Vector3 point)
@@ -111,6 +112,7 @@ public partial class BuildingPlacement : Node3D
     {
         if (!Active) return false;
         if (!Map.IsSynchronized || !SourceAvailable()) { Cancel(); return false; }
+        if (_road) return TryPlaceRoad(screenPosition);
         UpdatePreview(screenPosition); // 클릭 순간의 장애물/위치로 다시 검사합니다.
         if (!CanPlace) return false;
         bool exit = _tunnel != 0;
@@ -140,6 +142,7 @@ public partial class BuildingPlacement : Node3D
     public void Cancel()
     {
         Active = false;
+        EndRoad();
         _preview?.Hide();
         CanPlace = false;
         BlockReason = null;

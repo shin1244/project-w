@@ -259,6 +259,7 @@ public partial class BuildingPlacementChecks : Main
             ChooseBuilding();
             Invoke("OnConnectionClosed", "Placement test disconnect");
             Check(!Placement.Active && Units.LiveUnits.Count == 0, "Disconnect cleans the ghost and selected worker");
+            CheckRoad();
             CheckOilDerrick();
             GD.Print("PASS: worker construction menu, terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
             GetTree().Quit();
@@ -270,6 +271,69 @@ public partial class BuildingPlacementChecks : Main
     private void BeginSession()
     {
         Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+    }
+
+    private static Vector2I TestPiece(MapWorld map, float x, float z, int cells) => new(
+        Mathf.FloorToInt(Mathf.FloorToInt((x - map.GridOrigin.X) / map.CellSize) / (float)cells) * cells,
+        Mathf.FloorToInt(Mathf.FloorToInt((z - map.GridOrigin.Y) / map.CellSize) / (float)cells) * cells);
+
+    private void CheckRoad()
+    {
+        Map.MapPath = "res://tests/fixtures/map-fog-occlusion.json";
+        Map.LoadLocalMap();
+        Fog.Configure(Map);
+        BeginSession();
+        Receive("UNIT 0 101 7 -12 2 1");
+        Invoke("SelectUnit", Unit());
+        Units.Camera.Position = new Vector3(-8, 32, 22);
+        Units.Camera.LookAt(new Vector3(-8, 0, 0));
+        Units.Camera.Size = 32;
+        Check(!Placement.BeginRoad() && !Placement.Active, "Road placement waits for the server's ROAD_DEF");
+        Receive("ROAD_DEF 10 0 2 2 15 4");
+        Receive("STOCK 0 1000");
+
+        // Edge-connected pieces on the piece grid, never more than the server allows.
+        var line = BuildingPlacement.RoadLine(new Vector2I(0, 0), new Vector2I(6, 2), 2, 10);
+        bool connected = true;
+        for (int i = 1; i < line.Count; i++)
+            connected &= Mathf.Abs(line[i].X - line[i - 1].X) + Mathf.Abs(line[i].Y - line[i - 1].Y) == 2;
+        Check(connected && line.Count == 5 && line[0] == new Vector2I(0, 0) && line[^1] == new Vector2I(6, 2),
+            "A road line joins its ends through pieces that share an edge");
+        Check(BuildingPlacement.RoadLine(new Vector2I(0, 0), new Vector2I(40, 0), 2, 4).Count == 4, "A road line stops at the most pieces per command");
+
+        Check(Placement.BeginRoad() && Placement.PlacingRoad, "A selected worker starts road placement");
+        int before = _commands.Count;
+        Placement.StartRoadStroke(Screen(-18.5f, 8.5f));
+        Check(Placement.TryPlace(Screen(-13.5f, 8.5f)) && !Placement.Active && _commands.Count == before + 1,
+            $"Press, drag and release sends one ROAD and ends placement: {Placement.BlockReason}");
+        Vector2I a = TestPiece(Map, -18.5f, 8.5f, 2), b = TestPiece(Map, -13.5f, 8.5f, 2);
+        var pieces = BuildingPlacement.RoadLine(a, b, 2, 4);
+        Check(_commands[^1] == "ROAD 101 " + string.Join(" ", pieces.Select(p => $"{p.X} {p.Y}")),
+            $"ROAD lists the dragged pieces in order: {_commands[^1]}");
+
+        Receive($"ROAD {a.X} {a.Y} 2");
+        Check(Map.IsRoad(a.X, a.Y) && Map.IsRoad(a.X + 1, a.Y + 1) && !Map.IsRoad(a.X + 2, a.Y),
+            "ROAD paves its cells x cells from the lower-left cell");
+        Vector2 paved = Map.GridOrigin + (Vector2)a * Map.CellSize + Vector2.One * Map.CellSize;
+        Check(Issue(paved.X, paved.Y)?.Contains(Lang.T("도로에는 건물을 지을 수 없습니다.")) == true, "Nothing can be built on a paved road");
+        Check(Placement.BeginRoad(), "Road placement starts again");
+        before = _commands.Count;
+        Placement.StartRoadStroke(Screen(-18.5f, 8.5f));
+        Placement.TryPlace(Screen(-15.5f, 8.5f));
+        Check(_commands.Count == before + 1 && !_commands[^1].Contains($" {a.X} {a.Y} ") && _commands[^1].StartsWith("ROAD 101 "),
+            $"Pieces that are already road are left out: {_commands[^1]}");
+
+        Check(Placement.BeginRoad(), "Road placement starts for the blocked case");
+        before = _commands.Count;
+        Placement.StartRoadStroke(Screen(0.5f, 8.5f)); // The wall column.
+        Check(!Placement.TryPlace(Screen(0.5f, 8.5f)) && _commands.Count == before &&
+            Placement.BlockReason.Contains(Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.")),
+            "A stroke with only blocked pieces sends nothing and says why");
+        Placement.Cancel();
+
+        Check(!Map.ApplyRoad("ROAD 1 2 0".Split(' ')) && !Map.IsSynchronized, "A malformed ROAD stops the map sync");
+        BeginSession();
+        Check(!Map.IsRoad(a.X, a.Y), "A new map synchronization starts from the map file's roads");
     }
 
     private void CheckOilDerrick()
