@@ -377,7 +377,31 @@ public partial class BuildingPlacementChecks : Main
             Map.IsLoggingZone(a.X, a.Y), "CLEAR_ZONE_ROW repaints the cell as clearing zone, where trees are still felled");
         Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
         Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Gather && !Map.ZoneLayer(ZoneKind.Clear).IsZone(a), "A cell holds one zone kind");
+        Check(Placement.BeginZone() && Placement.ZoneTool == ZoneKind.Store, "Pressing C a third time switches to the storage zone");
+        before = _commands.Count;
+        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
+            _commands[^1] == $"STORE_ZONE 1 {a.X} {a.Y} {a.X} {a.Y}", $"A storage stroke sends STORE_ZONE: {_commands[^1]}");
+        Receive($"LOG_ZONE_ROW {a.Y}");
+        Receive($"STORE_ZONE_ROW {a.Y} {a.X} 1");
+        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Store && Map.ZoneLayer(ZoneKind.Store).IsZone(a) && !Map.IsLoggingZone(a.X, a.Y),
+            "STORE_ZONE_ROW paints storage, where no trees are felled");
+        Check(Placement.BeginZone() && Placement.ZoneTool == ZoneKind.Gather, "Pressing C again wraps back to the gathering zone");
         Placement.Cancel();
+
+        // 더미: 덮은 칸에는 건물을 놓을 수 없고, 양 0이면 없어집니다.
+        Vector3 cellCenter = new(Map.GridOrigin.X + (a.X + 1) * Map.CellSize, 0, Map.GridOrigin.Y + (a.Y + 1) * Map.CellSize);
+        Receive($"PILE 900 1 0 {a.X} {a.Y} 2 40 0");
+        Check(Map.HasPile(a.X + 1, a.Y + 1) && !Map.HasPile(a.X + 2, a.Y) && Map.Piles.Total(0) == 40 &&
+            Map.Piles.TryGet(900, out uint pileType, out int pileAmount, out bool pileLoose) && pileType == 0 && pileAmount == 40 && !pileLoose,
+            "PILE places a pile over its cells");
+        Check(PlacementRules.Check(Map, Buildings, Units, cellCenter, new Vector2(2, 2)) == Lang.T("자원 더미 위에는 건물을 지을 수 없습니다."),
+            "No building over a pile");
+        Receive($"PILE 900 1 0 {a.X} {a.Y} 2 0 1");
+        Check(!Map.HasPile(a.X + 1, a.Y + 1) && Map.Piles.Count == 0, "A pile with nothing left is removed");
+        Check(!Map.ApplyPile($"PILE 901 1 0 {Map.GridSize.X - 1} 0 2 10 0".Split(' ')) && !Map.IsSynchronized,
+            "A PILE past the map edge stops the map sync");
+        BeginSession();
         Check(!Map.ApplyZoneRow($"LOG_ZONE_ROW {a.Y} {Map.GridSize.X - 1} 2".Split(' '), ZoneKind.Gather) && !Map.IsSynchronized,
             "A LOG_ZONE_ROW past the map edge stops the map sync");
         BeginSession();

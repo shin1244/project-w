@@ -1,7 +1,8 @@
 using Godot;
 
-// 구역 도구: C(구역)를 누른 뒤 땅을 눌러 끌고 놓으면 그 칸 사각형을 LOG_ZONE(채집)·CLEAR_ZONE(벌목)으로 보냅니다.
-// 도구를 쥔 채 C를 다시 누르면 채집 → 벌목 → 채집 순서로 종류가 바뀌고, 다음에 집을 때는 마지막 종류로 시작합니다.
+// 구역 도구: C(구역)를 누른 뒤 땅을 눌러 끌고 놓으면 그 칸 사각형을 LOG_ZONE(채집)·CLEAR_ZONE(벌목)·
+// STORE_ZONE(저장)으로 보냅니다. 도구를 쥔 채 C를 다시 누르면 채집 → 벌목 → 저장 → 채집 순서로 종류가 바뀌고,
+// 다음에 집을 때는 마지막 종류로 시작합니다.
 // 같은 종류의 구역 칸에서 끌기 시작하면 빼고, 아니면 더합니다(다른 종류 칸은 덮어씁니다). 도구는 우클릭·Esc까지
 // 계속 쥐고 있습니다. 구역은 서버가 정합니다.
 public partial class BuildingPlacement
@@ -62,9 +63,12 @@ public partial class BuildingPlacement
         CanPlace = _zoneRect.Area > 0;
         BlockReason = CanPlace ? null : Lang.T("맵 밖에는 구역을 정할 수 없습니다.");
         string action = _zoneAnchor == null
-            ? _zoneKind == ZoneKind.Clear
-                ? Lang.T("벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로")
-                : Lang.T("채집 구역(그루터기는 다시 자람) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 벌목 구역으로")
+            ? _zoneKind switch
+            {
+                ZoneKind.Clear => Lang.T("벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 저장 구역으로"),
+                ZoneKind.Store => Lang.T("저장 구역(자원 더미를 놓음, 나무가 다시 자라지 않는 땅만) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로"),
+                _ => Lang.T("채집 구역(그루터기는 다시 자람) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 벌목 구역으로"),
+            }
             : removes ? Lang.F("구역 해제 {0}×{1}칸 · 놓으면 적용", _zoneRect.Size.X, _zoneRect.Size.Y)
                       : Lang.F("구역 지정 {0}×{1}칸 · 놓으면 적용", _zoneRect.Size.X, _zoneRect.Size.Y);
         SetStatus(CanPlace ? Lang.F("{0} · 우클릭/Esc: 끝내기", action) : BlockReason, !CanPlace);
@@ -97,6 +101,7 @@ public partial class BuildingPlacement
         _zoneEmphasis = emphasis;
         Map.ZoneLayer(ZoneKind.Gather)?.SetEmphasis(emphasis);
         Map.ZoneLayer(ZoneKind.Clear)?.SetEmphasis(emphasis);
+        Map.ZoneLayer(ZoneKind.Store)?.SetEmphasis(emphasis);
     }
 
     private void EndZone()
@@ -106,7 +111,13 @@ public partial class BuildingPlacement
         _zoneRect = new Rect2I();
         Map?.ZoneLayer(ZoneKind.Gather)?.ClearPreview();
         Map?.ZoneLayer(ZoneKind.Clear)?.ClearPreview();
+        Map?.ZoneLayer(ZoneKind.Store)?.ClearPreview();
     }
 
-    private static ZoneKind NextZone(ZoneKind kind) => kind == ZoneKind.Gather ? ZoneKind.Clear : ZoneKind.Gather;
+    private static ZoneKind NextZone(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Gather => ZoneKind.Clear,
+        ZoneKind.Clear => ZoneKind.Store,
+        _ => ZoneKind.Gather,
+    };
 }

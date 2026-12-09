@@ -2295,8 +2295,8 @@ msgstr "Uses a free building of ours · You can still select a building to do it
 msgid "구역"
 msgstr "Zones"
 
-msgid "채집 구역은 그루터기가 다시 자라고, 벌목 구역은 그루터기까지 뽑아 공터로 만듦 · C를 다시 누르면 종류 바꾸기 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄"
-msgstr "Gathering zones leave stumps that regrow; clearing zones pull the stumps for open ground · press C again to switch kind · drag to add, start inside the zone to clear · only your team sees it"
+msgid "채집 구역은 그루터기가 다시 자라고, 벌목 구역은 그루터기까지 뽑아 공터로 만들고, 저장 구역에는 노동자가 자원 더미를 놓음 · C를 다시 누르면 종류 바꾸기 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄"
+msgstr "Gathering zones regrow their stumps, clearing zones pull them for open ground, and workers drop resource piles in storage zones · press C again to switch kind · drag to add, start inside the zone to clear · only your team sees it"
 
 msgid "다듬기"
 msgstr "Trim"
@@ -2334,8 +2334,8 @@ msgstr "Ordered {0} pieces of trimming."
 msgid "지휘관만 구역을 정할 수 있습니다."
 msgstr "Only the commander can set zones."
 
-msgid "벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로"
-msgstr "Clearing zone (pulls stumps too) · drag to add, start inside the zone to clear · C: gathering zone"
+msgid "벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 저장 구역으로"
+msgstr "Clearing zone (pulls stumps too) · drag to add, start inside the zone to clear · C: storage zone"
 
 msgid "채집 구역(그루터기는 다시 자람) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 벌목 구역으로"
 msgstr "Gathering zone (stumps regrow) · drag to add, start inside the zone to clear · C: clearing zone"
@@ -2369,3 +2369,18 @@ msgstr "Click a site or a trimming piece to cancel."
 
 msgid "공격받는 중"
 msgstr "Under attack"
+
+msgid "저장 구역(자원 더미를 놓음, 나무가 다시 자라지 않는 땅만) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로"
+msgstr "Storage zone (resource piles go here, only on ground where trees never regrow) · drag to add, start inside the zone to clear · C: gathering zone"
+
+msgid "저장 구역이 가득 찼습니다 · 기름을 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
+msgstr "Storage is full · oil was dropped beside an HQ or branch. Paint more storage zone."
+
+msgid "저장 구역이 가득 찼습니다 · 목재를 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
+msgstr "Storage is full · wood was dropped beside an HQ or branch. Paint more storage zone."
+
+msgid "잘못된 PILE 메시지"
+msgstr "Invalid PILE message"
+
+msgid "자원 더미 위에는 건물을 지을 수 없습니다."
+msgstr "You can't build on a resource pile."
