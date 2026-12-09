@@ -110,7 +110,7 @@ public partial class JobListPanel : PanelContainer
     }
 
     private static (string, Color) Status(WorkJob job, bool noWorkers) =>
-        job.Danger ? (Lang.T("위험 · 노동자가 피함"), Hud.Bad) :
+        job.Danger ? (Lang.T("공격받는 중"), Hud.Bad) :
         job.Worker == 0 ? noWorkers ? (Lang.T("노동자 없음"), Hud.Warning) : (Lang.T("노동자 기다림"), Hud.Muted) :
         job.Placed ? (Lang.T("짓는 중"), Hud.Good) : (Lang.T("노동자 가는 중"), Hud.Text);
 

@@ -2363,3 +2363,6 @@ msgstr "Sent idle workers to the gathering and clearing zones."
 
 msgid "취소할 부지나 다듬기 조각을 누르세요."
 msgstr "Click a site or a trimming piece to cancel."
+
+msgid "공격받는 중"
+msgstr "Under attack"

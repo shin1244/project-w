@@ -395,7 +395,7 @@ public partial class CommandPanelChecks : Main
         Receive("JOB 952 2 0 3 4 0 0 0");
         Check(JobList.Visible && JobList.RowTexts.Count == 3, $"The production panel lists builds and one road row: {string.Join(" | ", JobList.RowTexts)}");
         Check(JobList.HeaderText == Lang.F("작업 {0} · 위험 {1}", 3, 1), $"The header counts jobs and danger: {JobList.HeaderText}");
-        Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("위험 · 노동자가 피함"),
+        Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("공격받는 중"),
             "A job whose worker fled shows danger");
         Check(JobList.RowTexts[2].StartsWith(Lang.F("다듬기 조각 {0}개", 1)), "Trimming pieces are summed in one row");
         Receive("JOB 953 3 4321 -10.5 4.5 0 0 0");
