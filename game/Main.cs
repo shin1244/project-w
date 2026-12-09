@@ -126,6 +126,7 @@ public partial class Main : Node3D
                 if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
+        if (Buildings != null) Buildings.RoadJobChanged += OnRoadJobChanged;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
         _playerInput.ResourceClicked += SelectResource;
@@ -154,6 +155,8 @@ public partial class Main : Node3D
             Commands.BuildRequested += BeginPlacement;
             Commands.RoadRequested += BeginRoadPlacement;
             Commands.ZoneRequested += BeginZonePlacement;
+            Commands.JobCancelRequested += BeginJobCancel;
+            Commands.GatherIdleRequested += RequestGatherIdle;
             Commands.TunnelExitRequested += BeginTunnelExit;
         }
         if (Minions != null)
@@ -185,6 +188,22 @@ public partial class Main : Node3D
     {
         _playerInput?.ResetInteraction();
         Placement?.BeginZone();
+    }
+
+    private void BeginJobCancel()
+    {
+        _playerInput?.ResetInteraction();
+        Placement?.BeginJobCancel();
+    }
+
+    private void RequestGatherIdle()
+    {
+        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 노동자를 벌목 구역으로 보냈습니다."), false);
+    }
+
+    private void OnRoadJobChanged(Vector2I piece, bool planned)
+    {
+        if (Buildings?.RoadTerms is RoadDefinition terms) Map.SetPlannedRoad(piece, terms.PieceCells, planned);
     }
 
     private void BeginTunnelExit(Building tunnel)
@@ -433,6 +452,9 @@ public partial class Main : Node3D
                 return;
             case "LOG_ZONE_ROW":
                 if (!Map.ApplyLoggingZoneRow(parts)) RejectMap();
+                return;
+            case "JOB":
+                if (Buildings != null && !Buildings.HandleJob(parts)) GD.PushWarning("잘못된 JOB 메시지: " + message);
                 return;
             case "WORLD_READY":
                 if (parts.Length != 1 || !Map.CompleteSync()) { RejectMap(); return; }
@@ -1039,8 +1061,11 @@ public partial class Main : Node3D
             Commands.BuildRequested -= BeginPlacement;
             Commands.RoadRequested -= BeginRoadPlacement;
             Commands.ZoneRequested -= BeginZonePlacement;
+            Commands.JobCancelRequested -= BeginJobCancel;
+            Commands.GatherIdleRequested -= RequestGatherIdle;
             Commands.TunnelExitRequested -= BeginTunnelExit;
         }
+        if (GodotObject.IsInstanceValid(Buildings)) Buildings.RoadJobChanged -= OnRoadJobChanged;
         if (GodotObject.IsInstanceValid(Minions))
         {
             Minions.CommandRequested -= SendMinionCommand;

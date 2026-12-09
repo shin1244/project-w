@@ -261,8 +261,9 @@ public partial class BuildingPlacementChecks : Main
             Check(!Placement.Active && Units.LiveUnits.Count == 0, "Disconnect cleans the ghost and selected worker");
             CheckRoad();
             CheckZone();
+            CheckJobs();
             CheckOilDerrick();
-            GD.Print("PASS: worker construction menu, terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
+            GD.Print("PASS: worker construction menu, commander work board (worker-less BUILD/ROAD, JOB ghosts and planned roads, job cancel tool), terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -367,6 +368,63 @@ public partial class BuildingPlacementChecks : Main
             "A LOG_ZONE_ROW past the map edge stops the map sync");
         BeginSession();
         Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");
+    }
+
+    // 작업판: 노동자를 고르지 않은 지휘관의 건설·길 명령, JOB 부지·계획 길 표시, 작업 취소 도구. CheckRoad의 맵과 카메라를 씁니다.
+    private void CheckJobs()
+    {
+        BeginSession();
+        Receive("ROAD_DEF 10 0 2 2 15 4");
+        Receive("STOCK 0 1000");
+        Receive("UNIT 0 101 7 -12 2 1");
+        Units.ClearSelection();
+        Check(Placement.Begin(BuildingCatalog.Store), "A commander with nothing selected opens construction for the work board");
+        int before = _commands.Count;
+        Click(-16f, 10f);
+        Check(_commands.Count == before + 1 && _commands[^1] == "BUILD 2 -16 10" && !Placement.Active,
+            $"A work board BUILD leaves the worker out for the server to pick: {_commands[^1]}");
+        Check(Placement.BeginRoad(), "A commander with nothing selected starts road placement");
+        Placement.StartRoadStroke(Screen(-18.5f, 4.5f));
+        Placement.TryPlace(Screen(-18.5f, 4.5f));
+        Vector2I piece = TestPiece(Map, -18.5f, 4.5f, 2);
+        Check(_commands[^1] == $"ROAD {piece.X} {piece.Y}", $"A work board ROAD lists only pieces: {_commands[^1]}");
+
+        Receive("JOB 900 1 2 -16 10 0 0");
+        Receive($"JOB 901 2 0 {piece.X} {piece.Y} 0 0");
+        Check(Buildings.Jobs.Count == 2 && Buildings.HasJobGhost(900) && !Buildings.HasJobGhost(901),
+            "A waiting build job shows a ghost site and a road job none");
+        Check(Map.RoadOverlayState(piece) == BuiltRoads.RoadState.Planned &&
+            Map.RoadOverlayState(piece + Vector2I.One) == BuiltRoads.RoadState.Planned && !Map.IsRoad(piece.X, piece.Y),
+            "A road job draws every cell of its piece as planned without paving it");
+        Receive("JOB 900 1 2 -16 10 101 0");
+        Check(Buildings.Jobs[900].Worker == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
+        Receive("JOB 902 x");
+        Receive("JOB 900 2 0 1 1 0 0");
+        Check(Buildings.Jobs.Count == 2 && Buildings.Jobs[900].IsBuild && Map.IsSynchronized,
+            "Malformed JOB lines and kind changes are ignored without stopping the map");
+
+        Invoke("SelectUnit", Unit());
+        Check(Placement.BeginJobCancel() && Placement.CancellingJobs, "The commander picks up the job cancel tool");
+        before = _commands.Count;
+        Check(Placement.TryPlace(Screen(-16f, 10f)) && _commands[^1] == "JOB_CANCEL 900" && Placement.CancellingJobs,
+            "Clicking an unbuilt site cancels its job and keeps the tool");
+        Check(Placement.TryPlace(Screen(-18.5f, 4.5f)) && _commands[^1] == "JOB_CANCEL 901" && _commands.Count == before + 2,
+            "Clicking a planned road piece cancels its job");
+        Check(!Placement.TryPlace(Screen(-6f, 0f)) && _commands.Count == before + 2, "Clicking where no job is sends nothing");
+        Placement.Cancel();
+        Check(!Placement.Active && !Placement.CancellingJobs, "Right-click or Esc puts the cancel tool down");
+
+        Receive("JOB 901 0");
+        Check(!Buildings.Jobs.ContainsKey(901) && Map.RoadOverlayState(piece) == BuiltRoads.RoadState.None, "A finished road job clears its plan");
+        Receive("JOB 900 1 2 -16 10 101 503");
+        Check(!Buildings.HasJobGhost(900), "A placed building drops its ghost for the construction site");
+
+        Receive("WELCOME 7 1 HERO 200");
+        Units.ClearSelection();
+        Check(!Placement.Begin(BuildingCatalog.Store) && !Placement.BeginJobCancel() && !Units.RequestGatherIdle() &&
+            !Units.RequestBuild(BuildingCatalog.Store, new Vector3(-16, 0, 10), 0), "Only the commander uses the work board");
+        BeginSession();
+        Check(Buildings.Jobs.Count == 0 && !Buildings.HasJobGhost(900), "A new map synchronization clears the work board");
     }
 
     private void CheckOilDerrick()

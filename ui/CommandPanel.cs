@@ -12,6 +12,8 @@ public partial class CommandPanel : PanelContainer
     public event Action<uint> BuildRequested;
     public event Action RoadRequested;
     public event Action ZoneRequested;
+    public event Action GatherIdleRequested;
+    public event Action JobCancelRequested;
     public event Action BuildMenuOpened;
     public event Action AttackRequested;
     public event Action StopRequested;
@@ -19,7 +21,8 @@ public partial class CommandPanel : PanelContainer
     public event Action SiegeRequested;
     public event Action<Building> TunnelExitRequested;
     public bool IsBuildMenuOpen => _buildTier != 0;
-    private enum DisplayMode { Unset, Empty, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Construction }
+    // Commander: 아무것도 고르지 않은 지휘관. 노동자 없이 작업판에 건설·길을 맡기고 쉬는 노동자를 채집에 보냅니다.
+    private enum DisplayMode { Unset, Empty, Commander, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Construction }
     // Slots keep their old numpad numbers (7 8 9 / 4 5 6 / 1 2 3, plus 10 11 12) as identities for commands and
     // hotkeys; ArrangeSlots decides where each one sits in the 4x3 grid.
     private static readonly int[] SlotNumbers = { 7, 8, 9, 10, 4, 5, 6, 11, 1, 2, 3, 12 };
@@ -108,9 +111,16 @@ public partial class CommandPanel : PanelContainer
         }
     }
 
+    private bool CommanderIdle => GodotObject.IsInstanceValid(Units) && Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating &&
+        Units.SelectedUnitIds.Count == 0 && Units.InspectedUnit == null &&
+        !(GodotObject.IsInstanceValid(Buildings) && GodotObject.IsInstanceValid(Buildings.SelectedBuilding));
+
+    // 노동자 패널과 지휘관 패널: 둘 다 건설 메뉴·벌목 구역·쉬는 노동자 채집·작업 취소가 있습니다.
+    private static bool BoardPanel(DisplayMode mode) => mode is DisplayMode.Workers or DisplayMode.Commander;
+
     private void RefreshSelection()
     {
-        DisplayMode next = DisplayMode.Empty;
+        DisplayMode next = CommanderIdle ? DisplayMode.Commander : DisplayMode.Empty;
         if (GodotObject.IsInstanceValid(Units) && Units.LocalTeam != 0)
         {
             if (Units.SelectedUnitIds.Count > 0) next = Units.TryGetSelectedWorker(out _) ? DisplayMode.Workers : DisplayMode.Units;
@@ -131,7 +141,7 @@ public partial class CommandPanel : PanelContainer
                     };
             }
         }
-        if (next != DisplayMode.Workers) SetMenuOpen(0);
+        if (!BoardPanel(next)) SetMenuOpen(0);
         else if (_buildTier != 0) next = _buildTier == 1 ? DisplayMode.BuildTierOne : DisplayMode.BuildTierTwo;
         if (next == _display) { RefreshProduction(); return; }
         _display = next;
@@ -143,9 +153,11 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.Units or DisplayMode.Workers, 4) => (Lang.T("공격"), "A", Icon("command-attack")),
                 (DisplayMode.Units or DisplayMode.Workers, 5) => (Lang.T("정지"), "S", Icon("command-stop")),
                 (DisplayMode.Units or DisplayMode.Workers, 6) => (Lang.T("홀드"), "D", Icon("command-hold")),
-                (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
-                (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
-                (DisplayMode.Workers, 3) => (Lang.T("벌목 구역"), "C", Icon("command-logging-zone")),
+                (DisplayMode.Workers or DisplayMode.Commander, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
+                (DisplayMode.Workers or DisplayMode.Commander, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
+                (DisplayMode.Workers or DisplayMode.Commander, 3) => (Lang.T("벌목 구역"), "C", Icon("command-logging-zone")),
+                (DisplayMode.Workers or DisplayMode.Commander, 11) => (Lang.T("쉬는 노동자 채집"), "F", Icon("command-gather-idle")),
+                (DisplayMode.Workers or DisplayMode.Commander, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
                     (BuildingCatalog.Name(BuildingTypeForSlot(next, number)), CellKey(number), BuildingIcon(BuildingTypeForSlot(next, number))),
@@ -174,12 +186,15 @@ public partial class CommandPanel : PanelContainer
             Slot(5).Detail = Lang.T("현재 작업 중단 · 주변 적을 추격하고 제자리로 복귀");
             Slot(6).Detail = Lang.T("현재 작업 중단 · 자리를 지키며 사거리 안의 적만 공격");
         }
-        if (next == DisplayMode.Workers)
+        if (BoardPanel(next))
         {
+            string who = next == DisplayMode.Workers ? Lang.T("고른 노동자가 맡음") : Lang.T("가장 가까운 노동자가 맡음");
             Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
-                BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("길");
-            Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab);
+                BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("길") + " · " + who;
+            Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab) + " · " + who;
             Slot(3).Detail = Lang.T("노동자는 구역 안 나무만 벱니다 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄");
+            Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
+            Slot(12).Detail = Lang.T("아직 세우지 않은 부지나 깔지 않은 길을 눌러 취소 · 비용 전액 환불");
         }
         RefreshProduction();
     }
@@ -195,7 +210,7 @@ public partial class CommandPanel : PanelContainer
         slot.Heading = "";
         slot.Points = road is RoadDefinition d
             ? new[] { Lang.F("길 위에서 모든 유닛 이동 속도 +{0}%", d.SpeedPercent), Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
-                Lang.T("조각마다 다 깔 때 비용 지불 · 건물을 지을 수 없음") }
+                Lang.T("조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 건물을 지을 수 없음") }
             : System.Array.Empty<string>();
         slot.Warning = road == null ? Lang.T("길 정보 수신 대기") : "";
     }
@@ -222,6 +237,11 @@ public partial class CommandPanel : PanelContainer
 
     private void UpdateProduction()
     {
+        if (_display is DisplayMode.Empty or DisplayMode.Commander && CommanderIdle != (_display == DisplayMode.Commander))
+        {
+            RefreshSelection(); // 지휘관이 된 뒤나 선택이 풀린 뒤: 지휘관 패널로 바꿉니다.
+            return;
+        }
         if (_display == DisplayMode.Units)
         {
             bool available = Units.HasSelectedArtillery;
@@ -503,8 +523,10 @@ public partial class CommandPanel : PanelContainer
             Units.RequestTrain(number == 7 ? UnitCatalog.Knight : number == 8 ? UnitCatalog.Archer : UnitCatalog.Medic);
         else if (_display == DisplayMode.Workshop && number is 7 or 8 or 9)
             Units.RequestTrain(number == 7 ? UnitCatalog.FlameAutomaton : number == 8 ? UnitCatalog.SteamArtillery : UnitCatalog.Refueler);
-        else if (_display == DisplayMode.Workers && number == 3) ZoneRequested?.Invoke();
-        else if (_display == DisplayMode.Workers && number is 1 or 2)
+        else if (BoardPanel(_display) && number == 3) ZoneRequested?.Invoke();
+        else if (BoardPanel(_display) && number == 11) GatherIdleRequested?.Invoke();
+        else if (BoardPanel(_display) && number == 12) JobCancelRequested?.Invoke();
+        else if (BoardPanel(_display) && number is 1 or 2)
         {
             SetMenuOpen(number);
             RefreshSelection();

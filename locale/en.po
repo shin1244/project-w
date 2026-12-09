@@ -803,9 +803,6 @@ msgstr "Overlaps another building."
 msgid "유닛이 있는 곳에는 지을 수 없습니다."
 msgstr "You cannot build where units are standing."
 
-msgid "건설할 내 노동자를 선택하세요."
-msgstr "Select one of your workers to build."
-
 msgid "전장에서 건설 위치를 선택하세요."
 msgstr "Pick a building spot on the battlefield."
 
@@ -2106,8 +2103,8 @@ msgstr "Every unit moves {0}% faster on roads"
 msgid "{0}×{0}칸 조각을 끌어서 선으로"
 msgstr "Drag a line of {0}×{0} pieces"
 
-msgid "조각마다 다 깔 때 비용 지불 · 건물을 지을 수 없음"
-msgstr "Each piece is paid when finished · nothing can be built on roads"
+msgid "조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 건물을 지을 수 없음"
+msgstr "Each piece is paid when ordered · full refund if cancelled before work starts · nothing can be built on it"
 
 msgid "길 정보 수신 대기"
 msgstr "Waiting for road terms"
@@ -2168,3 +2165,39 @@ msgstr "Invalid LOG_ZONE_ROW message"
 
 msgid "잘못된 STUMP 메시지"
 msgstr "Invalid STUMP message"
+
+msgid "지휘관만 작업을 취소할 수 있습니다."
+msgstr "Only the commander can cancel jobs."
+
+msgid "취소할 부지나 길을 누르세요."
+msgstr "Click a planned site or road to cancel it."
+
+msgid "길 조각"
+msgstr "Road piece"
+
+msgid "{0} 취소 · 좌클릭: 취소 · 우클릭/Esc: 끝내기"
+msgstr "Cancel {0} · Left click: cancel · Right click/Esc: done"
+
+msgid "지휘관만 건설을 맡길 수 있습니다."
+msgstr "Only the commander can order construction."
+
+msgid "쉬는 노동자를 벌목 구역으로 보냈습니다."
+msgstr "Sent idle workers to the logging zone."
+
+msgid "쉬는 노동자 채집"
+msgstr "Idle workers gather"
+
+msgid "작업 취소"
+msgstr "Cancel job"
+
+msgid "고른 노동자가 맡음"
+msgstr "the selected worker builds it"
+
+msgid "가장 가까운 노동자가 맡음"
+msgstr "the nearest worker builds it"
+
+msgid "할 일 없이 서 있는 노동자 전부를 벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음"
+msgstr "Sends every idle worker to the nearest tree in the logging zone · construction and production may take them"
+
+msgid "아직 세우지 않은 부지나 깔지 않은 길을 눌러 취소 · 비용 전액 환불"
+msgstr "Click a site not yet raised or a road not yet paved to cancel it · full refund"

@@ -106,6 +106,7 @@ public partial class CommandPanelChecks : Main
             InvokeMain("ClearSelection");
             Expect("Clearing selection removes the visible commands");
             CheckNoWorkerTrain("Clearing selection prevents worker requests");
+            CheckCommanderBoard();
 
             SelectUnit(101);
             Receive("UNIT 0 101 9 -10 0 1");
@@ -202,7 +203,8 @@ public partial class CommandPanelChecks : Main
     {
         if (Units.TryGetSelectedWorker(out _))
             Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("벌목 구역", "C")),
-                (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
+                (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")),
+                (11, Cap("쉬는 노동자 채집", "F")), (12, Cap("작업 취소", "V")));
         else Expect(message, (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
     }
 
@@ -265,6 +267,8 @@ public partial class CommandPanelChecks : Main
 
     private void Expect(string message, params (int Slot, string Text)[] entries)
     {
+        // 아무것도 고르지 않은 지휘관은 빈 패널 대신 작업판(건설·벌목 구역·쉬는 노동자 채집·작업 취소)을 봅니다.
+        if (entries.Length == 0 && CommanderIdle) entries = CommanderBoard;
         var expected = entries.ToDictionary(entry => entry.Slot, entry => entry.Text);
         bool townHall = expected.GetValueOrDefault(7) == Cap("노동자", "Q");
         if (townHall) expected[1] = Lang.F("{0}티어 업그레이드", 2) + "(Z)";
@@ -279,6 +283,38 @@ public partial class CommandPanelChecks : Main
         }
         ExpectKeyCells(message);
     }
+
+    // 아무것도 고르지 않은 지휘관의 작업판: F는 GATHER_IDLE, V는 작업 취소 도구, Z는 노동자 없는 건설 메뉴. 영웅 역할은 빈 패널.
+    private void CheckCommanderBoard()
+    {
+        Check(CommanderIdle, "The cleared commander is idle");
+        Expect("A commander with nothing selected sees the work board", CommanderBoard);
+        int sent = _commands.Count;
+        _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "F sends idle workers to the logging zone");
+        _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Placement.CancellingJobs && _commands.Count == sent + 1, "V picks up the job cancel tool without sending anything");
+        Placement.Cancel();
+        _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Commands.IsBuildMenuOpen, "Z opens the tier-one menu with no worker selected");
+        Commands.CancelMenu();
+        Receive("WELCOME 7 1 HERO 200");
+        Check(!CommanderIdle, "A hero player has no work board");
+        Expect("A hero player with nothing selected sees an empty panel");
+        _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(_commands.Count == sent + 1, "An empty slot sends nothing");
+        Receive("WELCOME 7 1 COMMANDER");
+        Expect("Becoming commander again shows the work board", CommanderBoard);
+    }
+
+    private bool CommanderIdle => Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating &&
+        Units.SelectedUnitIds.Count == 0 && Units.InspectedUnit == null && !IsInstanceValid(Buildings.SelectedBuilding);
+
+    private static (int Slot, string Text)[] CommanderBoard => new[]
+    {
+        (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")), (3, Cap("벌목 구역", "C")),
+        (11, Cap("쉬는 노동자 채집", "F")), (12, Cap("작업 취소", "V"))
+    };
 
     // A command's caption in the current language: its name and hotkey, e.g. 공장(A).
     private static string Cap(string name, string key) => Lang.T(name) + $"({key})";
