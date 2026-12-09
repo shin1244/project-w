@@ -158,10 +158,12 @@ public partial class BlockLook : Node
     private static bool IsSolid(Material material) => material switch
     {
         null => true,
+        // Blocks carry no texture coordinates, so textured, billboarded and UV-driven (moving) surfaces stay smooth.
         BaseMaterial3D standard => standard.Transparency == BaseMaterial3D.TransparencyEnum.Disabled &&
-            standard.ShadingMode != BaseMaterial3D.ShadingModeEnum.Unshaded && standard.BlendMode == BaseMaterial3D.BlendModeEnum.Mix,
+            standard.ShadingMode != BaseMaterial3D.ShadingModeEnum.Unshaded && standard.BlendMode == BaseMaterial3D.BlendModeEnum.Mix &&
+            standard.AlbedoTexture == null && standard.BillboardMode == BaseMaterial3D.BillboardModeEnum.Disabled,
         ShaderMaterial shader => shader.Shader is { } code && !code.Code.Contains("unshaded") && !code.Code.Contains("blend_") &&
-            !code.Code.Contains("ALPHA"),
+            !code.Code.Contains("ALPHA") && !code.Code.Contains("UV"),
         _ => false
     };
 
