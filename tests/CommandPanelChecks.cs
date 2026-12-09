@@ -392,20 +392,31 @@ public partial class CommandPanelChecks : Main
     private void CheckJobList()
     {
         Check(JobList != null && !JobList.Visible, "The job list waits for jobs");
-        Receive($"JOB 950 1 {BuildingCatalog.Store} -16 10 0 0 0");
-        Receive($"JOB 951 1 {BuildingCatalog.Barracks} -6 10 101 0 1");
-        Receive("JOB 952 2 0 3 4 0 0 0");
+        Receive($"JOB 950 1 {BuildingCatalog.Store} -16 10 0 0 0 0");
+        Receive($"JOB 951 1 {BuildingCatalog.Barracks} -6 10 101 0 1 0");
+        Receive("JOB 952 2 0 3 4 0 0 0 0");
         Check(JobList.Visible && JobList.RowTexts.Count == 3, $"The production panel lists builds and one road row: {string.Join(" | ", JobList.RowTexts)}");
         Check(JobList.HeaderText == Lang.F("작업 {0} · 위험 {1}", 3, 1), $"The header counts jobs and danger: {JobList.HeaderText}");
         Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("공격받는 중"),
             "A job whose worker fled shows danger");
         Check(JobList.RowTexts[2].StartsWith(Lang.F("다듬기 조각 {0}개", 1)), "Trimming pieces are summed in one row");
-        Receive("JOB 953 3 4321 -10.5 4.5 0 0 0");
-        Receive("JOB 954 3 4322 -12 4 101 0 0");
+        Receive("JOB 953 3 4321 -10.5 4.5 0 0 0 0");
+        Receive("JOB 954 3 4322 -12 4 101 0 0 0");
         Check(JobList.RowTexts.Count == 4 && JobList.RowTexts[3] == Lang.F("그루터기 뽑기 {0}개", 2) + " · " + Lang.F("대기 {0}", 1),
             $"Stump pulls from the clearing zone are summed in one row: {string.Join(" | ", JobList.RowTexts)}");
         Receive("JOB 953 0");
         Receive("JOB 954 0");
+        Receive($"JOB 955 1 {BuildingCatalog.Barracks} 6 10 0 0 0 150");
+        Receive("JOB 956 4 0 -20 12 101 0 0 100");
+        Receive("JOB 957 4 0 -20 12 0 0 0 50");
+        Receive("JOB 958 5 2 -8 2 0 0 0 30");
+        Check(JobList.RowTexts.Count == 6 &&
+            JobList.RowTexts[2] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.F("자재 {0} 기다림", 150) &&
+            JobList.RowTexts[4] == Lang.F("자재 운반 {0}짐", 2) + " · " + Lang.F("대기 {0}", 1) &&
+            JobList.RowTexts[5] == Lang.F("흘린 더미 줍기 {0}개", 1) + " · " + Lang.F("대기 {0}", 1),
+            $"Builds show missing materials, loads and pickups are summed: {string.Join(" | ", JobList.RowTexts)}");
+        Check(JobList.GetNodeOrNull<Button>("Content/Rows/Row4/Cancel") == null, "Loads cannot be cancelled on their own");
+        foreach (uint id in new uint[] { 955, 956, 957, 958 }) Receive($"JOB {id} 0");
         int sent = _commands.Count;
         JobList.GetNode<Button>("Content/Rows/Row0/Cancel").EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildCancelJob(950), "✕ cancels that job");
