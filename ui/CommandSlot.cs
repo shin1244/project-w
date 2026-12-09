@@ -1,12 +1,13 @@
 using Godot;
 using System;
 
-// What a command costs, from the server: resources, the seconds it takes and, for units, the supply it uses.
-public readonly record struct CommandTerms(long Wood, long Oil, double Seconds, long? Supply = null)
+// What a command costs, from the server: resources, the seconds it takes and, for barracks and workshop
+// units, the worker who walks in and becomes the unit.
+public readonly record struct CommandTerms(long Wood, long Oil, double Seconds, bool Worker = false)
 {
     // One line for checks and logs; the tooltip shows the same values as icons.
-    public string Text => Supply is long supply
-        ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 인구 {2} · {3:0.##}초", Wood, Oil, supply, Seconds)
+    public string Text => Worker
+        ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초", Wood, Oil, Seconds)
         : Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", Wood, Oil, Seconds);
 }
 
@@ -136,7 +137,7 @@ public partial class CommandSlot : Button
         }
         if (terms.Wood > 0) Add("wood", terms.Wood.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
         if (terms.Oil > 0) Add("oil", terms.Oil.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
-        if (terms.Supply is long supply) Add("population", supply.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (terms.Worker) Add("population", Lang.T("노동자 1"));
         Add("time", Lang.F("{0:0.##}초", terms.Seconds));
         return row;
     }

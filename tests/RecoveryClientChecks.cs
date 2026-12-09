@@ -115,8 +115,8 @@ public partial class RecoveryClientChecks : Main
         sent=wire.Length;
         Units.RequestContextOrder(enemy,enemy.GlobalPosition);
         Check(After(wire,sent)=="ATTACK 711 701\n","Workers remain valid hero basic attack targets");
-        Check(SkillDescriptions.Passive(UnitCatalog.HeroMarshal).Contains(Lang.T("자신과 일꾼에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")) &&
-            SkillDescriptions.Active(UnitCatalog.HeroTest,3,"wolf-devour",rank:1).Contains(Lang.T("일꾼은 영웅 스킬 효과의 대상에서 제외됩니다.")),
+        Check(SkillDescriptions.Passive(UnitCatalog.HeroMarshal).Contains(Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")) &&
+            SkillDescriptions.Active(UnitCatalog.HeroTest,3,"wolf-devour",rank:1).Contains(Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.")),
             "Hero descriptions disclose worker exclusion");
     }
     private void CheckMarshalSkillTargets(MemoryStream wire)

@@ -11,7 +11,6 @@ public partial class StockDisplay : PanelContainer
     private HBoxContainer _resources;
     private readonly Dictionary<uint, HBoxContainer> _rows = new();
     private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _genericIcon;
-    private Label _supplyAmount;
     private static readonly Vector2 IconSize = new(30, 30);
     private const int AmountSize = 20;
     private bool _woodSeen;
@@ -34,32 +33,7 @@ public partial class StockDisplay : PanelContainer
             MouseFilter = MouseFilterEnum.Ignore };
         _resources.AddThemeConstantOverride("separation", 20);
         AddChild(_resources);
-        var supply = new HBoxContainer { Name = "Supply", MouseFilter = MouseFilterEnum.Ignore };
-        supply.AddThemeConstantOverride("separation", 8);
-        supply.AddChild(new TextureRect { Name = "Icon", Texture = GD.Load<Texture2D>("res://ui/icons/population.svg"),
-            CustomMinimumSize = IconSize, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore });
-        _supplyAmount = AmountLabel("Amount", "0 / 0", AmountSize);
-        supply.AddChild(_supplyAmount);
-        _resources.AddChild(supply);
         Clear();
-    }
-
-    // 대기열 포함 사용 인구와 완성된 건물의 한도는 서버가 계산합니다.
-    public void HandleSupply(string[] parts)
-    {
-        if (parts.Length != 3 || parts[0] != "SUPPLY" ||
-            !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out long used) ||
-            !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long limit))
-            return;
-        SetSupply(used, limit);
-    }
-
-    private void SetSupply(long used, long limit)
-    {
-        if (_supplyAmount == null) return;
-        _supplyAmount.Text = $"{used.ToString("N0", CultureInfo.InvariantCulture)} / {limit.ToString("N0", CultureInfo.InvariantCulture)}";
-        _supplyAmount.AddThemeColorOverride("font_color", used >= limit ? Hud.Warning : Hud.Text);
     }
 
     public void HandleStock(string[] parts)
@@ -80,7 +54,6 @@ public partial class StockDisplay : PanelContainer
 
     public void Clear()
     {
-        SetSupply(0, 0);
         _amounts.Clear();
         _woodSeen = WoodGained = false;
         // 서버의 전체 목록에서 생략된 자원은 0입니다.

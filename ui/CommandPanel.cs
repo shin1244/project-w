@@ -172,7 +172,7 @@ public partial class CommandPanel : PanelContainer
         }
         if (next == DisplayMode.Workers)
         {
-            Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.Supply, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
+            Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
                 BuildingCatalog.Barracks, BuildingCatalog.Forge);
             Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab);
         }
@@ -223,7 +223,7 @@ public partial class CommandPanel : PanelContainer
                 slot.Disabled = reason != null;
                 BuildingDefinition? terms = Buildings.BuildingTerms(type);
                 slot.Terms = terms is BuildingDefinition t ? new CommandTerms(t.Wood, t.Oil, t.Seconds) : null;
-                (slot.Heading, slot.Points) = BuildingPoints(type, terms?.Supply ?? 0);
+                (slot.Heading, slot.Points) = BuildingPoints(type);
                 slot.Warning = reason ?? "";
             }
             return;
@@ -282,7 +282,7 @@ public partial class CommandPanel : PanelContainer
         }
         Slot(7).Terms = TrainingTermsOf(UnitCatalog.Worker);
         Slot(7).Points = UnitPoints(UnitCatalog.Worker);
-        Slot(7).Detail = Lang.T("나무 우클릭: 새 일꾼 자동 채집") + "\n" + rallyHint;
+        Slot(7).Detail = Lang.T("나무 우클릭: 새 노동자 자동 채집") + "\n" + rallyHint;
         if (_display == DisplayMode.TownHall)
         {
             var state = Buildings.TeamTier(producer.SideId);
@@ -297,12 +297,12 @@ public partial class CommandPanel : PanelContainer
                 new[] { Lang.T("HQ·요새·감시탑 최대 체력과 공격력: 기본값의 +20%"), Lang.T("팀의 다음 티어 영웅 장비 해금") };
             upgrade.Detail = state.TopTier ? Lang.T("최고 단계") : "";
             upgrade.Warning = state.TopTier ? "" : reason ?? "";
-            if (Buildings.IsTownHallUpgrading(producer)) Slot(7).Warning = Lang.T("HQ 업그레이드 중에는 일꾼을 생산할 수 없습니다.");
+            if (Buildings.IsTownHallUpgrading(producer)) Slot(7).Warning = Lang.T("HQ 업그레이드 중에는 노동자를 생산할 수 없습니다.");
         }
         ApplyUnitRequirement(Slot(7), UnitCatalog.Worker);
     }
 
-    // Barracks and workshop buttons: costs and supply come from the server's TRAIN_DEF.
+    // Barracks and workshop buttons: costs, time and the worker come from the server's TRAIN_DEF.
     private void RefreshUnitTraining(CommandSlot slot, Building producer, uint type, string rallyHint)
     {
         string reason = !Units.CommanderControl || Units.Spectating ? Lang.T("지휘관만 생산할 수 있습니다") :
@@ -316,7 +316,7 @@ public partial class CommandPanel : PanelContainer
     }
 
     private CommandTerms? TrainingTermsOf(uint type) =>
-        Buildings.TrainingTerms(type) is TrainingDefinition d ? new CommandTerms(d.Wood, d.Oil, d.Seconds, d.Supply) : null;
+        Buildings.TrainingTerms(type) is TrainingDefinition d ? new CommandTerms(d.Wood, d.Oil, d.Seconds, d.FromWorker) : null;
 
     // A few words on what each unit does, listed under its cost instead of a paragraph.
     private static string[] UnitPoints(uint type) => type switch
@@ -332,10 +332,9 @@ public partial class CommandPanel : PanelContainer
     };
 
     // The same for buildings: what it produces or researches, or what it is for.
-    private static (string Heading, string[] Points) BuildingPoints(uint type, long supply) => type switch
+    private static (string Heading, string[] Points) BuildingPoints(uint type) => type switch
     {
-        BuildingCatalog.Store => ("", new[] { Lang.T("일꾼 자원 반납") }),
-        BuildingCatalog.Supply => ("", new[] { supply > 0 ? Lang.F("인구 +{0}", supply) : Lang.T("인구 증가") }),
+        BuildingCatalog.Store => ("", new[] { Lang.T("노동자 자원 반납") }),
         BuildingCatalog.OilDerrick => ("", new[] { Lang.T("유전 지대에만 건설"), Lang.T("유전마다 1개") }),
         BuildingCatalog.Tower => ("", new[] { Lang.T("사거리 안 적 자동 공격") }),
         BuildingCatalog.Barracks => (Lang.T("생산 가능"), Produces(UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic)),
@@ -379,7 +378,7 @@ public partial class CommandPanel : PanelContainer
             minionGains.Add($"{MinionShortName(step.UnitType)} +{(attack ? step.Attack : step.Hp):0.##}");
         var points = new List<string>();
         if (minionGains.Count > 0) points.Add(Lang.F("미니언 {0} 단계당 {1}", name, string.Join(" · ", minionGains)));
-        points.Add(Lang.F("병력 기본 {0} +{1}% (일꾼·영웅 제외) · 현재 {2}/{3}단계", name, state.StepPercent, level, state.MaxLevel));
+        points.Add(Lang.F("병력 기본 {0} +{1}% (노동자·영웅 제외) · 현재 {2}/{3}단계", name, state.StepPercent, level, state.MaxLevel));
         slot.Points = points.ToArray();
         slot.Warning = reason ?? "";
     }
@@ -439,7 +438,6 @@ public partial class CommandPanel : PanelContainer
     private static uint BuildingTypeForSlot(DisplayMode menu, int number) => (menu, number) switch
     {
         (DisplayMode.BuildTierOne, 7) => BuildingCatalog.Store,
-        (DisplayMode.BuildTierOne, 8) => BuildingCatalog.Supply,
         (DisplayMode.BuildTierOne, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.BuildTierOne, 10) => BuildingCatalog.Tower,
         (DisplayMode.BuildTierOne, 4) => BuildingCatalog.Barracks,

@@ -776,10 +776,6 @@ public partial class Main : Node3D
                 if (LocalRole == PlayerRole.Commander) Buildings?.HandleCommanderStock(parts);
                 if (LocalRole == PlayerRole.Commander) Minions?.HandleStock(parts);
                 break;
-            case "SUPPLY":
-                Stock?.HandleSupply(parts);
-                if (LocalRole == PlayerRole.Commander) Buildings?.HandleCommanderSupply(parts);
-                break;
             case "REMOVE":
                 if (parts.Length==2 && WireNumber.UInt(parts[1],out uint removedHero) && Skills?.HeroUnitId==removedHero) Shop?.SetRecall(default);
                 if (parts.Length == 2 && uint.TryParse(parts[1], out uint removedBuilding)) Fog?.ForgetBuilding(removedBuilding);

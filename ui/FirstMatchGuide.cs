@@ -13,8 +13,8 @@ public partial class FirstMatchGuide : PanelContainer
     {
         PlayerRole.Commander => new Step[]
         {
-            new(Lang.T("나무 캐기"), Lang.T("일꾼을 선택하고 나무를 우클릭")),
-            new(Lang.T("인력 사무소 짓기"), Lang.T("일꾼 선택 → Z → A, 빈 땅을 클릭")),
+            new(Lang.T("나무 캐기"), Lang.T("노동자를 선택하고 나무를 우클릭")),
+            new(Lang.T("인력 사무소 짓기"), Lang.T("노동자 선택 → Z → A, 빈 땅을 클릭")),
             new(Lang.T("병력 뽑기"), Lang.T("인력 사무소 선택 → Q")),
         },
         PlayerRole.Hero => new Step[]

@@ -32,7 +32,6 @@ public partial class OilGathering : Main
             Receive("POS 90012 -32 1");
             Receive("STOCK 0 260");
             Receive("STOCK 2 40");
-            Receive("SUPPLY 12 28");
             Units.TryGetUnit(90012, out Unit carrying);
             Units.SelectSingle(carrying);
             Units.Camera.Size = 24;

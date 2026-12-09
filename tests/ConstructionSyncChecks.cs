@@ -76,7 +76,7 @@ public partial class ConstructionSyncChecks : Main
             Receive("HP 502 60 400");
             Invoke("SelectBuilding", site);
             Check(Detail("_title").Text == Lang.T("브랜치") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
-                Detail("_extra").Text == Lang.T("일꾼을 선택하고 우클릭하여 이어 짓기"),
+                Detail("_extra").Text == Lang.T("노동자를 선택하고 우클릭하여 이어 짓기"),
                 "Selected store shows its construction percentage and continuation hint");
             Receive("CONSTRUCTION 502 37");
             Check(Detail("_activity").Text.Contains("37%") && site.GetNode<ConstructionSite>("ConstructionSite").Percent == 37,

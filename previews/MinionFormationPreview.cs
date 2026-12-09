@@ -35,7 +35,6 @@ public partial class MinionFormationPreview : Main
             for (int lane = 0; lane < _lanes.Length; lane++) SendLane(lane);
             Receive($"STOCK 0 {_wood}");
             Receive("STOCK 2 600");
-            Receive("SUPPLY 8 20");
             Receive("TICK 390");
             Receive("MINION_WAVE 900");
             Receive("UNIT 0 1800 7 -50 -5 1");

@@ -62,7 +62,7 @@ public partial class RallyChecks : Main
             RallyMarker marker = Buildings.GetNode<RallyMarker>("RallyMarker");
             Check(marker.Visible && marker.GetNode<Node3D>("Flag").GlobalPosition == tree.GlobalPosition && hall.Rally?.ResourceId == tree.ResourceId,
                 "Authoritative resource rally displays a flag at the resource position");
-            Receive("QUEUE 201 48 800:0:7");
+            Receive("QUEUE 201 48 800:0:7:1");
 
             RallySnapshot? accepted = hall.Rally;
             foreach (string invalid in new[] { "RALLY 201 MOVE NaN 0", "RALLY 201 GATHER 1 2 0", "RALLY 201 CLEAR junk", "RALLY 999 MOVE 1 2" }) Receive(invalid);
