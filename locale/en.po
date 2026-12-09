@@ -2361,6 +2361,21 @@ msgstr "{0} stumps to pull"
 msgid "뽑는 중"
 msgstr "Pulling"
 
+msgid "자재 운반 {0}짐"
+msgstr "{0} loads to haul"
+
+msgid "나르는 중"
+msgstr "Hauling"
+
+msgid "흘린 더미 줍기 {0}개"
+msgstr "{0} loose piles to pick up"
+
+msgid "줍는 중"
+msgstr "Picking up"
+
+msgid "자재 {0} 기다림"
+msgstr "Waiting for {0} materials"
+
 msgid "생산 패널: 미니언·병력 생산·건설·구역 (TAB)"
 msgstr "Production panel: minions, army, construction, zones (TAB)"
 
