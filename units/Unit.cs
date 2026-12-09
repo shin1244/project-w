@@ -154,17 +154,14 @@ public partial class Unit : Node3D
     private void RefreshTeamPresentation()
     {
         if (_hero)
-        {
             HealthBar?.SetFill(Team == 0 || _localTeam == 0 ? null
                 : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHeroHealth
                 : Team == _localTeam ? AllyHeroHealth : EnemyHeroHealth);
-            if (IsDying) _outline?.Clear();
-            else _outline?.ApplyHero();
-            return;
-        }
-        _teamMaterials?.Apply(Team, _localTeam);
+        else
+            _teamMaterials?.Apply(Team, _localTeam);
+        // 테두리는 진영과 무관하게 모든 유닛이 같은 검은 테두리다.
         if (IsDying) _outline?.Clear();
-        else _outline?.ApplyTeam(Team, _localTeam);
+        else _outline?.ApplyUnit();
     }
 
     // UNIT 스냅샷은 즉시 배치하고 이전 보간 이력을 버립니다.
