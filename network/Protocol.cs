@@ -111,6 +111,11 @@ public static class Protocol
             pieces.Select(p => FormattableString.Invariant($"{p.X} {p.Y}")));
 
     public static string BuildArmyRally(float x, float z) => FormattableString.Invariant($"ARMY_RALLY MOVE {x} {z}");
+    // 영웅 호위대(project-w-server docs/hero-escort.md): 새 병력·고른 병력을 아군 영웅에게 붙이고, 영웅은 해산합니다.
+    public static string BuildArmyRallyFollow(uint heroPlayerId) => FormattableString.Invariant($"ARMY_RALLY FOLLOW {heroPlayerId}");
+    public static string BuildFollow(uint heroUnitId, IEnumerable<uint> unitIds)
+        => FormattableString.Invariant($"FOLLOW {heroUnitId} {string.Join(" ", unitIds)}");
+    public const string EscortRelease = "ESCORT_RELEASE";
     public static string BuildPumpWorkers(uint buildingId, int count) => FormattableString.Invariant($"PUMP_WORKERS {buildingId} {count}");
     public static string BuildTunnelExit(uint tunnelId, float x, float z)
         => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");

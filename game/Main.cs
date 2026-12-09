@@ -119,6 +119,7 @@ public partial class Main : Node3D
             ui.AddChild(Shop);
             Shop.CommandRequested+=SendCommand;
             Shop.RecallRequested+=RequestRecall;
+            Shop.EscortReleaseRequested+=RequestEscortRelease;
             Spectator = new SpectatorPanel { Name = "SpectatorPanel", Units = Units, Map = Map, Visible = false };
             ui.AddChild(Spectator);
             Teammates = new TeamFrame { Name = "TeamFrame" };
@@ -337,6 +338,13 @@ public partial class Main : Node3D
             Skills?.CanRecall!=true || Shop?.Inventory?.CanShop!=false || Skills.HeroUnitId is not uint id) return;
         _playerInput?.ResetInteraction();
         SendCommand(Protocol.BuildRecall(id));
+    }
+
+    // 죽어 있을 때도 해산할 수 있습니다. 서버가 호위대를 제자리 경계로 돌리고, 이 영웅을 가리키던 병력 랠리도 지웁니다.
+    private void RequestEscortRelease()
+    {
+        if (LocalRole!=PlayerRole.Hero || !Map.IsSynchronized || Result!=null || Shop?.EscortCount is not >0) return;
+        SendCommand(Protocol.EscortRelease);
     }
 
     // How far the camera zooms out (orthographic size). Neither role sees the whole map;
@@ -609,6 +617,13 @@ public partial class Main : Node3D
             case "RECALL":
                 if (LocalRole==PlayerRole.Hero && RecallSnapshot.TryParse(parts,out var recall) && Skills?.HeroUnitId==recall.HeroId)
                     Shop?.SetRecall(recall);
+                break;
+            case "ESCORT": // ESCORT 영웅플레이어ID 호위수: 내 영웅의 호위대 크기만 상점 줄에 보입니다.
+                if (parts.Length == 3 && WireNumber.UInt(parts[1], out uint escortHero) && int.TryParse(parts[2], out int escorts) && escorts >= 0)
+                {
+                    if (LocalRole == PlayerRole.Hero && escortHero == Units.LocalPlayerId) Shop?.SetEscort(escorts);
+                }
+                else GD.PushWarning("잘못된 ESCORT 메시지: " + message);
                 break;
             case "RESPAWN":
                 if (LocalRole == PlayerRole.Hero) Skills?.HandleRespawn(parts);
@@ -1109,7 +1124,7 @@ public partial class Main : Node3D
     public override void _ExitTree()
     {
         if (Input.MouseMode == Input.MouseModeEnum.Confined) Input.MouseMode = Input.MouseModeEnum.Visible; // 로비·방에서는 풀어 준다
-        if (GodotObject.IsInstanceValid(Shop)) { Shop.CommandRequested-=SendCommand;Shop.RecallRequested-=RequestRecall; }
+        if (GodotObject.IsInstanceValid(Shop)) { Shop.CommandRequested-=SendCommand;Shop.RecallRequested-=RequestRecall;Shop.EscortReleaseRequested-=RequestEscortRelease; }
         _skillRange.Clear();
         ClearAttackRanges();
         if (GodotObject.IsInstanceValid(Commands))

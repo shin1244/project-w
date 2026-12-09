@@ -319,6 +319,8 @@ public partial class CommandPanelChecks : Main
             Buildings.ArmyRally == new Vector3(3, 0, -4), "Malformed ARMY_RALLY is rejected without changing the rally");
         Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "CLEAR" }) && Buildings.ArmyRally == null, "ARMY_RALLY CLEAR removes it");
         Check(_commands.Count == sent, "Receiving the rally sends nothing");
+        CheckEscortOrders();
+        Check(Commands.ProductionView, "The commander is back on the production panel after the escort checks");
 
         CheckJobList();
         Check(Commands.ToggleProductionView() && !Commands.ProductionView, "TAB switches to the command panel");
