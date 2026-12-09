@@ -13,7 +13,7 @@
 
 ## 구조
 
-- `units/Worker.tscn`: 몸통·어깨 관절, 손에 붙은 도끼, 운반용 통나무(`CarriedWood`)·목제 기름통(`CarriedOil`), AnimationPlayer.
+- `units/Worker.tscn`: 몸통·어깨 관절, 손에 붙은 도끼, 운반용 통나무(`CarriedWood`)·철제 기름통(`CarriedOil`), AnimationPlayer. 작업복·호흡기·고글·공구 가방 같은 외형은 이 노드들의 자식이라 클립과 사망 분해(`UnitBreakupEffect`)가 그대로 따라갑니다([아트 디렉션 · 유닛](art-direction.md#유닛)).
 - `units/animations/Worker.tres`: Idle / Swing / Carry / OilWork 클립. Godot의 AnimationPlayer에서 편집 가능.
 - `units/WorkerAnimation.cs`: 서버 상태를 보고 클립과 소품을 전환. 피해나 채집량을 계산하지 않음.
 - `units/UnitState.cs`, `Unit.cs`: 유닛 공통 서버 상태와 대상 바라보기.
