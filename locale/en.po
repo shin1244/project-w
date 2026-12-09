@@ -2135,3 +2135,36 @@ msgstr "Asked for {0} road pieces."
 
 msgid "잘못된 ROAD 메시지"
 msgstr "Invalid ROAD message"
+
+msgid "벌목 구역"
+msgstr "Logging zone"
+
+msgid "노동자는 구역 안 나무만 벱니다 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄"
+msgstr "Workers fell only trees in the zone · drag to add, start inside the zone to clear · only your team sees it"
+
+msgid "지휘관만 벌목 구역을 정할 수 있습니다."
+msgstr "Only the commander can set the logging zone."
+
+msgid "전장에서 구역을 그을 곳을 선택하세요."
+msgstr "Pick where on the battlefield to draw the zone."
+
+msgid "맵 밖에는 구역을 정할 수 없습니다."
+msgstr "The zone cannot go outside the map."
+
+msgid "벌목 구역 · 끌어서 지정, 구역 안에서 시작하면 해제"
+msgstr "Logging zone · drag to add, start inside the zone to clear"
+
+msgid "구역 해제 {0}×{1}칸 · 놓으면 적용"
+msgstr "Clear zone {0}×{1} cells · release to apply"
+
+msgid "구역 지정 {0}×{1}칸 · 놓으면 적용"
+msgstr "Add zone {0}×{1} cells · release to apply"
+
+msgid "{0} · 우클릭/Esc: 끝내기"
+msgstr "{0} · Right-click/Esc: done"
+
+msgid "잘못된 LOG_ZONE_ROW 메시지"
+msgstr "Invalid LOG_ZONE_ROW message"
+
+msgid "잘못된 STUMP 메시지"
+msgstr "Invalid STUMP message"

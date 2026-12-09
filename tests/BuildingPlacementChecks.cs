@@ -260,6 +260,7 @@ public partial class BuildingPlacementChecks : Main
             Invoke("OnConnectionClosed", "Placement test disconnect");
             Check(!Placement.Active && Units.LiveUnits.Count == 0, "Disconnect cleans the ghost and selected worker");
             CheckRoad();
+            CheckZone();
             CheckOilDerrick();
             GD.Print("PASS: worker construction menu, terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
             GetTree().Quit();
@@ -334,6 +335,38 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.ApplyRoad("ROAD 1 2 0".Split(' ')) && !Map.IsSynchronized, "A malformed ROAD stops the map sync");
         BeginSession();
         Check(!Map.IsRoad(a.X, a.Y), "A new map synchronization starts from the map file's roads");
+    }
+
+    // Uses the map and camera CheckRoad set up.
+    private void CheckZone()
+    {
+        BeginSession();
+        Receive("UNIT 0 101 7 -12 2 1");
+        Invoke("SelectUnit", Unit());
+        Check(Placement.BeginZone() && Placement.PlacingZone, "The commander picks up the logging zone tool");
+        int before = _commands.Count;
+        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(Placement.TryPlace(Screen(-13.5f, 10.5f)) && Placement.PlacingZone && _commands.Count == before + 1,
+            "Press, drag and release sends one LOG_ZONE and keeps the tool for the next stroke");
+        Vector2I a = TestPiece(Map, -18.5f, 8.5f, 1), b = TestPiece(Map, -13.5f, 10.5f, 1);
+        Check(_commands[^1] == $"LOG_ZONE 1 {a.X} {a.Y} {b.X} {b.Y}", $"LOG_ZONE adds the dragged cell rectangle: {_commands[^1]}");
+        Receive($"LOG_ZONE_ROW {a.Y} {a.X} {b.X - a.X + 1}");
+        Check(Map.IsLoggingZone(a.X, a.Y) && Map.IsLoggingZone(b.X, a.Y) && !Map.IsLoggingZone(a.X, a.Y + 1) &&
+            !Map.IsLoggingZone(b.X + 1, a.Y) && Map.LoggingZoneLayer.IsZone(a), "LOG_ZONE_ROW marks exactly its runs");
+        before = _commands.Count;
+        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
+            _commands[^1] == $"LOG_ZONE 0 {a.X} {a.Y} {a.X} {a.Y}", $"A stroke that starts in the zone clears: {_commands[^1]}");
+        Receive($"LOG_ZONE_ROW {a.Y}");
+        Check(!Map.IsLoggingZone(a.X, a.Y) && !Map.IsLoggingZone(b.X, a.Y), "A row without runs has no zone left");
+        Placement.Cancel();
+        Check(!Placement.Active && !Placement.PlacingZone, "Right-click or Esc puts the zone tool down");
+
+        Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
+        Check(!Map.ApplyLoggingZoneRow($"LOG_ZONE_ROW {a.Y} {Map.GridSize.X - 1} 2".Split(' ')) && !Map.IsSynchronized,
+            "A LOG_ZONE_ROW past the map edge stops the map sync");
+        BeginSession();
+        Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");
     }
 
     private void CheckOilDerrick()

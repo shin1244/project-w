@@ -43,6 +43,24 @@ public partial class MapSyncChecks : Node3D
             Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && resources.GetChildCount() == 39, "Reconnect resets base state");
             Check(map.ApplyTree(new[] { "TREE", "4412", "0" }) && map.CompleteSync() && resources.GetChildCount() == 38,
                 "Reconnect applies tombstone without respawning deleted tree");
+            Check(map.ApplyStump(new[] { "STUMP", "4412", "120", "120" }) && map.HasStump(firstTree) && map.StumpCount == 1,
+                "A felled tree leaves a stump");
+            Check(map.ApplyStump(new[] { "STUMP", "4412", "0", "120" }) && map.StumpCount == 1, "A waiting stump stays one stump");
+            Check(!map.ApplyTree(new[] { "TREE", "4412", "10" }) && !map.IsSynchronized, "Only a full tree regrows from a stump");
+            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && map.StumpCount == 0 && resources.GetChildCount() == 39,
+                "Reconnect clears stumps with the rest of the map");
+            Check(map.ApplyTree(new[] { "TREE", "4412", "0" }) && map.ApplyStump(new[] { "STUMP", "4412", "3", "120" }) &&
+                map.CompleteSync() && map.HasStump(firstTree) && !resources.TryGetResource(firstTree, out _), "A snapshot stump is shown");
+            Check(map.ApplyStump(new[] { "STUMP", "4412", "-1", "120" }) && map.ApplyTree(new[] { "TREE", "4412", "400" }) &&
+                !map.HasStump(firstTree) && resources.TryGetResource(firstTree, out tree) && tree.Amount == 400 &&
+                map.IsTerrainBlocked(43, 26), "A regrown tree replaces its stump and blocks again");
+            Check(map.ApplyTree(new[] { "TREE", "4412", "0" }) && map.ApplyStump(new[] { "STUMP", "4412", "120", "120" }) &&
+                map.ApplyStump(new[] { "STUMP", "4412", "-1", "120" }) && !map.HasStump(firstTree) && !resources.TryGetResource(firstTree, out _),
+                "A covered stump goes away without a tree");
+            Check(!map.ApplyStump(new[] { "STUMP", "1", "5", "120" }) && !map.IsSynchronized, "Reject a stump that is not a map tree");
+            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && !map.ApplyStump(new[] { "STUMP", "4412", "-2", "120" }),
+                "Reject an invalid stump time");
+            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }), "Resync after a rejected stump");
             Check(!map.ApplyTree(new[] { "TREE", "1", "10" }) && !map.IsSynchronized, "Reject non-tree ID");
             Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) &&
                 !map.ApplyTree(new[] { "TREE", "4412", "-1" }), "Reject invalid amount");
