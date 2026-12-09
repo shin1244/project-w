@@ -35,6 +35,26 @@ public partial class UnitSceneChecks
         Receive("UNIT 1 9700 8 -12 15 2");
         Check(Outlined(own, ModelOutline.Enemy), "A side change recolours the outline");
 
+        // Heroes read like other AOS heroes: no side colour on the model; the health bar carries the side.
+        Unit mine = Spawn(UnitCatalog.HeroGolem, 9703, 7, -3, 1), ally = Spawn(UnitCatalog.HeroMarshal, 9704, 9, 0, 1),
+            rival = Spawn(UnitCatalog.HeroGolem, 9705, 8, 3, 2);
+        Check(Outlined(mine, ModelOutline.Hero) && Outlined(ally, ModelOutline.Hero) && Outlined(rival, ModelOutline.Hero),
+            "Heroes of either side share one dark outline");
+        static Color[] Cloth(Unit unit) => Meshes(unit.GetNode("Visual"))
+            .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh?.GetSurfaceCount() ?? 0).Select(mesh.GetActiveMaterial))
+            .OfType<StandardMaterial3D>().Where(m => m.ResourceName == "team_cloth").Select(m => m.AlbedoColor).Distinct().ToArray();
+        Check(Cloth(mine).Length > 0 && Cloth(mine).SequenceEqual(Cloth(rival)), "A hero's cloth is the same on both sides");
+        Check(mine.HealthBar.Fill == Unit.OwnHeroHealth && ally.HealthBar.Fill == Unit.AllyHeroHealth &&
+            rival.HealthBar.Fill == Unit.EnemyHeroHealth, "Hero health bars show my hero, allies and enemies apart");
+        Check(mine.AlwaysShowHealth && rival.AlwaysShowHealth && !own.AlwaysShowHealth, "Hero health bars show at full health");
+        Check(own.HealthBar.Fill == null, "Troop health bars keep their remaining-health colours");
+        Units.SetSpectator(true);
+        Check(mine.HealthBar.Fill == Unit.AllyHeroHealth && rival.HealthBar.Fill == Unit.EnemyHeroHealth,
+            "Spectators see team 1 and team 2 heroes apart, with no hero of their own");
+        Units.SetSpectator(false);
+        Check(!mine.GetNode<MeshInstance3D>("SelectionRing").Visible, "Unselected heroes carry no ring");
+        foreach (uint id in new uint[] { 9703, 9704, 9705 }) Receive($"REMOVE {id}");
+
         Receive("DEATH 9701 FIRE");
         Receive("REMOVE 9701");
         Receive("REMOVE 9702");

@@ -132,8 +132,9 @@ public partial class UnitSceneChecks
             "The small turret reacquires its target only when mobile attack resumes");
 
         artillery.ApplyServerPosition(artillery.GlobalPosition.X + .15f, artillery.GlobalPosition.Z);
-        Vector3 hullFacing = -artillery.GetNode<Node3D>("Visual").GlobalBasis.Z;
-        Vector3 aimFacing = -artillery.GetNode<Node3D>(artillery.AimNodePath).GlobalBasis.Z;
+        // Facing only: the model may be drawn smaller than 1 (UnitCatalog.ModelScale).
+        Vector3 hullFacing = -artillery.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized();
+        Vector3 aimFacing = -artillery.GetNode<Node3D>(artillery.AimNodePath).GlobalBasis.Z.Normalized();
         Vector3 targetDirection = (artillery.ActionTarget.GlobalPosition - artillery.GlobalPosition).Normalized();
         Check(hullFacing.IsEqualApprox(Vector3.Right) && aimFacing.Dot(targetDirection) > .999f,
             "A pursuing mobile artillery faces its walking direction while the turret keeps aiming at its target");

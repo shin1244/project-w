@@ -58,7 +58,10 @@ public partial class Unit : Node3D
     private Tween _deathTween;
     private uint _localTeam;
     private TeamMaterials _teamMaterials;
-    private HeroTeamRing _heroTeamRing;
+    private bool _hero;
+    private uint _localPlayer;
+    // 영웅 체력바 색: 내 영웅, 아군, 적.
+    public static readonly Color OwnHeroHealth = new("7fd35b"), AllyHeroHealth = new("4ea6ec"), EnemyHeroHealth = new("e5544b");
     private ModelOutline _outline;
     private HitReaction _hit;
     private bool _selected;
@@ -73,12 +76,25 @@ public partial class Unit : Node3D
         SetProcess(false);
         PlacementRadius = BodyRadius > 0 ? BodyRadius :
             ((CapsuleShape3D)GetNode<CollisionShape3D>("SelectionArea/CollisionShape3D").Shape).Radius;
-        HealthBar = HealthBar.Attach(this, HealthBarHeight);
-        if (UnitCatalog.IsHero(UnitType))
-            _heroTeamRing = new HeroTeamRing(GetNode<MeshInstance3D>("SelectionRing"));
-        else
-            _teamMaterials = new TeamMaterials(GetNode<Node3D>("Visual"));
-        _outline = new ModelOutline(GetNode<Node3D>("Visual"));
+        // 크기와 겹침(docs/art-direction.md#크기와-겹침): 모델만 줄이고 체력바 높이를 따라 내린다.
+        var visual = GetNode<Node3D>("Visual");
+        float scale = UnitCatalog.ModelScale(UnitType);
+        if (!Mathf.IsEqualApprox(scale, 1))
+        {
+            visual.Scale *= scale;
+            HealthBarHeight *= scale;
+        }
+        _hero = UnitCatalog.IsHero(UnitType);
+        // 체력바 위계: 영웅은 크고 늘 보이며, 수가 많은 미니언·병력은 작게.
+        if (_hero) AlwaysShowHealth = true;
+        HealthBar = _hero ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
+            : UnitCatalog.IsMinion(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
+            : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
+            : HealthBar.Attach(this, HealthBarHeight);
+        _teamMaterials = new TeamMaterials(visual);
+        // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
+        if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
+        _outline = new ModelOutline(visual);
         bool machine = UnitCatalog.IsMechanical(UnitType);
         _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine, machine ? .025f : .06f, HealthBarHeight * .5f);
         RefreshTeamPresentation();
@@ -105,8 +121,6 @@ public partial class Unit : Node3D
         _deathTween = null;
         _teamMaterials?.Dispose();
         _teamMaterials = null;
-        _heroTeamRing?.Dispose();
-        _heroTeamRing = null;
         _outline?.Dispose();
         _outline = null;
     }
@@ -129,16 +143,26 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    public void SetLocalTeam(uint team)
+    // localPlayer는 영웅 체력바의 "내 영웅" 색에만 쓴다. 관전자는 0이다.
+    public void SetLocalTeam(uint team, uint localPlayer = 0)
     {
         _localTeam = team;
+        _localPlayer = localPlayer;
         RefreshTeamPresentation();
     }
 
     private void RefreshTeamPresentation()
     {
+        if (_hero)
+        {
+            HealthBar?.SetFill(Team == 0 || _localTeam == 0 ? null
+                : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHeroHealth
+                : Team == _localTeam ? AllyHeroHealth : EnemyHeroHealth);
+            if (IsDying) _outline?.Clear();
+            else _outline?.ApplyHero();
+            return;
+        }
         _teamMaterials?.Apply(Team, _localTeam);
-        _heroTeamRing?.Apply(Team, _localTeam, _selected, IsDying);
         if (IsDying) _outline?.Clear();
         else _outline?.ApplyTeam(Team, _localTeam);
     }
@@ -296,8 +320,7 @@ public partial class Unit : Node3D
     public void SetSelected(bool selected)
     {
         _selected = selected && !IsDying;
-        if (_heroTeamRing != null) RefreshTeamPresentation();
-        else GetNode<MeshInstance3D>("SelectionRing").Visible = _selected;
+        GetNode<MeshInstance3D>("SelectionRing").Visible = _selected;
         HealthBar?.SetSelected(selected && !IsDying);
     }
 }

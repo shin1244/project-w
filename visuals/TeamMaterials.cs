@@ -52,6 +52,15 @@ public sealed class TeamMaterials : IDisposable
         }
     }
 
+    // 진영과 상관없는 한 색(영웅의 고유색). 이후 Apply는 쓰지 않는다.
+    public void ApplyColor(Color color)
+    {
+        if (_disposed) return;
+        _relationship = -1;
+        foreach (TintMaterial entry in _materials.Values)
+            entry.Material.AlbedoColor = new Color(color.R * entry.Shade, color.G * entry.Shade, color.B * entry.Shade, entry.OriginalColor.A);
+    }
+
     private void Collect(Node node)
     {
         if (node is MeshInstance3D mesh)
