@@ -4,6 +4,7 @@ using System.Collections.Generic;
 // 저장 구역의 자원 더미(PILE). 목재는 통나무 더미, 기름은 리벳 박은 철제 드럼으로, 양에 따라 개수가 늡니다.
 // 저장 구역 밖에 흘린 더미는 조금 비뚤게 놓아 정리되지 않은 짐으로 보이게 합니다. 바닥 구역보다 눈에 띄지
 // 않도록 낮고 수수한 색을 씁니다. 그 칸에 건물을 지을 수 없다는 판정(Covers)도 여기서 기억합니다.
+// 적 더미는 시야 안에 있을 때만 서버가 보내고, 오른쪽 클릭으로 칠 수 있습니다(EnemyAt). 양이 줄면 작은 파편이 튑니다.
 // 표시만 하며, 더미의 양과 자리는 서버가 정합니다.
 public partial class ResourcePiles : Node3D
 {
@@ -19,11 +20,14 @@ public partial class ResourcePiles : Node3D
     private static readonly StandardMaterial3D SootyBark = new() { AlbedoColor = new Color("4d3a2c"), Roughness = .95f };
     private static readonly StandardMaterial3D DrumIron = new() { AlbedoColor = new Color("2f3438"), Metallic = .6f, Roughness = .4f };
     private static readonly StandardMaterial3D DrumBrass = new() { AlbedoColor = new Color("a88349"), Metallic = .75f, Roughness = .35f };
+    private static readonly BoxMesh ChipMesh = new() { Size = new Vector3(.12f, .05f, .08f) };
+    private const ulong ChipCooldownMs = 300;
 
     private sealed class Pile
     {
-        public uint Type;
+        public uint Type, Team;
         public Rect2I Cells;
+        public ulong ChipsAtMs;
         public int Amount, Shown = -1;
         public bool Loose;
         public Node3D Node;
@@ -53,16 +57,24 @@ public partial class ResourcePiles : Node3D
         return true;
     }
 
-    // 팀 더미의 종류별 합
-    public int Total(uint type)
+    // 팀 더미의 종류별 합 (team 0이면 모든 더미)
+    public int Total(uint type, uint team = 0)
     {
         int total = 0;
         foreach (Pile pile in _piles.Values)
-            if (pile.Type == type) total += pile.Amount;
+            if (pile.Type == type && (team == 0 || pile.Team == team)) total += pile.Amount;
         return total;
     }
 
-    public void Set(uint id, uint type, Rect2I cells, int amount, bool loose)
+    // 그 칸을 덮는 적 더미(localTeam이 아닌 팀). 없으면 0
+    public uint EnemyAt(Vector2I cell, uint localTeam)
+    {
+        foreach ((uint id, Pile pile) in _piles)
+            if (pile.Team != 0 && pile.Team != localTeam && pile.Cells.HasPoint(cell)) return id;
+        return 0;
+    }
+
+    public void Set(uint id, uint type, Rect2I cells, int amount, bool loose, uint team = 0)
     {
         if (_piles.TryGetValue(id, out Pile pile) && (pile.Type != type || pile.Cells != cells))
         {
@@ -75,9 +87,35 @@ public partial class ResourcePiles : Node3D
             _piles[id] = pile;
             Cover(cells, 1);
         }
+        if (amount < pile.Amount) Chips(pile);
         pile.Amount = amount;
         pile.Loose = loose;
+        pile.Team = team;
         Redraw(id, pile);
+    }
+
+    // 양이 줄면(맞거나 실어 가면) 작은 나무 조각·쇳조각이 잠깐 튑니다.
+    private void Chips(Pile pile)
+    {
+        if (!IsInsideTree() || pile.Node == null) return;
+        ulong now = Time.GetTicksMsec();
+        if (now - pile.ChipsAtMs < ChipCooldownMs) return;
+        pile.ChipsAtMs = now;
+        Vector3 center = pile.Node.Position + Vector3.Up * .35f;
+        StandardMaterial3D material = pile.Type == Oil ? DrumIron : Bark;
+        for (int i = 0; i < 4; i++)
+        {
+            float angle = (i * 97 + (int)(now % 360)) * Mathf.Pi / 180f;
+            var chip = new MeshInstance3D { Mesh = ChipMesh, MaterialOverride = material, Position = center,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            AddChild(chip);
+            Vector3 to = center + new Vector3(Mathf.Cos(angle) * .45f, .25f, Mathf.Sin(angle) * .45f);
+            Tween tween = chip.CreateTween();
+            tween.SetParallel();
+            tween.TweenProperty(chip, "position", to, .35f).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+            tween.TweenProperty(chip, "scale", Vector3.One * .2f, .35f);
+            tween.Chain().TweenCallback(Callable.From(chip.QueueFree));
+        }
     }
 
     public void Remove(uint id)

@@ -399,6 +399,18 @@ public partial class BuildingPlacementChecks : Main
             "No building over a pile");
         Receive($"PILE 900 1 0 {a.X} {a.Y} 2 0 1");
         Check(!Map.HasPile(a.X + 1, a.Y + 1) && Map.Piles.Count == 0, "A pile with nothing left is removed");
+        // 적 더미: 시야 안에서만 오고, 오른쪽 클릭으로 칠 대상이 됩니다. 우리 더미는 대상이 아닙니다.
+        Receive($"PILE 902 2 0 {a.X} {a.Y} 2 30 0");
+        Receive($"PILE 903 1 0 {a.X + 2} {a.Y} 2 20 0");
+        Vector3 ownCenter = cellCenter + new Vector3(2 * Map.CellSize, 0, 0);
+        Check(Map.EnemyPileAt(cellCenter, Units.LocalTeam) == 902 && Map.EnemyPileAt(ownCenter, Units.LocalTeam) == 0 &&
+            Units.EnemyPileAt?.Invoke(cellCenter) == 902,
+            "Right-click finds an enemy pile but never our own");
+        Check(Map.Piles.Total(0, Units.LocalTeam) == 20 && Map.Piles.Total(0) == 50, "Pile totals can be counted for one team");
+        Receive($"PILE 902 2 0 {a.X} {a.Y} 2 0 0");
+        Check(!Map.HasPile(a.X + 1, a.Y + 1) && Map.EnemyPileAt(cellCenter, Units.LocalTeam) == 0,
+            "An enemy pile that leaves sight is hidden");
+        Receive($"PILE 903 1 0 {a.X + 2} {a.Y} 2 0 0");
         Check(!Map.ApplyPile($"PILE 901 1 0 {Map.GridSize.X - 1} 0 2 10 0".Split(' ')) && !Map.IsSynchronized,
             "A PILE past the map edge stops the map sync");
         BeginSession();

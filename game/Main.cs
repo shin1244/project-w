@@ -94,6 +94,7 @@ public partial class Main : Node3D
         _tributeView = new TributeEventView { Name = "TributeEvent" };
         AddChild(_tributeView);
         if (Units != null && Fog != null) Units.EffectVisibilityCheck = Fog.IsVisibleAt;
+        if (Units != null) Units.EnemyPileAt = point => IsInstanceValid(Map) ? Map.EnemyPileAt(point, Units.LocalTeam) : 0;
         if (GetNodeOrNull<CanvasLayer>("SelectionUI") is CanvasLayer ui)
         {
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
@@ -504,6 +505,9 @@ public partial class Main : Node3D
                 return;
             case "PILE":
                 if (!Map.ApplyPile(parts)) RejectMap();
+                return;
+            case "PILE_HIT":
+                HandlePileHit(parts);
                 return;
             case "STORE_FULL":
                 Placement?.Notice(parts.Length > 1 && parts[1] == "2"
@@ -1084,6 +1088,17 @@ public partial class Main : Node3D
         _tributeView?.Reset();
         _tributePanel?.Reset();
         Minimap?.SetTribute(null);
+    }
+
+    // PILE_HIT 더미ID x z: 우리 자원 더미가 적에게 맞고 있습니다(서버가 같은 더미는 몇 초에 한 번만 보냄).
+    // 미니맵과 신호 목록에 '위험' 신호로, 화면 위에 알림으로 보여 줍니다.
+    private void HandlePileHit(string[] parts)
+    {
+        if (parts.Length != 4 ||
+            !float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x) ||
+            !float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z)) return;
+        Signals?.Add(new SignalSnapshot(0, TeamSignalKind.Danger, new Vector3(x, 0, z), 0), Lang.T("자원 더미"));
+        Placement?.Notice(Lang.T("자원 더미가 공격받고 있습니다"), true);
     }
 
     private void RejectMap()

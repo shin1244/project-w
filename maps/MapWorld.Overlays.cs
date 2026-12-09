@@ -121,6 +121,7 @@ public partial class MapWorld
     public bool HasPile(int x, int z) => _piles != null && _piles.Covers(new Vector2I(x, z));
 
     // PILE id 팀 종류 cx cz 칸수 양 흘림: 더미 하나가 (cx, cz)부터 칸수×칸수 칸을 덮습니다. 양 0이면 없어졌습니다.
+    // 적 더미는 시야 안에 있을 때만 옵니다.
     public bool ApplyPile(string[] parts)
     {
         if (!_accepted || parts.Length != 9 ||
@@ -130,9 +131,19 @@ public partial class MapWorld
             x + side > GridSize.X || z + side > GridSize.Y ||
             !Cell(parts[7], out int amount) || (parts[8] != "0" && parts[8] != "1"))
             return Fail(Lang.T("잘못된 PILE 메시지"));
-        if (amount == 0) _piles?.Remove(id);
-        else _piles?.Set(id, type, new Rect2I(x, z, side, side), amount, parts[8] == "1");
+        if (!uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint team))
+            return Fail(Lang.T("잘못된 PILE 메시지"));
+        if (amount == 0) _piles?.Remove(id); // 없어졌거나 시야에서 벗어난 적 더미
+        else _piles?.Set(id, type, new Rect2I(x, z, side, side), amount, parts[8] == "1", team);
         return true;
+    }
+
+    // 그 지점을 덮는 적 더미 ID. 없으면 0 (오른쪽 클릭 공격)
+    public uint EnemyPileAt(Vector3 point, uint localTeam)
+    {
+        if (_piles == null || !point.IsFinite() || CellSize <= 0) return 0;
+        var cell = new Vector2I(Mathf.FloorToInt((point.X - GridOrigin.X) / CellSize), Mathf.FloorToInt((point.Z - GridOrigin.Y) / CellSize));
+        return _piles.EnemyAt(cell, localTeam);
     }
 
     // ── 그루터기 ──
