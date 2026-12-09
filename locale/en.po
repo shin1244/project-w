@@ -986,6 +986,33 @@ msgstr "Wire Charge · needs research at a Research Lab"
 msgid "와이어 돌진 · 정보 수신 대기"
 msgstr "Wire Charge · waiting for info"
 
+msgid "아이템 할인"
+msgstr "Item Discount"
+
+msgid "이 기술연구소는 다른 연구 중"
+msgstr "This lab is busy with another research"
+
+msgid "우리 팀 영웅의 아이템 가격 {0}% 할인"
+msgstr "Your team's heroes pay {0}% less for items"
+
+msgid "연구가 끝나면 상점 가격에 바로 반영 · 기술연구소를 잃어도 유지"
+msgstr "Shop prices drop as soon as it finishes · kept if the lab is lost"
+
+msgid "아이템 할인 연구 · {0:0}초 남음"
+msgstr "Item Discount research · {0:0}s left"
+
+msgid "아이템 할인 · 영웅 아이템 {0}% 할인 중"
+msgstr "Item Discount · hero items {0}% off"
+
+msgid "아이템 할인 · 연구 중 {0:0}초"
+msgstr "Item Discount · researching {0:0}s"
+
+msgid "아이템 할인 · 연구 전"
+msgstr "Item Discount · not researched"
+
+msgid "아이템 할인 · 정보 수신 대기"
+msgstr "Item Discount · waiting for info"
+
 msgid "와이어 돌진 · 돌진 중"
 msgstr "Wire Charge · charging"
 

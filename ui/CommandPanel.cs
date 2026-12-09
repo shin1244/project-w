@@ -157,6 +157,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.Forge, 7) => (Lang.T("공격력 연구"), "Q", Icon("research-attack")),
                 (DisplayMode.Forge, 8) => (Lang.T("체력 연구"), "W", Icon("research-armor")),
                 (DisplayMode.ResearchLab, 7) => (Lang.T("와이어 돌진"), "Q", Icon("research-wire")),
+                (DisplayMode.ResearchLab, 8) => (Lang.T("아이템 할인"), "W", Icon("research-discount")),
                 (DisplayMode.Tunnel, 7) => (Lang.T("출구 설치"), "Q", BuildingIcon(BuildingCatalog.Tunnel)),
                 (DisplayMode.Construction, 3) => (Lang.T("건설 취소"), "Esc", Icon("command-cancel")),
                 _ => ("", "", null)
@@ -242,6 +243,7 @@ public partial class CommandPanel : PanelContainer
         if (_display == DisplayMode.ResearchLab)
         {
             RefreshKnightResearch(Slot(7));
+            RefreshItemResearch(Slot(8));
             return;
         }
         if (_display == DisplayMode.Tunnel)
@@ -341,7 +343,7 @@ public partial class CommandPanel : PanelContainer
         BuildingCatalog.CoalDrill => ("", new[] { Lang.T("나무 없이 목재 채집") }),
         BuildingCatalog.Tunnel => ("", new[] { Lang.T("Q: 다른 곳에 출구 설치"), Lang.T("아군 땅굴 우클릭: 반대쪽으로 이동") }),
         BuildingCatalog.Workshop => (Lang.T("생산 가능"), Produces(UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery, UnitCatalog.Refueler)),
-        BuildingCatalog.ResearchLab => (Lang.T("연구"), new[] { Lang.T("와이어 돌진") }),
+        BuildingCatalog.ResearchLab => (Lang.T("연구"), new[] { Lang.T("와이어 돌진"), Lang.T("아이템 할인") }),
         _ => ("", Array.Empty<string>())
     };
 
@@ -413,6 +415,22 @@ public partial class CommandPanel : PanelContainer
         slot.Warning = reason ?? "";
     }
 
+    private void RefreshItemResearch(CommandSlot slot)
+    {
+        Building lab = Buildings.SelectedBuilding;
+        if (!GodotObject.IsInstanceValid(lab)) return;
+        string reason = Units.ItemResearchBlockReason(lab);
+        slot.Disabled = reason != null;
+        var state = Buildings.ItemResearch(lab.SideId);
+        slot.Status = state is { Unlocked: true } ? Lang.T("완료") : state is { Researching: true } research ? Lang.F("{0:0}초", research.Remaining) : "";
+        slot.Terms = state is ItemResearchSnapshot s ? new CommandTerms(s.Wood, s.Oil, s.ResearchSeconds) : null;
+        slot.Points = state is ItemResearchSnapshot known ? ItemResearchDescription(known).Split('\n') : Array.Empty<string>();
+        slot.Warning = reason ?? "";
+    }
+
+    public static string ItemResearchDescription(ItemResearchSnapshot state) =>
+        Lang.F("우리 팀 영웅의 아이템 가격 {0}% 할인", state.Percent) + "\n" + Lang.T("연구가 끝나면 상점 가격에 바로 반영 · 기술연구소를 잃어도 유지");
+
     public static string KnightResearchDescription(KnightResearchSnapshot state) =>
         Lang.F("아군 {0} 전체에 자동 돌진 해금 · 이후 생산한 병력에도 적용", UnitCatalog.Name(UnitCatalog.Knight)) + "\n" +
         Lang.F("적 유닛 추격 중 {0:0.##}m 이내에서 자동 발동 · 이동 속도 +{1:0.##}% · 재사용 {2:0.##}초",
@@ -459,6 +477,7 @@ public partial class CommandPanel : PanelContainer
         else if (_display == DisplayMode.TownHall && number == 1) Units.RequestUpgradeTownHall();
         else if (_display == DisplayMode.Forge && number is 7 or 8) Units.RequestUpgradeArmy(number == 7);
         else if (_display == DisplayMode.ResearchLab && number == 7) Units.RequestKnightResearch();
+        else if (_display == DisplayMode.ResearchLab && number == 8) Units.RequestItemDiscountResearch();
         else if (_display == DisplayMode.Tunnel && number == 7) TunnelExitRequested?.Invoke(Buildings.SelectedBuilding);
         else if (_display == DisplayMode.Barracks && number is 7 or 8 or 9)
             Units.RequestTrain(number == 7 ? UnitCatalog.Knight : number == 8 ? UnitCatalog.Archer : UnitCatalog.Medic);
