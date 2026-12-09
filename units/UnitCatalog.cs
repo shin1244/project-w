@@ -53,6 +53,16 @@ public static class UnitCatalog
         _ => 1f
     };
 
+    // 영웅은 다른 AOS처럼 진영색을 입지 않고 영웅마다 고유색을 쓴다(진영은 체력바 색으로 구분).
+    // 진영색(파랑·빨강)과 헷갈리지 않는 색만 고른다.
+    public static Color HeroColor(uint type) => type switch
+    {
+        HeroTest => new Color("8fa83a"),    // 약품에 절은 돌연변이 늑대: 산성 초록
+        HeroGolem => new Color("c58a3a"),   // 증기 골렘: 보일러 황동빛 호박색
+        HeroMarshal => new Color("6b4f9a"), // 귀족 사령관: 가문 보라
+        HeroRanger => new Color("b09a6a"),  // 현상금 사냥꾼: 바랜 모래색
+        _ => new Color("9a9a9a")
+    };
     public static string Description(uint type) => type switch
     {
         Knight => Lang.T("검과 방패를 갖춘 근접 보병\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"),

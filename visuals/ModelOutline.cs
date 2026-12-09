@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 // 높은 RTS 카메라에서도 유닛의 진영과 건물의 윤곽이 읽히도록 모델에 테두리를 씌웁니다.
 // 유닛은 현재 플레이어 기준 아군·적군 색, 중립(정글)과 건물은 어두운 기름때 색을 씁니다.
+// 영웅은 다른 AOS처럼 진영색 없이 어두운 테두리를 유닛 두께로 씁니다(진영은 체력바 색).
 // 재질은 종류마다 하나를 모든 모델이 공유하고, 메시마다 MaterialOverlay 한 칸만 씁니다.
 public sealed class ModelOutline : IDisposable
 {
@@ -14,7 +15,7 @@ public sealed class ModelOutline : IDisposable
     // 화면에서 거의 보이지 않는 작은 부품과 바닥에 붙은 판은 테두리를 그려도 읽히지 않고 그리기 횟수만 늘립니다.
     private const float MinimumPartSize = .12f, FlatHeight = .03f;
 
-    private static ShaderMaterial _friendly, _enemy, _neutral;
+    private static ShaderMaterial _friendly, _enemy, _neutral, _hero;
     private readonly List<MeshInstance3D> _meshes = new();
     private ShaderMaterial _current;
     private bool _disposed;
@@ -22,6 +23,7 @@ public sealed class ModelOutline : IDisposable
     public static ShaderMaterial Friendly => _friendly ??= Create(FriendlyColor, UnitWidth);
     public static ShaderMaterial Enemy => _enemy ??= Create(EnemyColor, UnitWidth);
     public static ShaderMaterial Neutral => _neutral ??= Create(NeutralColor, NeutralWidth);
+    public static ShaderMaterial Hero => _hero ??= Create(NeutralColor, UnitWidth);
 
     public ModelOutline(params Node[] roots)
     {
@@ -38,6 +40,8 @@ public sealed class ModelOutline : IDisposable
     }
 
     public void ApplyNeutral() => Set(Neutral);
+
+    public void ApplyHero() => Set(Hero);
 
     // 사망 연출(그을림, 부서짐)은 테두리 없이 보여 줍니다.
     public void Clear() => Set(null);

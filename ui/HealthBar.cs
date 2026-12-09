@@ -11,6 +11,8 @@ public partial class HealthBar : Control
     private float _worldHeight;
     private bool _hasHealth;
     private bool _selected;
+    // 영웅 체력바: 내 영웅·아군·적 색 하나로 채운다(다른 AOS처럼). 없으면 남은 비율에 따라 초록·노랑·빨강.
+    private Color? _fill;
     private bool ShouldShow => _hasHealth && (_selected || _owner is Unit unit && CurrentHP > 0 &&
         (unit.AlwaysShowHealth || CurrentHP < MaxHP));
 
@@ -41,6 +43,15 @@ public partial class HealthBar : Control
     {
         if (!float.IsFinite(amount) || amount < 0) return;
         Shield = amount;
+        QueueRedraw();
+    }
+
+    public Color? Fill => _fill;
+
+    public void SetFill(Color? fill)
+    {
+        if (_fill == fill) return;
+        _fill = fill;
         QueueRedraw();
     }
 
@@ -89,8 +100,8 @@ public partial class HealthBar : Control
         DrawRect(new Rect2(Vector2.Zero, Size), new Color("111820"));
         Vector2 inner = Size - new Vector2(2, 2);
         DrawRect(new Rect2(Vector2.One, inner), new Color("343b42"));
-        Color fill = Ratio > .5f ? new Color("64cf79")
-            : Ratio > .25f ? new Color("edbf55") : new Color("e96860");
+        Color fill = _fill ?? (Ratio > .5f ? new Color("64cf79")
+            : Ratio > .25f ? new Color("edbf55") : new Color("e96860"));
         float hp = HealthDisplay.HealthFraction(CurrentHP, MaxHP, Shield);
         float shield = HealthDisplay.ShieldFraction(CurrentHP, MaxHP, Shield);
         DrawRect(new Rect2(Vector2.One, new Vector2(inner.X * hp, inner.Y)), fill);

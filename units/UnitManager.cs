@@ -36,12 +36,14 @@ public partial class UnitManager : Node3D
     public bool Spectating { get; private set; }
     public bool CommanderControl { get; set; }
     public uint DisplayTeam => Spectating ? 1u : _localTeam;
+    // 영웅 체력바의 "내 영웅" 색. 관전자에게는 내 영웅이 없다.
+    private uint DisplayPlayer => Spectating ? 0u : _localPlayerId;
 
     public void SetSpectator(bool enabled)
     {
         Spectating = enabled;
         if (enabled) ClearSelection();
-        foreach (Unit unit in _units.Values) unit.SetLocalTeam(DisplayTeam);
+        foreach (Unit unit in _units.Values) unit.SetLocalTeam(DisplayTeam, DisplayPlayer);
         if (GodotObject.IsInstanceValid(Buildings))
             foreach (Building building in Buildings.LiveBuildings) building.SetLocalTeam(DisplayTeam);
     }
@@ -126,13 +128,12 @@ public partial class UnitManager : Node3D
     public void SetLocalPlayer(uint playerId, uint team)
     {
         bool playerChanged = _localPlayerId != playerId || _localTeam != team;
-        bool teamChanged = _localTeam != team;
         if (playerChanged) _controlGroups.Clear();
         _localPlayerId = playerId;
         _localTeam = team;
-        if (teamChanged)
+        if (playerChanged)
             foreach (Node child in GetChildren())
-                if (child is Unit unit) unit.SetLocalTeam(team);
+                if (child is Unit unit) unit.SetLocalTeam(DisplayTeam, DisplayPlayer);
         Buildings?.SetLocalTeam(team);
         _targetIndicator.Clear();
         bool selectionChanged = ValidateSelection(notify: false);
@@ -887,7 +888,7 @@ public partial class UnitManager : Node3D
         unit.ResolveFocus = ResolveFocus;
 
         unit.Initialize(unitId, ownerID, team);
-        unit.SetLocalTeam(DisplayTeam);
+        unit.SetLocalTeam(DisplayTeam, DisplayPlayer);
         unit.Name = $"Unit_{unitId}";
 
         AddChild(unit);
