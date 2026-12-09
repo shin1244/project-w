@@ -49,6 +49,9 @@ msgstr "Language"
 msgid "화면 흔들림"
 msgstr "Camera shake"
 
+msgid "블록 그래픽"
+msgstr "Block graphics"
+
 msgid "닫기"
 msgstr "Close"
 
