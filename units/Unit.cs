@@ -81,7 +81,11 @@ public partial class Unit : Node3D
             visual.Scale *= scale;
             HealthBarHeight *= scale;
         }
-        HealthBar = HealthBar.Attach(this, HealthBarHeight);
+        // 체력바 위계: 영웅은 크게, 수가 많은 미니언·병력은 작게.
+        HealthBar = UnitCatalog.IsHero(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
+            : UnitCatalog.IsMinion(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
+            : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
+            : HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsHero(UnitType))
             _heroTeamRing = new HeroTeamRing(GetNode<MeshInstance3D>("SelectionRing"));
         else
