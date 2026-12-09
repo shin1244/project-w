@@ -2,10 +2,10 @@ using Godot;
 using System;
 
 // F6: art for the worker economy. A worker-laid road (finished, half built, planned), a logging zone
-// with a drag preview, stumps growing back through each stage, and workers at work.
+// with a drag preview, stumps in the felled clearing, and workers at work.
 // Lit and graded like game/Main.tscn and seen from the game camera's angle.
 // --capture saves docs/images/worker-economy.png; add --workers for the worker close-up
-// (docs/images/worker-model.png) or --stages for the regrowth stages (docs/images/tree-regrowth.png).
+// (docs/images/worker-model.png) or --stages for stumps beside grown trees (docs/images/tree-regrowth.png).
 public partial class WorkerEconomyPreview : Node3D
 {
     private static readonly string[] TreeScenes = { "Oak", "Pine", "Birch", "Linden" };
@@ -112,19 +112,17 @@ public partial class WorkerEconomyPreview : Node3D
             if (cell.X > 2 && cell.X < 13 && cell.Y > 2.5f) continue; // the felled clearing
             AddTree(species, origin + cell, id++);
         }
-        // The cleared plot: a row per stage, one of each species.
-        float[] stages = { 0f, .35f, .62f, .9f };
-        for (int row = 0; row < stages.Length; row++)
-            for (int species = 0; species < 4; species++)
-            {
-                var stump = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn").Instantiate<Node3D>();
-                var holder = new Node3D { Rotation = new Vector3(0, (species * 7 + row * 3) * .7f, 0) };
-                AddChild(holder);
-                holder.Position = new Vector3(origin.X + 3.2f + row * 2.6f, 0, origin.Y + 5.6f + species * 0.9f - (row % 2) * .4f);
-                holder.AddChild(stump);
-                stump.Set("species", species);
-                stump.Set("growth", stages[row]);
-            }
+        // The cleared plot: stumps left by the felling, open ground until the trees regrow.
+        var stumpRng = new RandomNumberGenerator { Seed = 7 };
+        for (int i = 0; i < 14; i++)
+        {
+            var holder = new Node3D { Rotation = new Vector3(0, stumpRng.Randf() * Mathf.Tau, 0) };
+            AddChild(holder);
+            holder.Position = new Vector3(origin.X + stumpRng.RandfRange(3f, 12.5f), 0, origin.Y + stumpRng.RandfRange(3f, 8.5f));
+            var stump = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn").Instantiate<Node3D>();
+            holder.AddChild(stump);
+            stump.Set("species", i % 4);
+        }
 
         // Workers: two felling at the zone's edge, one carrying logs down the road, one laying setts.
         AddWorker(origin + new Vector2(14.5f, 5.2f), 1, UnitActivity.Gather, 0, 200, id++);
@@ -164,43 +162,33 @@ public partial class WorkerEconomyPreview : Node3D
         camera.LookAtFromPosition(new Vector3(0, 8, 9.5f), new Vector3(0, .85f, 0), Vector3.Up);
     }
 
-    // Each species felled, sprouting, as a sapling just planted and about to grow, and grown back.
+    // Each species as a stump and grown back: like Dota 2 there is nothing in between.
     private void BuildStages()
     {
-        float[] growth = { 0f, .35f, .6f, .97f };
-        string[] labels = { "벌목됨", "새순", "묘목", "묘목(곧 자람)", "다 자람" };
-        const float spacing = 2.7f;
+        string[] labels = { "벌목됨 (지을 수 있음)", "다시 자람 (막힘)" };
+        const float spacing = 3.6f;
         for (int species = 0; species < 4; species++)
         {
             float z = (species - 1.5f) * 2.3f;
-            for (int stage = 0; stage < 5; stage++)
-            {
-                float x = (stage - 2f) * spacing;
-                if (stage == 4)
-                {
-                    AddTree(species, new Vector2(x, z), (uint)(species + 7));
-                    continue;
-                }
-                var holder = new Node3D { Position = new Vector3(x, 0, z), Rotation = new Vector3(0, species * 1.3f + stage * .4f, 0) };
-                AddChild(holder);
-                var felled = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn").Instantiate<Node3D>();
-                holder.AddChild(felled);
-                felled.Set("species", species);
-                felled.Set("growth", growth[stage]);
-            }
+            var holder = new Node3D { Position = new Vector3(-spacing * .5f, 0, z), Rotation = new Vector3(0, species * 1.3f, 0) };
+            AddChild(holder);
+            var felled = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn").Instantiate<Node3D>();
+            holder.AddChild(felled);
+            felled.Set("species", species);
+            AddTree(species, new Vector2(spacing * .5f, z), (uint)(species + 7));
         }
-        var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 11.5f, Current = true };
+        var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 10.5f, Current = true };
         AddChild(camera);
         camera.LookAtFromPosition(new Vector3(0, 11, 13), new Vector3(0, 1.2f, -1f), Vector3.Up);
         var canvas = new CanvasLayer();
         AddChild(canvas);
-        for (int stage = 0; stage < labels.Length; stage++)
+        for (int column = 0; column < labels.Length; column++)
         {
             var label = new Label
             {
-                Text = labels[stage], HorizontalAlignment = HorizontalAlignment.Center,
-                Position = new Vector2(camera.UnprojectPosition(new Vector3((stage - 2f) * spacing, 0, 0)).X - 100, 18),
-                Size = new Vector2(200, 40)
+                Text = labels[column], HorizontalAlignment = HorizontalAlignment.Center,
+                Position = new Vector2(camera.UnprojectPosition(new Vector3((column - .5f) * spacing, 0, 0)).X - 160, 18),
+                Size = new Vector2(320, 40)
             };
             label.AddThemeFontSizeOverride("font_size", 24);
             label.AddThemeColorOverride("font_color", new Color("f0e8d5"));
