@@ -389,17 +389,23 @@ public partial class BuildingPlacementChecks : Main
         Vector2I piece = TestPiece(Map, -18.5f, 4.5f, 2);
         Check(_commands[^1] == $"ROAD {piece.X} {piece.Y}", $"A work board ROAD lists only pieces: {_commands[^1]}");
 
-        Receive("JOB 900 1 2 -16 10 0 0");
-        Receive($"JOB 901 2 0 {piece.X} {piece.Y} 0 0");
+        Receive("JOB 900 1 2 -16 10 0 0 0");
+        Receive($"JOB 901 2 0 {piece.X} {piece.Y} 0 0 0");
         Check(Buildings.Jobs.Count == 2 && Buildings.HasJobGhost(900) && !Buildings.HasJobGhost(901),
             "A waiting build job shows a ghost site and a road job none");
         Check(Map.RoadOverlayState(piece) == BuiltRoads.RoadState.Planned &&
             Map.RoadOverlayState(piece + Vector2I.One) == BuiltRoads.RoadState.Planned && !Map.IsRoad(piece.X, piece.Y),
             "A road job draws every cell of its piece as planned without paving it");
-        Receive("JOB 900 1 2 -16 10 101 0");
+        Receive("JOB 900 1 2 -16 10 101 0 0");
         Check(Buildings.Jobs[900].Worker == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
+        Receive("JOB 900 1 2 -16 10 0 0 1");
+        Check(Buildings.Jobs[900].Danger && Buildings.Jobs[900].Worker == 0, "A job whose worker fled is marked in danger");
+        Receive("JOB 900 1 2 -16 10 101 0 0");
+        Check(!Buildings.Jobs[900].Danger, "The danger mark clears with the next JOB");
         Receive("JOB 902 x");
-        Receive("JOB 900 2 0 1 1 0 0");
+        Receive("JOB 900 2 0 1 1 0 0 0");
+        Receive("JOB 903 1 2 -16 10 0 0");
+        Receive("JOB 904 1 2 -16 10 0 0 2");
         Check(Buildings.Jobs.Count == 2 && Buildings.Jobs[900].IsBuild && Map.IsSynchronized,
             "Malformed JOB lines and kind changes are ignored without stopping the map");
 
@@ -416,7 +422,7 @@ public partial class BuildingPlacementChecks : Main
 
         Receive("JOB 901 0");
         Check(!Buildings.Jobs.ContainsKey(901) && Map.RoadOverlayState(piece) == BuiltRoads.RoadState.None, "A finished road job clears its plan");
-        Receive("JOB 900 1 2 -16 10 101 503");
+        Receive("JOB 900 1 2 -16 10 101 503 0");
         Check(!Buildings.HasJobGhost(900), "A placed building drops its ghost for the construction site");
 
         Receive("WELCOME 7 1 HERO 200");
