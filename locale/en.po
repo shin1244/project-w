@@ -2405,3 +2405,9 @@ msgstr "Invalid PILE message"
 
 msgid "자원 더미 위에는 건물을 지을 수 없습니다."
 msgstr "You can't build on a resource pile."
+
+msgid "자원 더미"
+msgstr "Resource pile"
+
+msgid "자원 더미가 공격받고 있습니다"
+msgstr "A resource pile is under attack"

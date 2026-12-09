@@ -610,9 +610,22 @@ public partial class UnitManager : Node3D
                 else if (!RequestTunnel(building) && !RequestGatherAt(building) && !RequestReturnResources(building)) RequestMove(point);
                 break;
             case null:
+                if (EnemyPileAt?.Invoke(point) is uint pile && pile != 0 && RequestAttackPile(pile)) break;
                 RequestMove(point);
                 break;
         }
+    }
+
+    // 땅을 오른쪽 클릭한 자리에 보이는 적 자원 더미가 있으면 그 ID (MapWorld.EnemyPileAt). 0이면 없음
+    public Func<Vector3, uint> EnemyPileAt;
+
+    // 고른 유닛으로 적 자원 더미를 칩니다.
+    public bool RequestAttackPile(uint pileId)
+    {
+        ValidateSelection();
+        if (_selectedUnitIds.Count == 0 || pileId == 0) return false;
+        CommandRequested?.Invoke(Protocol.BuildAttack(pileId, _selectedUnitIds));
+        return true;
     }
 
     private void RequestRally(Building producer, Node3D target, Vector3 point)
