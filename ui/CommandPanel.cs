@@ -317,7 +317,7 @@ public partial class CommandPanel : PanelContainer
             }
             if (next != DisplayMode.ProductionUnits)
             {
-                Slot(3).Detail = Lang.T("채집 구역은 그루터기가 다시 자라고, 벌목 구역은 그루터기까지 뽑아 공터로 만듦 · C를 다시 누르면 종류 바꾸기 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄");
+                Slot(3).Detail = Lang.T("채집 구역은 그루터기가 다시 자라고, 벌목 구역은 그루터기까지 뽑아 공터로 만들고, 저장 구역에는 노동자가 자원 더미를 놓음 · C를 다시 누르면 종류 바꾸기 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄");
                 Slot(12).Detail = Lang.T("아직 세우지 않은 부지나 다듬지 않은 땅을 눌러 취소 · 비용 전액 환불");
             }
             if (next != DisplayMode.ProductionBuild)

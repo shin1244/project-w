@@ -32,6 +32,7 @@ public static class PlacementRules
             {
                 if (!oilDerrick && map.IsMapRoad(x, z)) return Lang.T("도로에는 건물을 지을 수 없습니다.");
                 if (map.IsTerrainBlocked(x, z)) return Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.");
+                if (map.HasPile(x, z)) return Lang.T("자원 더미 위에는 건물을 지을 수 없습니다.");
             }
         if (GodotObject.IsInstanceValid(buildings))
             foreach (Building building in buildings.LiveBuildings)

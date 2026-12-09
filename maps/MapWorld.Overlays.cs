@@ -2,23 +2,33 @@ using Godot;
 using System.Collections.Generic;
 using System.Globalization;
 
-// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·벌목 구역(LoggingZones 두 장),
-// 다 벤 나무의 그루터기(FelledTree). 모두 서버 메시지를 그대로 그리며 판정은 서버가 합니다.
+// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·벌목·저장 구역(LoggingZones 세 장),
+// 다 벤 나무의 그루터기(FelledTree), 저장 구역의 자원 더미(ResourcePiles). 모두 서버 메시지를 그대로 그리며 판정은 서버가 합니다.
 public partial class MapWorld
 {
     private static readonly PackedScene FelledTreeScene = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn");
 
     private BuiltRoads _builtRoads;
-    private LoggingZones _loggingZones, _clearingZones;
+    private LoggingZones _loggingZones, _clearingZones, _storageZones;
+    private ResourcePiles _piles;
     private Node3D _stumpRoot;
     private ZoneKind[] _zone;
     private readonly Dictionary<uint, Node3D> _stumps = new();
 
     // 벌목 구역은 채집 구역(황동)과 헷갈리지 않게 녹슨 적갈색으로 칠합니다.
     private static readonly Color ClearingZoneColor = new(0.78f, 0.42f, 0.28f);
+    // 저장 구역은 더미가 놓이는 바닥이라 눈에 덜 띄게, 잿빛이 도는 청회색으로 칠합니다.
+    private static readonly Color StorageZoneColor = new(0.56f, 0.64f, 0.68f);
 
     public LoggingZones LoggingZoneLayer => _loggingZones;
-    public LoggingZones ZoneLayer(ZoneKind kind) => kind == ZoneKind.Clear ? _clearingZones : kind == ZoneKind.Gather ? _loggingZones : null;
+    public ResourcePiles Piles => _piles;
+    public LoggingZones ZoneLayer(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Gather => _loggingZones,
+        ZoneKind.Clear => _clearingZones,
+        ZoneKind.Store => _storageZones,
+        _ => null,
+    };
     public event System.Action LoggingZoneChanged;
 
     private void CreateOverlays(Node3D terrain)
@@ -26,20 +36,27 @@ public partial class MapWorld
         _builtRoads = new BuiltRoads { Name = "BuiltRoads" };
         _loggingZones = new LoggingZones { Name = "LoggingZones" };
         _clearingZones = new LoggingZones { Name = "ClearingZones", Lift = 0.014f };
+        _storageZones = new LoggingZones { Name = "StorageZones", Lift = 0.016f };
         _stumpRoot = new Node3D { Name = "Stumps" };
+        _piles = new ResourcePiles { Name = "ResourcePiles" };
         AddChild(_builtRoads);
         AddChild(_loggingZones);
         AddChild(_clearingZones);
+        AddChild(_storageZones);
         AddChild(_stumpRoot);
+        AddChild(_piles);
         _builtRoads.Configure(GridOrigin, CellSize, GridSize);
         _loggingZones.Configure(GridOrigin, CellSize, GridSize);
         _clearingZones.Configure(GridOrigin, CellSize, GridSize);
         _clearingZones.SetZoneColor(ClearingZoneColor);
+        _storageZones.Configure(GridOrigin, CellSize, GridSize);
+        _storageZones.SetZoneColor(StorageZoneColor);
+        _piles.Configure(GridOrigin, CellSize, GridSize);
         _zone = new ZoneKind[GridSize.X * GridSize.Y];
         _stumps.Clear();
     }
 
-    // ── 채집·벌목 구역 ──
+    // ── 채집·벌목·저장 구역 ──
 
     public ZoneKind ZoneAt(int x, int z) =>
         _zone != null && x >= 0 && z >= 0 && x < GridSize.X && z < GridSize.Y ? _zone[z * GridSize.X + x] : ZoneKind.None;
@@ -57,10 +74,11 @@ public partial class MapWorld
         return false;
     }
 
-    // LOG_ZONE_ROW(채집)·CLEAR_ZONE_ROW(벌목) z [x 칸수 …]: 그 줄에서 그 종류 구역 전부. 묶음이 없으면 그 줄에 그 구역이 없습니다.
+    // LOG_ZONE_ROW(채집)·CLEAR_ZONE_ROW(벌목)·STORE_ZONE_ROW(저장) z [x 칸수 …]: 그 줄에서 그 종류 구역 전부.
+    // 묶음이 없으면 그 줄에 그 구역이 없습니다.
     public bool ApplyZoneRow(string[] parts, ZoneKind kind)
     {
-        string name = kind == ZoneKind.Clear ? "CLEAR_ZONE_ROW" : "LOG_ZONE_ROW";
+        string name = kind switch { ZoneKind.Clear => "CLEAR_ZONE_ROW", ZoneKind.Store => "STORE_ZONE_ROW", _ => "LOG_ZONE_ROW" };
         if (!_accepted || kind == ZoneKind.None || parts.Length < 2 || parts.Length % 2 != 0 || !Cell(parts[1], out int z) || z >= GridSize.Y)
             return Fail(Lang.F("잘못된 {0} 메시지", name));
         var row = new bool[GridSize.X];
@@ -92,7 +110,29 @@ public partial class MapWorld
         System.Array.Clear(_zone);
         _loggingZones?.Clear();
         _clearingZones?.Clear();
+        _storageZones?.Clear();
+        _piles?.Clear();
         LoggingZoneChanged?.Invoke();
+    }
+
+    // ── 자원 더미 ──
+
+    // 그 칸에 우리 팀 더미가 놓였는지. 더미 칸에는 건물을 지을 수 없습니다(서버와 같은 기준).
+    public bool HasPile(int x, int z) => _piles != null && _piles.Covers(new Vector2I(x, z));
+
+    // PILE id 팀 종류 cx cz 칸수 양 흘림: 더미 하나가 (cx, cz)부터 칸수×칸수 칸을 덮습니다. 양 0이면 없어졌습니다.
+    public bool ApplyPile(string[] parts)
+    {
+        if (!_accepted || parts.Length != 9 ||
+            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
+            !uint.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) ||
+            !Cell(parts[4], out int x) || !Cell(parts[5], out int z) || !Cell(parts[6], out int side) || side < 1 ||
+            x + side > GridSize.X || z + side > GridSize.Y ||
+            !Cell(parts[7], out int amount) || (parts[8] != "0" && parts[8] != "1"))
+            return Fail(Lang.T("잘못된 PILE 메시지"));
+        if (amount == 0) _piles?.Remove(id);
+        else _piles?.Set(id, type, new Rect2I(x, z, side, side), amount, parts[8] == "1");
+        return true;
     }
 
     // ── 그루터기 ──

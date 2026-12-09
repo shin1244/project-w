@@ -67,6 +67,8 @@ public partial class Main : Node3D
         }
         Fog?.Configure(Map);
         if (Buildings != null && Fog != null) Buildings.VisibilityCheck = Fog.IsBuildingVisible;
+        // 블록 그래픽(설정): 로딩 화면이 띄운 실제 경기에서만. 검사 장면 안의 Main은 지금 모양 그대로다.
+        if (Settings.Instance?.BlockLook == true && GetParent() == GetTree().Root) AddChild(new BlockLook { Name = "BlockLook" });
         // 경기 화면에서는 마우스가 창 밖으로 나가지 않아, 모니터가 여러 개여도 가장자리 카메라 이동이 끊기지 않는다 (docs/controls.md)
         Input.MouseMode = Input.MouseModeEnum.Confined;
         ConnectInput();
@@ -496,6 +498,17 @@ public partial class Main : Node3D
                 return;
             case "CLEAR_ZONE_ROW":
                 if (!Map.ApplyZoneRow(parts, ZoneKind.Clear)) RejectMap();
+                return;
+            case "STORE_ZONE_ROW":
+                if (!Map.ApplyZoneRow(parts, ZoneKind.Store)) RejectMap();
+                return;
+            case "PILE":
+                if (!Map.ApplyPile(parts)) RejectMap();
+                return;
+            case "STORE_FULL":
+                Placement?.Notice(parts.Length > 1 && parts[1] == "2"
+                    ? Lang.T("저장 구역이 가득 찼습니다 · 기름을 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요.")
+                    : Lang.T("저장 구역이 가득 찼습니다 · 목재를 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."), true);
                 return;
             case "JOB":
                 if (Buildings != null && !Buildings.HandleJob(parts)) GD.PushWarning("잘못된 JOB 메시지: " + message);

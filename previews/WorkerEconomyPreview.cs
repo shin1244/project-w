@@ -2,7 +2,8 @@ using Godot;
 using System;
 
 // F6: art for the worker economy. Ground workers trimmed (finished, half done, planned), a gathering
-// zone with a drag preview and a clearing zone beside it, stumps in the felled clearing, and workers at work.
+// zone with a drag preview and a clearing zone beside it, stumps in the felled clearing, a storage zone
+// with wood and oil piles plus one spilled pile, and workers at work.
 // Lit and graded like game/Main.tscn and seen from the game camera's angle.
 // --capture saves docs/images/worker-economy.png; add --workers for the worker close-up
 // (docs/images/worker-model.png) or --stages for stumps beside grown trees (docs/images/tree-regrowth.png).
@@ -109,6 +110,25 @@ public partial class WorkerEconomyPreview : Node3D
         for (int x = 23; x < 28; x++)
             for (int z = 1; z < 9; z++)
                 clearing.SetZone(new Vector2I(x, z), true);
+
+        // A storage zone at the front right in its own quiet colour (MapWorld's StorageZoneColor), with
+        // piles of several sizes and a loose pile spilled on open ground (ResourcePiles).
+        var storage = new LoggingZones { Name = "StorageZones", Lift = 0.016f };
+        AddChild(storage);
+        storage.Configure(origin, 1f, grid);
+        storage.SetZoneColor(new Color(0.56f, 0.64f, 0.68f));
+        for (int x = 20; x < 28; x++)
+            for (int z = 14; z < 18; z++)
+                storage.SetZone(new Vector2I(x, z), true);
+        var piles = new ResourcePiles { Name = "ResourcePiles" };
+        AddChild(piles);
+        piles.Configure(origin, 1f, grid);
+        piles.Set(901, 0, new Rect2I(20, 14, 2, 2), 100, false);
+        piles.Set(902, 0, new Rect2I(22, 14, 2, 2), 60, false);
+        piles.Set(903, 2, new Rect2I(24, 14, 2, 2), 100, false);
+        piles.Set(904, 0, new Rect2I(20, 16, 2, 2), 25, false);
+        piles.Set(905, 2, new Rect2I(26, 16, 2, 2), 35, false);
+        piles.Set(906, 0, new Rect2I(11, 15, 1, 1), 40, true);
 
         uint id = 1;
         var rng = new RandomNumberGenerator { Seed = 41 };

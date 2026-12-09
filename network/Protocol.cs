@@ -103,7 +103,7 @@ public static class Protocol
 
     // LOG_ZONE(채집)·CLEAR_ZONE(벌목) 1|0 x0 z0 x1 z1: 구역 지정(1)·해제(0). 두 모서리 칸 포함
     public static string BuildZone(ZoneKind kind, bool add, Vector2I from, Vector2I to)
-        => FormattableString.Invariant($"{(kind == ZoneKind.Clear ? "CLEAR_ZONE" : "LOG_ZONE")} {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
+        => FormattableString.Invariant($"{kind switch { ZoneKind.Clear => "CLEAR_ZONE", ZoneKind.Store => "STORE_ZONE", _ => "LOG_ZONE" }} {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
 
     // ROAD [노동자ID] cx cz [cx cz ...]: 조각의 왼쪽 아래 칸 번호 목록. 노동자ID 0이면 빼서 작업판이 나눕니다
     public static string BuildRoad(uint workerId, IEnumerable<Vector2I> pieces)
