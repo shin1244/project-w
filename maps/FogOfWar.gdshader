@@ -20,10 +20,13 @@ void fragment() {
     vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, depth);
     #endif
     vec4 world = INV_VIEW_MATRIX * INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
-    vec2 uv = (world.xz / world.w - map_origin) / map_extent;
+    vec3 position = world.xyz / world.w;
+    vec2 uv = (position.xz - map_origin) / map_extent;
     float inside = step(0.0, uv.x) * step(0.0, uv.y) * step(uv.x, 1.0) * step(uv.y, 1.0);
-    float visible = texture(visibility_mask, uv).r * inside;
+    // 안개는 경기장 섬(바닥과 절벽)에만 덮습니다. 그 아래 하늘(visuals/SkyBackdrop.cs)은 밝게 둡니다.
+    float island = inside * step(-5.0, position.y);
+    float visible = texture(visibility_mask, uv).r;
     ALBEDO = vec3(0.005, 0.009, 0.016);
     // 지형과 건물은 어둡게 남깁니다. 적 유닛 자체의 숨김은 서버 HIDE가 담당합니다.
-    ALPHA = (1.0 - smoothstep(0.0, 1.0, visible)) * darkness;
+    ALPHA = (1.0 - smoothstep(0.0, 1.0, visible)) * darkness * island;
 }
