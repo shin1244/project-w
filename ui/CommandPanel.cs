@@ -265,7 +265,6 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionUnits, 10) => (UnitCatalog.Name(UnitCatalog.Medic), "R", UnitIcon(UnitCatalog.Medic)),
                 (DisplayMode.ProductionUnits, 4) => (UnitCatalog.Name(UnitCatalog.FlameAutomaton), "A", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.ProductionUnits, 5) => (UnitCatalog.Name(UnitCatalog.SteamArtillery), "S", UnitIcon(UnitCatalog.SteamArtillery)),
-                (DisplayMode.ProductionUnits, 6) => (UnitCatalog.Name(UnitCatalog.Refueler), "D", UnitIcon(UnitCatalog.Refueler)),
                 (DisplayMode.ProductionUpgrades, 7) => (Lang.T("HQ 업그레이드"), "Q", Icon("command-upgrade")),
                 (DisplayMode.ProductionUpgrades, 8) => (Lang.T("공격력 연구"), "W", Icon("research-attack")),
                 (DisplayMode.ProductionUpgrades, 9) => (Lang.T("체력 연구"), "E", Icon("research-armor")),
@@ -287,7 +286,6 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.Barracks, 9) => (UnitCatalog.Name(UnitCatalog.Medic), "E", UnitIcon(UnitCatalog.Medic)),
                 (DisplayMode.Workshop, 7) => (UnitCatalog.Name(UnitCatalog.FlameAutomaton), "Q", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.Workshop, 8) => (UnitCatalog.Name(UnitCatalog.SteamArtillery), "W", UnitIcon(UnitCatalog.SteamArtillery)),
-                (DisplayMode.Workshop, 9) => (UnitCatalog.Name(UnitCatalog.Refueler), "E", UnitIcon(UnitCatalog.Refueler)),
                 (DisplayMode.Forge, 7) => (Lang.T("공격력 연구"), "Q", Icon("research-attack")),
                 (DisplayMode.Forge, 8) => (Lang.T("체력 연구"), "W", Icon("research-armor")),
                 (DisplayMode.ResearchLab, 7) => (Lang.T("와이어 돌진"), "Q", Icon("research-wire")),
@@ -474,7 +472,6 @@ public partial class CommandPanel : PanelContainer
         {
             RefreshUnitTraining(Slot(7), producer, UnitCatalog.FlameAutomaton, rallyHint);
             RefreshUnitTraining(Slot(8), producer, UnitCatalog.SteamArtillery, rallyHint);
-            RefreshUnitTraining(Slot(9), producer, UnitCatalog.Refueler, rallyHint);
             return;
         }
         if (_display == DisplayMode.Barracks)
@@ -582,7 +579,6 @@ public partial class CommandPanel : PanelContainer
         UnitCatalog.Medic => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("공격도 함") },
         UnitCatalog.FlameAutomaton => new[] { Lang.T("전방 부채꼴 화염") },
         UnitCatalog.SteamArtillery => new[] { Lang.T("전개 시 장거리 범위 포격"), Lang.T("전개 중 이동 불가") },
-        UnitCatalog.Refueler => new[] { Lang.T("아군 기계 수리"), Lang.T("공격도 함") },
         _ => Array.Empty<string>()
     };
 
@@ -596,7 +592,7 @@ public partial class CommandPanel : PanelContainer
         BuildingCatalog.Forge => (Lang.T("연구"), new[] { Lang.T("공격력"), Lang.T("체력") }),
         BuildingCatalog.CoalDrill => ("", new[] { Lang.T("나무 없이 목재 채집") }),
         BuildingCatalog.Tunnel => ("", new[] { Lang.T("Q: 다른 곳에 출구 설치"), Lang.T("아군 땅굴 우클릭: 반대쪽으로 이동") }),
-        BuildingCatalog.Workshop => (Lang.T("생산 가능"), Produces(UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery, UnitCatalog.Refueler)),
+        BuildingCatalog.Workshop => (Lang.T("생산 가능"), Produces(UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery)),
         BuildingCatalog.ResearchLab => (Lang.T("연구"), new[] { Lang.T("와이어 돌진"), Lang.T("아이템 할인") }),
         _ => ("", Array.Empty<string>())
     };
@@ -610,7 +606,6 @@ public partial class CommandPanel : PanelContainer
         UnitCatalog.Medic => Lang.T("치유"),
         UnitCatalog.FlameAutomaton => Lang.T("화염"),
         UnitCatalog.SteamArtillery => Lang.T("포격"),
-        UnitCatalog.Refueler => Lang.T("수리"),
         _ => ""
     };
 
@@ -752,8 +747,8 @@ public partial class CommandPanel : PanelContainer
             BuildRequested?.Invoke(BuildingTypeForSlot(_display, number));
         else if (_display == DisplayMode.Barracks && number is 7 or 8 or 9)
             Units.RequestTrain(number == 7 ? UnitCatalog.Knight : number == 8 ? UnitCatalog.Archer : UnitCatalog.Medic);
-        else if (_display == DisplayMode.Workshop && number is 7 or 8 or 9)
-            Units.RequestTrain(number == 7 ? UnitCatalog.FlameAutomaton : number == 8 ? UnitCatalog.SteamArtillery : UnitCatalog.Refueler);
+        else if (_display == DisplayMode.Workshop && number is 7 or 8)
+            Units.RequestTrain(number == 7 ? UnitCatalog.FlameAutomaton : UnitCatalog.SteamArtillery);
         else if (BoardPanel(_display) && number == 3) ZoneRequested?.Invoke();
         else if (BoardPanel(_display) && number == 11) GatherIdleRequested?.Invoke();
         else if (BoardPanel(_display) && number == 12) JobCancelRequested?.Invoke();
@@ -838,17 +833,17 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널의 유닛 칸: Q 노동자, W·E·R 인력 사무소, A·S·D 공장
+    // 생산 패널의 유닛 칸: Q 노동자, W·E·R 인력 사무소, A·S 공장
     private static uint? PanelUnit(int number) => number switch
     {
         7 => UnitCatalog.Worker, 8 => UnitCatalog.Knight, 9 => UnitCatalog.Archer, 10 => UnitCatalog.Medic,
-        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, 6 => UnitCatalog.Refueler, _ => null
+        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, _ => null
     };
 
     private void RefreshPanelTraining()
     {
         string rallyHint = Lang.T("지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 노동자 랠리");
-        foreach (int number in new[] { 7, 8, 9, 10, 4, 5, 6 })
+        foreach (int number in new[] { 7, 8, 9, 10, 4, 5 })
         {
             uint type = PanelUnit(number).Value;
             CommandSlot slot = Slot(number);

@@ -59,13 +59,13 @@
 
 완성된 아군 인력 사무소를 선택하면 스팀돌격병(타입 1)과 공압사수(타입 2)를 생산할 수 있습니다. 두 유닛 모두 `Mover`, `Attack`, `Production` 능력을 가지며, 서버 TRAIN_DEF에서 받은 비용·생산 시간과 노동자 필요 여부를 사용합니다. 생산을 누르면 가장 가까운 노는(없으면 채집 중인) 노동자가 건물로 걸어 들어가고, 들어간 뒤부터 생산 시간이 흐릅니다. 채집 능력은 없습니다. 인력 사무소 ID를 지정해 해당 건물의 독립 대기열에 예약하고 정면·양옆·뒤쪽 중 빈 자리에 생성합니다. 미니언은 기존 웨이브에서 생성하며 노동자를 쓰지 않습니다. [생산 요청과 표시](command-panel.md)를 참고하세요.
 
-## 회복 유닛: 돌팔이 의사·급유 기계
+## 회복 유닛: 돌팔이 의사
 
-![돌팔이 의사와 급유 기계](images/healer-units-preview.png)
+![돌팔이 의사](images/healer-units-preview.png)
 
 - 돌팔이 의사(타입 3, `units/Medic.tscn`): 실행 중에 기본 도형으로 만드는 모델(`QuackDoctorRig`)과 걷기·주사기 들기·찌르기 연출(`QuackDoctorAnimation`). 서버 `MANA`를 받아 정보 패널에 마나를 보여 줍니다(영웅 스킬 패널과 팀원 표시에는 쓰지 않음).
-- 급유 기계(타입 6, `units/Refueler.tscn`): 세 바퀴 급유 수레 모델(`RefuelerRig`)과 바퀴 회전·호스 크레인 조준·펌프·굴뚝 연기·공격 때 앞으로 튀는 연출(`RefuelerVisual`).
-- 둘 다 `HEALING`이 정한 환자에게 [회복 줄기](combat-feedback.md#회복-줄기)를 그립니다. 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 표시만 합니다.
+- `HEALING`이 정한 환자에게 [회복 줄기](combat-feedback.md#회복-줄기)를 그립니다. 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 표시만 합니다.
+- 기계를 고치던 급유 기계(타입 6)는 2026-12-10에 서버와 함께 지웠습니다. 모델(`Refueler.tscn`, `RefuelerRig`, `RefuelerVisual`)과 아이콘도 지웠습니다.
 - 미리보기: `previews/HealerUnits.tscn`(T 진영색, 1/2 시점, Space 공격, H 회복 켜기/끄기). `-- --capture`는 위 이미지를, `-- --capture --overhead`는 게임 카메라 높이의 확인용 이미지를 `.godot/`에 저장합니다.
 
 ## 메시지

@@ -28,7 +28,7 @@ public partial class Unit : Node3D
     public event Action<Unit> SiegeChanged;
     public KnightChargeSnapshot? KnightCharge { get; private set; }
     public event Action<Unit> KnightChargeChanged;
-    // HEALING: the ally a quack doctor or refueler mends now (0: nobody).
+    // HEALING: the ally a quack doctor mends now (0: nobody).
     public uint HealingTargetId { get; private set; }
     public Node3D HealingTarget
     {

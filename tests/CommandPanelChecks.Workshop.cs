@@ -11,7 +11,6 @@ public partial class CommandPanelChecks
         Receive("BUILDING_VISION 9301 1");
         Receive("REQUIRES UNIT 4 8");
         Receive("REQUIRES UNIT 5 8");
-        Receive("REQUIRES UNIT 6 8 9");
         SelectBuilding(9300);
         int before = _commands.Count;
         KeyStroke(input, Key.Q);
@@ -49,15 +48,12 @@ public partial class CommandPanelChecks
         Receive("STOCK 2 23");
         KeyStroke(input, Key.W);
         Check(_commands[^1] == "TRAIN 9300 5", "Workshop W produces the second server-defined unit");
+        // The refueler (type 6) was removed; an old server's terms for it open no button.
         Receive("TRAIN_DEF 6 8 29 7 8.5 1");
+        Receive("BUILDING 9 9302 1 -25 14 0");
         before = _commands.Count;
         KeyStroke(input, Key.E);
-        Check(Caption(9).StartsWith(UnitCatalog.Name(UnitCatalog.Refueler)) && _slots[9].Disabled && _commands.Count == before,
-            "The refueler waits for a standing research lab");
-        Receive("BUILDING 9 9302 1 -25 14 0");
-        Check(!_slots[9].Disabled && _slots[9].TooltipText.Contains(TrainTerms(29, 7, 8.5)), "A research lab and the server's terms open the refueler");
-        KeyStroke(input, Key.E);
-        Check(_commands[^1] == "TRAIN 9300 6", "Workshop E produces the refueler");
+        Check(Caption(9) == "" && _commands.Count == before, "The workshop has no third unit");
         Receive("QUEUE 9300 25 9401:4:7:1 9402:5:7:1");
         Check(Buildings.SelectedBuilding.ProductionQueue.Count == 2 && !_slots[3].Disabled,
             "Workshop queues accept both machine types and expose cancellation");

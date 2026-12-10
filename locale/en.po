@@ -426,9 +426,6 @@ msgstr "Flame Automaton"
 msgid "증기포격차"
 msgstr "Steam Artillery"
 
-msgid "급유 기계"
-msgstr "Refueler"
-
 msgid "근접 미니언"
 msgstr "Melee Minion"
 
