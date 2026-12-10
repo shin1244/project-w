@@ -77,6 +77,7 @@ func generate(data: Dictionary) -> Node3D:
 	arena.set_meta("note", "R: walkable stone road, no construction. .: buildable grass. T: harvestable forest.")
 	build_terrain()
 	build_walls()
+	build_underside()
 	build_oilfields()
 	load("res://maps/LaneProps.gd").new().build(self, arena)
 	build_guides()
@@ -580,3 +581,145 @@ func build_oilfields() -> void:
 		site.name = field["id"]
 		site.position = Vector3(field["center"][0], 0, field["center"][1])
 		attach(site, fields)
+
+# --- Underside and edge mist ---------------------------------------------------------------
+# The island should read as a city floating in the sky, not a board laid on a backdrop: under the
+# cliffs a dark rock keel drops steeply (so it shows below the near rim from the match camera)
+# before tapering away, clamped by iron hoops and braced by girders that stick out under the cliff
+# edge. Bands of drifting mist at three heights hug the rim so the wall meets the cloud sea through
+# layers. All of it is unshaded (shading is baked into vertex colours) and has no collision, so
+# picking, block graphics and the fog of war (island only, docs/art-direction.md) ignore it.
+const UNDERSIDE_ANGLES := 192
+const UNDERSIDE_RINGS := [[-4.4, 1.0], [-8.0, 0.99], [-12.0, 0.95], [-16.0, 0.82], [-20.0, 0.6], [-24.0, 0.34], [-27.0, 0.12]]
+const UNDERSIDE_TIP := -30.0
+const UNDERSIDE_SUN := Vector3(0.216, -0.867, -0.448) # Main's DirectionalLight3D travel direction.
+# [name, height, inner and outer radius as rim fractions, opacity, noise seed]
+const EDGE_MIST := [["EdgeMistWall", -0.6, 0.995, 1.1, 0.5, 0.0], ["EdgeMistKeel", -7.0, 0.98, 1.24, 0.42, 0.37],
+	["EdgeMistDeep", -16.0, 0.8, 1.45, 0.6, 0.71]]
+
+# Outer island radius along each direction from the map centre, averaged over neighbours so the
+# keel and the mist follow the rim without its cell steps (the cliffs poke out past it in places).
+func rim_radii() -> PackedFloat32Array:
+	var raw := PackedFloat32Array()
+	var limit := Vector2(rows[0].length(), rows.size()).length() * cell_size * 0.5
+	for i in range(UNDERSIDE_ANGLES):
+		var angle := TAU * i / UNDERSIDE_ANGLES
+		var dir := Vector2(cos(angle), sin(angle))
+		var edge := 0.0
+		var r := 0.0
+		while r < limit:
+			if inside(dir * r):
+				edge = r
+			r += cell_size * 0.5
+		raw.append(edge)
+	var radii := PackedFloat32Array()
+	radii.resize(UNDERSIDE_ANGLES)
+	for i in range(UNDERSIDE_ANGLES):
+		var total := 0.0
+		for k in range(-3, 4):
+			total += raw[(i + k + UNDERSIDE_ANGLES) % UNDERSIDE_ANGLES]
+		radii[i] = total / 7.0
+	return radii
+
+func baked_shade(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, base: Color) -> void:
+	var normal := (b - a).cross(c - a).normalized()
+	var light := clampf(normal.dot(-UNDERSIDE_SUN), 0.0, 1.0)
+	var colour := base * (0.42 + 0.58 * light)
+	colour.a = 1.0
+	st.set_color(colour)
+	for point in [a, c, b]:
+		st.add_vertex(point)
+
+func rim_point(radii: PackedFloat32Array, i: int, factor: float, y: float, roughen := 0.0) -> Vector3:
+	var index := (i + UNDERSIDE_ANGLES) % UNDERSIDE_ANGLES
+	var angle := TAU * index / UNDERSIDE_ANGLES
+	var wobble := 1.0 + roughen * (sin(angle * 7.0 + y) * 0.5 + sin(angle * 17.0 - y * 1.7) * 0.5)
+	var r := radii[index] * factor * wobble
+	return Vector3(cos(angle) * r, y, sin(angle) * r)
+
+func iron_beam(st: SurfaceTool, from: Vector3, to: Vector3, width: float, colour: Color) -> void:
+	var along := (to - from).normalized()
+	var side := along.cross(Vector3.UP)
+	if side.length_squared() < 0.0001:
+		side = Vector3.RIGHT
+	side = side.normalized() * width * 0.5
+	var up := side.cross(along).normalized() * width * 0.5
+	var corners := [side + up, -side + up, -side - up, side - up]
+	for k in range(4):
+		var p0: Vector3 = corners[k]
+		var p1: Vector3 = corners[(k + 1) % 4]
+		baked_shade(st, from + p0, to + p0, to + p1, colour)
+		baked_shade(st, from + p0, to + p1, from + p1, colour)
+
+func build_underside() -> void:
+	var radii := rim_radii()
+	var rock := SurfaceTool.new()
+	rock.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rock_top := Color(0.24, 0.23, 0.23)
+	var rock_low := Color(0.13, 0.13, 0.15)
+	for ring in range(UNDERSIDE_RINGS.size() - 1):
+		var upper: Array = UNDERSIDE_RINGS[ring]
+		var lower: Array = UNDERSIDE_RINGS[ring + 1]
+		var colour := rock_top.lerp(rock_low, float(ring) / (UNDERSIDE_RINGS.size() - 2))
+		for i in range(UNDERSIDE_ANGLES):
+			var a := rim_point(radii, i, upper[1], upper[0], 0.0 if ring == 0 else 0.04)
+			var b := rim_point(radii, i + 1, upper[1], upper[0], 0.0 if ring == 0 else 0.04)
+			var c := rim_point(radii, i + 1, lower[1], lower[0], 0.04)
+			var d := rim_point(radii, i, lower[1], lower[0], 0.04)
+			# Outward-facing: (b - a) x (c - a) points away from the keel's axis.
+			baked_shade(rock, a, c, b, colour)
+			baked_shade(rock, a, d, c, colour)
+	# A lid where the averaged keel reaches past a cliff step, so nothing looks into the shell.
+	var top: Array = UNDERSIDE_RINGS[0]
+	for i in range(UNDERSIDE_ANGLES):
+		baked_shade(rock, rim_point(radii, i, 0.9, top[0]), rim_point(radii, i + 1, top[1], top[0]), rim_point(radii, i, top[1], top[0]), rock_top)
+		baked_shade(rock, rim_point(radii, i, 0.9, top[0]), rim_point(radii, i + 1, 0.9, top[0]), rim_point(radii, i + 1, top[1], top[0]), rock_top)
+	var tip := Vector3(0, UNDERSIDE_TIP, 0)
+	var last: Array = UNDERSIDE_RINGS[UNDERSIDE_RINGS.size() - 1]
+	for i in range(UNDERSIDE_ANGLES):
+		baked_shade(rock, rim_point(radii, i, last[1], last[0], 0.04), tip, rim_point(radii, i + 1, last[1], last[0], 0.04), rock_low)
+	# Iron hoops clamp the seam under the cliffs and the keel lower down; brackets brace the cliff
+	# edge from the keel and stick out just past it, so they show as struts under the near rim.
+	var iron := Color(0.17, 0.18, 0.2)
+	for i in range(UNDERSIDE_ANGLES):
+		iron_beam(rock, rim_point(radii, i, 1.004, -4.6), rim_point(radii, i + 1, 1.004, -4.6), 0.6, iron)
+		iron_beam(rock, rim_point(radii, i, 0.975, -10.0), rim_point(radii, i + 1, 0.975, -10.0), 0.45, iron)
+	for i in range(0, UNDERSIDE_ANGLES, 6):
+		iron_beam(rock, rim_point(radii, i, 0.94, -13.0), rim_point(radii, i, 1.012, -4.8), 0.42, iron)
+		iron_beam(rock, rim_point(radii, i + 3, 0.975, -10.0), rim_point(radii, i + 3, 0.86, -17.0), 0.3, iron)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	rock.set_material(material)
+	var underside := MeshInstance3D.new()
+	underside.name = "Underside"
+	underside.mesh = rock.commit()
+	underside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	attach(underside)
+	var mist_shader: Shader = load("res://maps/materials/EdgeMist.gdshader")
+	for band in EDGE_MIST:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(UNDERSIDE_ANGLES):
+			var u0 := float(i) / UNDERSIDE_ANGLES
+			var u1 := float(i + 1) / UNDERSIDE_ANGLES
+			var inner_a := rim_point(radii, i, band[2], band[1])
+			var inner_b := rim_point(radii, i + 1, band[2], band[1])
+			var outer_a := rim_point(radii, i, band[3], band[1])
+			var outer_b := rim_point(radii, i + 1, band[3], band[1])
+			for v in [[inner_a, Vector2(u0, 0)], [outer_b, Vector2(u1, 1)], [outer_a, Vector2(u0, 1)],
+					[inner_a, Vector2(u0, 0)], [inner_b, Vector2(u1, 0)], [outer_b, Vector2(u1, 1)]]:
+				st.set_uv(v[1])
+				st.add_vertex(v[0])
+		var mist_material := ShaderMaterial.new()
+		mist_material.shader = mist_shader
+		mist_material.set_shader_parameter("strength", band[4])
+		mist_material.set_shader_parameter("seed", band[5])
+		st.set_material(mist_material)
+		var mist := MeshInstance3D.new()
+		mist.name = band[0]
+		mist.mesh = st.commit()
+		mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		attach(mist)
