@@ -347,12 +347,13 @@ public partial class CommandPanelChecks : Main
         Expect("Reconnecting as commander returns to the production panel", CommanderBoard);
     }
 
-    // F1 건설 · F2 유닛 · F3 업그레이드: 키로 쪽을 바꾸고, 각 쪽은 같은 칸 키를 씁니다. 명령 패널에서 누르면 생산 패널로 돌아옵니다.
+    // 1 건설 · 2 유닛 · 3 업그레이드: 생산 패널을 볼 때 숫자로 쪽을 바꾸고, 각 쪽은 같은 칸 키를 씁니다.
+    // 명령 패널에서는 숫자가 부대 호출이라 쪽을 바꾸지 않습니다.
     private void CheckProductionPages()
     {
-        Check(Commands.Page == CommandPanel.ProductionPage.Units, "The production panel opens on F2 units");
-        Check(Press(Key.F1) && Commands.Page == CommandPanel.ProductionPage.Build, "F1 opens the build page");
-        Expect("F1 lists every building, road, logging zone and job cancel", BuildBoard);
+        Check(Commands.Page == CommandPanel.ProductionPage.Units, "The production panel opens on page 2, units");
+        Check(Press(Key.Key1) && Commands.Page == CommandPanel.ProductionPage.Build, "1 opens the build page");
+        Expect("Page 1 lists every building, road, logging zone and job cancel", BuildBoard);
         int sent = _commands.Count;
         _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
         Check(Placement.CancellingJobs && _commands.Count == sent, "V picks up the job cancel tool without sending anything");
@@ -363,23 +364,26 @@ public partial class CommandPanelChecks : Main
             Check(Placement.Active && Commands.ProductionView, "A on the build page starts placing a barracks on the production panel");
             Placement.Cancel();
         }
-        Check(Press(Key.F3) && Commands.Page == CommandPanel.ProductionPage.Upgrades, "F3 opens the upgrade page");
-        Expect("F3 lists the HQ tier and the research", UpgradeBoard());
+        Check(Press(Key.Key3) && Commands.Page == CommandPanel.ProductionPage.Upgrades, "3 opens the upgrade page");
+        Expect("Page 3 lists the HQ tier and the research", UpgradeBoard());
         ExpectUpgradeNames();
         if (Units.PanelPick(BuildingCatalog.Forge, forge => Units.ArmyUpgradeBlockReason(forge, true)) == null)
             Check(_slots[8].Disabled && ((CommandSlot)_slots[8]).Warning == Lang.F("{0} 필요", BuildingCatalog.Name(BuildingCatalog.Forge)),
                 "Research without its building is locked with a reason");
         Check(Units.PanelPick(BuildingCatalog.TownHall, Units.TownHallUpgradeBlockReason)?.BuildingId == 201,
-            "F3 uses the friendly hall without selecting it");
+            "Page 3 uses the friendly hall without selecting it");
         sent = _commands.Count;
         if (_slots[8].Disabled)
         {
             _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_commands.Count == sent, "A locked research sends nothing");
         }
+        Check(Press(Key.Key2) && Commands.Page == CommandPanel.ProductionPage.Units, "2 opens the units page");
         Commands.ToggleProductionView();
-        Check(!Commands.ProductionView && Press(Key.F2) && Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units,
-            "F2 from the command panel opens the production panel on units");
+        Check(!Commands.ProductionView && !Press(Key.Key2) && !Commands.ProductionView,
+            "On the command panel 2 is left to control group 2");
+        Check(!Press(Key.F2) && Commands.ToggleProductionView() && Commands.ProductionView, "F keys no longer switch pages; TAB comes back");
+        Check(Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
     }
 
     private bool Press(Key key)

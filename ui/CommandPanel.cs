@@ -26,7 +26,8 @@ public partial class CommandPanel : PanelContainer
     // 유닛이나 건물을 고르면 명령 패널(고른 것의 명령)로, 선택을 모두 풀면 생산 패널로 바뀝니다. TAB은 언제든 오갑니다.
     public bool ProductionView { get; private set; }
     private bool _wasCommander;
-    // 생산 패널의 세 쪽: F1 건설, F2 유닛 생산, F3 업그레이드. 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
+    // 생산 패널의 세 쪽: 1 건설, 2 유닛 생산, 3 업그레이드. 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
+    // 숫자 1·2·3은 생산 패널을 보고 있을 때만 쪽을 바꾸고, 그때는 부대 1·2·3을 부르지 않습니다(명령 패널에서는 부대 호출).
     public enum ProductionPage { Build = 1, Units = 2, Upgrades = 3 }
     public ProductionPage Page { get; private set; } = ProductionPage.Units;
     private HBoxContainer _pageTabs;
@@ -104,7 +105,7 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널 위의 쪽 탭(F1 F2 F3). 패널과 같은 부모에 두고 생산 패널을 볼 때만 보입니다.
+    // 생산 패널 위의 쪽 탭(1 2 3). 패널과 같은 부모에 두고 생산 패널을 볼 때만 보입니다.
     private void BuildPageTabs()
     {
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
@@ -114,7 +115,7 @@ public partial class CommandPanel : PanelContainer
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
         (ProductionPage Page, string Key, string Name)[] pages =
-            { (ProductionPage.Build, "F1", Lang.T("건설")), (ProductionPage.Units, "F2", Lang.T("유닛")), (ProductionPage.Upgrades, "F3", Lang.T("업그레이드")) };
+            { (ProductionPage.Build, "1", Lang.T("건설")), (ProductionPage.Units, "2", Lang.T("유닛")), (ProductionPage.Upgrades, "3", Lang.T("업그레이드")) };
         for (int i = 0; i < pages.Length; i++)
         {
             ProductionPage page = pages[i].Page;
@@ -149,7 +150,7 @@ public partial class CommandPanel : PanelContainer
         }
     }
 
-    // F1~F3: 생산 패널의 그 쪽을 엽니다. 명령 패널을 보고 있었으면 생산 패널로 바꿉니다.
+    // 생산 패널의 그 쪽을 엽니다(탭이나 생산 패널을 볼 때의 1~3). 명령 패널을 보고 있었으면 생산 패널로 바꿉니다.
     public bool SetProductionPage(ProductionPage page)
     {
         if (!CanProduce) return false;
@@ -806,9 +807,10 @@ public partial class CommandPanel : PanelContainer
         // 건물 선택 직후 키 반복으로 A 공격이나 메뉴가 다시 실행되지 않도록 합니다.
         if (_heldMenuKeys.Contains(code)) return true;
         if (key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        if (code is Key.F1 or Key.F2 or Key.F3 && CanProduce)
+        // 생산 패널을 보는 동안 숫자 1·2·3은 쪽 전환입니다. 부대 1·2·3 호출로 넘기지 않습니다.
+        if (code is Key.Key1 or Key.Key2 or Key.Key3 && ProductionView && CanProduce)
         {
-            if (!key.Echo) SetProductionPage(code == Key.F1 ? ProductionPage.Build : code == Key.F2 ? ProductionPage.Units : ProductionPage.Upgrades);
+            if (!key.Echo) SetProductionPage(code == Key.Key1 ? ProductionPage.Build : code == Key.Key2 ? ProductionPage.Units : ProductionPage.Upgrades);
             return true;
         }
         RefreshSelection();
