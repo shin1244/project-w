@@ -110,6 +110,11 @@ public partial class SettingsChecks : Node
         file.Save(Path);
         _settings.Load(Path);
         Check(_settings.Language == Lang.English, "A broken file falls back to valid settings");
+
+        file.SetValue("display", "block_look", true);
+        file.Save(Path);
+        _settings.Load(Path);
+        Check(!_settings.BlockLook, "Block graphics saved while they were the default do not turn them on");
     }
 
     // Shop items come from the server in Korean (ITEM_CATALOG): English names follow the item key
@@ -146,8 +151,8 @@ public partial class SettingsChecks : Node
         panel.OpenButton.EmitSignal(BaseButton.SignalName.Pressed);
         Check(panel.Visible && panel.LanguagePicker.Selected == 0 && panel.CameraShakeToggle.ButtonPressed &&
             panel.CameraShakeToggle.Text == "Camera shake", "The panel opens on the current settings, camera shake on by default");
-        Check(panel.BlockLookToggle.ButtonPressed && panel.BlockLookToggle.Text == "Block graphics" && _settings.BlockLook,
-            "Block graphics are on by default");
+        Check(!panel.BlockLookToggle.ButtonPressed && panel.BlockLookToggle.Text == "Block graphics" && !_settings.BlockLook,
+            "Block graphics are off by default");
         // Rendered runs only: Godot --path . --resolution 1600x900 res://tests/SettingsChecks.tscn -- --capture
         if (OS.GetCmdlineUserArgs().Contains("--capture"))
         {
@@ -176,15 +181,15 @@ public partial class SettingsChecks : Node
         Check(!panel.CameraShakeToggle.ButtonPressed, "Reopening shows camera shake off");
         panel.CameraShakeToggle.ButtonPressed = true;
         Check(_settings.CameraShake, "Turning it back on applies at once");
-        panel.BlockLookToggle.ButtonPressed = false;
-        _settings.Load(Path);
-        Check(!_settings.BlockLook && _settings.CameraShake, "Turning block graphics off is saved and read back");
-        panel.Close();
-        panel.OpenButton.EmitSignal(BaseButton.SignalName.Pressed);
-        Check(!panel.BlockLookToggle.ButtonPressed, "Reopening shows block graphics off");
         panel.BlockLookToggle.ButtonPressed = true;
         _settings.Load(Path);
-        Check(_settings.BlockLook, "Turning block graphics back on is saved");
+        Check(_settings.BlockLook && _settings.CameraShake, "Turning block graphics on is saved and read back");
+        panel.Close();
+        panel.OpenButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(panel.BlockLookToggle.ButtonPressed, "Reopening shows block graphics on");
+        panel.BlockLookToggle.ButtonPressed = false;
+        _settings.Load(Path);
+        Check(!_settings.BlockLook, "Turning block graphics back off is saved");
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
