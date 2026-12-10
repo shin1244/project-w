@@ -31,6 +31,7 @@ public partial class Main : Node3D
     public SpectatorPanel Spectator { get; private set; }
     public TeamFrame Teammates { get; private set; }
     public JobListPanel JobList { get; private set; }
+    public ZoneBar Zones { get; private set; }
     public IReadOnlyDictionary<uint,ItemCrateView> Crates => _crates;
     private readonly Dictionary<uint,ItemCrateView> _crates=new();
     public IReadOnlyDictionary<uint,GoldNuggetView> Nuggets => _nuggets;
@@ -128,12 +129,16 @@ public partial class Main : Node3D
             JobList = new JobListPanel { Buildings = Buildings, Units = Units, Map = Map };
             ui.AddChild(JobList);
             JobList.FocusRequested += FocusJob;
+            Zones = new ZoneBar { Units = Units, Placement = Placement };
+            ui.AddChild(Zones);
+            Zones.ZoneRequested += BeginZonePlacement;
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())
                 if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
+        _playerInput.Zones = Zones;
         if (Buildings != null) Buildings.RoadJobChanged += OnRoadJobChanged;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
@@ -162,7 +167,6 @@ public partial class Main : Node3D
         {
             Commands.BuildRequested += BeginPlacement;
             Commands.RoadRequested += BeginRoadPlacement;
-            Commands.ZoneRequested += BeginZonePlacement;
             Commands.JobCancelRequested += BeginJobCancel;
             Commands.GatherIdleRequested += RequestGatherIdle;
             Commands.TunnelExitRequested += BeginTunnelExit;
@@ -193,12 +197,12 @@ public partial class Main : Node3D
         Placement?.BeginRoad();
     }
 
-    // 구역 도구를 쥔 채 C를 다시 누르면 다음 구역 종류로 바꿉니다.
-    private void BeginZonePlacement()
+    // 구역 막대(F1~F4)의 도구를 집습니다. 쥔 도구와 같은 것을 다시 누르면 내려놓습니다.
+    private void BeginZonePlacement(ZoneKind kind)
     {
-        bool cycle = Placement?.PlacingZone == true;
+        bool putDown = Placement?.PlacingZone == true && Placement.ZoneTool == kind;
         _playerInput?.ResetInteraction();
-        Placement?.BeginZone(cycle);
+        if (!putDown) Placement?.BeginZone(kind);
     }
 
     private void BeginJobCancel()
@@ -1152,7 +1156,6 @@ public partial class Main : Node3D
         {
             Commands.BuildRequested -= BeginPlacement;
             Commands.RoadRequested -= BeginRoadPlacement;
-            Commands.ZoneRequested -= BeginZonePlacement;
             Commands.JobCancelRequested -= BeginJobCancel;
             Commands.GatherIdleRequested -= RequestGatherIdle;
             Commands.TunnelExitRequested -= BeginTunnelExit;
@@ -1160,6 +1163,7 @@ public partial class Main : Node3D
         }
         if (GodotObject.IsInstanceValid(Buildings)) Buildings.RoadJobChanged -= OnRoadJobChanged;
         if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
+        if (GodotObject.IsInstanceValid(Zones)) Zones.ZoneRequested -= BeginZonePlacement;
         if (GodotObject.IsInstanceValid(Minions))
         {
             Minions.CommandRequested -= SendMinionCommand;
