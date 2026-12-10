@@ -24,6 +24,8 @@ func defence_materials() -> void:
 	material("concrete_dark", Color("5c5953"))
 	material("brick", Color("6e3f33"))
 	material("brick_dark", Color("4d2c24"))
+	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster_trim", Color("b4a27c"))
 	material("iron", Color("2f363d"), 0.7, 0.32) # Lacquered war iron: weapons shine.
 	material("iron_light", Color("8f979c"), 0.7, 0.3)
 	material("brass", Color("a88349"), 0.75, 0.3)
@@ -96,8 +98,8 @@ func build_bastion() -> void:
 			for k in range(-2, 3):
 				var p: Vector3 = f[0] + Vector3(cos(f[3]), 0, -sin(f[3])) * (k * f[2] * 0.18) + Vector3(0, row, 0)
 				sphere("iron_light", p + f[1] * (0.02 + (0.78 - row) * 0.22), 0.022)
-	# Brick shaft with iron bands.
-	chamfered_block("brick", 1.02, 0.24, 1.02, 1.88)
+	# Ivory-rendered shaft with iron bands.
+	chamfered_block("plaster", 1.02, 0.24, 1.02, 1.88)
 	for y in [1.02, 1.96, 2.86]:
 		chamfered_block("iron", 1.06, 0.25, y - 0.04, 0.08)
 	chamfered_block("soot", 1.025, 0.24, 2.6, 0.26)

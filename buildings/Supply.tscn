@@ -32,12 +32,12 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_ff62p"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0.46, 0.44, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5bnij"]
 size = Vector3(3, 2.0783246, 3)
 
-[node name="Supply" type="Node3D" unique_id=452329299]
+[node name="Supply" type="Node3D" unique_id=1227659669]
 script = ExtResource("1_emlak")
 BuildingType = 3
 HealthBarHeight = 2.5283244
@@ -45,11 +45,11 @@ metadata/role = "supply"
 metadata/footprint = Vector2i(3, 3)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=1024440639]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=971779704]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 mesh = ExtResource("2_7idce")
 
-[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=1439393696]
+[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=292176064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.36, 0.45)
 cast_shadow = 0
 amount = 6
@@ -66,15 +66,15 @@ scale_amount_max = 0.18
 scale_amount_curve = SubResource("Curve_y50gj")
 color_ramp = SubResource("Gradient_ff62p")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=249137261]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=960110942]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=683232474]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=1683656372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0391623, 0)
 shape = SubResource("BoxShape3D_5bnij")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=1462298022]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1354139291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)

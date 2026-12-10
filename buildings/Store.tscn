@@ -32,12 +32,12 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_6hkr4"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0.46, 0.44, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pd1bk"]
 size = Vector3(4, 3.8500001, 4)
 
-[node name="Store" type="Node3D" unique_id=1176327201]
+[node name="Store" type="Node3D" unique_id=1140172519]
 script = ExtResource("1_cx4ek")
 BuildingType = 2
 HealthBarHeight = 4.15
@@ -45,10 +45,10 @@ metadata/role = "store"
 metadata/footprint = Vector2i(4, 4)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=2114038838]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=649084158]
 mesh = ExtResource("2_ypuko")
 
-[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=340270140]
+[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=2022690428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.3, 1.5)
 cast_shadow = 0
 amount = 10
@@ -65,15 +65,15 @@ scale_amount_max = 0.6
 scale_amount_curve = SubResource("Curve_2vkf8")
 color_ramp = SubResource("Gradient_6hkr4")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=193041950]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=1764502490]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=208447882]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=637362309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9250001, 0)
 shape = SubResource("BoxShape3D_pd1bk")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=797743887]
+[node name="Entrance" type="Marker3D" parent="." unique_id=2040539587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)

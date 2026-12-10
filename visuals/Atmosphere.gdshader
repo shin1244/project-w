@@ -1,21 +1,22 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// Screen-space smog over the battlefield (art-direction.md "분위기"): a murky haze that thickens
-// toward the far (top) edge, slow smoke wisps drifting through it, a few ash flakes falling, and a
-// soft dark rim. It sits on a canvas layer under the HUD, so panels stay clean. The bottom and the
+// Screen-space smog over the battlefield (art-direction.md "분위기"): a sunlit golden haze that
+// thickens toward the far (top) edge, slow soot wisps drifting through it, a few ash flakes falling,
+// and a soft warm rim. It sits on a canvas layer under the HUD, so panels stay clean. The bottom and the
 // middle of the screen, where the fight is read, stay almost untouched.
 
-uniform vec4 haze_color : source_color = vec4(0.60, 0.56, 0.50, 1.0);
-uniform float haze_strength : hint_range(0.0, 1.0) = 0.55;
+uniform vec4 haze_color : source_color = vec4(0.94, 0.87, 0.73, 1.0);
+uniform float haze_strength : hint_range(0.0, 1.0) = 0.4;
 // Fraction of the screen height, from the top, that the haze reaches.
 uniform float haze_reach : hint_range(0.05, 1.0) = 0.6;
-uniform vec4 smoke_color : source_color = vec4(0.40, 0.37, 0.34, 1.0);
-uniform float smoke_strength : hint_range(0.0, 1.0) = 0.32;
+uniform vec4 smoke_color : source_color = vec4(0.5, 0.46, 0.42, 1.0);
+uniform float smoke_strength : hint_range(0.0, 1.0) = 0.18;
 uniform vec4 ash_color : source_color = vec4(0.62, 0.60, 0.57, 1.0);
 uniform float ash_density : hint_range(0.0, 1.0) = 0.16;
 uniform float ash_alpha : hint_range(0.0, 1.0) = 0.75;
-uniform float vignette_strength : hint_range(0.0, 1.0) = 0.30;
+uniform vec4 rim_color : source_color = vec4(0.30, 0.23, 0.15, 1.0);
+uniform float vignette_strength : hint_range(0.0, 1.0) = 0.16;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -72,10 +73,10 @@ void fragment() {
 	colour = mix(colour, smoke_color.rgb, smoke / max(alpha + smoke, 0.001));
 	alpha = 1.0 - (1.0 - alpha) * (1.0 - smoke);
 
-	// Soft dark rim.
+	// Soft warm rim, like an old photograph's edge rather than night.
 	vec2 c = (uv - 0.5) * vec2(1.0, 1.15);
 	float rim = smoothstep(0.42, 0.80, length(c)) * vignette_strength;
-	colour = mix(colour, vec3(0.08, 0.07, 0.06), rim / max(alpha + rim, 0.001));
+	colour = mix(colour, rim_color.rgb, rim / max(alpha + rim, 0.001));
 	alpha = 1.0 - (1.0 - alpha) * (1.0 - rim);
 
 	// Ash: two layers at different sizes and speeds.

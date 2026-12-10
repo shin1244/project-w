@@ -36,7 +36,7 @@ colors = PackedColorArray(0.86, 0.86, 0.84, 0.7, 0.92, 0.92, 0.9, 0)
 [sub_resource type="BoxShape3D" id="BoxShape3D_mw5t5"]
 size = Vector3(2, 1.335, 2)
 
-[node name="Tunnel" type="Node3D" unique_id=1136183259]
+[node name="Tunnel" type="Node3D" unique_id=376713560]
 script = ExtResource("1_8v437")
 BuildingType = 11
 HealthBarHeight = 1.635
@@ -44,10 +44,10 @@ metadata/role = "tunnel"
 metadata/footprint = Vector2i(2, 2)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=1700833620]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1367235887]
 mesh = ExtResource("2_7rk2d")
 
-[node name="Steam" type="CPUParticles3D" parent="Visual" unique_id=1790187247]
+[node name="Steam" type="CPUParticles3D" parent="Visual" unique_id=967821476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.36, 0.7)
 cast_shadow = 0
 amount = 6
@@ -64,15 +64,15 @@ scale_amount_max = 0.24
 scale_amount_curve = SubResource("Curve_phewj")
 color_ramp = SubResource("Gradient_5ssdj")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=986765172]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=627827010]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=536028838]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=338885230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6675, 0)
 shape = SubResource("BoxShape3D_mw5t5")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=1647953003]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1490895858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)

@@ -5,8 +5,8 @@ using System.Collections.Generic;
 // 팀 표시용으로 이름 붙인 재질만 인스턴스별로 복제합니다. 메시와 원본 재질은 공유해도 안전합니다.
 public sealed class TeamMaterials : IDisposable
 {
-    public static readonly Color FriendlyColor = new("8dbde3");
-    public static readonly Color EnemyColor = new("e3a09b");
+    public static readonly Color FriendlyColor = new("3f7ad6");
+    public static readonly Color EnemyColor = new("cc3b3b");
 
     private sealed class TintMaterial
     {

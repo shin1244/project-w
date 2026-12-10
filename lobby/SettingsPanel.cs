@@ -97,7 +97,7 @@ public partial class SettingsPanel : Control
         int language = System.Array.FindIndex(Lang.Supported, l => l.Code == (_settings?.Language ?? Lang.Default));
         _language.Select(language);
         _shake.SetPressedNoSignal(_settings?.CameraShake ?? true);
-        _blocks.SetPressedNoSignal(_settings?.BlockLook ?? true);
+        _blocks.SetPressedNoSignal(_settings?.BlockLook ?? false);
         Show();
         _close.GrabFocus();
     }

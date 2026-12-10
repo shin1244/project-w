@@ -11,6 +11,8 @@ const MESH := "res://buildings/meshes/Store.res"
 func _initialize() -> void:
 	material("brick", Color("7a4638"))
 	material("brick_dark", Color("57342a"))
+	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster_trim", Color("b4a27c"))
 	material("concrete", Color("8a867e"))
 	material("concrete_dark", Color("5f5c56"))
 	material("iron", Color("2f363d"), 0.5, 0.55)
@@ -59,7 +61,7 @@ func warehouse() -> void:
 	var w := x1 - x0
 	var d := z1 - z0
 	var hw := w * 0.5 + 0.05
-	box("brick", Vector3(cx, 0.3, cz), Vector3(w, 0.44, d))
+	box("plaster_trim", Vector3(cx, 0.3, cz), Vector3(w, 0.44, d))
 	box("iron_light", Vector3(cx, (0.52 + eave) * 0.5, cz), Vector3(w - 0.02, eave - 0.52, d - 0.02))
 	for i in range(19):
 		var z := z0 + d * i / 18.0
@@ -159,12 +161,12 @@ func office() -> void:
 	var top := 1.95
 	var cx := (x0 + x1) * 0.5
 	var cz := (z0 + z1) * 0.5
-	box("brick", Vector3(cx, (0.09 + top) * 0.5, cz), Vector3(x1 - x0, top - 0.09, z1 - z0))
+	box("plaster", Vector3(cx, (0.09 + top) * 0.5, cz), Vector3(x1 - x0, top - 0.09, z1 - z0))
 	box("concrete", Vector3(cx, 1.02, cz), Vector3(x1 - x0 + 0.05, 0.06, z1 - z0 + 0.05))
 	for z in [z0, z1]:
-		box("brick_dark", Vector3(cx, top + 0.07, z), Vector3(x1 - x0 + 0.02, 0.14, 0.06))
+		box("plaster_trim", Vector3(cx, top + 0.07, z), Vector3(x1 - x0 + 0.02, 0.14, 0.06))
 	for x in [x0, x1]:
-		box("brick_dark", Vector3(x, top + 0.07, cz), Vector3(0.06, 0.14, z1 - z0 + 0.02))
+		box("plaster_trim", Vector3(x, top + 0.07, cz), Vector3(0.06, 0.14, z1 - z0 + 0.02))
 	box("soot", Vector3(cx, top + 0.02, cz), Vector3(x1 - x0 - 0.06, 0.02, z1 - z0 - 0.06))
 	box("soot", Vector3(cx, top - 0.06, z0 - 0.012), Vector3(x1 - x0, 0.12, 0.006))
 	# Door with the company board over it, windows either side and above.

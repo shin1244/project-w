@@ -16,9 +16,10 @@ public partial class Settings : Node
     public bool CameraShake { get; private set; } = true;
     // Read by presentation code that has no reference to the autoload; true when there is none (checks, previews).
     public static bool CameraShakeEnabled => Instance?.CameraShake ?? true;
-    // Block graphics (visuals/BlockLook.cs): match models and ground drawn as blocks. On by default;
-    // the next match picks up a change.
-    public bool BlockLook { get; private set; } = true;
+    // Block graphics (visuals/BlockLook.cs): match models and ground drawn as blocks. Off by default;
+    // the next match picks up a change. Saved as block_graphics: the old block_look key was written
+    // while blocks were the default, so it is ignored and everyone starts with smooth models once.
+    public bool BlockLook { get; private set; }
 
     private string _path = DefaultPath;
     // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "hero".
@@ -50,7 +51,7 @@ public partial class Settings : Node
         config.Load(path);
         ApplyLanguage(config.GetValue("interface", "language", Lang.Default).AsString());
         CameraShake = config.GetValue("display", "camera_shake", true).AsBool();
-        BlockLook = config.GetValue("display", "block_look", true).AsBool();
+        BlockLook = config.GetValue("display", "block_graphics", false).AsBool();
         _guidesDone.Clear();
         if (config.HasSection("guide"))
             foreach (string role in config.GetSectionKeys("guide"))
@@ -62,7 +63,7 @@ public partial class Settings : Node
         var config = new ConfigFile();
         config.SetValue("interface", "language", Language);
         config.SetValue("display", "camera_shake", CameraShake);
-        config.SetValue("display", "block_look", BlockLook);
+        config.SetValue("display", "block_graphics", BlockLook);
         foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
     }
