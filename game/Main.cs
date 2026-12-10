@@ -511,8 +511,8 @@ public partial class Main : Node3D
                 return;
             case "STORE_FULL":
                 Placement?.Notice(parts.Length > 1 && parts[1] == "2"
-                    ? Lang.T("저장 구역이 가득 찼습니다 · 기름을 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요.")
-                    : Lang.T("저장 구역이 가득 찼습니다 · 목재를 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."), true);
+                    ? Lang.T("저장 구역이 가득 찼습니다 · 기름을 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요.")
+                    : Lang.T("저장 구역이 가득 찼습니다 · 목재를 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."), true);
                 return;
             case "JOB":
                 if (Buildings != null && !Buildings.HandleJob(parts)) GD.PushWarning("잘못된 JOB 메시지: " + message);
@@ -594,6 +594,9 @@ public partial class Main : Node3D
                 break;
             case "KNIGHT_RESEARCH":
                 Buildings?.HandleKnightResearch(parts);
+                break;
+            case "KNIGHT_PLATE":
+                Buildings?.HandleKnightPlate(parts);
                 break;
             case "ITEM_RESEARCH":
                 Buildings?.HandleItemResearch(parts);

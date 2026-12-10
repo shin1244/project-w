@@ -750,6 +750,31 @@ msgstr "Being researched at another Research Lab"
 msgid "연구 조건 수신 대기"
 msgstr "Waiting for research requirements"
 
+# The forge's one-time knight plate research (KNIGHT_PLATE). {0} is the knight's name.
+msgid "{0} 강화"
+msgstr "{0} Plating"
+
+msgid "아군 비허가 실험실을 선택하세요"
+msgstr "Select a friendly Forge"
+
+msgid "비허가 실험실 건설 중"
+msgstr "Forge under construction"
+
+msgid "다른 비허가 실험실에서 연구 중"
+msgstr "Being researched at another Forge"
+
+msgid "이 비허가 실험실은 다른 연구 중"
+msgstr "This Forge is busy with other research"
+
+msgid "아군 {0} 최대 체력 +{1:0.##} · 방어력 +{2:0.##}"
+msgstr "Friendly {0}: max HP +{1:0.##} · armor +{2:0.##}"
+
+msgid "한 번만 연구 · 이후 생산한 병력에도 적용 · 비허가 실험실을 잃어도 유지"
+msgstr "One-time research · also applies to troops trained later · kept if the Forge is lost"
+
+msgid "{0} 강화 연구 · {1:0}초 남음"
+msgstr "{0} Plating research · {1:0}s left"
+
 msgid "내 증기포격차를 선택하세요"
 msgstr "Select your Steam Artillery"
 
@@ -2052,9 +2077,6 @@ msgstr "Cannot move while deployed"
 msgid "아군 기계 수리"
 msgstr "Repairs allied machines"
 
-msgid "노동자 자원 반납"
-msgstr "Workers drop off resources"
-
 msgid "유전 지대에만 건설"
 msgstr "Built only on an oilfield"
 
@@ -2400,11 +2422,11 @@ msgstr "Under attack"
 msgid "저장 구역(자원 더미를 놓음, 나무가 다시 자라지 않는 땅만) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로"
 msgstr "Storage zone (resource piles go here, only on ground where trees never regrow) · drag to add, start inside the zone to clear · C: gathering zone"
 
-msgid "저장 구역이 가득 찼습니다 · 기름을 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
-msgstr "Storage is full · oil was dropped beside an HQ or branch. Paint more storage zone."
+msgid "저장 구역이 가득 찼습니다 · 기름을 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
+msgstr "Storage is full · oil was dropped beside the HQ. Paint more storage zone."
 
-msgid "저장 구역이 가득 찼습니다 · 목재를 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
-msgstr "Storage is full · wood was dropped beside an HQ or branch. Paint more storage zone."
+msgid "저장 구역이 가득 찼습니다 · 목재를 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
+msgstr "Storage is full · wood was dropped beside the HQ. Paint more storage zone."
 
 msgid "잘못된 PILE 메시지"
 msgstr "Invalid PILE message"

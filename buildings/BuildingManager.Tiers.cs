@@ -57,6 +57,7 @@ public partial class BuildingManager
         _armyUpgrades.Clear();
         _minionUpgradeSteps.Clear();
         _knightResearch.Clear();
+        _knightPlate.Clear();
         _itemResearch.Clear();
         CommanderWood = 0;
         CommanderOil = 0;

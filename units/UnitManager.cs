@@ -178,7 +178,7 @@ public partial class UnitManager : Node3D
         if (state.MaxLevel == 0) return Lang.T("연구 정보 수신 대기");
         if (state.Research(attack).Researching) return Lang.T("연구 중");
         if (state.Level(attack) >= state.MaxLevel) return Lang.T("최고 단계");
-        if (state.ForgeBusy(forge.BuildingId)) return Lang.T("이 조병창은 다른 연구 중");
+        if (Buildings.ForgeBusy(forge)) return Lang.T("이 조병창은 다른 연구 중");
         var next = state.Research(attack);
         return Buildings.CommanderWood < next.NextWood ? Lang.T("나무 부족") : Buildings.CommanderOil < next.NextOil ? Lang.T("기름 부족") : null;
     }
@@ -690,7 +690,8 @@ public partial class UnitManager : Node3D
 
     public bool RequestReturnResources(Building target)
     {
-        if (!CanUseResourceBuilding(target) || target.BuildingType is not (BuildingCatalog.TownHall or BuildingCatalog.Store))
+        // Only the HQ takes cargo by hand; storage zones take the rest (the branch was removed 2026-12-10).
+        if (!CanUseResourceBuilding(target) || target.BuildingType != BuildingCatalog.TownHall)
             return false;
         uint[] workers = SelectedWorkers(carryingOnly: true);
         if (workers.Length == 0) return false;
