@@ -175,7 +175,7 @@ public partial class BuildingPlacement : Node3D
     {
         if (Status == null) return;
         Status.Text = text;
-        Status.Modulate = error ? new Color("ff9382") : new Color("d4f4cf");
+        Status.Modulate = error ? new Color("ff9382") : Hud.BrassLight;
         Status.Show();
     }
 
