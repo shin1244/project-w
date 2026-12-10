@@ -27,44 +27,20 @@ public static class UnitBreakupEffect
             "Rig/LeftWinch", "Rig/RightWinch", "Rig/Body")),
         [UnitCatalog.Archer] = new(false, 5, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Rifle", "Rig/Hose", "Rig/Body")),
-        // Minions: shield and sword go with the arm that holds them, the bow and staff with theirs.
-        [UnitCatalog.MinionMelee] = new(false, 5, new[]
-        {
-            new[] { "Helmet", "Visor" }, new[] { "LeftArm", "Shield", "ShieldStripe" }, new[] { "RightArm", "Sword", "SwordGuard" },
-            new[] { "LeftLeg" }, new[] { "RightLeg" }, new[] { "Body", "Tabard" }
-        }),
-        [UnitCatalog.MinionFurnace] = new(false, 5, new[]
-        {
-            new[] { "Helmet", "Mask", "MaskSlit" }, new[] { "LeftArm", "LeftGauntlet", "HeatPlate", "HeatPlateRim" },
-            new[] { "RightArm", "RightGauntlet", "Poker", "PokerHead" }, new[] { "LeftLeg" }, new[] { "RightLeg" },
-            new[] { "Stove", "StoveBandTop", "StoveBandBottom", "Grate", "GrateBarA", "GrateBarB", "GrateBarC", "Chimney", "ChimneyCap", "FeedPipe" },
-            new[] { "Body", "Apron", "Sash" }
-        }),
-        [UnitCatalog.MinionWarden] = new(false, 5, new[]
-        {
-            new[] { "Helmet", "VisorBar", "VisorSlit", "Crest" },
-            new[] { "LeftArm", "LeftPauldron", "Shield", "ShieldRimLeft", "ShieldRimRight", "ShieldRimTop", "ShieldRimBottom",
-                "RivetA", "RivetB", "RivetC", "RivetD", "LanternTop", "LanternGlass", "LanternBarA", "LanternBarB", "LanternBottom", "OathChain" },
-            new[] { "RightArm", "RightPauldron", "Sword", "SwordGuard" }, new[] { "LeftLeg", "LeftGreave" }, new[] { "RightLeg", "RightGreave" },
-            new[] { "Body", "Tabard", "Gorget" }
-        }),
-        [UnitCatalog.MinionArc] = new(false, 5, new[]
-        {
-            new[] { "Hood", "Face", "GoggleStrap", "GoggleLeft", "GoggleRight" }, new[] { "LeftArm" }, new[] { "RightArm" },
-            new[] { "LeftLeg" }, new[] { "RightLeg" },
-            new[] { "Battery", "BatteryBandTop", "BatteryBandBottom", "CellLeft", "CellRight", "CellCapLeft", "CellCapRight", "Cable", "Rod", "RodTip", "Sparks" },
-            new[] { "Tunic" }
-        }),
-        [UnitCatalog.MinionRanged] = new(false, 5, new[]
-        {
-            new[] { "Hood", "Face" }, new[] { "LeftArm" }, new[] { "RightArm" }, new[] { "LeftLeg" }, new[] { "RightLeg" },
-            new[] { "Quiver", "ArrowA", "ArrowB" }, new[] { "Tunic" }
-        }),
-        [UnitCatalog.MinionHealer] = new(false, 5, new[]
-        {
-            new[] { "Rig/Body/Hood", "Rig/Body/Face", "Rig/Body/Beard", "Rig/Body/MaskStrap" }, new[] { "Rig/Body/LeftArm" }, new[] { "Rig/Body/RightArm" },
-            new[] { "Rig/LeftLeg" }, new[] { "Rig/RightLeg" }, new[] { "Rig/Body/Tank" }, new[] { "Rig/Body/Satchel" }, new[] { "Rig/Body" }
-        }),
+        // Clockwork minions (ClockworkMinionRig): weapons go with the arm that holds them, and a shell
+        // also pops the wind-up key out of the back.
+        [UnitCatalog.MinionMelee] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+            "Rig/RightLeg", "Rig/Body/Key", "Rig/Body")),
+        [UnitCatalog.MinionFurnace] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+            "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Chimney", "Rig/Body")),
+        [UnitCatalog.MinionWarden] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+            "Rig/RightLeg", "Rig/Body/Key", "Rig/Body")),
+        [UnitCatalog.MinionArc] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+            "Rig/Body/Key", "Rig/Body")),
+        [UnitCatalog.MinionRanged] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+            "Rig/Body/Key", "Rig/Body/Quiver", "Rig/Body")),
+        [UnitCatalog.MinionHealer] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+            "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Satchel", "Rig/Body")),
         // The walking artillery loses legs to a blade; a shell also strips the guns and gears off the hull.
         [UnitCatalog.SteamArtillery] = new(true, 9, Each("Rig/Legs/Left0", "Rig/Legs/Left1", "Rig/Legs/Left2", "Rig/Legs/Left3",
             "Rig/Legs/Right0", "Rig/Legs/Right1", "Rig/Legs/Right2", "Rig/Legs/Right3", "Rig/Hull/MobileTurret",

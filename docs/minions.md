@@ -28,13 +28,17 @@ UNIT 101 15480 0 60.00 -6.00 2
 
 | 종류 | 모델 | 알아보는 법 |
 |---|---|---|
-| 화로 미니언(103) `MinionFurnace.tscn` | 그을린 철 갑옷과 가죽 앞치마, 용접 마스크의 주황 눈구멍, 등에 진 석탄 화로(황동 띠, 빛나는 화구), 굴뚝 연기, 끝이 달군 부지깽이 | 몸 주위로 불씨가 올라가고 등 화구가 빛남 |
-| 호위 미니언(104) `MinionWarden.tscn` | 금박 견갑을 단 판금, 진영색 볏을 단 원통 투구, 황동 테두리·리벳의 큰 탑 방패, 방패 가운데 청록빛 "맹세의 등불" | 미니언 중 가장 큰 방패와 청록 등불 |
-| 전격 미니언(105) `MinionArc.tscn` | 원거리 미니언 몸에 고글, 활에 감은 구리 코일, 등에 진 철제 축전지와 빛나는 청록 유리 전지 두 개, 불꽃이 튀는 피뢰침 | 등 뒤의 청록 전지와 피뢰침 불꽃. 튕김은 `MINION_ARC`마다 두 적 사이에 0.28초 동안 깜박이는 청록 번개(`MinionArcBolt`)로, 화살이 닿는 때에 맞춰 그립니다 |
+| 화로 미니언(103) `MinionFurnace.tscn` | 태엽 미니언 몸에 그을린 철 머리와 주황 눈, 가슴의 화실 문(빛나는 화격자), 오른쪽 등의 굴뚝과 연기, 끝이 달군 부지깽이와 철 열판 | 몸 주위로 불씨가 올라가고 가슴 화격자가 빛남 |
+| 호위 미니언(104) `MinionWarden.tscn` | 태엽 미니언 몸에 황동 잠수 헬멧(청록 둥근 창), 쇠 견갑, 쇠 테를 두른 진영색 탑 방패, 방패 가운데 청록빛 "맹세의 등불", 시계바늘 검 | 둥근 황동 머리, 미니언 중 가장 큰 방패와 청록 등불 |
+| 전격 미니언(105) `MinionArc.tscn` | 원거리 미니언 몸에 청록 눈, 머리 위 구리 피뢰침(황동 코일 고리, 우리 속 청록 결정)과 튀는 불꽃 | 머리 위로 솟은 피뢰침과 청록 결정. 튕김은 `MINION_ARC`마다 두 적 사이에 0.28초 동안 깜박이는 청록 번개(`MinionArcBolt`)로, 화살이 닿는 때에 맞춰 그립니다 |
 
-![2티어 근접 미니언: 앞줄 아군, 뒷줄 적군 뒷모습](images/tier-two-minions.png)
+모든 미니언은 등에 태엽 열쇠를 꽂은 같은 양철 안드로이드 몸에 장비만 다르게 얹습니다([아트 디렉션 · 유닛](art-direction.md#유닛)).
 
-미리보기는 `previews/TierTwoMinions.tscn`(`--capture`로 이 그림 저장)과 `previews/MinionFormation.tscn`(`--picker`로 근접 칸 선택 화면)입니다. 선택 초상화는 `tools/BakeSelectionPortraits.tscn -- --inspection-only`로 함께 만듭니다.
+![미니언 여섯 종: 앞줄 아군, 뒷줄 적군 뒷모습](images/tier-two-minions.png)
+
+![같은 장면의 블록 그래픽](images/tier-two-minions-blocks.png)
+
+미리보기는 `previews/TierTwoMinions.tscn`(`--capture`로 위 그림, `--capture --blocks`로 블록 그림 저장)과 `previews/MinionFormation.tscn`(`--picker`로 근접 칸 선택 화면)입니다. 선택 초상화는 `tools/BakeSelectionPortraits.tscn -- --inspection-only`로 함께 만듭니다.
 
 ## 편성 순서 변경
 

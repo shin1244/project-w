@@ -3,7 +3,8 @@ using System;
 
 // F6: the tier-one melee and ranged minions beside their tier-two upgrades, front and back,
 // ally and enemy colors, with one arc bounce lit.
-// --capture saves docs/images/tier-two-minions.png.
+// --capture saves docs/images/tier-two-minions.png; --blocks shows them in block graphics (BlockLook)
+// and saves docs/images/tier-two-minions-blocks.png instead.
 public partial class TierTwoMinionsPreview : Node3D
 {
     public override async void _Ready()
@@ -30,6 +31,11 @@ public partial class TierTwoMinionsPreview : Node3D
             Mesh = new PlaneMesh { Size = new Vector2(200, 200), Material = new StandardMaterial3D { AlbedoColor = new Color("2b3a33"), Roughness = .95f } }
         });
 
+        bool blocks = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--blocks");
+        // BlockLook converts everything under its parent, so the units get their own stage apart from the ground.
+        var stage = new Node3D { Name = "Units" };
+        AddChild(stage);
+        if (blocks) stage.AddChild(new BlockLook());
         string[] scenes = { "MinionKnight", "MinionFurnace", "MinionWarden", "MinionArcher", "MinionArc", "MinionHealer" };
         string[] names = { "근접 미니언", "화로 미니언", "호위 미니언", "원거리 미니언", "전격 미니언", "치유 미니언" };
         const float spacing = 2.6f;
@@ -41,7 +47,7 @@ public partial class TierTwoMinionsPreview : Node3D
                 var unit = GD.Load<PackedScene>($"res://units/{scenes[column]}.tscn").Instantiate<Unit>();
                 unit.Initialize(id++, 0, row == 0 ? 1u : 2u);
                 unit.SetLocalTeam(1);
-                AddChild(unit);
+                stage.AddChild(unit);
                 unit.ApplyServerPosition((column - 2.5f) * spacing + (row == 0 ? -.45f : .45f), row == 0 ? 1.2f : -1.4f);
                 unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, row == 0 ? 180 + 20 : 30, 0);
             }
@@ -72,7 +78,7 @@ public partial class TierTwoMinionsPreview : Node3D
         for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
-        Error result = image.SavePng("res://docs/images/tier-two-minions.png");
+        Error result = image.SavePng(blocks ? "res://docs/images/tier-two-minions-blocks.png" : "res://docs/images/tier-two-minions.png");
         GD.Print($"Tier-two minions captured: {result}");
         GetTree().Quit(result == Error.Ok ? 0 : 1);
     }
