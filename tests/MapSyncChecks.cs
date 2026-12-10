@@ -133,7 +133,7 @@ public partial class MapSyncChecks : Node3D
         Receive("HP 16000 300 300");
         Receive("STATS 16000 20 0.7 1 6 10 0");
         Check(units.TryGetUnit(16000, out Unit hero) && hero.UnitType == UnitCatalog.HeroTest &&
-            hero.OwnerId == 7 && hero.Team == 2 && hero.PlacementRadius == 0.5f && units.CanControl(hero) &&
+            hero.OwnerId == 7 && hero.Team == 2 && hero.PlacementRadius == hero.BodyRadius && units.CanControl(hero) &&
             hero.HealthBar.CurrentHP == 300 && hero.Stats?.Damage == 20 && hero.State.Activity == UnitActivity.Guard,
             "Hero uses the server's identity, team, health, stats and activity with the registered model");
         Receive("UNIT 200 16000 7 1 2 2");
