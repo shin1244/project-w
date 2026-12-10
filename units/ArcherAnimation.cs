@@ -1,6 +1,6 @@
 using Godot;
 
-// Shared by the barracks archer and ranged minion. STATE is the only shot trigger.
+// The ranged and arc minions' bow (ClockworkMinionRig). STATE is the only shot trigger.
 public partial class ArcherAnimation : Node
 {
     private Unit _unit;
@@ -16,12 +16,12 @@ public partial class ArcherAnimation : Node
     {
         _unit = GetParent<Unit>();
         bool minion = _unit.UnitType is UnitCatalog.MinionRanged or UnitCatalog.MinionArc;
-        _root = _unit.GetNode<Node3D>(minion ? "Visual" : "Visual/Rig");
+        _root = _unit.GetNode<Node3D>("Visual/Rig");
         _leftArm = _root.GetNode<Node3D>("LeftArm");
         _rightArm = _root.GetNode<Node3D>("RightArm");
         _leftLeg = _root.GetNode<Node3D>("LeftLeg");
         _rightLeg = _root.GetNode<Node3D>("RightLeg");
-        _body = _root.GetNode<Node3D>(minion ? "Tunic" : "Body");
+        _body = _root.GetNode<Node3D>("Body");
         _bow = _leftArm.GetNode<Node3D>("Bow");
         _upperString = _bow.GetNode<Node3D>("UpperString");
         _lowerString = _bow.GetNode<Node3D>("LowerString");

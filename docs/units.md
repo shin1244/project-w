@@ -17,7 +17,7 @@
 
 영웅은 서버 `hero_defs.go`에 별도로 정의하며 번호는 200~299를 사용합니다. 현재 등록된 영웅은 200 한 종류입니다. 소유자 ID로 조종 권한을, 서버가 배정한 진영으로 아군·적군을 판단합니다. 체력·능력치는 HP/STATS를 그대로 반영하고 이동·공격·정지·홀드는 기존 명령을 사용합니다.
 
-`Unit.cs`에는 이동 속도나 공격 판정을 넣지 않습니다. 서버의 X/Z 위치를 1.5틱(30Hz 기준 50ms) 지연 보간하고 행동 상태를 표시합니다. 스팀돌격병은 `SteamKnightAnimation.cs`, 공압사수는 `PneumaticRifleAnimation.cs`, 원거리 미니언은 `ArcherAnimation.cs`, 늑대 영웅은 `BeastAnimation.cs`가 표시 위치의 변화를 보고 걷고, 서버 타격번호가 바뀔 때 공격 동작을 재생합니다. 노동자 외형의 애니메이션은 `WorkerAnimation.cs`가 맡습니다.
+`Unit.cs`에는 이동 속도나 공격 판정을 넣지 않습니다. 서버의 X/Z 위치를 1.5틱(30Hz 기준 50ms) 지연 보간하고 행동 상태를 표시합니다. 스팀돌격병은 `SteamKnightAnimation.cs`, 공압사수는 `PneumaticRifleAnimation.cs`, 원거리·전격 미니언은 `ArcherAnimation.cs`, 근접·화로·호위 미니언은 `ClockworkMinionAnimation.cs`, 늑대 영웅은 `BeastAnimation.cs`가 표시 위치의 변화를 보고 걷고, 서버 타격번호가 바뀔 때 공격 동작을 재생합니다. 노동자 외형의 애니메이션은 `WorkerAnimation.cs`가 맡습니다.
 
 스팀돌격병의 **와이어 돌진**은 완공된 아군 기술연구소의 Q 연구로 해금하는 자동 패시브입니다. 연구 완료는 같은 팀의 기존 병력과 이후 생산한 병력에 적용됩니다. 실제 발동 거리·속도 배율·재사용 시간은 `KNIGHT_RESEARCH`에서 받고, 추격 중 적 유닛을 향한 발동 여부·이동·충돌·중단은 서버가 결정합니다. 별도의 유닛 스킬 버튼은 없습니다.
 

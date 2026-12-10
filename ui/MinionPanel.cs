@@ -656,7 +656,7 @@ public partial class MinionPanel : Control
         string path = type switch
         {
             100 => "res://ui/portraits/minion-knight.png", 101 => "res://ui/portraits/minion-archer.png",
-            102 => "res://ui/icons/minion-healer.svg", 103 => "res://ui/portraits/minion-furnace.png",
+            102 => "res://ui/portraits/minion-healer.png", 103 => "res://ui/portraits/minion-furnace.png",
             104 => "res://ui/portraits/minion-warden.png", 105 => "res://ui/portraits/minion-arc.png", _ => "res://ui/icons/resource.svg"
         };
         texture = GD.Load<Texture2D>(path);

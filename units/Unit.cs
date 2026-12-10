@@ -96,7 +96,9 @@ public partial class Unit : Node3D
         if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
         _outline = new ModelOutline(visual);
         bool machine = UnitCatalog.IsMechanical(UnitType);
-        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine, machine ? .025f : .06f, HealthBarHeight * .5f);
+        // Clockwork minions are tin: hits throw sparks, but they keep the light squash of small units.
+        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsMinion(UnitType),
+            machine ? .025f : .06f, HealthBarHeight * .5f);
         RefreshTeamPresentation();
     }
 
