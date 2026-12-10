@@ -309,7 +309,7 @@ public partial class CommandPanel : PanelContainer
             string who = next == DisplayMode.Workers ? Lang.T("고른 노동자가 맡음") : Lang.T("가장 가까운 노동자가 맡음");
             if (next == DisplayMode.Workers)
             {
-                Slot(1).Detail = BuildingList(BuildingCatalog.Store, BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
+                Slot(1).Detail = BuildingList(BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
                     BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + Lang.T("다듬기") + " · " + who;
                 Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab) + " · " + who;
             }
@@ -585,7 +585,6 @@ public partial class CommandPanel : PanelContainer
     // The same for buildings: what it produces or researches, or what it is for.
     private static (string Heading, string[] Points) BuildingPoints(uint type) => type switch
     {
-        BuildingCatalog.Store => ("", new[] { Lang.T("노동자 자원 반납") }),
         BuildingCatalog.OilDerrick => ("", new[] { Lang.T("유전 지대에만 건설"), Lang.T("유전마다 1개") }),
         BuildingCatalog.Tower => ("", new[] { Lang.T("사거리 안 적 자동 공격") }),
         BuildingCatalog.Barracks => (Lang.T("생산 가능"), Produces(UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic)),
@@ -684,7 +683,6 @@ public partial class CommandPanel : PanelContainer
 
     private static uint BuildingTypeForSlot(DisplayMode menu, int number) => (menu, number) switch
     {
-        (DisplayMode.BuildTierOne, 7) => BuildingCatalog.Store,
         (DisplayMode.BuildTierOne, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.BuildTierOne, 10) => BuildingCatalog.Tower,
         (DisplayMode.BuildTierOne, 4) => BuildingCatalog.Barracks,
@@ -693,9 +691,8 @@ public partial class CommandPanel : PanelContainer
         (DisplayMode.BuildTierTwo, 8) => BuildingCatalog.Tunnel,
         (DisplayMode.BuildTierTwo, 4) => BuildingCatalog.Workshop,
         (DisplayMode.BuildTierTwo, 5) => BuildingCatalog.ResearchLab,
-        // 생산 패널 F1: 1티어 Q 브랜치 · W 다듬기 · E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실,
+        // 생산 패널 F1: 1티어 W 다듬기 · E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q는 지운 브랜치 자리라 비움),
         // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, C 구역(다시 누르면 채집↔벌목) · V 작업 취소
-        (DisplayMode.ProductionBuild, 7) => BuildingCatalog.Store,
         (DisplayMode.ProductionBuild, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.ProductionBuild, 10) => BuildingCatalog.Tower,
         (DisplayMode.ProductionBuild, 4) => BuildingCatalog.Barracks,

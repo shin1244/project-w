@@ -2052,9 +2052,6 @@ msgstr "Cannot move while deployed"
 msgid "아군 기계 수리"
 msgstr "Repairs allied machines"
 
-msgid "노동자 자원 반납"
-msgstr "Workers drop off resources"
-
 msgid "유전 지대에만 건설"
 msgstr "Built only on an oilfield"
 
@@ -2400,11 +2397,11 @@ msgstr "Under attack"
 msgid "저장 구역(자원 더미를 놓음, 나무가 다시 자라지 않는 땅만) · 끌어서 지정, 구역 안에서 시작하면 해제 · C: 채집 구역으로"
 msgstr "Storage zone (resource piles go here, only on ground where trees never regrow) · drag to add, start inside the zone to clear · C: gathering zone"
 
-msgid "저장 구역이 가득 찼습니다 · 기름을 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
-msgstr "Storage is full · oil was dropped beside an HQ or branch. Paint more storage zone."
+msgid "저장 구역이 가득 찼습니다 · 기름을 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
+msgstr "Storage is full · oil was dropped beside the HQ. Paint more storage zone."
 
-msgid "저장 구역이 가득 찼습니다 · 목재를 HQ·브랜치 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
-msgstr "Storage is full · wood was dropped beside an HQ or branch. Paint more storage zone."
+msgid "저장 구역이 가득 찼습니다 · 목재를 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
+msgstr "Storage is full · wood was dropped beside the HQ. Paint more storage zone."
 
 msgid "잘못된 PILE 메시지"
 msgstr "Invalid PILE message"

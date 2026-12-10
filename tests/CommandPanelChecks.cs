@@ -242,7 +242,7 @@ public partial class CommandPanelChecks : Main
         SelectUnit(101);
         Placement.Cancel();
         _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_slots[5].Disabled && _slots[10].Disabled && !_slots[7].Disabled,
+        Check(_slots[5].Disabled && _slots[10].Disabled && !_slots[4].Disabled,
             "The build menu derives each lock from its own server requirements");
         KeyStroke(GetNode<PlayerInput>("PlayerInput"), Key.S);
         _slots[5].EmitSignal(BaseButton.SignalName.Pressed);
@@ -355,10 +355,10 @@ public partial class CommandPanelChecks : Main
         _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
         Check(Placement.CancellingJobs && _commands.Count == sent, "V picks up the job cancel tool without sending anything");
         Placement.Cancel();
-        if (!_slots[7].Disabled)
+        if (!_slots[4].Disabled)
         {
-            _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
-            Check(Placement.Active && Commands.ProductionView, "Q on the build page starts placing a branch on the production panel");
+            _slots[4].EmitSignal(BaseButton.SignalName.Pressed);
+            Check(Placement.Active && Commands.ProductionView, "A on the build page starts placing a barracks on the production panel");
             Placement.Cancel();
         }
         Check(Press(Key.F3) && Commands.Page == CommandPanel.ProductionPage.Upgrades, "F3 opens the upgrade page");
@@ -392,7 +392,7 @@ public partial class CommandPanelChecks : Main
     private void CheckJobList()
     {
         Check(JobList != null && !JobList.Visible, "The job list waits for jobs");
-        Receive($"JOB 950 1 {BuildingCatalog.Store} -16 10 0 0 0 0");
+        Receive($"JOB 950 1 {BuildingCatalog.Tower} -16 10 0 0 0 0");
         Receive($"JOB 951 1 {BuildingCatalog.Barracks} -6 10 101 0 1 0");
         Receive("JOB 952 2 0 3 4 0 0 0 0");
         Check(JobList.Visible && JobList.RowTexts.Count == 3, $"The production panel lists builds and one road row: {string.Join(" | ", JobList.RowTexts)}");
@@ -439,10 +439,10 @@ public partial class CommandPanelChecks : Main
         (11, Cap("쉬는 노동자 채집", "F"))
     };
 
-    // F1: 모든 건물·길과 벌목 구역(C)·작업 취소(V)
+    // F1: 모든 건물·길과 벌목 구역(C)·작업 취소(V). Q는 지운 브랜치 자리라 비어 있습니다.
     private static (int Slot, string Text)[] BuildBoard => new[]
     {
-        (7, BuildingCatalog.Name(BuildingCatalog.Store) + "(Q)"), (8, Cap("다듬기", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
+        (8, Cap("다듬기", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
         (10, BuildingCatalog.Name(BuildingCatalog.Tower) + "(R)"), (4, BuildingCatalog.Name(BuildingCatalog.Barracks) + "(A)"),
         (5, BuildingCatalog.Name(BuildingCatalog.Forge) + "(S)"), (6, BuildingCatalog.Name(BuildingCatalog.Workshop) + "(D)"),
         (11, BuildingCatalog.Name(BuildingCatalog.ResearchLab) + "(F)"), (1, BuildingCatalog.Name(BuildingCatalog.CoalDrill) + "(Z)"),
@@ -805,14 +805,15 @@ public partial class CommandPanelChecks : Main
         try
         {
             // Arbitrary terms prove the build menu shows BUILD_DEF and copies no numbers of its own.
-            Receive($"BUILD_DEF {BuildingCatalog.Store} 37 0 12.5");
+            Receive($"BUILD_DEF {BuildingCatalog.OilDerrick} 37 0 12.5");
             Receive($"BUILD_DEF {BuildingCatalog.CoalDrill} 61 29 17.5");
             Receive($"BUILD_DEF {BuildingCatalog.Fortress} 1 1 1");
             Receive($"BUILD_DEF {BuildingCatalog.Supply} 1 1 1");
             _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
             ExpectTierMenu("The lower-left worker button opens the tier-one construction menu");
-            Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 37, 0, 12.5)),
-                "The branch's tooltip shows the server's cost and time");
+            Check(_slots[9].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 37, 0, 12.5)),
+                "The derrick's tooltip shows the server's cost and time");
+            Check(Caption(7) == "" && _slots[7].Disabled, "The removed branch leaves the tier-one Q cell empty");
             Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == Cap("다듬기", "W") && _slots[8].Disabled &&
                 _slots[8].TooltipText.Contains(Lang.T("다듬기 정보 수신 대기")),
                 "The removed quarters are not accepted from the wire and their W cell waits for the road terms");
@@ -838,7 +839,7 @@ public partial class CommandPanelChecks : Main
             _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Knight)) &&
                 _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Medic)), "The barracks tooltip lists the units it trains");
-            Check(TermIcons(_slots[7]) == "wood,time", "A wood-only building shows only wood and time in its cost row");
+            Check(TermIcons(_slots[9]) == "wood,time", "A wood-only building shows only wood and time in its cost row");
             Check(!_slots[10].Disabled, "Tower construction is available with the updated server definition");
             KeyStroke(input, Key.X);
             ExpectTierMenu("X inside the tier-one menu is an empty cell and keeps the menu");
@@ -864,7 +865,6 @@ public partial class CommandPanelChecks : Main
 
             foreach ((int slot, Key key, uint type) in new[]
             {
-                (7, Key.Q, BuildingCatalog.Store),
                 (9, Key.E, BuildingCatalog.OilDerrick), (10, Key.R, BuildingCatalog.Tower),
                 (4, Key.A, BuildingCatalog.Barracks), (5, Key.S, BuildingCatalog.Forge)
             })
@@ -947,7 +947,7 @@ public partial class CommandPanelChecks : Main
 
     private void ExpectTierMenu(string message)
     {
-        Expect(message, (7, Cap("브랜치", "Q")), (8, Cap("다듬기", "W")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
+        Expect(message, (8, Cap("다듬기", "W")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
             (5, Cap("비허가 실험실", "S")), (3, Cap("뒤로", "C")));
     }
 

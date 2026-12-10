@@ -72,7 +72,7 @@ public partial class BuildingPlacementChecks : Main
             Receive("UNIT 0 102 7 -12 4 1");
             Receive("UNIT 1 201 7 -14 2 1");
             Invoke("SelectUnit", Unit(201));
-            Check(Slot(1).Disabled && !Placement.Begin(BuildingCatalog.Store) && !Placement.Begin(BuildingCatalog.CoalDrill), "Combat units cannot start construction");
+            Check(Slot(1).Disabled && !Placement.Begin(BuildingCatalog.Barracks) && !Placement.Begin(BuildingCatalog.CoalDrill), "Combat units cannot start construction");
             Invoke("SelectUnit", Unit());
             Units.ToggleSelection(Unit(102));
             Units.ToggleSelection(Unit(201));
@@ -150,29 +150,10 @@ public partial class BuildingPlacementChecks : Main
             Check(Issue(8, besideBarracks, 1, 1) == null, "Server yaw and visual facing do not rotate the server-aligned footprint");
             Check(Issue(-8, -3.5f) == null && Issue(-8.1f, -3.5f)?.Contains(Lang.T("다른 건물과 겹칩니다.")) == true, "Touching edges are allowed while partial footprint overlap is blocked");
 
-            foreach (uint unavailable in new[] { BuildingCatalog.TownHall, BuildingCatalog.Fortress })
+            // The branch (type 2) was removed (2026-12-10); its number stays unused like the quarters (3).
+            foreach (uint unavailable in new[] { BuildingCatalog.TownHall, BuildingCatalog.Fortress, BuildingCatalog.Store, BuildingCatalog.Supply })
                 Check(!Placement.Begin(unavailable) && !Units.RequestBuild(unavailable, new Vector3(-4, 0, -8), 101),
                     $"Type {unavailable} is unavailable for player construction in both preview and command paths");
-            ChooseBuilding(7);
-            Placement.UpdatePreview(Screen(-6f, -9f));
-            Check(Placement.Active && Placement.CanPlace && Placement.Status.Text.Contains(Lang.F("{0} 배치 · 좌클릭: 건설", Lang.T("브랜치"))),
-                "Tier-one slot 7 selects the supply depot placement preview");
-            before = _wire.Length;
-            int buildingsBefore = Buildings.LiveBuildings.Count;
-            Click(-6f, -9f);
-            Check(_commands.Count == 3 && _commands[2] == "BUILD 2 -6 -9 101" && !Placement.Active &&
-                Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == "BUILD 2 -6 -9 101" + System.Environment.NewLine &&
-                Buildings.LiveBuildings.Count == buildingsBefore, "Store sends exactly one type 2 BUILD and waits for the server");
-            Receive("BUILDING 2 504 1 -6 -9 0");
-            Check(Buildings.TryGetBuilding(504, out Building store) && store.BuildingType == BuildingCatalog.Store,
-                "Type 2 response creates the supply depot without changing its protocol ID");
-            Vector2 depotSize = store.GetMeta("footprint").AsVector2I();
-            Check(Issue(-6f + depotSize.X / 2 + .5f, -9f, 1, 1) == null &&
-                Issue(-6f + depotSize.X / 2 + .4f, -9f, 1, 1)?.Contains(Lang.T("다른 건물과 겹칩니다.")) == true,
-                "Depot occupancy allows touching edges and rejects overlap using its scene footprint");
-            Invoke("SelectBuilding", store);
-            Check(title.Text == Lang.T("브랜치"), "Supply depot selection displays its name");
-            Invoke("SelectUnit", Unit());
             ChooseBuilding(5);
             Vector2 forgeSize = SceneFootprint(BuildingCatalog.Forge);
             Vector2 forgeCenter = new Vector2(-8, -5) + forgeSize * .5f;
@@ -183,7 +164,7 @@ public partial class BuildingPlacementChecks : Main
             buildingsBefore = Buildings.LiveBuildings.Count;
             Click(forgeCenter.X, forgeCenter.Y);
             string forgeCommand = FormattableString.Invariant($"BUILD 5 {forgeCenter.X} {forgeCenter.Y} 101");
-            Check(_commands.Count == 4 && _commands[3] == forgeCommand && !Placement.Active &&
+            Check(_commands.Count == 3 && _commands[2] == forgeCommand && !Placement.Active &&
                 Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == forgeCommand + System.Environment.NewLine &&
                 Buildings.LiveBuildings.Count == buildingsBefore, "Forge sends exactly one type 5 BUILD and waits for the server");
             Receive(FormattableString.Invariant($"BUILDING 5 505 1 {forgeCenter.X} {forgeCenter.Y} 0"));
@@ -195,7 +176,7 @@ public partial class BuildingPlacementChecks : Main
             ChooseBuilding(10);
             before = _wire.Length;
             Click(-5.1f, 3.1f); // An even 2x2 footprint centres on a cell corner.
-            Check(_commands.Count == 5 && _commands[4] == "BUILD 6 -5 3 101" && !Placement.Active &&
+            Check(_commands.Count == 4 && _commands[3] == "BUILD 6 -5 3 101" && !Placement.Active &&
                 Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == "BUILD 6 -5 3 101" + System.Environment.NewLine,
                 "Tower uses the R menu entry and sends its 2x2 grid-aligned footprint");
             Receive("BUILDING 6 506 1 6 -8 0");
@@ -210,7 +191,7 @@ public partial class BuildingPlacementChecks : Main
             ChooseBuilding();
             using (var right = new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true }) _input._Input(right);
             _input._PhysicsProcess(0);
-            Check(!Placement.Active && _commands.Count == 5, "Right click cancels without leaking a MOVE order");
+            Check(!Placement.Active && _commands.Count == 4, "Right click cancels without leaking a MOVE order");
             ChooseBuilding();
             using (var escape = new InputEventKey { Keycode = Key.Escape, Pressed = true }) _input._Input(escape);
             Check(!Placement.Active, "Escape cancels placement");
@@ -234,7 +215,7 @@ public partial class BuildingPlacementChecks : Main
                 GetViewport().PushInput(press, true);
             using (var release = new InputEventMouseButton { Position = buttonPoint, GlobalPosition = buttonPoint, ButtonIndex = MouseButton.Left, Pressed = false })
                 GetViewport().PushInput(release, true);
-            Check(_commands.Count == 5, "Clicking a UI button never places a building underneath it");
+            Check(_commands.Count == 4, "Clicking a UI button never places a building underneath it");
             using (var motion = new InputEventMouseMotion { Position = Screen(-4, -4), GlobalPosition = Screen(-4, -4) })
                 GetViewport().PushInput(motion, true);
 
@@ -247,7 +228,7 @@ public partial class BuildingPlacementChecks : Main
             Invoke("SelectUnit", Unit(102));
             ChooseBuilding();
             Map.StopSync();
-            Check(!Placement.TryPlace(Screen(-4, -4)) && _commands.Count == 5, "Unsynchronized worlds cannot send construction requests");
+            Check(!Placement.TryPlace(Screen(-4, -4)) && _commands.Count == 4, "Unsynchronized worlds cannot send construction requests");
             BeginSession();
             Receive("UNIT 0 101 7 -12 2 1");
             Invoke("SelectUnit", Unit());
@@ -428,10 +409,10 @@ public partial class BuildingPlacementChecks : Main
         Receive("STOCK 0 1000");
         Receive("UNIT 0 101 7 -12 2 1");
         Units.ClearSelection();
-        Check(Placement.Begin(BuildingCatalog.Store), "A commander with nothing selected opens construction for the work board");
+        Check(Placement.Begin(BuildingCatalog.Tower), "A commander with nothing selected opens construction for the work board");
         int before = _commands.Count;
         Click(-16f, 10f);
-        Check(_commands.Count == before + 1 && _commands[^1] == "BUILD 2 -16 10" && !Placement.Active,
+        Check(_commands.Count == before + 1 && _commands[^1] == "BUILD 6 -16 10" && !Placement.Active,
             $"A work board BUILD leaves the worker out for the server to pick: {_commands[^1]}");
         Check(Placement.BeginRoad(), "A commander with nothing selected starts road placement");
         Placement.StartRoadStroke(Screen(-18.5f, 4.5f));
@@ -474,13 +455,13 @@ public partial class BuildingPlacementChecks : Main
 
         Receive("JOB 901 0");
         Check(!Buildings.Jobs.ContainsKey(901) && Map.RoadOverlayState(piece) == BuiltRoads.RoadState.None, "A finished road job clears its plan");
-        Receive("JOB 900 1 2 -16 10 101 503 0 0");
+        Receive("JOB 900 1 6 -16 10 101 503 0 0");
         Check(!Buildings.HasJobGhost(900), "A placed building drops its ghost for the construction site");
 
         Receive("WELCOME 7 1 HERO 200");
         Units.ClearSelection();
-        Check(!Placement.Begin(BuildingCatalog.Store) && !Placement.BeginJobCancel() && !Units.RequestGatherIdle() &&
-            !Units.RequestBuild(BuildingCatalog.Store, new Vector3(-16, 0, 10), 0), "Only the commander uses the work board");
+        Check(!Placement.Begin(BuildingCatalog.Tower) && !Placement.BeginJobCancel() && !Units.RequestGatherIdle() &&
+            !Units.RequestBuild(BuildingCatalog.Tower, new Vector3(-16, 0, 10), 0), "Only the commander uses the work board");
         BeginSession();
         Check(Buildings.Jobs.Count == 0 && !Buildings.HasJobGhost(900), "A new map synchronization clears the work board");
     }

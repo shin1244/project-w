@@ -69,16 +69,16 @@ public partial class ConstructionSyncChecks : Main
             await CheckOilGathering();
             CheckCoalDrill();
             CheckTunnels();
-            Building site = Building(502);
-            Receive("CONSTRUCTION 502 0");
+            Building site = Building(504);
+            Receive("CONSTRUCTION 504 0");
             Check(site.IsUnderConstruction && site.ConstructionPercent == 0 && site.GetNode<ConstructionSite>("ConstructionSite").Visible,
                 "Main CONSTRUCTION branch activates the zero-percent common site");
-            Receive("HP 502 60 400");
+            Receive("HP 504 60 400");
             Invoke("SelectBuilding", site);
-            Check(Detail("_title").Text == Lang.T("브랜치") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
+            Check(Detail("_title").Text == Lang.T("인력 사무소") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
                 Detail("_extra").Text == Lang.T("노동자를 선택하고 우클릭하여 이어 짓기"),
-                "Selected store shows its construction percentage and continuation hint");
-            Receive("CONSTRUCTION 502 37");
+                "Selected barracks site shows its construction percentage and continuation hint");
+            Receive("CONSTRUCTION 504 37");
             Check(Detail("_activity").Text.Contains("37%") && site.GetNode<ConstructionSite>("ConstructionSite").Percent == 37,
                 "Server percentage refreshes selected details and construction state without requiring a world-space label");
 
@@ -90,8 +90,8 @@ public partial class ConstructionSyncChecks : Main
             int beforeCount = _commands.Count;
             long beforeWire = _wire.Length;
             Units.RequestContextOrder(site, site.GlobalPosition);
-            Check(_commands.Count == beforeCount + 1 && _commands.Last() == "CONSTRUCT 502 101" &&
-                ReadSince(beforeWire) == "CONSTRUCT 502 101" + System.Environment.NewLine,
+            Check(_commands.Count == beforeCount + 1 && _commands.Last() == "CONSTRUCT 504 101" &&
+                ReadSince(beforeWire) == "CONSTRUCT 504 101" + System.Environment.NewLine,
                 "Friendly site right-click sends exactly one CONSTRUCT through Main/Net using the lowest selected owned worker ID");
             Check(Worker().State == beforeState && site.ConstructionPercent == 37 && Units.SelectedUnitIds.Count == 3,
                 "A continuation request preserves selection and waits for authoritative worker/progress snapshots");
@@ -102,11 +102,11 @@ public partial class ConstructionSyncChecks : Main
 
             int swings = 0;
             Worker().StateChanged += (_, swung) => { if (swung) swings++; };
-            Receive("STATE 101 BUILD 17 502 11");
-            Check(Worker().State == new UnitState(UnitActivity.Build, 17, 502, 11) && swings == 1 && Worker().IsProcessing(),
+            Receive("STATE 101 BUILD 17 504 11");
+            Check(Worker().State == new UnitState(UnitActivity.Build, 17, 504, 11) && swings == 1 && Worker().IsProcessing(),
                 "Worker BUILD state preserves carried wood, building focus and the server swing sequence");
-            Receive("STATE 101 BUILD 17 502 11");
-            Receive("STATE 101 BUILD 17 502 12");
+            Receive("STATE 101 BUILD 17 504 11");
+            Receive("STATE 101 BUILD 17 504 12");
             Check(swings == 2 && Worker().State.SwingSequence == 12, "Repeated BUILD sequence does not replay a swing; the next sequence is accepted");
             Invoke("SelectUnit", Worker());
             _details._Process(0);
@@ -135,7 +135,7 @@ public partial class ConstructionSyncChecks : Main
             Check(_commands.Last() == "ATTACK 602 101" && ReadSince(beforeWire) == "ATTACK 602 101" + System.Environment.NewLine,
                 "Enemy construction sites retain the normal attack context action");
 
-            Receive("CONSTRUCTION 502 100");
+            Receive("CONSTRUCTION 504 100");
             Invoke("SelectBuilding", site);
             Check(!site.IsUnderConstruction && site.GetNode<MeshInstance3D>("Visual").Visible &&
                 Detail("_activity").Text == "" && Detail("_extra").Text == "",
@@ -143,14 +143,14 @@ public partial class ConstructionSyncChecks : Main
             Invoke("SelectUnit", Worker());
             beforeWire = _wire.Length;
             Units.RequestContextOrder(site, site.GlobalPosition);
-            Check(_commands.Last() == "RETURN 502 101" && ReadSince(beforeWire) == "RETURN 502 101" + System.Environment.NewLine &&
-                !Units.RequestConstruct(site, 101), "Completed friendly dropoff returns carried wood instead of continuing construction");
+            Check(_commands.Last() == "MOVE 4 -7 101" && ReadSince(beforeWire) == "MOVE 4 -7 101" + System.Environment.NewLine &&
+                !Units.RequestConstruct(site, 101), "A completed friendly building is walked to instead of continuing construction");
 
-            Receive("CONSTRUCTION 502 45");
-            Receive("STATE 101 BUILD 17 502 13");
+            Receive("CONSTRUCTION 504 45");
+            Receive("STATE 101 BUILD 17 504 13");
             Invoke("SelectBuilding", site);
-            Receive("REMOVE 502");
-            Check(!Buildings.TryGetBuilding(502, out _) && Buildings.SelectedBuilding == null && Units.ResolveFocus(502) == null,
+            Receive("REMOVE 504");
+            Check(!Buildings.TryGetBuilding(504, out _) && Buildings.SelectedBuilding == null && Units.ResolveFocus(504) == null,
                 "A destroyed site is immediately unselectable and stops resolving as a worker target");
             Worker()._Process(0); // REMOVE may precede the server's matching IDLE snapshot.
             Receive("STATE 101 IDLE 17 0 13");
@@ -161,8 +161,8 @@ public partial class ConstructionSyncChecks : Main
                 "Server IDLE after destruction releases the worker while preserving its carried resources");
             beforeCount = _commands.Count;
             Units.RequestContextOrder(site, Vector3.Zero);
-            Receive("CONSTRUCTION 502 100");
-            Check(_commands.Count == beforeCount && !Buildings.TryGetBuilding(502, out _), "Stale clicks/progress cannot recreate or command a removed site");
+            Receive("CONSTRUCTION 504 100");
+            Check(_commands.Count == beforeCount && !Buildings.TryGetBuilding(504, out _), "Stale clicks/progress cannot recreate or command a removed site");
 
             Receive("BUILDING 5 605 1 -7 -5 0");
             Receive("CONSTRUCTION 605 23");
@@ -263,8 +263,10 @@ public partial class ConstructionSyncChecks : Main
             ReadSince(wire) == "RETURN 500 101 102" + System.Environment.NewLine && Worker().State == oilState,
             "A friendly hall returns both oil and wood carriers with no optimistic cargo deduction");
         Receive("STATE 102 IDLE 0 0 0 0");
-        Units.RequestContextOrder(Building(502), Building(502).GlobalPosition);
-        Check(_commands.Last() == "RETURN 502 101", "A completed supply depot accepts cargo while excluding empty workers");
+        Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
+        Check(_commands.Last() == "RETURN 500 101", "A friendly hall takes cargo while excluding empty workers");
+        Check(!Units.RequestReturnResources(Building(502)) && _commands.Last() == "RETURN 500 101",
+            "The removed branch (type 2) is no dropoff: only the hall takes cargo");
         Receive("STATE 101 INSIDE 0 750 3 0");
         Check(Worker().State.Activity == UnitActivity.Inside && !Worker().Visible && !Units.SelectedUnitIds.Contains(101u) &&
             !Units.CanInspect(Worker()), "A worker inside the derrick leaves the world: hidden, deselected and not inspectable");
@@ -306,8 +308,8 @@ public partial class ConstructionSyncChecks : Main
         Units.SetSpectator(false);
         Invoke("SelectUnit", Worker(101));
         Receive("STATE 101 IDLE 0 0 3 0");
-        Units.RequestContextOrder(Building(502), Building(502).GlobalPosition);
-        Check(_commands.Last() == "MOVE -4 -7 101", "Empty workers keep ordinary movement on completed dropoffs");
+        Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
+        Check(_commands.Last() == "MOVE -12 -7 101", "Empty workers keep ordinary movement on the hall");
         Receive("REMOVE 750");
         before = _commands.Count;
         Check(!Units.RequestGatherAt(derrick) && _commands.Count == before,

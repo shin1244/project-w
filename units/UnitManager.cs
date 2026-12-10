@@ -690,7 +690,8 @@ public partial class UnitManager : Node3D
 
     public bool RequestReturnResources(Building target)
     {
-        if (!CanUseResourceBuilding(target) || target.BuildingType is not (BuildingCatalog.TownHall or BuildingCatalog.Store))
+        // Only the HQ takes cargo by hand; storage zones take the rest (the branch was removed 2026-12-10).
+        if (!CanUseResourceBuilding(target) || target.BuildingType != BuildingCatalog.TownHall)
             return false;
         uint[] workers = SelectedWorkers(carryingOnly: true);
         if (workers.Length == 0) return false;
