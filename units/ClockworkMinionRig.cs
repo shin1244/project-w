@@ -125,6 +125,11 @@ public partial class ClockworkMinionRig : Node3D
         Part(body, "ChipA", Box(new(.08f, .05f, .02f), Steel), new(-.18f, .5f, -.19f), new(0, .6f, .1f));
         Part(body, "ChipB", Box(new(.06f, .05f, .02f), Steel), new(.22f, .06f, -.15f), new(0, -.8f, 0));
 
+        // The mainspring drum the key winds: an iron barrel on the back. Details stay in iron, paint and
+        // each kind's own colour; more brass would only add the speckle every kind shares at match zoom.
+        Part(body, "SpringDrum", Cylinder(.13f, .08f, Iron, 12), new(0, .36f, .22f), new(Mathf.Pi / 2, 0, 0));
+        if (Kind is not (Model.Furnace or Model.Healer)) Gauge(body, new(-.15f, .5f, -.22f));
+
         // The key in the back: a steel shaft and a flat brass bow. Small enough not to be the shape every
         // kind shares at match zoom.
         _key = Pivot(body, "Key", new(0, .36f, .24f));
@@ -152,6 +157,13 @@ public partial class ClockworkMinionRig : Node3D
             // A brass diving helmet with one round teal window.
             Part(head, "Helmet", Sphere(.24f, Brass), new(0, .17f, 0));
             Part(head, "HelmetCollar", Cylinder(.2f, .22f, .07f, Iron, 12), new(0, -.02f, 0));
+            // Four wing bolts round the collar and an air hose from the back of the helmet.
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = Mathf.Pi / 4 + i * Mathf.Pi / 2;
+                Part(head, $"Bolt{i}", Sphere(.035f, Brass), new(Mathf.Cos(angle) * .22f, .0f, Mathf.Sin(angle) * .22f));
+            }
+            Part(head, "HoseCuff", Cylinder(.055f, .05f, Brass, 8), new(.08f, .16f, .23f), new(Mathf.Pi / 2, 0, 0));
             Part(head, "Viewport", Cylinder(.11f, .05f, Brass, 12), new(0, .17f, -.22f), new(Mathf.Pi / 2, 0, 0));
             Part(head, "Window", Cylinder(.085f, .04f, Teal, 12), new(0, .17f, -.245f), new(Mathf.Pi / 2, 0, 0));
             return;
@@ -168,6 +180,7 @@ public partial class ClockworkMinionRig : Node3D
                 // One long telescopic range-finding eye: a brass snout in profile.
                 Part(head, "Scope", Cylinder(.08f, .28f, Brass), new(.08f, .17f, -.3f), new(Mathf.Pi / 2, 0, 0));
                 Part(head, "ScopeLens", Cylinder(.065f, .03f, Lamp), new(.08f, .17f, -.45f), new(Mathf.Pi / 2, 0, 0));
+                Part(head, "ScopeKnob", Cylinder(.035f, .06f, Brass), new(.16f, .17f, -.3f), new(0, 0, Mathf.Pi / 2));
                 continue;
             }
             Part(head, side < 0 ? "EyeRimLeft" : "EyeRimRight", Cylinder(.07f, .04f, Brass), new(side * .08f, .17f, -.18f), new(Mathf.Pi / 2, 0, 0));
@@ -182,6 +195,8 @@ public partial class ClockworkMinionRig : Node3D
                 Part(shako, "Crown", Cylinder(.18f, .2f, .32f, Lacquer, 12), new(0, .16f, 0));
                 Part(shako, "Peak", Box(new(.27f, .03f, .13f), Soot), new(0, .01f, -.21f), new(.25f, 0, 0));
                 Part(shako, "Badge", Box(new(.1f, .11f, .02f), Brass), new(0, .16f, -.19f), new(-.07f, 0, 0));
+                Part(shako, "Plume", Box(new(.05f, .12f, .05f), Lacquer), new(0, .38f, -.12f));
+                Part(shako, "ChinStrap", Box(new(.4f, .03f, .025f), Soot), new(0, -.2f, -.1f), new(.5f, 0, 0));
                 break;
             case Model.Healer:
                 // A white enamel orderly's cap with a broad team band and a teal vial mark (no cross).
@@ -203,6 +218,7 @@ public partial class ClockworkMinionRig : Node3D
                     Part(antenna, $"Coil{i}", Cylinder(.085f, .04f, i == 1 ? Teal : Copper, 10), new(0, .08f + i * .1f, 0));
                 Part(antenna, "Crystal", Box(new(.17f, .17f, .17f), Teal), new(0, .56f, 0), new(Mathf.Pi / 4, 0, Mathf.Pi / 4));
                 Part(antenna, "Cage", Cylinder(.05f, .05f, Brass), new(0, .71f, 0));
+                Part(antenna, "Collar", Cylinder(.07f, .05f, Brass, 10), new(0, 0, 0));
                 break;
             default:
                 // A team-painted tin dome: the colour the camera sees first.
@@ -234,15 +250,32 @@ public partial class ClockworkMinionRig : Node3D
             case Model.Melee:
                 ClockHand(right);
                 RoundShield(left);
+                // Team-painted epaulettes with a dark fringe.
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Node3D epaulette = Pivot(body, side < 0 ? "EpauletteLeft" : "EpauletteRight", new(side * .34f, .62f, 0));
+                    Part(epaulette, "Board", Box(new(.16f, .04f, .2f), Paint), Vector3.Zero, new(0, 0, side * -.25f));
+                    for (int i = 0; i < 3; i++)
+                        Part(epaulette, $"Fringe{i}", Box(new(.03f, .08f, .03f), Lacquer), new(side * .07f, -.05f, (i - 1) * .065f));
+                }
                 break;
             case Model.Warden:
                 ClockHand(right);
                 TowerShield(left);
                 foreach (Node3D arm in new[] { left, right })
                     Part(arm, "Pauldron", Box(new(.28f, .13f, .32f), Brass), new(0, .06f, 0), new(0, 0, arm == left ? .2f : -.2f));
+                // The diving helmet's air hose runs down to the spring drum.
+                Tube(body, "AirHose", new(.08f, .84f, .25f), new(.13f, .45f, .28f), .04f, Soot);
                 break;
             case Model.Furnace:
                 Firebox(body);
+                Gauge(body, new(0, .55f, -.255f));
+                // A coal scuttle on the left hip.
+                Node3D scuttle = Pivot(body, "Scuttle", new(-.31f, .04f, .06f));
+                scuttle.Rotation = new(0, 0, .12f);
+                Part(scuttle, "Bucket", Cylinder(.1f, .075f, .16f, Iron, 8), Vector3.Zero);
+                Part(scuttle, "Coal", Box(new(.13f, .04f, .13f), Soot), new(0, .08f, 0));
+                Part(scuttle, "Handle", Box(new(.02f, .12f, .02f), Brass), new(0, .14f, 0));
                 // A poker with a glowing tip and an iron heat plate.
                 Node3D poker = Pivot(right, "Poker", hand + new Vector3(0, 0, -.02f));
                 poker.Rotation = new(-1.15f, 0, 0);
@@ -255,6 +288,22 @@ public partial class ClockworkMinionRig : Node3D
                 break;
             case Model.Ranged:
             case Model.Arc:
+                if (Kind == Model.Ranged)
+                {
+                    // A leather bracer on the bow arm.
+                    Node3D limb = left.GetNode<Node3D>("Limb");
+                    Part(limb, "Bracer", Box(new(.17f, .12f, .18f), Leather), limb.GetNode<Node3D>("Forearm").Position);
+                }
+                else
+                {
+                    // Little copper coils with teal tips on both shoulders.
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Node3D coil = Pivot(body, side < 0 ? "CoilLeft" : "CoilRight", new(side * .24f, .66f, .08f));
+                        Part(coil, "Winding", Cylinder(.06f, .14f, Copper, 8), new(0, .07f, 0));
+                        Part(coil, "Tip", Box(new(.06f, .06f, .06f), Teal), new(0, .17f, 0), new(Mathf.Pi / 4, 0, Mathf.Pi / 4));
+                    }
+                }
                 var bow = GD.Load<PackedScene>("res://units/models/ArcherBow.tscn").Instantiate<Node3D>();
                 bow.Name = "Bow";
                 bow.Position = BowGrip;
@@ -277,6 +326,11 @@ public partial class ClockworkMinionRig : Node3D
                 break;
             case Model.Healer:
                 Tonic(body);
+                // Three spare ampoules on a strap at the hip.
+                Node3D vials = Pivot(body, "Vials", new(.14f, .06f, -.2f));
+                vials.Rotation = new(0, -.45f, 0);
+                Part(vials, "Strap", Box(new(.2f, .04f, .03f), Leather), new(0, -.03f, 0));
+                for (int i = 0; i < 3; i++) Part(vials, $"Vial{i}", Box(new(.04f, .1f, .04f), Teal), new((i - 1) * .06f, .03f, -.02f));
                 // The sprayer: brass shaft, copper nozzle and the teal ampoule MinionHealerAnimation spins.
                 Node3D staff = Pivot(right, "Staff", hand + new Vector3(0, 0, -.06f));
                 Part(staff, "Shaft", Cylinder(.03f, .7f, Brass), new(0, .12f, 0));
@@ -310,7 +364,9 @@ public partial class ClockworkMinionRig : Node3D
         Part(shield, "Rim", Cylinder(.31f, .04f, Brass, 14), new(0, 0, .02f), new(Mathf.Pi / 2, 0, 0));
         Part(shield, "Face", Cylinder(.28f, .06f, Paint, 14), Vector3.Zero, new(Mathf.Pi / 2, 0, 0));
         Part(shield, "Boss", Sphere(.08f, Brass, true), new(0, 0, -.03f), new(-Mathf.Pi / 2, 0, 0));
-        // Four rivets where a dial's quarter hours would be.
+        // Clock hands on the face, and four rivets where a dial's quarter hours would be.
+        Part(shield, "HourHand", Box(new(.035f, .13f, .015f), Soot), new(-.051f, .04f, -.045f), new(0, 0, .9f));
+        Part(shield, "MinuteHand", Box(new(.03f, .2f, .015f), Soot), new(.048f, .088f, -.045f), new(0, 0, -.5f));
         for (int i = 0; i < 4; i++)
         {
             float angle = i * Mathf.Pi / 2;
@@ -347,6 +403,7 @@ public partial class ClockworkMinionRig : Node3D
             Part(body, side < 0 ? "VentLeft" : "VentRight", Box(new(.04f, .24f, .2f), Coals), new(side * .3f, .3f, 0));
         Part(body, "Chimney", Cylinder(.08f, .09f, .56f, Iron, 8), new(.17f, .81f, .16f));
         Part(body, "ChimneyCap", Cylinder(.11f, .07f, Coals, 8), new(.17f, 1.1f, .16f));
+        Part(body, "ChimneyBand", Cylinder(.1f, .035f, Brass, 8), new(.17f, .86f, .16f));
     }
 
     // The healer's chest window shows the teal tonic it sprays.
@@ -355,6 +412,24 @@ public partial class ClockworkMinionRig : Node3D
         Part(body, "Window", Cylinder(.14f, .05f, Brass, 12), new(0, .34f, -.235f), new(Mathf.Pi / 2, 0, 0));
         Part(body, "Tonic", Cylinder(.11f, .05f, Teal, 12), new(0, .34f, -.25f), new(Mathf.Pi / 2, 0, 0));
         Part(body, "WindowBar", Box(new(.03f, .24f, .02f), Brass), new(0, .34f, -.28f));
+    }
+
+    // A small pressure gauge: iron rim, enamel dial and a needle.
+    private static void Gauge(Node3D body, Vector3 at)
+    {
+        Node3D gauge = Pivot(body, "Gauge", at);
+        Part(gauge, "Rim", Cylinder(.06f, .04f, Iron, 10), Vector3.Zero, new(Mathf.Pi / 2, 0, 0));
+        Part(gauge, "Dial", Cylinder(.045f, .02f, Enamel, 10), new(0, 0, -.02f), new(Mathf.Pi / 2, 0, 0));
+        Part(gauge, "Needle", Box(new(.012f, .04f, .01f), Soot), new(.01f, .012f, -.032f), new(0, 0, -.7f));
+    }
+
+    // A straight cylinder from one point to another (hoses and cables).
+    private static void Tube(Node3D parent, string name, Vector3 from, Vector3 to, float radius, Material material)
+    {
+        Vector3 span = to - from;
+        var tube = new MeshInstance3D { Name = name, Mesh = Cylinder(radius, span.Length(), material), Position = (from + to) / 2 };
+        tube.Quaternion = new Quaternion(Vector3.Up, span.Normalized());
+        parent.AddChild(tube);
     }
 
     private static Node3D Pivot(Node parent, string name, Vector3 position)
