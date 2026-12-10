@@ -50,7 +50,7 @@ gradient = SubResource("Gradient_grade")
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
-background_color = Color(0.76, 0.81, 0.87, 1)
+background_color = Color(0.66, 0.7, 0.76, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.76, 0.83, 0.88, 1)
 ambient_light_sky_contribution = 0.0
@@ -141,6 +141,13 @@ light_color = Color(1, 0.9, 0.74, 1)
 light_energy = 1.18
 shadow_enabled = true
 directional_shadow_max_distance = 230.0
+
+[node name="UnitRimLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.981194, 0.150942, -0.120307, 0.000000, 0.623283, 0.781997, 0.193022, 0.767291, -0.611561, 0, 0, 0)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.1
+light_specular = 0.6
+light_cull_mask = 2
 
 [node name="SkyBackdrop" type="Node3D" parent="."]
 script = ExtResource("39_sky")

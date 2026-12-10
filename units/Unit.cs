@@ -64,6 +64,8 @@ public partial class Unit : Node3D
     // 머리 위 체력바 색은 편을 나타낸다(다른 AOS처럼): 내 것 초록, 아군 파랑, 적 빨강.
     public static readonly Color OwnHealth = new("7fd35b"), AllyHealth = new("4ea6ec"), EnemyHealth = new("e5544b");
     private ModelOutline _outline;
+    // Main의 UnitRimLight가 비추는 렌더 층. 유닛 몸체 메시에만 켠다.
+    public const uint RimLightLayer = 1u << 1;
     private HitReaction _hit;
     private bool _selected;
     private Vector3 _serverPosition;
@@ -96,6 +98,9 @@ public partial class Unit : Node3D
         // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
         if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
         _outline = new ModelOutline(visual);
+        // 뒤 위쪽에서 비추는 따뜻한 역광(Main의 UnitRimLight)은 이 층의 메시만 밝힌다. 경기 줌에서도 어깨·투구·포신
+        // 윗면이 어두운 슬레이트 바닥에서 떠오른다.
+        foreach (MeshInstance3D mesh in _outline.Meshes) mesh.Layers |= RimLightLayer;
         bool machine = UnitCatalog.IsMechanical(UnitType);
         // Clockwork minions are tin: hits throw sparks, but they keep the light squash of small units.
         _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsMinion(UnitType),

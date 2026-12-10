@@ -7,7 +7,7 @@ render_mode unshaded;
 // middle of the screen, where the fight is read, stay almost untouched.
 
 uniform vec4 haze_color : source_color = vec4(0.94, 0.87, 0.73, 1.0);
-uniform float haze_strength : hint_range(0.0, 1.0) = 0.4;
+uniform float haze_strength : hint_range(0.0, 1.0) = 0.34;
 // Fraction of the screen height, from the top, that the haze reaches.
 uniform float haze_reach : hint_range(0.05, 1.0) = 0.6;
 uniform vec4 smoke_color : source_color = vec4(0.5, 0.46, 0.42, 1.0);

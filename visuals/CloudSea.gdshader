@@ -13,6 +13,9 @@ uniform vec4 deep_color : source_color = vec4(0.5, 0.62, 0.8, 1.0);
 uniform vec4 shade_color : source_color = vec4(0.66, 0.6, 0.62, 1.0);
 uniform vec4 lit_color : source_color = vec4(1.0, 0.93, 0.78, 1.0);
 uniform float lit_energy = 1.2;
+// Whole-sky dimmer: the sky stays a step darker than ivory roofs and the units' lit tops, so the eye lands on the
+// field. The tone mapper squeezes bright values, so 0.5 here reads as about 10-13% darker on screen.
+uniform float brightness : hint_range(0.0, 2.0) = 0.5;
 uniform float scale = 0.012;
 uniform float coverage : hint_range(0.0, 1.0) = 0.34;
 uniform vec2 wind = vec2(1.0, 0.25);
@@ -91,5 +94,5 @@ void fragment() {
 	// Cloud edges thin out into the haze instead of ending in a hard line.
 	float rim = smoothstep(coverage - 0.04, coverage + 0.16, height);
 	colour = mix(gap, colour, 0.55 + rim * 0.45);
-	ALBEDO = mix(gap, colour, cloud);
+	ALBEDO = mix(gap, colour, cloud) * brightness;
 }
