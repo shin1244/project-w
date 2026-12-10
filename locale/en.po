@@ -645,6 +645,24 @@ msgstr "Training queue full"
 msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초"
 msgstr "Wood {0:N0} · Oil {1:N0} · 1 worker · {2:0.##}s"
 
+msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 1 · 즉시"
+msgstr "Wood {0:N0} · Oil {1:N0} · 1 worker · Instant"
+
+msgid "목재 {0:N0} · 기름 {1:N0} · 즉시"
+msgstr "Wood {0:N0} · Oil {1:N0} · Instant"
+
+msgid "즉시"
+msgstr "Instant"
+
+msgid "노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)"
+msgstr "+{0:0.##}s for each worker or troop (now {1})"
+
+msgid "노동자·병력 1명당 +{0:0.##}초"
+msgstr "+{0:0.##}s for each worker or troop"
+
+msgid "노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비"
+msgstr "Transforms as soon as the worker and resources arrive · building rests {0:0.##}s"
+
 msgid "공격력"
 msgstr "Attack"
 
@@ -949,6 +967,9 @@ msgstr "Tier {0} → {1} upgrade · {2:0}s left"
 
 msgid "출구 대기"
 msgstr "Waiting to exit"
+
+msgid "건물 재정비"
+msgstr "Building resting"
 
 msgid "생산 중"
 msgstr "Training"
@@ -2130,6 +2151,9 @@ msgstr "1 worker"
 
 msgid "노동자 오는 중"
 msgstr "Worker on the way"
+
+msgid "자원 오는 중"
+msgstr "Resources on the way"
 
 msgid "길"
 msgstr "Road"

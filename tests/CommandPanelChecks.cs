@@ -84,6 +84,7 @@ public partial class CommandPanelChecks : Main
             Check(Units.SelectedUnitIds.Count == 0, "Building selection clears selected units");
             Receive("STOCK 0 100");
             CheckWorkerTrain();
+            CheckWorkerTime();
             CheckTownHallTiers();
             CheckForgeResearch();
             await CheckBarracksProduction();
@@ -990,6 +991,24 @@ public partial class CommandPanelChecks : Main
         Expect("Sending a worker request preserves the hall selection", (7, Cap("노동자", "Q")));
     }
 
+    // Workers take longer the more workers and troops the commander has; the button shows the server's
+    // current time (TRAIN_TIME) and headcount instead of working them out.
+    private void CheckWorkerTime()
+    {
+        Receive("TRAIN_DEF 0 0 0 0 6.5 0 0.25 0");
+        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 0, 0, 6.5)) &&
+            _slots[7].TooltipText.Contains(Lang.F("노동자·병력 1명당 +{0:0.##}초", 0.25)),
+            "Before TRAIN_TIME the worker button shows the base time and the per-head rule");
+        Receive("TRAIN_TIME 0 9.75 13");
+        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 0, 0, 9.75)) &&
+            _slots[7].TooltipText.Contains(Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", 0.25, 13)),
+            "The worker button shows the server's current time and headcount");
+        foreach (string invalid in new[] { "TRAIN_TIME 0 -1 13", "TRAIN_TIME 0 NaN 13", "TRAIN_TIME 0 9 -1", "TRAIN_TIME 99 9 1", "TRAIN_TIME 0 9" })
+            Receive(invalid);
+        Check(Buildings.TrainingTimeNow(UnitCatalog.Worker) == new TrainingTime(UnitCatalog.Worker, 9.75, 13),
+            "Malformed TRAIN_TIME lines are ignored");
+    }
+
     private async Task CheckBarracksProduction()
     {
         Receive("BUILDING 4 601 1 -10 15 0");
@@ -1003,9 +1022,9 @@ public partial class CommandPanelChecks : Main
         // Arbitrary terms prove barracks buttons follow TRAIN_DEF; the doctor also needs a standing forge.
         Receive("BUILDING 5 605 1 -20 15 0");
         Receive("REQUIRES UNIT 3 4 5");
-        Receive("TRAIN_DEF 1 4 41 0 9.5 1");
-        Receive("TRAIN_DEF 2 4 43 0 10.5 1");
-        Receive("TRAIN_DEF 3 4 47 6 11.5 1");
+        Receive("TRAIN_DEF 1 4 41 0 9.5 1 0 0");
+        Receive("TRAIN_DEF 2 4 43 0 10.5 1 0 0");
+        Receive("TRAIN_DEF 3 4 47 6 11.5 1 0 0");
         Receive("STOCK 0 100");
         Receive("STOCK 2 10");
         SelectBuilding(601);
@@ -1013,6 +1032,13 @@ public partial class CommandPanelChecks : Main
             (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
         Check(_slots[7].TooltipText.Contains(TrainTerms(41, 0, 9.5)) && _slots[8].TooltipText.Contains(TrainTerms(43, 0, 10.5)) &&
             _slots[9].TooltipText.Contains(TrainTerms(47, 6, 11.5)), "Barracks buttons display the server's terms");
+        // Troops with no production time come out as soon as the worker and its loads are in; the barracks then rests.
+        Receive("TRAIN_DEF 1 4 41 0 0 1 0 7.5");
+        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · 즉시", 41, 0)) &&
+            _slots[7].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)) &&
+            !_slots[8].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)),
+            "An instant troop shows no production time and the building's rest");
+        Receive("TRAIN_DEF 1 4 41 0 9.5 1 0 0");
         int unitCount = Units.LiveUnits.Count;
         string stock = Stock.GetNode<Label>("Resources/Resource0/Amount").Text;
         foreach (int slot in new[] { 7, 8, 9 })
@@ -1075,6 +1101,16 @@ public partial class CommandPanelChecks : Main
         Receive("QUEUE 601 100 1");
         Check(progress.Value == 100 && details.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.IsVisibleInTree() && label.Text.Contains(Lang.T("출구 대기"))),
             "A completed unit with no exit keeps its full progress bar and waiting status");
+        Receive("TRAIN_DEF 1 4 41 0 0 1 0 7.5");
+        Receive("QUEUE 601 40 9101:1:7:1");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(progress.Value == 40 && details.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.IsVisibleInTree() && label.Text.Contains(Lang.T("건물 재정비"))),
+            "An instant troop inside a resting building shows the rest as its progress");
+        Receive("QUEUE 601 0 9101:1:7:1");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(details.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.IsVisibleInTree() && label.Text.Contains(Lang.T("자원 오는 중"))),
+            "An instant troop with no progress is waiting for its loads");
+        Receive("TRAIN_DEF 1 4 41 0 9.5 1 0 0");
         Receive("QUEUE 601 0");
         Check(!progress.IsVisibleInTree(), "Completing production hides the production area");
         Expect("Completing all work clears progress and unlocks both buttons", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));

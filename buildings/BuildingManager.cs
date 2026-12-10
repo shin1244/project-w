@@ -233,6 +233,7 @@ public partial class BuildingManager : Node3D
         _buildingRequirements.Clear();
         _buildingTierRequirements.Clear();
         _trainingDefinitions.Clear();
+        _trainingTimes.Clear();
         _buildingDefinitions.Clear();
         RoadTerms = null;
         ClearJobs();
