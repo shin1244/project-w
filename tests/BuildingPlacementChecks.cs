@@ -321,6 +321,27 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.IsRoad(a.X, a.Y), "A new map synchronization starts from the map file's roads");
     }
 
+    // F4 구역 지우기: 끈 사각형 안에 있는 종류만 해제 명령을 보내고, 지울 구역이 없으면 아무것도 보내지 않습니다.
+    // 이때 a 칸은 저장 구역입니다.
+    private void CheckZoneEraser(Vector2I a)
+    {
+        Receive($"LOG_ZONE_ROW {a.Y} {a.X + 1} 1");
+        Check(Placement.BeginZone(BuildingPlacement.EraseZones) && Placement.PlacingZone && Placement.ZoneTool == BuildingPlacement.EraseZones,
+            "F4 picks up the zone eraser");
+        int before = _commands.Count;
+        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-17.5f, 8.5f)) && Placement.PlacingZone && _commands.Count == before + 2 &&
+            _commands[^2] == $"LOG_ZONE 0 {a.X} {a.Y} {a.X + 1} {a.Y}" && _commands[^1] == $"STORE_ZONE 0 {a.X} {a.Y} {a.X + 1} {a.Y}",
+            $"The eraser clears every kind inside the rectangle and nothing else: {string.Join(" | ", _commands.Skip(before))}");
+        Receive($"LOG_ZONE_ROW {a.Y}");
+        Receive($"STORE_ZONE_ROW {a.Y}");
+        before = _commands.Count;
+        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(Placement.TryPlace(Screen(-17.5f, 8.5f)) && Placement.PlacingZone && _commands.Count == before,
+            "Erasing where there is no zone sends nothing and keeps the tool");
+        Placement.Cancel();
+    }
+
     // 우리 채집·벌목 구역에 한 칸이라도 걸친 나무는 그 구역 색 테두리를 씁니다. 벌목이 채집보다 앞서고, 구역이 빠지면 테두리도 빠집니다.
     // 시험 맵의 나무는 (20, 14)에서 2×2칸을 덮습니다.
     private void CheckZoneTrees()
@@ -357,7 +378,7 @@ public partial class BuildingPlacementChecks : Main
         BeginSession();
         Receive("UNIT 0 101 7 -12 2 1");
         Invoke("SelectUnit", Unit());
-        Check(Placement.BeginZone() && Placement.PlacingZone, "The commander picks up the logging zone tool");
+        Check(Placement.BeginZone(ZoneKind.Gather) && Placement.PlacingZone, "The commander picks up the gathering zone tool");
         int before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
         Check(Placement.TryPlace(Screen(-13.5f, 10.5f)) && Placement.PlacingZone && _commands.Count == before + 1,
@@ -377,8 +398,8 @@ public partial class BuildingPlacementChecks : Main
         Check(!Placement.Active && !Placement.PlacingZone, "Right-click or Esc puts the zone tool down");
 
         Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
-        Check(Placement.BeginZone() && Placement.ZoneTool == ZoneKind.Gather, "The zone tool picks up the last kind, gathering at first");
-        Check(Placement.BeginZone() && Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "Pressing C again with the tool switches to the clearing zone");
+        Check(Placement.BeginZone(ZoneKind.Gather) && Placement.ZoneTool == ZoneKind.Gather, "F2 picks up the gathering zone tool");
+        Check(Placement.BeginZone(ZoneKind.Clear) && Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "F3 switches straight to the clearing zone tool");
         before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
         Check(!Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
@@ -389,7 +410,7 @@ public partial class BuildingPlacementChecks : Main
             Map.IsLoggingZone(a.X, a.Y), "CLEAR_ZONE_ROW repaints the cell as clearing zone, where trees are still felled");
         Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
         Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Gather && !Map.ZoneLayer(ZoneKind.Clear).IsZone(a), "A cell holds one zone kind");
-        Check(Placement.BeginZone() && Placement.ZoneTool == ZoneKind.Store, "Pressing C a third time switches to the storage zone");
+        Check(Placement.BeginZone(ZoneKind.Store) && Placement.ZoneTool == ZoneKind.Store, "F1 picks up the storage zone tool");
         before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
         Check(Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
@@ -398,8 +419,8 @@ public partial class BuildingPlacementChecks : Main
         Receive($"STORE_ZONE_ROW {a.Y} {a.X} 1");
         Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Store && Map.ZoneLayer(ZoneKind.Store).IsZone(a) && !Map.IsLoggingZone(a.X, a.Y),
             "STORE_ZONE_ROW paints storage, where no trees are felled");
-        Check(Placement.BeginZone() && Placement.ZoneTool == ZoneKind.Gather, "Pressing C again wraps back to the gathering zone");
         Placement.Cancel();
+        CheckZoneEraser(a);
 
         // 더미: 덮은 칸에는 건물을 놓을 수 없고, 양 0이면 없어집니다.
         Vector3 cellCenter = new(Map.GridOrigin.X + (a.X + 1) * Map.CellSize, 0, Map.GridOrigin.Y + (a.Y + 1) * Map.CellSize);

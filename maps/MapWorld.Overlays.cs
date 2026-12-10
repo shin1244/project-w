@@ -27,6 +27,13 @@ public partial class MapWorld
     private static ShaderMaterial _gatherTreeOutline, _clearTreeOutline;
     public static ShaderMaterial GatherTreeOutline => _gatherTreeOutline ??= TreeOutline(GatheringZoneColor);
     public static ShaderMaterial ClearTreeOutline => _clearTreeOutline ??= TreeOutline(ClearingZoneColor);
+    // 구역 종류의 바닥 색(구역 막대 버튼 그림도 같은 색)
+    public static Color ZoneColor(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Clear => ClearingZoneColor,
+        ZoneKind.Store => StorageZoneColor,
+        _ => GatheringZoneColor,
+    };
 
     public LoggingZones LoggingZoneLayer => _loggingZones;
     public ResourcePiles Piles => _piles;
