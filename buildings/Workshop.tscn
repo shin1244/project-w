@@ -68,7 +68,7 @@ colors = PackedColorArray(0.95, 0.95, 0.95, 0.75, 1, 1, 1, 0)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ha06r"]
 size = Vector3(4, 2.92, 4)
 
-[node name="Workshop" type="Node3D" unique_id=1412847785]
+[node name="Workshop" type="Node3D" unique_id=560278903]
 script = ExtResource("1_15iyc")
 BuildingType = 8
 HealthBarHeight = 3.22
@@ -76,16 +76,16 @@ metadata/role = "workshop"
 metadata/footprint = Vector2i(4, 4)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=807585148]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1271827304]
 mesh = ExtResource("2_8i6u8")
 
-[node name="Flywheel" type="MeshInstance3D" parent="Visual" unique_id=185856744]
+[node name="Flywheel" type="MeshInstance3D" parent="Visual" unique_id=1828877237]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 1.33, 1, 0.45)
 mesh = ExtResource("3_ha06r")
 script = ExtResource("4_sahm3")
 Speed = 2.2
 
-[node name="SteamLeft" type="CPUParticles3D" parent="Visual" unique_id=928011422]
+[node name="SteamLeft" type="CPUParticles3D" parent="Visual" unique_id=2021203738]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 2.8, 0.92)
 cast_shadow = 0
 amount = 6
@@ -102,7 +102,7 @@ scale_amount_max = 0.15
 scale_amount_curve = SubResource("Curve_jv7cb")
 color_ramp = SubResource("Gradient_c6miv")
 
-[node name="SteamRight" type="CPUParticles3D" parent="Visual" unique_id=1903017091]
+[node name="SteamRight" type="CPUParticles3D" parent="Visual" unique_id=1799634547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 2.8, 0.92)
 cast_shadow = 0
 amount = 6
@@ -119,15 +119,15 @@ scale_amount_max = 0.15
 scale_amount_curve = SubResource("Curve_ino2v")
 color_ramp = SubResource("Gradient_1sxw0")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=720487463]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=687642279]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=1994074061]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=501524791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
 shape = SubResource("BoxShape3D_ha06r")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=879637172]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1155047942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)

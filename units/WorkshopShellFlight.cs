@@ -11,6 +11,7 @@ public partial class WorkshopShellFlight : Node3D
     // How hard the camera jolts where the shell lands (CameraShake); deployed siege shots hit harder.
     public float Shake { get; set; }
     private StandardMaterial3D _material;
+    private ProjectileTrail _trail;
     public void Launch(Vector3 start, Vector3 end, Node3D target)
     {
         TopLevel = true; _start = start; _end = end; _target = target;
@@ -26,6 +27,7 @@ public partial class WorkshopShellFlight : Node3D
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
         };
         AddChild(_projectile);
+        AddChild(_trail = new ProjectileTrail { Name = "Trail", Life = .12f, Width = .16f, HeadColor = new Color(1f, .78f, .4f, .9f) });
     }
     public override void _Process(double delta)
     {
@@ -40,6 +42,7 @@ public partial class WorkshopShellFlight : Node3D
             if (!_landed)
             {
                 _landed = true;
+                _trail.Recording = false;
                 if (Shake > 0) CameraShake.Kick(this, _end, Shake);
             }
             float impact = (_elapsed - _duration) / .18f;

@@ -33,6 +33,8 @@ func _initialize() -> void:
 	material("copper", Color("b0673e"), 0.6, 0.38)
 	material("soot", Color("1e2226"))
 	material("ivory", Color("e9dcc0"))
+	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster_trim", Color("b4a27c"))
 	material("glass", Color("ffd37a"), 0.0, 0.3, 1.4)
 	material("roof", Color("3d5f77"), 0.35, 0.55)
 	material("roof_mid", Color("37576e"), 0.35, 0.55)
@@ -170,13 +172,13 @@ func foundation() -> void:
 func main_hall() -> void:
 	var lo := 0.28
 	var hi := 1.74
-	box("brick", Vector3(0, (lo + hi) * 0.5, -0.15), Vector3(2.3, hi - lo, 1.7))
-	# Darker brick courses read as layered masonry; soot gathers under the cornice.
+	box("plaster", Vector3(0, (lo + hi) * 0.5, -0.15), Vector3(2.3, hi - lo, 1.7))
+	# Darker stone courses read as layered masonry; soot gathers under the cornice.
 	for i in range(5):
 		var y := lo + 0.22 + i * 0.27
-		box("brick_dark", Vector3(0, y, -1.004), Vector3(2.3, 0.035, 0.012))
+		box("plaster_trim", Vector3(0, y, -1.004), Vector3(2.3, 0.035, 0.012))
 		for side in [-1.0, 1.0]:
-			box("brick_dark", Vector3(side * 1.154, y, -0.15), Vector3(0.012, 0.035, 1.7))
+			box("plaster_trim", Vector3(side * 1.154, y, -0.15), Vector3(0.012, 0.035, 1.7))
 	box("soot", Vector3(0, hi - 0.08, -0.15), Vector3(2.32, 0.16, 1.72))
 	box("iron", Vector3(0, hi + 0.02, -0.15), Vector3(2.44, 0.07, 1.84))
 	box("brass", Vector3(0, hi - 0.03, -1.07), Vector3(2.38, 0.035, 0.03))
@@ -284,7 +286,7 @@ func chimney(side: float) -> void:
 func clock_tower() -> void:
 	var z := -0.35
 	var top := 3.12
-	box("brick", Vector3(0, (1.74 + top) * 0.5, z), Vector3(0.64, top - 1.74, 0.64))
+	box("plaster", Vector3(0, (1.74 + top) * 0.5, z), Vector3(0.64, top - 1.74, 0.64))
 	for x in [-0.32, 0.32]:
 		for dz in [-0.32, 0.32]:
 			box("iron", Vector3(x, (1.74 + top) * 0.5, z + dz), Vector3(0.07, top - 1.74, 0.07))
@@ -345,7 +347,8 @@ func gear_mesh(radius: float, teeth: int) -> ArrayMesh:
 	return mesh
 
 func smoke(name: String, at: Vector3) -> CPUParticles3D:
-	# Murky smoke from the stacks: thick near the top, thinning as it drifts.
+	# Black coal smoke from the stacks: thick near the top, thinning as it drifts. The ramp is
+	# linear colour (particle vertex colours), so these small values read as near-black soot.
 	var particles := CPUParticles3D.new()
 	particles.name = name
 	particles.position = at
@@ -364,9 +367,9 @@ func smoke(name: String, at: Vector3) -> CPUParticles3D:
 	growth.add_point(Vector2(1, 1.6))
 	particles.scale_amount_curve = growth
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.27, 0.25, 0.24, 0.85))
-	ramp.add_point(0.35, Color(0.36, 0.34, 0.32, 0.6))
-	ramp.set_color(ramp.get_point_count() - 1, Color(0.48, 0.46, 0.44, 0.0))
+	ramp.set_color(0, Color(0.03, 0.028, 0.026, 0.9))
+	ramp.add_point(0.35, Color(0.06, 0.056, 0.052, 0.7))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.13, 0.12, 0.11, 0.0))
 	particles.color_ramp = ramp
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.9, 0.9)

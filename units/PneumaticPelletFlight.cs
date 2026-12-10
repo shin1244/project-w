@@ -22,6 +22,7 @@ public partial class PneumaticPelletFlight : Node3D
             LookAt(end, Mathf.Abs((end - start).Normalized().Dot(Vector3.Up)) > .98f ? Vector3.Right : Vector3.Up);
         AddChild(new MeshInstance3D { Mesh = PelletMesh, MaterialOverride = PelletMaterial,
             Scale = new Vector3(1, 1, 2.4f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(new ProjectileTrail { Name = "Trail", Life = .05f, Width = .07f, HeadColor = new Color(.95f, .97f, 1f, .85f) });
     }
 
     public override void _Process(double delta)

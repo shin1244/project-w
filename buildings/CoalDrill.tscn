@@ -52,7 +52,7 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_577tp"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0.46, 0.44, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="Gradient" id="Gradient_57f1a"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -83,12 +83,12 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_m7j6i"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0.46, 0.44, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_63vdm"]
 size = Vector3(3, 1.965, 3)
 
-[node name="CoalDrill" type="Node3D" unique_id=3361098]
+[node name="CoalDrill" type="Node3D" unique_id=1849200751]
 script = ExtResource("1_4biyr")
 BuildingType = 10
 HealthBarHeight = 2.265
@@ -96,23 +96,23 @@ metadata/role = "coal_drill"
 metadata/footprint = Vector2i(3, 3)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=707551323]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1568742966]
 mesh = ExtResource("2_wmb60")
 
-[node name="Boom" type="MeshInstance3D" parent="Visual" unique_id=1929871349]
+[node name="Boom" type="MeshInstance3D" parent="Visual" unique_id=1294743681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 mesh = ExtResource("3_1usij")
 script = ExtResource("4_110hc")
 Period = 1.4
 Swing = 0.5
 
-[node name="Cutter" type="MeshInstance3D" parent="Visual/Boom" unique_id=912174425]
+[node name="Cutter" type="MeshInstance3D" parent="Visual/Boom" unique_id=1376138647]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0, -0.78000003, -0.92)
 mesh = ExtResource("5_6uis6")
 script = ExtResource("6_mdgso")
 Speed = 4.0
 
-[node name="ImpactSparks" type="CPUParticles3D" parent="Visual" unique_id=1858193423]
+[node name="ImpactSparks" type="CPUParticles3D" parent="Visual" unique_id=499870452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.080000006, -0.97)
 cast_shadow = 0
 lifetime = 0.9
@@ -126,7 +126,7 @@ initial_velocity_max = 1.1
 scale_amount_min = 0.6
 color_ramp = SubResource("Gradient_yo6il")
 
-[node name="Dust" type="CPUParticles3D" parent="Visual" unique_id=687051343]
+[node name="Dust" type="CPUParticles3D" parent="Visual" unique_id=1628860682]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.92)
 cast_shadow = 0
 amount = 6
@@ -143,7 +143,7 @@ scale_amount_max = 0.4
 scale_amount_curve = SubResource("Curve_sk42f")
 color_ramp = SubResource("Gradient_577tp")
 
-[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=1272043691]
+[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=283790138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 2, 0.95)
 cast_shadow = 0
 amount = 10
@@ -160,15 +160,15 @@ scale_amount_max = 0.45
 scale_amount_curve = SubResource("Curve_ey5ni")
 color_ramp = SubResource("Gradient_m7j6i")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=409342511]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=694695639]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=685839935]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=792465937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9825, 0)
 shape = SubResource("BoxShape3D_63vdm")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=569883936]
+[node name="Entrance" type="Marker3D" parent="." unique_id=164063968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)

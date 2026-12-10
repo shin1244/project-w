@@ -17,6 +17,7 @@ public partial class ArrowFlight : Node3D
         _arc = Mathf.Min(.25f, start.DistanceTo(end) * .025f);
         GlobalPosition = start;
         Face(end - start);
+        AddChild(new ProjectileTrail { Name = "Trail", Life = .07f, Width = .09f, HeadColor = new Color(1f, .92f, .66f, .9f) });
     }
 
     public override void _Process(double delta)

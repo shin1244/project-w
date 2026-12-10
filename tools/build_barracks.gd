@@ -9,6 +9,8 @@ func _initialize() -> void:
 	material("concrete_dark", Color("615e58"))
 	material("brick", Color("74463a"))
 	material("brick_dark", Color("553329"))
+	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster_trim", Color("b4a27c"))
 	material("soot", Color("1e2226"))
 	material("iron", Color("2f363d"), 0.5, 0.55)
 	material("iron_light", Color("8f979c"), 0.55, 0.45)
@@ -47,14 +49,14 @@ func office() -> void:
 	var z1 := 0.92
 	var top := 2.18
 	var cx := (x0 + x1) * 0.5
-	box("brick", Vector3(cx, (0.07 + top) * 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, top - 0.07, z1 - z0))
+	box("plaster", Vector3(cx, (0.07 + top) * 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, top - 0.07, z1 - z0))
 	# Concrete ground-floor front, floor band and parapet with coping.
 	box("concrete", Vector3(cx, 0.55, z0 - 0.01), Vector3(x1 - x0 + 0.02, 0.96, 0.03))
 	box("concrete", Vector3(cx, 1.17, (z0 + z1) * 0.5), Vector3(x1 - x0 + 0.06, 0.07, z1 - z0 + 0.06))
 	for z in [z0, z1]: # Parapet walls around the roof.
-		box("brick_dark", Vector3(cx, top + 0.08, z), Vector3(x1 - x0 + 0.02, 0.16, 0.06))
+		box("plaster_trim", Vector3(cx, top + 0.08, z), Vector3(x1 - x0 + 0.02, 0.16, 0.06))
 	for x in [x0, x1]:
-		box("brick_dark", Vector3(x, top + 0.08, (z0 + z1) * 0.5), Vector3(0.06, 0.16, z1 - z0 + 0.02))
+		box("plaster_trim", Vector3(x, top + 0.08, (z0 + z1) * 0.5), Vector3(0.06, 0.16, z1 - z0 + 0.02))
 	# Tarred roof inside a concrete coping rim.
 	box("tar", Vector3(cx, top + 0.1, (z0 + z1) * 0.5), Vector3(x1 - x0 - 0.06, 0.02, z1 - z0 - 0.06))
 	for z in [z0, z1]:

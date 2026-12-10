@@ -22,8 +22,8 @@ public partial class TeamColors : Control
             row.OffsetTop = 112;
             row.OffsetBottom = -52;
             row.AddThemeConstantOverride("separation", 16);
-            AddTeam(row, 2, "아군", "옅은 파란색", TeamMaterials.FriendlyColor);
-            AddTeam(row, 1, "적군", "옅은 붉은색", TeamMaterials.EnemyColor);
+            AddTeam(row, 2, "아군", "코발트", TeamMaterials.FriendlyColor);
+            AddTeam(row, 1, "적군", "진홍", TeamMaterials.EnemyColor);
             var footer = Label("같은 모델에서 팀 표시용 재질의 색상만 변경합니다.", 17, new Color("aab9bd"), Vector2.Zero);
             AddChild(footer);
             footer.AnchorTop = footer.AnchorBottom = 1;

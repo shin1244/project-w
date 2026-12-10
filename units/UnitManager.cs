@@ -35,7 +35,7 @@ public partial class UnitManager : Node3D
     public bool Spectating { get; private set; }
     public bool CommanderControl { get; set; }
     public uint DisplayTeam => Spectating ? 1u : _localTeam;
-    // 영웅 체력바의 "내 영웅" 색. 관전자에게는 내 영웅이 없다.
+    // 체력바의 "내 것" 색. 관전자에게는 내 것이 없다.
     private uint DisplayPlayer => Spectating ? 0u : _localPlayerId;
 
     public void SetSpectator(bool enabled)

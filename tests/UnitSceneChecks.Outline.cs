@@ -45,14 +45,21 @@ public partial class UnitSceneChecks
             .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh?.GetSurfaceCount() ?? 0).Select(mesh.GetActiveMaterial))
             .OfType<StandardMaterial3D>().Where(m => m.ResourceName == "team_cloth").Select(m => m.AlbedoColor).Distinct().ToArray();
         Check(Cloth(mine).Length > 0 && Cloth(mine).SequenceEqual(Cloth(rival)), "A hero's cloth is the same on both sides");
-        Check(mine.HealthBar.Fill == Unit.OwnHeroHealth && ally.HealthBar.Fill == Unit.AllyHeroHealth &&
-            rival.HealthBar.Fill == Unit.EnemyHeroHealth, "Hero health bars show my hero, allies and enemies apart");
+        Check(mine.HealthBar.Fill == Unit.OwnHealth && ally.HealthBar.Fill == Unit.AllyHealth &&
+            rival.HealthBar.Fill == Unit.EnemyHealth, "Hero health bars show my hero, allies and enemies apart");
         Check(mine.AlwaysShowHealth && rival.AlwaysShowHealth && !own.AlwaysShowHealth, "Hero health bars show at full health");
-        Check(own.HealthBar.Fill == null, "Troop health bars keep their remaining-health colours");
+        // Every unit's bar carries its side the same way; minions belong to no player, so they read as allies or enemies.
+        Unit troop = Spawn(1, 9708, 7, 6, 1), allyMinion = Spawn(100, 9706, 0, -3, 1), boar = Spawn(UnitCatalog.JungleBoar, 9707, 0, 0, 0);
+        Check(troop.HealthBar.Fill == Unit.OwnHealth && allyMinion.HealthBar.Fill == Unit.AllyHealth &&
+            enemy.HealthBar.Fill == Unit.EnemyHealth && minion.HealthBar.Fill == Unit.EnemyHealth,
+            "Troop and minion health bars show mine, allies and enemies apart");
+        Check(boar.HealthBar.Fill == null, "Neutral jungle monsters keep their remaining-health colours");
         Units.SetSpectator(true);
-        Check(mine.HealthBar.Fill == Unit.AllyHeroHealth && rival.HealthBar.Fill == Unit.EnemyHeroHealth,
-            "Spectators see team 1 and team 2 heroes apart, with no hero of their own");
+        Check(mine.HealthBar.Fill == Unit.AllyHealth && rival.HealthBar.Fill == Unit.EnemyHealth &&
+            troop.HealthBar.Fill == Unit.AllyHealth && enemy.HealthBar.Fill == Unit.EnemyHealth,
+            "Spectators see team 1 and team 2 apart, with nothing of their own");
         Units.SetSpectator(false);
+        foreach (uint id in new uint[] { 9706, 9707, 9708 }) Receive($"REMOVE {id}");
         Check(!mine.GetNode<MeshInstance3D>("SelectionRing").Visible, "Unselected heroes carry no ring");
         foreach (uint id in new uint[] { 9703, 9704, 9705 }) Receive($"REMOVE {id}");
 
