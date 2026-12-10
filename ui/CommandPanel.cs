@@ -482,7 +482,7 @@ public partial class CommandPanel : PanelContainer
             return;
         }
         Slot(7).Terms = TrainingTermsOf(UnitCatalog.Worker);
-        Slot(7).Points = UnitPoints(UnitCatalog.Worker);
+        Slot(7).Points = TrainingPoints(UnitCatalog.Worker);
         Slot(7).Detail = Lang.T("나무 우클릭: 새 노동자 자동 채집") + "\n" + rallyHint;
         if (_display == DisplayMode.TownHall)
         {
@@ -566,13 +566,31 @@ public partial class CommandPanel : PanelContainer
             Buildings.UnitRequirementBlockReason(type) ?? Buildings.TrainingTermsBlockReason(producer, type);
         slot.Disabled = reason != null;
         slot.Terms = TrainingTermsOf(type);
-        slot.Points = UnitPoints(type);
+        slot.Points = TrainingPoints(type);
         slot.Detail = rallyHint;
         slot.Warning = reason ?? "";
     }
 
+    // Units that slow down with headcount show the server's current time (TRAIN_TIME) once it has arrived.
     private CommandTerms? TrainingTermsOf(uint type) =>
-        Buildings.TrainingTerms(type) is TrainingDefinition d ? new CommandTerms(d.Wood, d.Oil, d.Seconds, d.FromWorker) : null;
+        Buildings.TrainingTerms(type) is TrainingDefinition d
+            ? new CommandTerms(d.Wood, d.Oil, d.PerHeadSeconds > 0 && Buildings.TrainingTimeNow(type) is TrainingTime now ? now.Seconds : d.Seconds, d.FromWorker)
+            : null;
+
+    // What the unit does, then how its time works: workers take longer the more workers and army units the
+    // commander has; army units come out as soon as the worker and its loads are in, and the building then rests.
+    private string[] TrainingPoints(uint type)
+    {
+        var points = new List<string>(UnitPoints(type));
+        if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return points.ToArray();
+        if (d.PerHeadSeconds > 0)
+            points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
+                ? Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)
+                : Lang.F("노동자·병력 1명당 +{0:0.##}초", d.PerHeadSeconds));
+        if (d.RestSeconds > 0)
+            points.Add(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", d.RestSeconds));
+        return points.ToArray();
+    }
 
     // A few words on what each unit does, listed under its cost instead of a paragraph.
     private static string[] UnitPoints(uint type) => type switch
@@ -869,7 +887,7 @@ public partial class CommandPanel : PanelContainer
             string reason = Units.PanelTrainBlockReason(type, producer);
             slot.Disabled = reason != null;
             slot.Terms = TrainingTermsOf(type);
-            slot.Points = UnitPoints(type);
+            slot.Points = TrainingPoints(type);
             int queued = Units.PanelQueued(type);
             slot.Status = queued > 0 ? Lang.F("대기 {0}", queued) : "";
             slot.Detail = Lang.T("대기열이 가장 짧은 건물에서 생산 · 건물을 골라 직접 생산할 수도 있음") + "\n" + rallyHint;

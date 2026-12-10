@@ -680,6 +680,9 @@ public partial class Main : Node3D
             case "TRAIN_DEF":
                 Buildings?.HandleTrainingDefinition(parts);
                 break;
+            case "TRAIN_TIME":
+                Buildings?.HandleTrainingTime(parts);
+                break;
             case "BUILD_DEF":
                 Buildings?.HandleBuildingDefinition(parts);
                 break;
