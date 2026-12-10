@@ -365,8 +365,8 @@ public partial class RtsControlChecks : Main
             "BODY UNIT 1 0.5", "BODY UNIT 2 0.6",
             "UNIT 1 1300 7 -6 -8 1", "UNIT 2 1301 7 6 -8 1", "UNIT 0 1302 7 0 -8 1",
             "UNIT 2 1303 8 12 -8 2", "UNIT 2 1304 9 18 -8 1",
-            "STATS 1300 20 1 1 5 10", "STATS 1302 0 0 0 5 10",
-            "STATS 1303 20 8 1 5 10", "STATS 1304 20 8 1 5 10"
+            "STATS 1300 20 1 1 5 10 0", "STATS 1302 0 0 0 5 10 0",
+            "STATS 1303 20 8 1 5 10 0", "STATS 1304 20 8 1 5 10 0"
         }) Receive(message);
         Units.SelectSingle(Unit(1300));
         Units.ToggleSelection(Unit(1301));
@@ -376,10 +376,10 @@ public partial class RtsControlChecks : Main
         Check(Ring(1300) is { Visible: true } && Ring(1301) == null && Ring(1302) == null &&
             Ring(1303) == null && Ring(1304) == null && _commands.Count == before,
             "A previews only selected controllable attackers with known stats, without issuing orders");
-        Receive("STATS 1301 20 8 1 5 10");
+        Receive("STATS 1301 20 8 1 5 10 0");
         Check(Mathf.IsEqualApprox(Radius(1300), 1.5f) && Mathf.IsEqualApprox(Radius(1301), 8.6f),
             "Mixed selections use each unit's authoritative range plus collision body, including late stats");
-        Receive("STATS 1301 20 10 1 5 10");
+        Receive("STATS 1301 20 10 1 5 10 0");
         Receive("BODY UNIT 2 0.8");
         Check(Mathf.IsEqualApprox(Radius(1301), 10.8f), "Range and body updates refresh an active preview");
         Unit(1301).Position += Vector3.Right;
@@ -409,8 +409,8 @@ public partial class RtsControlChecks : Main
             Receive($"WELCOME 7 1 HERO {type}");
             Receive($"UNIT {type} 1310 7 -6 -8 1");
             Receive($"UNIT {type} 1311 9 6 -8 1");
-            Receive("STATS 1310 24 1 1.2 5 10");
-            Receive("STATS 1311 24 1 1.2 5 10");
+            Receive("STATS 1310 24 1 1.2 5 10 0");
+            Receive("STATS 1311 24 1 1.2 5 10 0");
             UnitInfo.Inspect(Unit(1311));
             KeyPress(Key.A);
             Check(Ring(1310) != null && Ring(1311) == null, "Hero preview follows ownership, not the inspected ally");
@@ -422,7 +422,7 @@ public partial class RtsControlChecks : Main
             Receive("REMOVE 1310");
             Check(dead.GetNodeOrNull<MeshInstance3D>("AttackRangeRing") == null, "Death clears the ring before its death animation");
             Receive($"UNIT {type} 1312 7 -6 -8 1");
-            Receive("STATS 1312 24 1 1.2 5 10");
+            Receive("STATS 1312 24 1 1.2 5 10 0");
             KeyPress(Key.A);
             Check(Ring(1312) != null, "Respawn uses the new hero ID");
             Receive($"ABILITY UNIT {type} 0 test-target ENEMY 7 4 0");

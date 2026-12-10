@@ -90,7 +90,7 @@ public partial class SpectatorChecks : Main
             Check(clock.Text == "02:03", "Match clock contains elapsed time without role or team prose");
             Receive("UNIT 200 101 1001 -4 0 1"); Receive("HP 101 700 2200");
             Receive("UNIT 202 102 1002 4 0 2"); Receive("HP 102 1900 3200");
-            Receive("STATS 102 200 2 8 5 1.2");
+            Receive("STATS 102 200 2 8 5 1.2 0");
             Receive("BUILDING 4 901 2 12 12 0"); Receive("BUILDING_VISION 901 1");
             Receive("TRIBUTE 0 WAITING 0 0 3600 0 0 0 0 0 0");
             await Flush(); Fog.RefreshVision();

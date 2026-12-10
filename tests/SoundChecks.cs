@@ -42,7 +42,7 @@ public partial class SoundChecks : Node3D
         Check(SoundBank.Swing(UnitCatalog.Knight, UnitActivity.Attack) == "hit-melee" &&
             SoundBank.Swing(UnitCatalog.Archer, UnitActivity.Attack) == "hit-ranged" &&
             SoundBank.Swing(UnitCatalog.HeroGolem, UnitActivity.Attack) == "hit-melee", "Troops and heroes strike with a sound");
-        Check(new[] { UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery, UnitCatalog.Refueler, UnitCatalog.SiegeRam }
+        Check(new[] { UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery, UnitCatalog.SiegeRam }
                 .All(type => SoundBank.Death(type) == "death-machine") &&
             SoundBank.Death(UnitCatalog.Knight) == "death-soldier" && SoundBank.Death(UnitCatalog.HeroTest) == "death-soldier",
             "Machines and living units die with their own sound");

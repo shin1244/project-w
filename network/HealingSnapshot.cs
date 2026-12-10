@@ -1,6 +1,6 @@
 using System.Globalization;
 
-// HEALING healer target: the ally a quack doctor or refueler mends now; target 0 while it mends nobody.
+// HEALING healer target: the ally a quack doctor mends now; target 0 while it mends nobody.
 public readonly record struct HealingSnapshot(uint UnitId, uint TargetId)
 {
     public static bool TryParse(string[] parts, out HealingSnapshot snapshot)

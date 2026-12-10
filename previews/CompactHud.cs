@@ -17,7 +17,7 @@ public partial class CompactHud : Main
             Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 HERO 201");
             Receive("SIGHT UNIT 200 10"); Receive("SIGHT UNIT 201 10"); Receive("SIGHT UNIT 202 10");
             Receive("UNIT 201 701 7 -4 0 1"); Receive("HP 701 730 980"); Receive("MANA 701 180 360");
-            Receive("STATS 701 68 0.8 1.2 5.5 10"); Receive("STATE 701 IDLE 0 0 0");
+            Receive("STATS 701 68 0.8 1.2 5.5 10 0"); Receive("STATE 701 IDLE 0 0 0");
             Receive("ABILITY UNIT 201 0 golem-slam SELF 0 10 0");
             Receive("ABILITY UNIT 201 1 golem-shell SELF 0 13 0");
             Receive("ABILITY UNIT 201 2 golem-charge ENEMY 7 12 1");

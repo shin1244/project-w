@@ -374,7 +374,7 @@ public partial class SelectionDetails : PanelContainer
         string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         string attack = s.Interval > 0
             ? Lang.F("공격력 {0}   사거리 {1}   공격 간격 {2}초", HealthDisplay.Whole(s.Damage), F(s.Range), F(s.Interval)) : Lang.T("공격 불가");
-        return mobile ? attack + "\n" + Lang.F("이동 속도 {0}   시야 {1}", F(s.Speed), F(s.Sight))
+        return mobile ? attack + "\n" + Lang.F("이동 속도 {0}   시야 {1}", F(s.Speed), F(s.Sight)) + "   " + Lang.F("방어력 {0}", F(s.Armor))
             : attack + (s.Interval > 0 ? "\n" : "   ") + Lang.F("시야 {0}", F(s.Sight));
     }
 

@@ -426,9 +426,6 @@ msgstr "Flame Automaton"
 msgid "증기포격차"
 msgstr "Steam Artillery"
 
-msgid "급유 기계"
-msgstr "Refueler"
-
 msgid "근접 미니언"
 msgstr "Melee Minion"
 
@@ -1060,6 +1057,15 @@ msgstr "Attack speed"
 
 msgid "초당 기본 공격 횟수"
 msgstr "Basic attacks per second"
+
+msgid "방어력"
+msgstr "Armor"
+
+msgid "공격 한 대마다 이만큼 피해를 덜 받음 · 스킬 피해는 그대로"
+msgstr "Each attack hit deals this much less · skill damage is unchanged"
+
+msgid "방어력 {0}"
+msgstr "Armor {0}"
 
 # ---------------------------------------------------------------- minion lineup (ui/MinionPanel.cs, ui/StockDisplay.cs)
 

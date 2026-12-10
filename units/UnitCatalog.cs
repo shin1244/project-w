@@ -10,7 +10,7 @@ public static class UnitCatalog
     public const uint Medic = 3; // 돌팔이 의사. 지운 치유사의 번호를 서버와 함께 이어 쓴다.
     public const uint FlameAutomaton = 4;
     public const uint SteamArtillery = 5;
-    public const uint Refueler = 6;
+    // 6: 2026-12-10에 지운 급유 기계. 서버도 비워 둔다.
     public const uint MinionMelee = 100;
     public const uint MinionRanged = 101;
     public const uint MinionHealer = 102;
@@ -27,11 +27,11 @@ public static class UnitCatalog
 
     public static bool IsMinion(uint type) => type is MinionMelee or MinionRanged or MinionHealer or MinionFurnace or MinionWarden or MinionArc;
     public static bool IsHero(uint type) => type is HeroTest or HeroGolem or HeroMarshal or HeroRanger;
-    public static bool IsTrainable(uint type) => type is Worker or Knight or Archer or Medic or FlameAutomaton or SteamArtillery or Refueler;
-    public static bool IsWorkshopUnit(uint type) => type is FlameAutomaton or SteamArtillery or Refueler;
+    public static bool IsTrainable(uint type) => type is Worker or Knight or Archer or Medic or FlameAutomaton or SteamArtillery;
+    public static bool IsWorkshopUnit(uint type) => type is FlameAutomaton or SteamArtillery;
     public static bool IsBarracksUnit(uint type) => type is Knight or Archer or Medic;
-    // 서버 TraitMechanical과 같다. 돌팔이 의사는 기계가 아닌 쪽을, 급유 기계는 기계를 고친다.
-    public static bool IsMechanical(uint type) => type is FlameAutomaton or SteamArtillery or Refueler or SiegeRam;
+    // 서버 TraitMechanical과 같다. 돌팔이 의사는 기계를 고치지 못한다.
+    public static bool IsMechanical(uint type) => type is FlameAutomaton or SteamArtillery or SiegeRam;
     public static bool HasMana(uint type) => type == Medic || IsHero(type);
     public static bool IsObjective(uint type) => type == SiegeRam;
     // 정글몹: 팀 0. 먼저 맞기 전에는 공격하지 않는다.
@@ -47,7 +47,7 @@ public static class UnitCatalog
         Knight => .75f,
         Archer => .8f,
         Medic => .85f,
-        FlameAutomaton or Refueler => .9f,
+        FlameAutomaton => .9f,
         SteamArtillery => .75f,
         _ when IsMinion(type) => .72f,
         _ => 1f
@@ -67,7 +67,6 @@ public static class UnitCatalog
     {
         Knight => Lang.T("검과 방패를 갖춘 근접 보병\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"),
         Medic => Lang.T("면허 없는 의사 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 영웅은 모두, 병력·미니언은 생체만 · 비허가 실험실 필요"),
-        Refueler => Lang.T("기계 전용 수리기 · 마나 없이 사거리 안 기계 하나를 고치며 공격도 함\n병력 > 미니언 순 · 영웅·생체는 못 고침 · 기술연구소 필요"),
         FlameAutomaton => Lang.T("전방 부채꼴 화염 공격 · 공장 생산"),
         SteamArtillery => Lang.T("일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가"),
         MinionFurnace => Lang.T("2티어 근접 미니언 · 등에 진 화로로 주변 적 유닛을 계속 태움"),
@@ -80,7 +79,7 @@ public static class UnitCatalog
     };
     public static string Name(uint type) => type switch
     {
-        Worker => Lang.T("노동자"), Knight => Lang.T("스팀돌격병"), Archer => Lang.T("공압사수"), Medic => Lang.T("돌팔이 의사"), FlameAutomaton => Lang.T("화염기계"), SteamArtillery => Lang.T("증기포격차"), Refueler => Lang.T("급유 기계"),
+        Worker => Lang.T("노동자"), Knight => Lang.T("스팀돌격병"), Archer => Lang.T("공압사수"), Medic => Lang.T("돌팔이 의사"), FlameAutomaton => Lang.T("화염기계"), SteamArtillery => Lang.T("증기포격차"),
         MinionMelee => Lang.T("근접 미니언"), MinionRanged => Lang.T("원거리 미니언"), MinionHealer => Lang.T("생명의 미니언"),
         MinionFurnace => Lang.T("화로 미니언"), MinionWarden => Lang.T("호위 미니언"), MinionArc => Lang.T("전격 미니언"),
         HeroTest => Lang.T("돌연변이 늑대"), HeroGolem => Lang.T("증기 골렘"), HeroMarshal => Lang.T("사령관"), HeroRanger => Lang.T("현상금 사냥꾼"), SiegeRam => Lang.T("공성추"),

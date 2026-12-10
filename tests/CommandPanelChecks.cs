@@ -430,13 +430,13 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F2(기본): Q 노동자, W·E·R 인력 사무소, A·S·D 공장 유닛, F 쉬는 노동자 채집.
+    // 생산 패널 F2(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛, F 쉬는 노동자 채집.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
         (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)"),
-        (6, UnitCatalog.Name(UnitCatalog.Refueler) + "(D)"), (11, Cap("쉬는 노동자 채집", "F"))
+        (11, Cap("쉬는 노동자 채집", "F"))
     };
 
     // F1: 모든 건물·길과 벌목 구역(C)·작업 취소(V)
@@ -471,7 +471,7 @@ public partial class CommandPanelChecks : Main
     private static uint? ProductionUnit(int number) => number switch
     {
         7 => UnitCatalog.Worker, 8 => UnitCatalog.Knight, 9 => UnitCatalog.Archer, 10 => UnitCatalog.Medic,
-        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, 6 => UnitCatalog.Refueler, _ => null
+        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, _ => null
     };
 
     // A command's caption in the current language: its name and hotkey, e.g. 공장(A).
@@ -995,7 +995,7 @@ public partial class CommandPanelChecks : Main
         Receive("BUILDING 4 604 2 20 15 0");
         Receive("BUILDING_VISION 604 1"); // 조회할 적 건물은 실제 시야 스냅샷도 필요하다.
         Receive("HP 601 800 800");
-        Receive("STATS 601 0 0 0 0 6");
+        Receive("STATS 601 0 0 0 0 6 0");
         // Arbitrary terms prove barracks buttons follow TRAIN_DEF; the doctor also needs a standing forge.
         Receive("BUILDING 5 605 1 -20 15 0");
         Receive("REQUIRES UNIT 3 4 5");
