@@ -2,13 +2,15 @@ using Godot;
 using System;
 
 // What a command costs, from the server: resources, the seconds it takes and, for barracks and workshop
-// units, the worker who walks in and becomes the unit.
+// units, the worker who walks in and becomes the unit. Zero seconds means it is done at once.
 public readonly record struct CommandTerms(long Wood, long Oil, double Seconds, bool Worker = false)
 {
     // One line for checks and logs; the tooltip shows the same values as icons.
-    public string Text => Worker
-        ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초", Wood, Oil, Seconds)
-        : Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", Wood, Oil, Seconds);
+    public string Text => Seconds > 0
+        ? Worker ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초", Wood, Oil, Seconds) : Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", Wood, Oil, Seconds)
+        : Worker ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · 즉시", Wood, Oil) : Lang.F("목재 {0:N0} · 기름 {1:N0} · 즉시", Wood, Oil);
+
+    public string Time => Seconds > 0 ? Lang.F("{0:0.##}초", Seconds) : Lang.T("즉시");
 }
 
 // One command panel cell: a picture, its hotkey in the top-left corner and a short status (remaining seconds,
@@ -138,7 +140,7 @@ public partial class CommandSlot : Button
         if (terms.Wood > 0) Add("wood", terms.Wood.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
         if (terms.Oil > 0) Add("oil", terms.Oil.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
         if (terms.Worker) Add("population", Lang.T("노동자 1"));
-        Add("time", Lang.F("{0:0.##}초", terms.Seconds));
+        Add("time", terms.Time);
         return row;
     }
 }
