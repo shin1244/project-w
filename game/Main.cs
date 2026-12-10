@@ -595,6 +595,9 @@ public partial class Main : Node3D
             case "KNIGHT_RESEARCH":
                 Buildings?.HandleKnightResearch(parts);
                 break;
+            case "KNIGHT_PLATE":
+                Buildings?.HandleKnightPlate(parts);
+                break;
             case "ITEM_RESEARCH":
                 Buildings?.HandleItemResearch(parts);
                 break;
