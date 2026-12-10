@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 // unit shows its smooth model for the few frames its first conversion takes.
 public partial class BlockLook : Node
 {
-    public const float BlockSize = .12f, TileSize = .25f;
+    public const float BlockSize = .1f, TileSize = .2f;
     // Big ground pieces (walls) use coarser blocks so the map border stays cheap.
     private const float LargePiece = 4f;
     private const string Done = "block_look";

@@ -8,7 +8,7 @@ using System.Collections.Generic;
 // turn at a time (a gear behind the chest porthole turns with it). Each kind only bolts its own gear
 // onto that body. The key starts at rest and winds down when the unit dies.
 //
-// At match zoom a minion is about ten blocks tall, so each kind keeps one mass of its own colour and
+// At match zoom a minion is only about 40 pixels tall, so each kind keeps one mass of its own colour and
 // shape that survives that size (docs/minions.md): a dark shako and a silver blade, a long bow, a white
 // enamel body, a black stove with glowing vents, a big brass diver behind a slab, a teal rod on top.
 // The shared key stays small, or it would be the one shape they all show.
