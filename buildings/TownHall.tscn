@@ -34,7 +34,7 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_mlk1g"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0.46, 0.44, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="Gradient" id="Gradient_22611"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -65,12 +65,12 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_vl2ej"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.27, 0.25, 0.24, 0.85, 0.36, 0.34, 0.32, 0.6, 0.48, 0.46, 0.44, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_c4a53"]
 size = Vector3(5, 6.1325, 5)
 
-[node name="TownHall" type="Node3D" unique_id=27634387]
+[node name="TownHall" type="Node3D" unique_id=338582093]
 script = ExtResource("1_wc5ff")
 HealthBarHeight = 6.57
 ShotWidth = 0.18
@@ -79,23 +79,23 @@ ImpactRadius = 0.35
 metadata/footprint = Vector2i(5, 5)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=669215297]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1407375322]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
 mesh = ExtResource("2_jutsu")
 
-[node name="TowerGearLeft" type="MeshInstance3D" parent="Visual" unique_id=1577586563]
+[node name="TowerGearLeft" type="MeshInstance3D" parent="Visual" unique_id=906627879]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -0.49333334, 2.53, -0.46666667)
 mesh = ExtResource("3_spw1w")
 script = ExtResource("4_lhlu4")
 Speed = -0.55
 
-[node name="TowerGearRight" type="MeshInstance3D" parent="Visual" unique_id=95000651]
+[node name="TowerGearRight" type="MeshInstance3D" parent="Visual" unique_id=1859988567]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.49333334, 2.53, -0.46666667)
 mesh = ExtResource("3_spw1w")
 script = ExtResource("4_lhlu4")
 Speed = 0.55
 
-[node name="SmokeLeft" type="CPUParticles3D" parent="Visual" unique_id=1608266661]
+[node name="SmokeLeft" type="CPUParticles3D" parent="Visual" unique_id=307144608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96000004, 4.9500003, 1.4)
 cast_shadow = 0
 amount = 14
@@ -112,7 +112,7 @@ scale_amount_max = 0.8
 scale_amount_curve = SubResource("Curve_qdn4e")
 color_ramp = SubResource("Gradient_mlk1g")
 
-[node name="SmokeRight" type="CPUParticles3D" parent="Visual" unique_id=459251325]
+[node name="SmokeRight" type="CPUParticles3D" parent="Visual" unique_id=1062231440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96000004, 4.9500003, 1.4)
 cast_shadow = 0
 amount = 14
@@ -129,18 +129,18 @@ scale_amount_max = 0.8
 scale_amount_curve = SubResource("Curve_kq0m0")
 color_ramp = SubResource("Gradient_vl2ej")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=458118097]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=1575459299]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=1924312607]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=196237225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.06625, 0)
 shape = SubResource("BoxShape3D_c4a53")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=156522617]
+[node name="Entrance" type="Marker3D" parent="." unique_id=1181243450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
 
-[node name="Muzzle" type="Marker3D" parent="." unique_id=244639951]
+[node name="Muzzle" type="Marker3D" parent="." unique_id=490862988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5375004, -0.5833333)

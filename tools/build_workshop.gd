@@ -28,6 +28,8 @@ func works_materials() -> void:
 	material("concrete", Color("858179"))
 	material("concrete_dark", Color("5c5953"))
 	material("brick", Color("74463a"))
+	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster_trim", Color("b4a27c"))
 	material("iron", Color("2f363d"), 0.6, 0.4)
 	material("iron_light", Color("8f979c"), 0.65, 0.35)
 	material("brass", Color("a88349"), 0.75, 0.3)
@@ -60,10 +62,10 @@ func assembly_hall() -> void:
 	var z1 := 1.15
 	var eave := 1.9
 	var cz := (z0 + z1) * 0.5
-	# Brick base course, glass curtain above between iron columns.
-	box("brick", Vector3(0, 0.62, (cz + z1) * 0.5 + 0.05), Vector3(x1 - x0, 1.0, z1 - cz))
+	# Ivory-rendered base course, glass curtain above between iron columns.
+	box("plaster", Vector3(0, 0.62, (cz + z1) * 0.5 + 0.05), Vector3(x1 - x0, 1.0, z1 - cz))
 	for x in [x0, x1]:
-		box("brick", Vector3(x, 0.62, cz), Vector3(0.06, 1.0, z1 - z0))
+		box("plaster", Vector3(x, 0.62, cz), Vector3(0.06, 1.0, z1 - z0))
 		box("glass", Vector3(x, 1.5, cz), Vector3(0.03, 0.78, z1 - z0))
 	box("glass", Vector3(0, 1.5, z1), Vector3(x1 - x0, 0.78, 0.03))
 	for side_x in [-1.0, 1.0]:
@@ -75,7 +77,7 @@ func assembly_hall() -> void:
 			box("iron", Vector3(side_x * (x1 + 0.005), 1.5, z0 + (z1 - z0) * k / 6.0), Vector3(0.02, 0.78, 0.02))
 	# Front: a wide open portal under a riveted lintel, glass either side.
 	for x in [-0.95, 0.95]:
-		box("brick", Vector3(x, 0.62, z0), Vector3(0.5, 1.0, 0.06))
+		box("plaster", Vector3(x, 0.62, z0), Vector3(0.5, 1.0, 0.06))
 		box("glass", Vector3(x, 1.5, z0), Vector3(0.5, 0.78, 0.03))
 	for x in [-0.68, 0.68]:
 		box("iron", Vector3(x, (0.12 + eave) * 0.5, z0), Vector3(0.1, eave - 0.12, 0.1))
