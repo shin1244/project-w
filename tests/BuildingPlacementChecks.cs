@@ -161,7 +161,7 @@ public partial class BuildingPlacementChecks : Main
             Check(Placement.Active && Placement.CanPlace && Placement.Status.Text.Contains(Lang.F("{0} 배치 · 좌클릭: 건설", Lang.T("비허가 실험실"))),
                 "Tier-one slot 5 selects the cached forge preview");
             before = _wire.Length;
-            buildingsBefore = Buildings.LiveBuildings.Count;
+            int buildingsBefore = Buildings.LiveBuildings.Count;
             Click(forgeCenter.X, forgeCenter.Y);
             string forgeCommand = FormattableString.Invariant($"BUILD 5 {forgeCenter.X} {forgeCenter.Y} 101");
             Check(_commands.Count == 3 && _commands[2] == forgeCommand && !Placement.Active &&
