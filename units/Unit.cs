@@ -61,7 +61,8 @@ public partial class Unit : Node3D
     private bool _hero;
     private uint _localPlayer;
     // 영웅 체력바 색: 내 영웅, 아군, 적.
-    public static readonly Color OwnHeroHealth = new("7fd35b"), AllyHeroHealth = new("4ea6ec"), EnemyHeroHealth = new("e5544b");
+    // 머리 위 체력바 색은 편을 나타낸다(다른 AOS처럼): 내 것 초록, 아군 파랑, 적 빨강.
+    public static readonly Color OwnHealth = new("7fd35b"), AllyHealth = new("4ea6ec"), EnemyHealth = new("e5544b");
     private ModelOutline _outline;
     private HitReaction _hit;
     private bool _selected;
@@ -145,7 +146,7 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    // localPlayer는 영웅 체력바의 "내 영웅" 색에만 쓴다. 관전자는 0이다.
+    // localPlayer는 체력바의 "내 것" 색에만 쓴다. 관전자는 0이다.
     public void SetLocalTeam(uint team, uint localPlayer = 0)
     {
         _localTeam = team;
@@ -155,12 +156,11 @@ public partial class Unit : Node3D
 
     private void RefreshTeamPresentation()
     {
-        if (_hero)
-            HealthBar?.SetFill(Team == 0 || _localTeam == 0 ? null
-                : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHeroHealth
-                : Team == _localTeam ? AllyHeroHealth : EnemyHeroHealth);
-        else
-            _teamMaterials?.Apply(Team, _localTeam);
+        // 모든 유닛의 체력바가 편을 보여 준다. 중립(정글)과 편을 받기 전에는 남은 체력 색(초록·노랑·빨강)이다.
+        HealthBar?.SetFill(Team == 0 || _localTeam == 0 ? null
+            : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHealth
+            : Team == _localTeam ? AllyHealth : EnemyHealth);
+        if (!_hero) _teamMaterials?.Apply(Team, _localTeam);
         // 테두리는 진영과 무관하게 모든 유닛이 같은 검은 테두리다.
         if (IsDying) _outline?.Clear();
         else _outline?.ApplyUnit();
