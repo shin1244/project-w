@@ -34,7 +34,7 @@ script = ExtResource("2_rig")
 Kind = 5
 
 [node name="Sparks" type="CPUParticles3D" parent="Visual"]
-position = Vector3(0, 2.3, 0)
+position = Vector3(0, 2.25, 0)
 amount = 6
 lifetime = 0.35
 randomness = 0.8
