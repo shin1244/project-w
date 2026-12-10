@@ -13,6 +13,8 @@ public partial class PlayerInput : Node
 	[Export] public BuildingPlacement Placement;
 	[Export] public CommandPanel Commands;
 	[Export] public HeroSkillPanel Skills;
+	// 미니맵 위 구역 막대(F1~F4). Main이 만들어 넣습니다.
+	public ZoneBar Zones { get; set; }
 
 	public event Action<Unit> UnitClicked;
 	public event Action<Unit, bool, bool> ModifiedUnitSelectionRequested;
@@ -230,6 +232,12 @@ public partial class PlayerInput : Node
 		}
 		if (!_leftPressed && Skills?.TryHandleShortcut(@event) == true)
 		{
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+		if (!_leftPressed && Zones?.TryHandleShortcut(@event) == true)
+		{
+			_lastGroup = 0;
 			GetViewport().SetInputAsHandled();
 			return;
 		}

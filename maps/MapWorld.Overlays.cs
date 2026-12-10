@@ -2,8 +2,9 @@ using Godot;
 using System.Collections.Generic;
 using System.Globalization;
 
-// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·벌목·저장 구역(LoggingZones 세 장),
-// 다 벤 나무의 그루터기(FelledTree), 저장 구역의 자원 더미(ResourcePiles). 모두 서버 메시지를 그대로 그리며 판정은 서버가 합니다.
+// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·벌목·저장 구역(LoggingZones 세 장)과
+// 그 구역에 걸친 나무의 테두리, 다 벤 나무의 그루터기(FelledTree), 저장 구역의 자원 더미(ResourcePiles).
+// 모두 서버 메시지를 그대로 그리며 판정은 서버가 합니다.
 public partial class MapWorld
 {
     private static readonly PackedScene FelledTreeScene = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn");
@@ -19,6 +20,20 @@ public partial class MapWorld
     private static readonly Color ClearingZoneColor = new(0.78f, 0.42f, 0.28f);
     // 저장 구역은 더미가 놓이는 바닥이라 눈에 덜 띄게, 잿빛이 도는 청회색으로 칠합니다.
     private static readonly Color StorageZoneColor = new(0.56f, 0.64f, 0.68f);
+    // 채집 구역 색(LoggingZone.gdshader의 zone_color 기본값과 같은 황동)
+    private static readonly Color GatheringZoneColor = new(0.85f, 0.68f, 0.27f);
+    // 구역 안 나무 테두리 두께(화면 픽셀). 구역 도구를 쥐었거나 노동자를 골랐을 때는 더 굵게 그립니다.
+    private const float ZoneTreeOutline = 1.6f, ZoneTreeOutlineEmphasized = 2.8f;
+    private static ShaderMaterial _gatherTreeOutline, _clearTreeOutline;
+    public static ShaderMaterial GatherTreeOutline => _gatherTreeOutline ??= TreeOutline(GatheringZoneColor);
+    public static ShaderMaterial ClearTreeOutline => _clearTreeOutline ??= TreeOutline(ClearingZoneColor);
+    // 구역 종류의 바닥 색(구역 막대 버튼 그림도 같은 색)
+    public static Color ZoneColor(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Clear => ClearingZoneColor,
+        ZoneKind.Store => StorageZoneColor,
+        _ => GatheringZoneColor,
+    };
 
     public LoggingZones LoggingZoneLayer => _loggingZones;
     public ResourcePiles Piles => _piles;
@@ -100,6 +115,7 @@ public partial class MapWorld
             else if (_zone[i] == kind) _zone[i] = ZoneKind.None;
             layer?.SetZone(new Vector2I(x, z), row[x]);
         }
+        RefreshTreeOutlinesOnRow(z);
         LoggingZoneChanged?.Invoke();
         return true;
     }
@@ -112,7 +128,62 @@ public partial class MapWorld
         _clearingZones?.Clear();
         _storageZones?.Clear();
         _piles?.Clear();
+        for (int z = 0; z < GridSize.Y; z++) RefreshTreeOutlinesOnRow(z);
         LoggingZoneChanged?.Invoke();
+    }
+
+    // ── 구역 안 나무 테두리 ──
+    // 바닥 빗금은 나무 수관에 가려 위에서 잘 안 보이므로, 우리 채집·벌목 구역에 걸친 나무에는 그 구역 색(채집 황동,
+    // 벌목 녹슨 적갈색) 테두리를 씌웁니다. 두 구역에 함께 걸치면 그루터기까지 뽑는 벌목 색이 앞섭니다(서버 stump_pull.go와 같은 기준).
+
+    private static ShaderMaterial TreeOutline(Color color)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://visuals/ModelOutline.gdshader") };
+        material.SetShaderParameter("outline_color", color);
+        material.SetShaderParameter("width_pixels", ZoneTreeOutline);
+        return material;
+    }
+
+    public void SetZoneTreeEmphasis(bool emphasized)
+    {
+        float width = emphasized ? ZoneTreeOutlineEmphasized : ZoneTreeOutline;
+        GatherTreeOutline.SetShaderParameter("width_pixels", width);
+        ClearTreeOutline.SetShaderParameter("width_pixels", width);
+    }
+
+    // 그 나무(맵의 T 칸 x, z)가 걸친 구역 중 테두리 색을 정하는 종류: 벌목 > 채집 > 없음
+    public ZoneKind TreeZone(int x, int z)
+    {
+        if (_map == null) return ZoneKind.None;
+        ZoneKind kind = ZoneKind.None;
+        for (int dz = 0; dz < _map.TreeSize; dz++)
+            for (int dx = 0; dx < _map.TreeSize; dx++)
+            {
+                ZoneKind here = ZoneAt(x + dx, z + dz);
+                if (here == ZoneKind.Clear) return ZoneKind.Clear;
+                if (here == ZoneKind.Gather) kind = ZoneKind.Gather;
+            }
+        return kind;
+    }
+
+    private void RefreshTreeOutline(int x, int z)
+    {
+        if (Resources == null || !Resources.TryGetResource(TreeId(x, z), out ResourceNode tree)) return;
+        tree.SetZoneOutline(TreeZone(x, z) switch
+        {
+            ZoneKind.Clear => ClearTreeOutline,
+            ZoneKind.Gather => GatherTreeOutline,
+            _ => null,
+        });
+    }
+
+    // z 줄의 칸을 덮는 나무만 다시 봅니다. 나무는 T 칸에서 TreeSize×TreeSize 칸을 덮습니다.
+    private void RefreshTreeOutlinesOnRow(int z)
+    {
+        if (_map == null) return;
+        for (int tz = Mathf.Max(0, z - _map.TreeSize + 1); tz <= z && tz < _map.Rows.Length; tz++)
+            for (int x = 0; x < _map.Rows[tz].Length; x++)
+                if (_map.Rows[tz][x] == 'T') RefreshTreeOutline(x, tz);
     }
 
     // ── 자원 더미 ──

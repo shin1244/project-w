@@ -19,8 +19,8 @@ public partial class CommandPanelChecks
             "Workshop production waits for authoritative training definitions");
 
         // Arbitrary terms prove that UI and validation follow the wire, not balance constants.
-        Receive("TRAIN_DEF 4 8 37 11 13.5 1");
-        Receive("TRAIN_DEF 5 8 61 23 19.5 1");
+        Receive("TRAIN_DEF 4 8 37 11 13.5 1 0 0");
+        Receive("TRAIN_DEF 5 8 61 23 19.5 1 0 0");
         Receive("STOCK 0 37");
         Receive("STOCK 2 10");
         Check(_slots[7].Disabled && _slots[7].TooltipText.Contains(TrainTerms(37, 11, 13.5)),
@@ -33,9 +33,10 @@ public partial class CommandPanelChecks
         Check(_slots[7].Disabled, "Insufficient wood also blocks workshop production");
         Receive("STOCK 0 37");
         TrainingDefinition accepted = Buildings.TrainingTerms(UnitCatalog.FlameAutomaton).Value;
-        foreach (string invalid in new[] { "TRAIN_DEF 4 8 -1 0 1 1", "TRAIN_DEF 4 8 0 -1 1 1", "TRAIN_DEF 4 8 0 0 1 2",
-            "TRAIN_DEF 4 8 0 0 NaN 1", "TRAIN_DEF 4 8 0 0 Infinity 1", "TRAIN_DEF 4 8 0 0 0 1", "TRAIN_DEF 4 8 0 0 1",
-            "TRAIN_DEF 4 8 0 0 1 1 extra", "TRAIN_DEF 4 9 0 0 1 1", "TRAIN_DEF 999 8 0 0 1 1" }) Receive(invalid);
+        foreach (string invalid in new[] { "TRAIN_DEF 4 8 -1 0 1 1 0 0", "TRAIN_DEF 4 8 0 -1 1 1 0 0", "TRAIN_DEF 4 8 0 0 1 2 0 0",
+            "TRAIN_DEF 4 8 0 0 NaN 1 0 0", "TRAIN_DEF 4 8 0 0 Infinity 1 0 0", "TRAIN_DEF 4 8 0 0 -1 1 0 0", "TRAIN_DEF 4 8 0 0 1 1 -1 0",
+            "TRAIN_DEF 4 8 0 0 1 1 0 NaN", "TRAIN_DEF 4 8 0 0 1 1", "TRAIN_DEF 4 8 0 0 1 1 0 0 extra", "TRAIN_DEF 4 9 0 0 1 1 0 0",
+            "TRAIN_DEF 999 8 0 0 1 1 0 0" }) Receive(invalid);
         Check(Buildings.TrainingTerms(UnitCatalog.FlameAutomaton) == accepted && !_slots[7].Disabled,
             "Malformed training definitions cannot partially replace accepted terms");
         long wire = _wire.Length;
@@ -49,7 +50,7 @@ public partial class CommandPanelChecks
         KeyStroke(input, Key.W);
         Check(_commands[^1] == "TRAIN 9300 5", "Workshop W produces the second server-defined unit");
         // The refueler (type 6) was removed; an old server's terms for it open no button.
-        Receive("TRAIN_DEF 6 8 29 7 8.5 1");
+        Receive("TRAIN_DEF 6 8 29 7 8.5 1 0 0");
         Receive("BUILDING 9 9302 1 -25 14 0");
         before = _commands.Count;
         KeyStroke(input, Key.E);
