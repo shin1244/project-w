@@ -106,9 +106,9 @@ public partial class ZoneBar : HBoxContainer
 
     private static string ToolDetail(ZoneKind kind) => kind switch
     {
-        ZoneKind.Store => Lang.T("노동자가 자원 더미를 놓는 땅 · 나무가 다시 자라지 않는 칸에만 칠해짐 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        ZoneKind.Gather => Lang.T("노동자가 구역 안 나무를 베고 그루터기는 다시 자람 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        ZoneKind.Clear => Lang.T("나무를 베고 그루터기까지 뽑아 공터로 만듦 · 구역 안 나무는 적갈색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        ZoneKind.Store => Lang.T("노동자가 자원 더미를 놓는 땅 · 어디든 칠할 수 있고 더미는 빈 칸에만 놓임 · 그 위 그루터기는 다시 자라지 않음 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        ZoneKind.Gather => Lang.T("쉬는 노동자가 구역 안 나무를 스스로 베고 그루터기는 다시 자람 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        ZoneKind.Clear => Lang.T("쉬는 노동자가 나무를 베고 그루터기까지 뽑아 공터로 만듦 · 구역 안 나무는 적갈색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
         _ => Lang.T("끌어서 그 안의 저장·채집·벌목 구역을 모두 해제"),
     };
 }
