@@ -82,7 +82,7 @@ public partial class UnitInfoPanel : PanelContainer
         stats.AddThemeConstantOverride("h_separation", 4);
         stats.AddThemeConstantOverride("v_separation", 0);
         content.AddChild(stats);
-        foreach (string key in new[] { "Damage", "AttackSpeed", "Range", "Sight", "Speed" })
+        foreach (string key in new[] { "Damage", "AttackSpeed", "Armor", "Range", "Sight", "Speed" })
         {
             var cell = new StatIcon { Name = key + "Stat", ValueName = key,
                 Kind = System.Enum.Parse<StatIcon.StatKind>(key) };
@@ -175,6 +175,7 @@ public partial class UnitInfoPanel : PanelContainer
         _mana.Value = unit?.Mana is { Maximum: > 0 } manaValue ? 100.0 * manaValue.Current / manaValue.Maximum : 0;
         StatsSnapshot? stats = unit?.Stats;
         SetStat("Damage", stats is { } shown ? HealthDisplay.Whole(shown.Damage) : "—", Lang.T("공격력"), Lang.T("기본 공격 한 번의 피해량"));
+        SetStat("Armor", Number(stats?.Armor), Lang.T("방어력"), Lang.T("공격 한 대마다 이만큼 피해를 덜 받음 · 스킬 피해는 그대로"));
         SetStat("Range", Number(stats?.Range), Lang.T("공격 사거리"), Lang.T("기본 공격이 닿는 거리"));
         SetStat("Sight", Number(stats?.Sight), Lang.T("시야"), Lang.T("주변을 볼 수 있는 거리"));
         SetStat("Speed", Number(stats?.Speed), Lang.T("이동 속도"), Lang.T("초당 이동 거리"));

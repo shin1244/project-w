@@ -995,7 +995,7 @@ public partial class CommandPanelChecks : Main
         Receive("BUILDING 4 604 2 20 15 0");
         Receive("BUILDING_VISION 604 1"); // 조회할 적 건물은 실제 시야 스냅샷도 필요하다.
         Receive("HP 601 800 800");
-        Receive("STATS 601 0 0 0 0 6");
+        Receive("STATS 601 0 0 0 0 6 0");
         // Arbitrary terms prove barracks buttons follow TRAIN_DEF; the doctor also needs a standing forge.
         Receive("BUILDING 5 605 1 -20 15 0");
         Receive("REQUIRES UNIT 3 4 5");

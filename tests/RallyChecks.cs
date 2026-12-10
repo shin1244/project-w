@@ -40,7 +40,7 @@ public partial class RallyChecks : Main
             Receive("BUILDING 0 204 2 25 0 0");
             Receive("BUILDING 1 205 1 -25 0 0");
             Receive("UNIT 0 101 7 -10 5 1");
-            Receive("STATS 201 0 0 0 0 12");
+            Receive("STATS 201 0 0 0 0 12 0");
             Receive("HP 201 1000 1000");
             ResourceNode tree = Resources.SpawnOrUpdate(1000000, 0, new Vector3(0, 0, -3));
             tree.SetAmount(320);

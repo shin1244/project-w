@@ -139,7 +139,7 @@ public partial class CommandPanelChecks
             artillery.Siege.Value.DeploymentAt(90) == .5f,
             "Transitioning artillery cannot be retoggled and progress follows server ticks");
         Receive("SIEGE_STATE 9201 DEPLOYED 0 0");
-        Receive("STATS 9201 71 17 2.7 0 9");
+        Receive("STATS 9201 71 17 2.7 0 9 0");
         KeyStroke(input, Key.Z);
         Check(_commands[^1] == "SIEGE 0 9201" && artillery.Siege.Value.Mode == SiegeMode.Deployed && artillery.Stats.Value.Range == 17,
             "Deployed mode offers packing and displays authoritative changed stats");

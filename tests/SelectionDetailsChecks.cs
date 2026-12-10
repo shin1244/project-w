@@ -233,14 +233,14 @@ public partial class SelectionDetailsChecks : Main
         Receive("EXP 1 35 100"); // Player progress can precede UNIT.
         Receive("UNIT 200 8005 7 0 -5 1");
         Receive("HP 8005 185 300");
-        Receive("STATS 8005 20 0.7 1.25 6 10");
+        Receive("STATS 8005 20 0.7 1.25 6 10 1.5");
         await Layout();
         Check(UnitInfo.InspectedUnit == null && UnitInfo.DisplayedUnit == Unit(8005) && Info("HealthText").Text == "185 / 300" &&
             Info("Level").Text == "Lv.1" && Info("ExperienceText").Text == "35 / 100" && experience.Value == 35 &&
             Info("Damage").Text == "20" && Info("AttackSpeed").Text == "0.8" &&
-            Info("Range").Text == "0.7" && Info("Sight").Text == "10" && Info("Speed").Text == "6",
-            "Without a click the own hero shows server vitals, all five stats and owner-only progress");
-        Check(new[] { "Damage", "AttackSpeed", "Range", "Sight", "Speed" }.All(key =>
+            Info("Range").Text == "0.7" && Info("Sight").Text == "10" && Info("Speed").Text == "6" && Info("Armor").Text == "1.5",
+            "Without a click the own hero shows server vitals, all six stats and owner-only progress");
+        Check(new[] { "Damage", "AttackSpeed", "Armor", "Range", "Sight", "Speed" }.All(key =>
             Info(key).GetParent() is StatIcon cell && cell.MouseFilter == Control.MouseFilterEnum.Stop &&
             cell.TooltipText.Contains(Info(key).Text)),
             "Stat icons keep authoritative values and provide hover descriptions on the whole cell");
@@ -250,7 +250,7 @@ public partial class SelectionDetailsChecks : Main
         Check(UnitInfo.Experience == new HeroExperienceSnapshot(1, 35, 100), "Repeated WELCOME and malformed EXP preserve valid progress");
         Receive("EXP 2 25 150");
         Receive("HP 8005 203.5 330");
-        Receive("STATS 8005 22 0.7 0.8 6 10");
+        Receive("STATS 8005 22 0.7 0.8 6 10 0");
         await Layout();
         Check(Info("Level").Text == "Lv.2" && Info("ExperienceText").Text == "25 / 150" &&
             Math.Abs(experience.Value - 100.0 / 6) < .01 && Info("HealthText").Text == "204 / 330" &&
@@ -276,7 +276,7 @@ public partial class SelectionDetailsChecks : Main
             "Compact inspection keeps the own hero controlled and leaves unknown enemy HP empty");
         Receive("HP 999 61 100");
         Receive("STATE 999 ATTACK 0 8005 1");
-        Receive("STATS 999 12 0.7 1 6 8");
+        Receive("STATS 999 12 0.7 1 6 8 0");
         await Layout();
         Check(Info("HealthText").Text == "61 / 100" && portrait.TooltipText.Contains(Lang.T("공격 중")) &&
             Info("Damage").Text == "12" && Info("Range").Text == "0.7" &&
@@ -295,8 +295,9 @@ public partial class SelectionDetailsChecks : Main
         InvokeMain("SelectUnit", Unit(8810));
         await Layout();
         Check(Info("UnitName").Text == Lang.T("근접 미니언") && Info("HealthText").Text == "— / —" &&
-            Info("Damage").Text == "—" && Info("AttackSpeed").Text == "—", "Switching to an allied minion clears the previous unit's values");
-        Receive("STATS 8810 0 0 0 4 8");
+            Info("Damage").Text == "—" && Info("AttackSpeed").Text == "—" && Info("Armor").Text == "—",
+            "Switching to an allied minion clears the previous unit's values");
+        Receive("STATS 8810 0 0 0 4 8 0");
         await Layout();
         Check(Info("AttackSpeed").Text == "—", "Zero attack interval does not divide by zero or invent an attack speed");
         Receive("HIDE 8810");
@@ -449,21 +450,22 @@ public partial class SelectionDetailsChecks : Main
 
     private async Task CheckInspection()
     {
-        Receive("STATS 101 5 0.5 1 5 8");
+        Receive("STATS 101 5 0.5 1 5 8 2");
         await Layout();
-        Check(Labels().Any(label => label.Text.Contains(Attack("5", "0.5", "1")) && label.Text.Contains(Lang.F("이동 속도 {0}   시야 {1}", "5", "8"))),
-            "Info panel uses server damage, range, attack interval, speed and sight");
-        foreach (string invalid in new[] { "STATS 101 NaN 1 1 1 1", "STATS 101 -1 1 1 1 1", "STATS 0 1 1 1 1 1", "STATS 101 1 1 1 1", "STATS 101 1 1 1 Infinity 1" }) Receive(invalid);
+        Check(Labels().Any(label => label.Text.Contains(Attack("5", "0.5", "1")) && label.Text.Contains(Lang.F("이동 속도 {0}   시야 {1}", "5", "8")) &&
+                label.Text.Contains(Lang.F("방어력 {0}", "2"))),
+            "Info panel uses server damage, range, attack interval, speed, sight and armor");
+        foreach (string invalid in new[] { "STATS 101 NaN 1 1 1 1 0", "STATS 101 -1 1 1 1 1 0", "STATS 0 1 1 1 1 1 0", "STATS 101 1 1 1 1 1", "STATS 101 1 1 1 Infinity 1 0", "STATS 101 1 1 1 1 1 -1" }) Receive(invalid);
         Check(Unit(101).Stats?.Damage == 5, "Malformed stats do not overwrite the last known server values");
-        Receive("STATS 101 7 0.75 1.2 6 9");
+        Receive("STATS 101 7 0.75 1.2 6 9 0");
         await Layout();
         Check(Labels().Any(label => label.Text.Contains(Attack("7", "0.75", "1.2"))), "Stats update without reselection");
         Receive("HP 999 61 100");
-        Receive("STATS 999 12 0.5 1 5 8");
+        Receive("STATS 999 12 0.5 1 5 8 0");
         Receive("STATE 999 GUARD 0 0 0");
         Receive("UNIT 2 998 9 10 0 1");
         Receive("UNIT 100 997 0 8 0 2");
-        Receive("STATS 997 4 0.4 1.4 4 6");
+        Receive("STATS 997 4 0.4 1.4 4 6 0");
         foreach (uint id in new uint[] { 999, 998, 997 })
         {
             InvokeMain("SelectUnit", Unit(id));
@@ -506,7 +508,7 @@ public partial class SelectionDetailsChecks : Main
         InvokeMain("SelectBuilding", enemy);
         Check(Buildings.SelectedBuilding == null, "A building hidden by fog cannot be inspected");
         Receive("BUILDING_VISION 202 1");
-        Receive("STATS 202 15 7 1.5 0 11");
+        Receive("STATS 202 15 7 1.5 0 11 0");
         InvokeMain("SelectBuilding", enemy);
         await Layout();
         Check(Single.Visible && Labels().Any(label => label.Text.Contains(Attack("15", "7", "1.5"))), "Visible enemy buildings show combat stats");

@@ -91,10 +91,10 @@ public partial class FogSyncChecks : Main
             Check(!Fog.IsVisibleAt(new(8.8f, 0, 0)), "Body changes invalidate cached contours; malformed definitions are ignored");
 
             Receive("UNIT 0 105 7 0 -20 1");
-            Receive("STATS 105 5 0.5 1 5 2");
+            Receive("STATS 105 5 0.5 1 5 2 0");
             Fog.RefreshVision();
             Check(Fog.IsVisibleAt(new(2.3f, 0, -20)) && !Fog.IsVisibleAt(new(2.5f, 0, -20)), "Instance sight overrides the type default");
-            Receive("STATS 105 5 0.5 1 5 4");
+            Receive("STATS 105 5 0.5 1 5 4 0");
             Fog.RefreshVision();
             Check(Fog.IsVisibleAt(new(4.3f, 0, -20)), "Instance sight changes rebuild the contour");
             Receive("HIDE 105");

@@ -3,7 +3,7 @@ using Godot;
 // Compact, font-independent stat glyphs. The whole cell is the tooltip target.
 public partial class StatIcon : Control
 {
-    public enum StatKind { Damage, AttackSpeed, Range, Sight, Speed }
+    public enum StatKind { Damage, AttackSpeed, Range, Sight, Speed, Armor }
 
     public StatKind Kind { get; set; }
     public string ValueName { get; set; } = "Value";
@@ -73,6 +73,10 @@ public partial class StatIcon : Control
             case StatKind.Speed:
                 Shape(new(9, 3), new(15, 3), new(14, 11), new(19, 14), new(20, 18), new(5, 18), new(5, 15), new(8, 12), new(9, 3));
                 Line(2, 6, 6, 6); Line(1, 10, 5, 10); Line(13, 11, 16, 11);
+                break;
+            case StatKind.Armor:
+                Shape(new(11, 2), new(18, 4), new(18, 11), new(15, 16), new(11, 20), new(7, 16), new(4, 11), new(4, 4), new(11, 2));
+                Line(11, 5, 11, 17); Line(7, 9, 15, 9);
                 break;
         }
     }
