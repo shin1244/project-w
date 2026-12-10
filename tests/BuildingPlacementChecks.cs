@@ -242,6 +242,7 @@ public partial class BuildingPlacementChecks : Main
             Check(!Placement.Active && Units.LiveUnits.Count == 0, "Disconnect cleans the ghost and selected worker");
             CheckRoad();
             CheckZone();
+            CheckZoneTrees();
             CheckJobs();
             CheckOilDerrick();
             GD.Print("PASS: worker construction menu, commander work board (worker-less BUILD/ROAD, JOB ghosts and planned roads, job cancel tool), terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
@@ -318,6 +319,36 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.ApplyRoad("ROAD 1 2 0".Split(' ')) && !Map.IsSynchronized, "A malformed ROAD stops the map sync");
         BeginSession();
         Check(!Map.IsRoad(a.X, a.Y), "A new map synchronization starts from the map file's roads");
+    }
+
+    // 우리 채집·벌목 구역에 한 칸이라도 걸친 나무는 그 구역 색 테두리를 씁니다. 벌목이 채집보다 앞서고, 구역이 빠지면 테두리도 빠집니다.
+    // 시험 맵의 나무는 (20, 14)에서 2×2칸을 덮습니다.
+    private void CheckZoneTrees()
+    {
+        BeginSession();
+        const int x = 20, z = 14;
+        uint id = (uint)(z * Map.GridSize.X + x + 1);
+        Check(Map.Resources.TryGetResource(id, out ResourceNode tree) && tree.ZoneOutline == null, "A tree outside every zone has no zone outline");
+        Receive($"LOG_ZONE_ROW {z + 1} {x + 1} 1");
+        Check(tree.ZoneOutline == MapWorld.GatherTreeOutline && Map.TreeZone(x, z) == ZoneKind.Gather,
+            "A tree with one cell in the gathering zone wears the brass outline");
+        Check(tree.GetNode("Visual").FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>()
+            .All(mesh => mesh.MaterialOverlay == MapWorld.GatherTreeOutline), "Every part of the tree model gets the outline");
+        Receive($"CLEAR_ZONE_ROW {z} {x} 1");
+        Check(tree.ZoneOutline == MapWorld.ClearTreeOutline, "Clearing zone over gathering zone: the clearing outline wins");
+        Receive($"CLEAR_ZONE_ROW {z}");
+        Check(tree.ZoneOutline == MapWorld.GatherTreeOutline, "Leaving the clearing zone falls back to the gathering outline");
+        Receive($"STORE_ZONE_ROW {z + 1} {x + 1} 1");
+        Check(tree.ZoneOutline == null, "A storage zone puts no outline on the tree");
+        Receive($"LOG_ZONE_ROW {z + 1} {x} 1");
+        Receive("TREE " + id + " 0");
+        Check(!Map.Resources.TryGetResource(id, out _), "The felled tree is gone");
+        Receive("TREE " + id + " 5");
+        Check(Map.Resources.TryGetResource(id, out ResourceNode regrown) && regrown.ZoneOutline == MapWorld.GatherTreeOutline,
+            "A tree that grows back inside the zone gets its outline again");
+        BeginSession();
+        Check(Map.Resources.TryGetResource(id, out ResourceNode fresh) && fresh.ZoneOutline == null,
+            "A new map synchronization starts without zone outlines");
     }
 
     // Uses the map and camera CheckRoad set up.

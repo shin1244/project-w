@@ -269,6 +269,7 @@ public partial class MapWorld : Node3D
         var tree = Resources.SpawnOrUpdate(TreeId(x, z), TreeVariant(x, z), TreeCenter(x, z));
         if (tree == null) throw new InvalidOperationException(Lang.T("나무 씬이 지정되지 않았습니다."));
         tree.SetAmount(_map.TreeAmount);
+        RefreshTreeOutline(x, z); // 구역 안에서 다시 자란 나무도 테두리를 받습니다.
     }
 
     private uint TreeId(int x, int z) => checked((uint)(z * _map.Rows[0].Length + x + 1));

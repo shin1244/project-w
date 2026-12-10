@@ -93,7 +93,7 @@ public partial class BuildingPlacement
         Mathf.FloorToInt((point.X - Map.GridOrigin.X) / Map.CellSize),
         Mathf.FloorToInt((point.Z - Map.GridOrigin.Y) / Map.CellSize));
 
-    // 구역 도구를 쥐었거나 노동자를 골랐을 때만 구역을 진하게 보여 줍니다.
+    // 구역 도구를 쥐었거나 노동자를 골랐을 때만 구역과 구역 안 나무 테두리를 진하게 보여 줍니다.
     private void UpdateZoneEmphasis()
     {
         bool emphasis = PlacingZone || (GodotObject.IsInstanceValid(Units) && Units.TryGetSelectedWorker(out _));
@@ -102,6 +102,7 @@ public partial class BuildingPlacement
         Map.ZoneLayer(ZoneKind.Gather)?.SetEmphasis(emphasis);
         Map.ZoneLayer(ZoneKind.Clear)?.SetEmphasis(emphasis);
         Map.ZoneLayer(ZoneKind.Store)?.SetEmphasis(emphasis);
+        Map.SetZoneTreeEmphasis(emphasis);
     }
 
     private void EndZone()
