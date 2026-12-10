@@ -15,7 +15,7 @@ public partial class BlockGround : Node
     // Track layout from Ground.gdshader (GAUGE, TRACK_HALF, SLEEPER_STEP and the sleeper's size).
     private const float Gauge = 1f, TrackHalf = 1.35f, SleeperStep = .8f, SleeperHalfWidth = .12f, SleeperHalfLength = .9f;
     private const float SleeperTop = .035f, RailTop = .07f;
-    private const float PlazaCourse = .4f, RedBrickShare = .06f;
+    private const float PlazaCourse = .4f, RedBrickShare = .04f;
     // Art direction palette: scorched timber and bright steel.
     private static readonly Color Timber = new("5A4232"), Steel = new("8F979C");
 
@@ -210,8 +210,9 @@ public partial class BlockGround : Node
     private static Color Brick(Color baseColor, int brickX, int brickZ, int salt)
     {
         float tone = Hash(brickX * 3 + salt, brickZ);
-        Color color = baseColor * (.9f + tone * .18f);
-        if (Hash(brickX + 101, brickZ * 7 + salt) < RedBrickShare) color *= new Color(1.12f, .86f, .8f);
+        // Half the tone spread of the smooth paving's old look: the pattern stays quieter than the units.
+        Color color = baseColor * (.95f + tone * .09f);
+        if (Hash(brickX + 101, brickZ * 7 + salt) < RedBrickShare) color *= new Color(1.05f, .95f, .93f);
         return color;
     }
 
@@ -223,7 +224,7 @@ public partial class BlockGround : Node
         int count = Mathf.Max(6, Mathf.FloorToInt(Mathf.Tau * (ring + .5f) * PlazaCourse / .8f));
         float around = (Mathf.Atan2(p.Y, p.X) / Mathf.Tau + .5f) * count + (ring & 1) * .5f;
         Color color = Brick(baseColor, Mathf.FloorToInt(around), ring, 13);
-        return ring % 5 == 4 ? color * new Color(.8f, .76f, .76f) : color;
+        return ring % 5 == 4 ? color * new Color(.9f, .88f, .88f) : color;
     }
 
     private static Color Shade(Color color, int x, int z, float amount)
