@@ -2415,8 +2415,8 @@ msgstr "Click a site or a trimming piece to cancel."
 msgid "공격받는 중"
 msgstr "Under attack"
 
-msgid "저장 구역(자원 더미를 놓음, 어디든 · 그 위 그루터기는 다시 자라지 않음) · 끌어서 지정, 구역 안에서 시작하면 해제"
-msgstr "Storage zone (resource piles go here, paint anywhere · stumps under it never regrow) · drag to add, start inside the zone to clear"
+msgid "저장 구역(자원 더미를 놓음, 나무·그루터기 칸 제외) · 끌어서 지정, 구역 안에서 시작하면 해제"
+msgstr "Storage zone (resource piles go here, not on tree or stump cells) · drag to add, start inside the zone to clear"
 
 msgid "저장 구역이 가득 찼습니다 · 기름을 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
 msgstr "Storage is full · oil was dropped beside the HQ. Paint more storage zone."
@@ -2451,8 +2451,8 @@ msgstr "Erase zones · drag to clear every storage, gathering and clearing zone 
 msgid "끌어서 그 안의 저장·채집·벌목 구역을 모두 해제"
 msgstr "Drag to clear every storage, gathering and clearing zone inside"
 
-msgid "노동자가 자원 더미를 놓는 땅 · 어디든 칠할 수 있고 더미는 빈 칸에만 놓임 · 그 위 그루터기는 다시 자라지 않음 · 끌어서 지정, 구역 안에서 시작하면 해제"
-msgstr "Workers drop resource piles here · paint anywhere, piles go on open cells only · stumps under it never regrow · drag to add, start inside the zone to clear"
+msgid "노동자가 자원 더미를 놓는 땅 · 나무·그루터기 칸만 빼고 어디든 칠함 · 끌어서 지정, 구역 안에서 시작하면 해제"
+msgstr "Workers drop resource piles here · paints anywhere but tree and stump cells · drag to add, start inside the zone to clear"
 
 msgid "쉬는 노동자가 구역 안 나무를 스스로 베고 그루터기는 다시 자람 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"
 msgstr "Idle workers fell the trees inside on their own and the stumps regrow · trees inside get a brass outline · drag to add, start inside the zone to clear"

@@ -75,7 +75,7 @@ public partial class BuildingPlacement
             ? _zoneKind switch
             {
                 ZoneKind.Clear => Lang.T("벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제"),
-                ZoneKind.Store => Lang.T("저장 구역(자원 더미를 놓음, 어디든 · 그 위 그루터기는 다시 자라지 않음) · 끌어서 지정, 구역 안에서 시작하면 해제"),
+                ZoneKind.Store => Lang.T("저장 구역(자원 더미를 놓음, 나무·그루터기 칸 제외) · 끌어서 지정, 구역 안에서 시작하면 해제"),
                 EraseZones => Lang.T("구역 지우기 · 끌어서 그 안의 저장·채집·벌목 구역을 모두 해제"),
                 _ => Lang.T("채집 구역(그루터기는 다시 자람) · 끌어서 지정, 구역 안에서 시작하면 해제"),
             }
