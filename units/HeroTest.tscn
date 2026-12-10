@@ -12,7 +12,7 @@ height = 3.068
 [node name="HeroTest" instance=ExtResource("1_base")]
 UnitType = 200
 HealthBarHeight = 3.245
-BodyRadius = 0.5
+BodyRadius = 0.6
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_wolf")]
 scale = Vector3(1.18, 1.18, 1.18)
