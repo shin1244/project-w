@@ -2502,3 +2502,27 @@ msgstr "Clear"
 msgctxt "zone"
 msgid "지우기"
 msgstr "Erase"
+
+msgid "{0} 가속"
+msgstr "{0} Overdrive"
+
+msgid "아군 {0} 이동 속도 +{1}%"
+msgstr "Allied {0} movement speed +{1}%"
+
+msgid "한 번만 연구 · 이후 생산한 병력에도 적용 · 기술연구소를 잃어도 유지"
+msgstr "Researched once · applies to units produced later · kept if the Research Lab is lost"
+
+msgid "{0} 가속 · 이동 속도 +{1}%"
+msgstr "{0} Overdrive · movement speed +{1}%"
+
+msgid "{0} 가속 · 연구 중 {1:0}초"
+msgstr "{0} Overdrive · researching {1:0}s"
+
+msgid "{0} 가속 · 연구 전"
+msgstr "{0} Overdrive · not researched"
+
+msgid "{0} 가속 · 정보 수신 대기"
+msgstr "{0} Overdrive · waiting for data"
+
+msgid "{0} 가속 연구 · {1:0}초 남음"
+msgstr "{0} Overdrive research · {1:0}s left"

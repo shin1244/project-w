@@ -14,8 +14,9 @@ public partial class BuildingManager
         ProductionChanged?.Invoke();
     }
 
-    // A laboratory runs one research at a time, the wire charge or the item discount.
+    // A laboratory runs one research at a time: the wire charge, the item discount or the flame boost.
     public bool LabResearching(Building lab) => lab != null &&
         (KnightResearch(lab.SideId) is { Researching: true } knight && knight.LabId == lab.BuildingId ||
-         ItemResearch(lab.SideId) is { Researching: true } item && item.LabId == lab.BuildingId);
+         ItemResearch(lab.SideId) is { Researching: true } item && item.LabId == lab.BuildingId ||
+         FlameResearch(lab.SideId) is { Researching: true } flame && flame.LabId == lab.BuildingId);
 }

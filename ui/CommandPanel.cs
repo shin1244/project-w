@@ -272,6 +272,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionUpgrades, 10) => (Lang.T("와이어 돌진"), "R", Icon("research-wire")),
                 (DisplayMode.ProductionUpgrades, 4) => (Lang.T("아이템 할인"), "A", Icon("research-discount")),
                 (DisplayMode.ProductionUpgrades, 5) => (Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), "S", UnitIcon(UnitCatalog.Knight)),
+                (DisplayMode.ProductionUpgrades, 6) => (Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), "D", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
                 (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "F", Icon("command-gather-idle")),
@@ -292,6 +293,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.Forge, 9) => (Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), "E", UnitIcon(UnitCatalog.Knight)),
                 (DisplayMode.ResearchLab, 7) => (Lang.T("와이어 돌진"), "Q", Icon("research-wire")),
                 (DisplayMode.ResearchLab, 8) => (Lang.T("아이템 할인"), "W", Icon("research-discount")),
+                (DisplayMode.ResearchLab, 9) => (Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), "E", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.Tunnel, 7) => (Lang.T("출구 설치"), "Q", BuildingIcon(BuildingCatalog.Tunnel)),
                 (DisplayMode.Pump, 7) => (Lang.T("인원 늘리기"), "Q", Icon("command-staff-add")),
                 (DisplayMode.Pump, 8) => (Lang.T("인원 줄이기"), "W", Icon("command-staff-remove")),
@@ -441,6 +443,7 @@ public partial class CommandPanel : PanelContainer
         {
             RefreshKnightResearch(Slot(7), Buildings.SelectedBuilding);
             RefreshItemResearch(Slot(8), Buildings.SelectedBuilding);
+            RefreshFlameResearch(Slot(9), Buildings.SelectedBuilding);
             return;
         }
         if (_display == DisplayMode.Pump)
@@ -514,6 +517,7 @@ public partial class CommandPanel : PanelContainer
     private Building PanelPlateForge() => Units.PanelPick(BuildingCatalog.Forge, Units.KnightPlateBlockReason);
     private Building PanelLab(bool knight) => Units.PanelPick(BuildingCatalog.ResearchLab,
         lab => knight ? Units.KnightResearchBlockReason(lab) : Units.ItemResearchBlockReason(lab));
+    private Building PanelFlameLab() => Units.PanelPick(BuildingCatalog.ResearchLab, Units.FlameResearchBlockReason);
 
     private void RefreshPanelUpgrades()
     {
@@ -533,7 +537,9 @@ public partial class CommandPanel : PanelContainer
         else Missing(Slot(4), BuildingCatalog.ResearchLab);
         if (PanelPlateForge() is Building plateForge) Units.ForPanelBuilding(plateForge, () => { RefreshKnightPlate(Slot(5), plateForge); return 0; });
         else Missing(Slot(5), BuildingCatalog.Forge);
-        foreach (int number in new[] { 7, 8, 9, 10, 4, 5 }) Slot(number).Detail = hint;
+        if (PanelFlameLab() is Building flameLab) Units.ForPanelBuilding(flameLab, () => { RefreshFlameResearch(Slot(6), flameLab); return 0; });
+        else Missing(Slot(6), BuildingCatalog.ResearchLab);
+        foreach (int number in new[] { 7, 8, 9, 10, 4, 5, 6 }) Slot(number).Detail = hint;
     }
 
     private static void Missing(CommandSlot slot, uint building)
@@ -555,6 +561,7 @@ public partial class CommandPanel : PanelContainer
             case 10 when PanelLab(true) is Building lab: Units.ForPanelBuilding(lab, () => { Units.RequestKnightResearch(lab); return 0; }); break;
             case 4 when PanelLab(false) is Building lab: Units.ForPanelBuilding(lab, () => { Units.RequestItemDiscountResearch(lab); return 0; }); break;
             case 5 when PanelPlateForge() is Building forge: Units.ForPanelBuilding(forge, () => { Units.RequestKnightPlateResearch(forge); return 0; }); break;
+            case 6 when PanelFlameLab() is Building lab: Units.ForPanelBuilding(lab, () => { Units.RequestFlameBoostResearch(lab); return 0; }); break;
         }
     }
 
@@ -695,6 +702,23 @@ public partial class CommandPanel : PanelContainer
         slot.Warning = reason ?? "";
     }
 
+    // Terms and progress come from FLAME_RESEARCH; the faster speed itself arrives in STATS.
+    private void RefreshFlameResearch(CommandSlot slot, Building lab)
+    {
+        if (!GodotObject.IsInstanceValid(lab)) return;
+        string reason = Units.FlameResearchBlockReason(lab);
+        slot.Disabled = reason != null;
+        var state = Buildings.FlameResearch(lab.SideId);
+        slot.Status = state is { Unlocked: true } ? Lang.T("완료") : state is { Researching: true } research ? Lang.F("{0:0}초", research.Remaining) : "";
+        slot.Terms = state is FlameResearchSnapshot s ? new CommandTerms(s.Wood, s.Oil, s.ResearchSeconds) : null;
+        slot.Points = state is FlameResearchSnapshot known ? FlameResearchDescription(known).Split('\n') : Array.Empty<string>();
+        slot.Warning = reason ?? "";
+    }
+
+    public static string FlameResearchDescription(FlameResearchSnapshot state) =>
+        Lang.F("아군 {0} 이동 속도 +{1}%", UnitCatalog.Name(UnitCatalog.FlameAutomaton), state.Percent) + "\n" +
+        Lang.T("한 번만 연구 · 이후 생산한 병력에도 적용 · 기술연구소를 잃어도 유지");
+
     // Terms and progress come from KNIGHT_PLATE; the client copies no research numbers.
     private void RefreshKnightPlate(CommandSlot slot, Building forge)
     {
@@ -771,6 +795,7 @@ public partial class CommandPanel : PanelContainer
         else if (_display == DisplayMode.Forge && number == 9) Units.RequestKnightPlateResearch();
         else if (_display == DisplayMode.ResearchLab && number == 7) Units.RequestKnightResearch();
         else if (_display == DisplayMode.ResearchLab && number == 8) Units.RequestItemDiscountResearch();
+        else if (_display == DisplayMode.ResearchLab && number == 9) Units.RequestFlameBoostResearch();
         else if (_display == DisplayMode.Tunnel && number == 7) TunnelExitRequested?.Invoke(Buildings.SelectedBuilding);
         else if (_display == DisplayMode.Pump && number is 7 or 8 && Buildings.SelectedBuilding.Staff is PumpStaff staff)
             Units.RequestPumpStaff(Buildings.SelectedBuilding, staff.Wanted + (number == 7 ? 1 : -1));

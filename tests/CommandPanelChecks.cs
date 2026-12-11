@@ -92,6 +92,7 @@ public partial class CommandPanelChecks : Main
             CheckWorkshopUnits();
             CheckKnightResearch();
             CheckItemResearch();
+            CheckFlameResearch();
             CheckKnightPlate();
             foreach (uint id in new uint[] { 202, 203 })
             {
@@ -466,8 +467,8 @@ public partial class CommandPanelChecks : Main
         _ => CommanderBoard
     };
 
-    // F3: Q HQ 티어 · W 공격력 · E 체력 · R 와이어 돌진 · A 아이템 할인 · S 근접병 강화. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
-    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 10, 4, 5 }.Select(number => (number, Caption(number))).ToArray();
+    // F3: Q HQ 티어 · W 공격력 · E 체력 · R 와이어 돌진 · A 아이템 할인 · S 근접병 강화 · D 화염기계 가속. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
+    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 10, 4, 5, 6 }.Select(number => (number, Caption(number))).ToArray();
 
     private void ExpectUpgradeNames()
     {
@@ -475,6 +476,8 @@ public partial class CommandPanelChecks : Main
             Check(Caption(number).StartsWith(Cap(name, key)), $"F3 {key} is {name}: {Caption(number)}");
         string plate = Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)) + "(S)";
         Check(Caption(5).StartsWith(plate), $"F3 S is the knight plate: {Caption(5)}");
+        string flame = Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)) + "(D)";
+        Check(Caption(6).StartsWith(flame), $"F3 D is the flame automaton boost: {Caption(6)}");
         var tier = Buildings.TeamTier(Units.LocalTeam);
         string hq = tier.TopTier ? Lang.F("{0}티어", tier.Tier) + "(Q)" : Lang.F("{0}티어 업그레이드", tier.Upgrading ? tier.TargetTier : tier.Tier + 1) + "(Q)";
         Check(Caption(7).StartsWith(hq), $"F3 Q is the HQ tier upgrade: {Caption(7)}");
