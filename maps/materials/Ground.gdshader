@@ -137,7 +137,7 @@ void fragment() {
 	grass = mix(grass, grass_light.rgb * 1.08, clover * 0.25);
 	// Ash from the works settles on the grass beside the roads.
 	float roadside = smoothstep(0.12, 0.46, mask) * (1.0 - road);
-	grass = mix(grass, ash_color.rgb * (0.92 + grain * 0.1), roadside * (0.18 + patches * 0.22));
+	grass = mix(grass, ash_color.rgb * (0.92 + grain * 0.1), roadside * (0.30 + patches * 0.30));
 	float grass_height = grain * 0.012 + blade * 0.005;
 
 	// Cinder paths: crushed ash and clinker, the default road surface.
@@ -152,7 +152,7 @@ void fragment() {
 	earth = mix(earth, earth * 0.78, pebble * 0.5);
 	float drift = noise(p * 0.55 + 41.0) * 0.6 + noise(p * 1.9 + 3.0) * 0.4;
 	float coal = smoothstep(0.62 - coal_ratio * 0.3, 0.8 - coal_ratio * 0.3, drift) * surface.a;
-	earth = mix(earth, coal_color.rgb * (0.9 + grain * 0.2), coal * 0.55);
+	earth = mix(earth, coal_color.rgb * (0.9 + grain * 0.2), coal * 0.68);
 	float earth_height = grain * 0.01 + pebble * 0.004 - coal * 0.003;
 
 	// Lanes: stretcher courses follow the road; a track of sleepers and rails runs down the middle.
@@ -212,7 +212,7 @@ void fragment() {
 	surface_height = mix(surface_height, plaza_height, plazaed);
 	// Soot gathers at the kerb where the road meets the grass.
 	float kerb = road * (1.0 - smoothstep(0.56, 0.72, mask));
-	surface_color *= 1.0 - kerb * 0.12;
+	surface_color *= 1.0 - kerb * 0.18;
 
 	float surface_luma = dot(surface_color, vec3(0.299, 0.587, 0.114));
 	surface_color = mix(vec3(surface_luma), surface_color, surface_saturation) * surface_brightness;

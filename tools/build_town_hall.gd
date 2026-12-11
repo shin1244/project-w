@@ -353,22 +353,22 @@ func smoke(name: String, at: Vector3) -> CPUParticles3D:
 	particles.name = name
 	particles.position = at
 	particles.amount = 14
-	particles.lifetime = 3.6
+	particles.lifetime = 5.0
 	particles.preprocess = 3.6
 	particles.direction = Vector3(0, 1, 0)
 	particles.spread = 10.0
 	particles.gravity = Vector3(0.18, 0.22, 0.05)
-	particles.initial_velocity_min = 0.45
-	particles.initial_velocity_max = 0.7
-	particles.scale_amount_min = 0.55
-	particles.scale_amount_max = 0.8
+	particles.initial_velocity_min = 0.7
+	particles.initial_velocity_max = 1.05
+	particles.scale_amount_min = 0.65
+	particles.scale_amount_max = 0.95
 	var growth := Curve.new()
 	growth.add_point(Vector2(0, 0.45))
 	growth.add_point(Vector2(1, 1.6))
 	particles.scale_amount_curve = growth
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.03, 0.028, 0.026, 0.9))
-	ramp.add_point(0.35, Color(0.06, 0.056, 0.052, 0.7))
+	ramp.set_color(0, Color(0.03, 0.028, 0.026, 0.95))
+	ramp.add_point(0.35, Color(0.06, 0.056, 0.052, 0.78))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.13, 0.12, 0.11, 0.0))
 	particles.color_ramp = ramp
 	var quad := QuadMesh.new()

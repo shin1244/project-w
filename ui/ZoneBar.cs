@@ -24,10 +24,10 @@ public partial class ZoneBar : HBoxContainer
     {
         Name = "ZoneBar";
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 4);
+        AddThemeConstantOverride("separation", 3);
         SetAnchorsPreset(LayoutPreset.BottomLeft);
-        // 미니맵(왼쪽 아래 300×168) 바로 위 한 줄
-        OffsetLeft = 0; OffsetRight = 300; OffsetTop = -200; OffsetBottom = -172;
+        // 미니맵(왼쪽 아래 264×148) 바로 위 한 줄
+        OffsetLeft = 0; OffsetRight = 264; OffsetTop = -176; OffsetBottom = -152;
         GrowVertical = GrowDirection.Begin;
         for (int i = 0; i < Tools.Length; i++)
         {
@@ -37,11 +37,8 @@ public partial class ZoneBar : HBoxContainer
                 Name = $"Zone{i + 1}", FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill,
                 ClipText = true, MouseFilter = MouseFilterEnum.Stop
             };
-            button.AddThemeFontSizeOverride("font_size", 12);
-            Color color = ToolColor(kind);
-            button.AddThemeColorOverride("font_color", color);
-            button.AddThemeColorOverride("font_hover_color", color.Lightened(.25f));
-            button.AddThemeColorOverride("font_pressed_color", color.Lightened(.25f));
+            button.AddThemeFontSizeOverride("font_size", 11);
+            Hud.ApplyTab(button, false, ToolColor(kind));
             button.Pressed += () => ZoneRequested?.Invoke(kind);
             AddChild(button);
             _buttons[i] = button;
@@ -69,8 +66,7 @@ public partial class ZoneBar : HBoxContainer
             bool current = held == Tools[i];
             button.Text = $"F{i + 1} {ShortName(Tools[i])}";
             button.TooltipText = $"{ToolName(Tools[i])} (F{i + 1})\n{ToolDetail(Tools[i])}";
-            button.AddThemeColorOverride("font_color", current ? ToolColor(Tools[i]).Lightened(.3f) : ToolColor(Tools[i]));
-            button.AddThemeStyleboxOverride("normal", current ? Hud.CellActive() : Hud.CellNormal());
+            Hud.ApplyTab(button, current, ToolColor(Tools[i]));
         }
     }
 

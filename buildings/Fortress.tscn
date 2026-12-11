@@ -53,16 +53,16 @@ mesh = ExtResource("2_qn5na")
 [node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=1046554308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 4.35, 0.75)
 cast_shadow = 0
-lifetime = 3.6
-preprocess = 3.6
+lifetime = 4.6
+preprocess = 4.6
 mesh = SubResource("QuadMesh_m5yoi")
 direction = Vector3(0, 1, 0)
 spread = 10.0
 gravity = Vector3(0.18, 0.22, 0.05)
 initial_velocity_min = 0.45
 initial_velocity_max = 0.7
-scale_amount_min = 0.35
-scale_amount_max = 0.55
+scale_amount_min = 0.45
+scale_amount_max = 0.68
 scale_amount_curve = SubResource("Curve_f45m4")
 color_ramp = SubResource("Gradient_xvq5o")
 

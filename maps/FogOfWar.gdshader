@@ -3,9 +3,11 @@ render_mode unshaded, fog_disabled, cull_disabled, depth_test_disabled, depth_dr
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D visibility_mask : filter_linear, repeat_disable;
+uniform sampler2D explored_mask : filter_linear, repeat_disable;
 uniform vec2 map_origin;
 uniform vec2 map_extent;
-uniform float darkness : hint_range(0.0, 1.0) = 0.78;
+uniform float darkness : hint_range(0.0, 1.0) = 0.74;
+uniform float explored_darkness : hint_range(0.0, 1.0) = 0.42;
 
 // Godot 4.3+ reverse-Z: https://docs.godotengine.org/en/stable/tutorials/shaders/advanced_postprocessing.html
 void vertex() {
@@ -26,7 +28,11 @@ void fragment() {
     // 안개는 경기장 섬(바닥과 절벽)에만 덮습니다. 그 아래 하늘(visuals/SkyBackdrop.cs)은 밝게 둡니다.
     float island = inside * step(-5.0, position.y);
     float visible = texture(visibility_mask, uv).r;
-    ALBEDO = vec3(0.005, 0.009, 0.016);
-    // 지형과 건물은 어둡게 남깁니다. 적 유닛 자체의 숨김은 서버 HIDE가 담당합니다.
-    ALPHA = (1.0 - smoothstep(0.0, 1.0, visible)) * darkness * island;
+    float explored = texture(explored_mask, uv).r;
+    // 검은 void가 아니라 그을음·연무가 앉은 어둠으로 덮습니다(아트 디렉션: 밝은 겉면 아래의 대비).
+    ALBEDO = vec3(0.030, 0.026, 0.022);
+    // 탐험한 지형은 옅은 안개로 남고, 미탐험 지역만 짙게 덮습니다.
+    // 적 유닛 자체의 숨김은 서버 HIDE가 담당하므로 탐험 지형이 유닛을 보여주지 않습니다.
+    float fog = mix(darkness, explored_darkness, explored);
+    ALPHA = (1.0 - smoothstep(0.0, 1.0, visible)) * fog * island;
 }

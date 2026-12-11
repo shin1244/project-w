@@ -44,7 +44,7 @@ public partial class FirstMatchGuide : PanelContainer
         Name = "FirstMatchGuide";
         Visible = false;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
-        OffsetLeft = -312; OffsetRight = -12; OffsetTop = 58;
+        OffsetLeft = -312; OffsetRight = -12; OffsetTop = 46;
         var frame = Hud.Frame(10);
         frame.ContentMarginLeft = 12;
         AddThemeStyleboxOverride("panel", frame);

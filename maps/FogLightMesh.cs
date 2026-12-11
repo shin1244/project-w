@@ -61,8 +61,21 @@ public sealed class FogLightMesh
         _mesh.SurfaceUpdateVertexRegion(0, 0, MemoryMarshal.AsBytes(_vertices.AsSpan()));
         _material.SetShaderParameter("half_extents", body.HalfExtents * pixelsPerWorldUnit);
         _material.SetShaderParameter("reach", reach * pixelsPerWorldUnit);
-        _material.SetShaderParameter("feather", Math.Min(reach, .35f * cell) * pixelsPerWorldUnit);
+        _material.SetShaderParameter("feather", Math.Min(reach, 1.4f * cell) * pixelsPerWorldUnit);
         return true;
+    }
+
+    public Vector2 Center => _body.Center;
+    public float Reach => _sight < 0 ? 0 : _body.HalfExtents.Length() + _sight + _body.Radius;
+
+    // 탐험 마스크에 찍을 반지름. 윤곽이 중심에서 별 모양이라 각도만으로 판정할 수 있습니다.
+    public float RadiusAt(float angle)
+    {
+        float step = Mathf.Tau / Segments;
+        float index = Mathf.PosMod(angle, Mathf.Tau) / step;
+        int lower = (int)index % Segments;
+        float fraction = index - (int)index;
+        return Mathf.Lerp(_polygon[lower].Length(), _polygon[(lower + 1) % Segments].Length(), fraction);
     }
 
     public bool Contains(Vector2 point) => _sight >= 0 && _body.DistanceTo(new(point, Vector2.Zero, 0)) <= _sight &&

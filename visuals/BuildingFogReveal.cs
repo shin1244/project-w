@@ -9,6 +9,8 @@ public sealed class BuildingFogReveal : IDisposable
     private readonly Dictionary<MeshInstance3D, MeshInstance3D> _meshes = new();
     private readonly Dictionary<StandardMaterial3D, StandardMaterial3D> _materials = new();
     public bool Enabled { get; private set; }
+    // 잔상: 마지막으로 본 건물을 안개 위에 채도를 낮춰 반투명하게 다시 그립니다.
+    public bool Ghost { get; private set; }
 
     public void Include(Node root)
     {
@@ -49,9 +51,30 @@ public sealed class BuildingFogReveal : IDisposable
         if (enabled) RefreshColors();
     }
 
+    public void SetGhost(bool ghost)
+    {
+        if (Ghost == ghost) return;
+        Ghost = ghost;
+        RefreshColors();
+    }
+
     public void RefreshColors()
     {
-        foreach (var pair in _materials) pair.Value.AlbedoColor = pair.Key.AlbedoColor;
+        foreach (var pair in _materials)
+        {
+            Color color = pair.Key.AlbedoColor;
+            if (Ghost)
+            {
+                // 그을음 쪽으로 채도를 빼고 어둡게, 반투명하게 해서 실제 건물과 구분합니다.
+                float gray = color.R * .3f + color.G * .59f + color.B * .11f;
+                color = new Color(
+                    Mathf.Lerp(color.R, gray, .75f) * .62f,
+                    Mathf.Lerp(color.G, gray, .75f) * .62f,
+                    Mathf.Lerp(color.B, gray, .75f) * .66f,
+                    color.A * .55f);
+            }
+            pair.Value.AlbedoColor = color;
+        }
     }
 
     public void Dispose()

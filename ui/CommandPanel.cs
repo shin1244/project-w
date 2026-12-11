@@ -73,7 +73,7 @@ public partial class CommandPanel : PanelContainer
         {
             var slot = new CommandSlot
             {
-                Name = $"Slot{SlotNumbers[i]}", Disabled = true, CustomMinimumSize = new Vector2(64, 64),
+                Name = $"Slot{SlotNumbers[i]}", Disabled = true, CustomMinimumSize = new Vector2(56, 56),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
                 FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Stop,
                 MouseForcePassScrollEvents = false
@@ -109,9 +109,9 @@ public partial class CommandPanel : PanelContainer
     private void BuildPageTabs()
     {
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-        _pageTabs.AddThemeConstantOverride("separation", 4);
+        _pageTabs.AddThemeConstantOverride("separation", 3);
         _pageTabs.SetAnchorsPreset(LayoutPreset.BottomRight);
-        _pageTabs.OffsetLeft = -286; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -244; _pageTabs.OffsetBottom = -218;
+        _pageTabs.OffsetLeft = -252; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
         (ProductionPage Page, string Key, string Name)[] pages =
@@ -144,9 +144,7 @@ public partial class CommandPanel : PanelContainer
         _pageTabs.Visible = ProductionView && CanProduce && Visible;
         for (int i = 0; i < _pageButtons.Length; i++)
         {
-            bool current = (int)Page == i + 1;
-            _pageButtons[i].AddThemeColorOverride("font_color", current ? Hud.BrassLight : Hud.Muted);
-            _pageButtons[i].AddThemeStyleboxOverride("normal", current ? Hud.CellPressed() : Hud.CellNormal());
+            Hud.ApplyTab(_pageButtons[i], (int)Page == i + 1);
         }
     }
 

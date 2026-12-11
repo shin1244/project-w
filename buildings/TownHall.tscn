@@ -34,7 +34,7 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_mlk1g"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.95, 0.06, 0.056, 0.052, 0.78, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="Gradient" id="Gradient_22611"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -65,7 +65,7 @@ point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_vl2ej"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.95, 0.06, 0.056, 0.052, 0.78, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_c4a53"]
 size = Vector3(5, 6.1325, 5)
@@ -99,16 +99,16 @@ Speed = 0.55
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96000004, 4.9500003, 1.4)
 cast_shadow = 0
 amount = 14
-lifetime = 3.6
-preprocess = 3.6
+lifetime = 5.0
+preprocess = 5.0
 mesh = SubResource("QuadMesh_l5enq")
 direction = Vector3(0, 1, 0)
 spread = 10.0
 gravity = Vector3(0.18, 0.22, 0.05)
-initial_velocity_min = 0.45
-initial_velocity_max = 0.7
-scale_amount_min = 0.55
-scale_amount_max = 0.8
+initial_velocity_min = 0.7
+initial_velocity_max = 1.05
+scale_amount_min = 0.65
+scale_amount_max = 0.95
 scale_amount_curve = SubResource("Curve_qdn4e")
 color_ramp = SubResource("Gradient_mlk1g")
 
@@ -116,16 +116,16 @@ color_ramp = SubResource("Gradient_mlk1g")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96000004, 4.9500003, 1.4)
 cast_shadow = 0
 amount = 14
-lifetime = 3.6
-preprocess = 3.6
+lifetime = 5.0
+preprocess = 5.0
 mesh = SubResource("QuadMesh_ej05p")
 direction = Vector3(0, 1, 0)
 spread = 10.0
 gravity = Vector3(0.18, 0.22, 0.05)
-initial_velocity_min = 0.45
-initial_velocity_max = 0.7
-scale_amount_min = 0.55
-scale_amount_max = 0.8
+initial_velocity_min = 0.7
+initial_velocity_max = 1.05
+scale_amount_min = 0.65
+scale_amount_max = 0.95
 scale_amount_curve = SubResource("Curve_kq0m0")
 color_ramp = SubResource("Gradient_vl2ej")
 

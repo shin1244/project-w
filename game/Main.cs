@@ -51,6 +51,8 @@ public partial class Main : Node3D
     private TributeEventPanel _tributePanel;
     // Team signals (pings) on the battlefield and minimap (docs/signals.md).
     public TeamSignals Signals { get; private set; }
+    public AttackAlerts Alerts { get; private set; }
+    private readonly Dictionary<uint, float> _lastHealth = new();
     private uint _serverTick;
     private bool _autoFrameStart, _startingViewPlaced;
     private readonly RangeIndicator _skillRange = new("SkillRangeRing", new Color(.22f, .95f, .78f, .95f));
@@ -68,6 +70,7 @@ public partial class Main : Node3D
         }
         Fog?.Configure(Map);
         if (Buildings != null && Fog != null) Buildings.VisibilityCheck = Fog.IsBuildingVisible;
+        if (Fog != null) Fog.GhostsChanged += () => Minimap?.Invalidate();
         // 블록 그래픽(설정): 로딩 화면이 띄운 실제 경기에서만. 검사 장면 안의 Main은 지금 모양 그대로다.
         if (Settings.Instance?.BlockLook == true && GetParent() == GetTree().Root) AddChild(new BlockLook { Name = "BlockLook" });
         // 경기 화면에서는 마우스가 창 밖으로 나가지 않아, 모니터가 여러 개여도 가장자리 카메라 이동이 끊기지 않는다 (docs/controls.md)
@@ -103,6 +106,9 @@ public partial class Main : Node3D
             // Before the panels so signal markers stay under the HUD.
             Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
             ui.AddChild(Signals);
+            Alerts = new AttackAlerts { Camera = Units?.Camera };
+            Alerts.FocusRequested += MoveCameraFromMinimap;
+            ui.AddChild(Alerts);
             if (Minimap != null) Minimap.Signals = Signals;
             _firstGuide = new FirstMatchGuide { StepDone = FirstGuideStepDone };
             ui.AddChild(_firstGuide);
@@ -295,6 +301,22 @@ public partial class Main : Node3D
         CameraNavigation.FocusGround(Units.Camera, point);
     }
 
+    // 화면 밖 아군 건물·영웅의 HP가 줄면 가장자리 알림을 띄웁니다. 첫 HP는 기준값으로만 저장합니다.
+    private void NotifyAttackAlert(HealthSnapshot health)
+    {
+        bool known = _lastHealth.TryGetValue(health.Id, out float previous);
+        _lastHealth[health.Id] = health.Current;
+        if (!known || health.Current >= previous || LocalRole is PlayerRole.None or PlayerRole.Spectator) return;
+        uint team = Units?.LocalTeam ?? 0;
+        if (team == 0 || Alerts == null) return;
+        if (Buildings != null && Buildings.TryGetBuilding(health.Id, out Building building) &&
+            building.SideId == team && !building.IsUnderConstruction)
+            Alerts.Notify(health.Id, building.GlobalPosition, building: true);
+        else if (Units.TryGetUnit(health.Id, out Unit unit) && unit.Team == team &&
+                 UnitCatalog.IsHero(unit.UnitType) && !unit.IsDying)
+            Alerts.Notify(health.Id, unit.GlobalPosition, building: false);
+    }
+
     private void MoveCameraFromMinimap(Vector3 point)
     {
         Spectator?.StopFollowing();
@@ -354,12 +376,12 @@ public partial class Main : Node3D
 
     // How far the camera zooms out (orthographic size). Neither role sees the whole map;
     // the commander a little more than a hero. Spectators keep the whole-map view.
-    private const float HeroCameraMaxSize = 50, CommanderCameraMaxSize = 60;
+    private const float HeroCameraMaxSize = 50, CommanderCameraMaxSize = 54;
 
     private void FrameStartingView()
     {
         if (!Map.IsSynchronized || Result != null || !TryGetHomePosition(out Vector3 home)) return;
-        Units.Camera.Size = LocalRole == PlayerRole.Hero ? 38 : 52;
+        Units.Camera.Size = LocalRole == PlayerRole.Hero ? 38 : 46;
         CameraNavigation.FocusGround(Units.Camera, home);
         _startingViewPlaced = true;
     }
@@ -702,7 +724,7 @@ public partial class Main : Node3D
                 break;
             case "BUILDING_HIDE":
                 if (parts.Length == 2 && uint.TryParse(parts[1], out uint hiddenBuilding)) Fog?.ForgetBuilding(hiddenBuilding);
-                Buildings?.HandleRemove(parts);
+                Buildings?.HandleHide(parts);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;
@@ -745,6 +767,7 @@ public partial class Main : Node3D
             case "HP":
                 if (HealthSnapshot.TryParse(parts, out var health))
                 {
+                    NotifyAttackAlert(health);
                     Units.HandleHealth(health);
                     Buildings?.HandleHealth(health);
                     Skills?.HandleHealth(health);
@@ -996,6 +1019,8 @@ public partial class Main : Node3D
         Shop?.SetRole(role==PlayerRole.Hero);
         Map?.SetLocalTeam(team);
         Signals?.Clear(); // Signals are moments; a new role or snapshot starts without them.
+        Alerts?.Clear();
+        _lastHealth.Clear();
         Signals?.SetCrateAllowed(role == PlayerRole.Hero);
     }
 

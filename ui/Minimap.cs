@@ -16,7 +16,8 @@ public partial class Minimap : Control
     public uint Team { get; private set; }
     private uint DisplayTeam => Units?.DisplayTeam ?? Team;
     public TributeSnapshot Tribute { get; private set; }
-    public static readonly Color AllyColor = new("63e88a");
+    // 진영색 코발트(TeamMaterials.FriendlyColor)를 미니맵 점 크기에서도 읽히게 밝힌 값. 초록 지형 위 초록 점은 묻힙니다.
+    public static readonly Color AllyColor = new("5b9bff");
     public static readonly Color EnemyColor = new("ff635f");
     public static readonly Color NeutralColor = new("e8c35a");
     private static readonly Color MarkerOutline = new("101b1a");
@@ -138,12 +139,28 @@ public partial class Minimap : Control
         }
         if ((Team == 0 && Units?.Spectating != true) || !Map.IsSynchronized) return;
 
+        // 건물 잔상은 작고 흐린 점으로, 실제 건물보다 먼저 그려 겹치면 실제 건물이 이깁니다.
+        if (GodotObject.IsInstanceValid(Buildings))
+            foreach (Building ghost in Buildings.GhostBuildings)
+            {
+                if (!GodotObject.IsInstanceValid(ghost) || ghost.IsQueuedForDeletion() ||
+                    !TryWorldToMap(ghost.GlobalPosition, out Vector2 ghostPoint)) continue;
+                ghostPoint = KeepMarkerInside(ghostPoint, 4, mapRect);
+                DrawRect(new Rect2(ghostPoint - Vector2.One * 2, Vector2.One * 4),
+                    EnemyColor with { A = .45f });
+            }
         // 건물은 서버가 공개한 목록을 그대로 표시합니다. 유닛의 적 시야 여부도 UNIT/HIDE가 결정합니다.
         if (GodotObject.IsInstanceValid(Buildings))
             foreach (Building building in Buildings.LiveBuildings)
             {
                 if (!GodotObject.IsInstanceValid(building) || !building.IsVisibleInTree() || building.IsQueuedForDeletion() ||
                     !TryWorldToMap(building.GlobalPosition, out Vector2 point)) continue;
+                if (building.IsGhost)
+                {
+                    point = KeepMarkerInside(point, 4, mapRect);
+                    DrawRect(new Rect2(point - Vector2.One * 2, Vector2.One * 4), EnemyColor with { A = .45f });
+                    continue;
+                }
                 float side = building.BuildingType == 0 ? 8 : 6;
                 point = KeepMarkerInside(point, side * .5f + 1, mapRect);
                 var rect = new Rect2(point - Vector2.One * side * .5f, Vector2.One * side);
@@ -166,12 +183,17 @@ public partial class Minimap : Control
                     DrawLine(point + new Vector2(2, 3), point + new Vector2(2, -3), MarkerOutline, 2);
                     continue;
                 }
-                bool ownHero = UnitCatalog.IsHero(unit.UnitType) && Units.CanControl(unit);
-                float radius = ownHero ? 4.5f : UnitRadius;
-                DrawCircle(point, radius + 1, MarkerOutline, antialiased: true);
-                DrawCircle(point, radius, ownHero ? new Color("f5e4a5") : unit.Team == 0 ? NeutralColor :
+                bool hero = UnitCatalog.IsHero(unit.UnitType);
+                bool ownHero = hero && Units.CanControl(unit);
+                float radius = hero ? 4.2f : UnitRadius;
+                point = KeepMarkerInside(point, radius + 2, mapRect);
+                // Heroes carry the fight, so every hero (not just the local one) is a large
+                // white-ringed dot in team colour; the local hero keeps a gold centre.
+                if (hero) DrawCircle(point, radius + 1.6f, Colors.White, antialiased: true);
+                DrawCircle(point, radius + .8f, MarkerOutline, antialiased: true);
+                DrawCircle(point, radius, unit.Team == 0 ? NeutralColor :
                     unit.Team == DisplayTeam ? AllyColor : EnemyColor, antialiased: true);
-                if (ownHero) DrawCircle(point, radius + 2.5f, Colors.White, filled: false, width: 1);
+                if (ownHero) DrawCircle(point, 1.8f, new Color("f5e4a5"), antialiased: true);
             }
         // 이벤트 위치는 모든 팀에 공개된다. 전장의 안개와 별개로 한타 위치를 안내한다.
         if (Tribute is { Active: true } tribute && TryWorldToMap(tribute.Position, out Vector2 objective))

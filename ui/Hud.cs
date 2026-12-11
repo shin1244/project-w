@@ -47,6 +47,41 @@ public static class Hud
     public static StyleBoxFlat CellDisabled(int margin = 4) => Cell(IronDeep, EdgeFaint, margin);
     public static StyleBoxFlat CellActive(int margin = 4) => Cell(new Color("2b2820"), BrassLight, margin);
 
+    // Tabs sitting on top of a bottom panel (production pages, command/production, zone tools):
+    // one design language for all of them. The open tab is warm iron with a thick brass underline
+    // where it meets the panel; closed tabs sink into deep iron with muted text.
+    // A caller may keep its own ink (the zone tools' ground colors); it is muted while closed.
+    public static void ApplyTab(Button button, bool active, Color? ink = null)
+    {
+        Color text = ink ?? (active ? BrassLight : Muted);
+        if (ink is Color own && !active) text = own.Darkened(.35f);
+        button.AddThemeStyleboxOverride("normal", TabStyle(active));
+        button.AddThemeStyleboxOverride("hover", TabStyle(active, hover: true));
+        button.AddThemeStyleboxOverride("pressed", TabStyle(true));
+        button.AddThemeStyleboxOverride("focus", TabStyle(active));
+        button.AddThemeColorOverride("font_color", text);
+        button.AddThemeColorOverride("font_hover_color", ink is Color hoverInk ? hoverInk.Lightened(.2f) : BrassLight);
+        button.AddThemeColorOverride("font_pressed_color", ink is Color pressedInk ? pressedInk.Lightened(.25f) : BrassLight);
+        button.AddThemeColorOverride("font_focus_color", text);
+    }
+
+    private static StyleBoxFlat TabStyle(bool active, bool hover = false)
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = active ? new Color("2e2a20") : hover ? IronHover : new Color("101315e6"),
+            BorderColor = active ? BrassLight : hover ? BrassDim : EdgeFaint,
+            BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1,
+            BorderWidthBottom = active ? 2 : 1,
+            CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2,
+            CornerRadiusBottomLeft = 0, CornerRadiusBottomRight = 0
+        };
+        style.ContentMarginLeft = style.ContentMarginRight = 6;
+        style.ContentMarginTop = 2;
+        style.ContentMarginBottom = active ? 1 : 2;
+        return style;
+    }
+
     // A bar's empty track and its fill.
     public static StyleBoxFlat Track() => Cell(IronDeep, EdgeFaint, 0);
     public static StyleBoxFlat Fill(Color color)

@@ -226,10 +226,12 @@ func add_moving_parts() -> void:
 	for x in [-0.72, 0.72]:
 		var plume := smoke("Steam" + ("Left" if x < 0 else "Right"), Vector3(x, 2.8, 0.92))
 		plume.amount = 6
-		plume.lifetime = 1.6
-		plume.preprocess = 1.6
-		plume.scale_amount_min = 0.1
-		plume.scale_amount_max = 0.15
+		plume.lifetime = 2.4
+		plume.preprocess = 2.4
+		plume.scale_amount_min = 0.3
+		plume.scale_amount_max = 0.42
+		plume.initial_velocity_min = 0.6
+		plume.initial_velocity_max = 0.9
 		var ramp := Gradient.new() # White steam, not the arsenal's smoke.
 		ramp.set_color(0, Color(0.95, 0.95, 0.95, 0.75))
 		ramp.set_color(1, Color(1, 1, 1, 0.0))
