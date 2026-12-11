@@ -20,10 +20,13 @@ public partial class BuildingManager : Node3D
     [Export] public PackedScene TunnelScene;
     [Export] public UnitManager Units;
     private readonly Dictionary<uint, Building> _buildings = new();
+    // 시야를 잃은 적 건물의 잔상. 실제 건물 목록과 분리해 선택·공격·생산 판정에 들어가지 않습니다.
+    private readonly Dictionary<uint, Building> _ghosts = new();
     private Building _selected;
     private uint _localTeam;
     private RallyMarker _rallyMarker;
     public IReadOnlyCollection<Building> LiveBuildings => _buildings.Values;
+    public IReadOnlyCollection<Building> GhostBuildings => _ghosts.Values;
     public Building SelectedBuilding => _selected;
     public event Action SelectionChanged;
     public event Action ProductionChanged;
@@ -31,7 +34,7 @@ public partial class BuildingManager : Node3D
     public uint LayoutVersion { get; private set; }
 
     public bool CanInspect(Building building) => GodotObject.IsInstanceValid(building) && building.IsInsideTree() &&
-        !building.IsQueuedForDeletion() &&
+        !building.IsQueuedForDeletion() && !building.IsGhost &&
         _buildings.TryGetValue(building.BuildingId, out Building registered) && registered == building &&
         (building.SideId == _localTeam || VisibilityCheck == null || VisibilityCheck(building)) && building.IsVisibleInTree();
 
@@ -65,6 +68,7 @@ public partial class BuildingManager : Node3D
                 building.Staff = null;
             }
         }
+        foreach (Building ghost in _ghosts.Values) ghost.SetLocalTeam(team);
         RefreshWork();
         RefreshRally();
         RequirementsChanged?.Invoke();
@@ -114,6 +118,7 @@ public partial class BuildingManager : Node3D
         {
             if (existing.BuildingType == type)
             {
+                existing.SetGhost(false);
                 bool selectedSideChanged = _selected == existing && existing.SideId != sideId;
                 if (existing.SideId != sideId)
                 {
@@ -130,6 +135,7 @@ public partial class BuildingManager : Node3D
             return;
         }
 
+        RemoveBuildingGhost(id); // 재발견한 실제 건물이 잔상을 교체합니다.
         PackedScene scene = SceneFor(type);
         if (scene == null)
         {
@@ -198,6 +204,34 @@ public partial class BuildingManager : Node3D
         Remove(id);
     }
 
+    // BUILDING_HIDE: 시야를 잃은 적 건물은 지우지 않고 잔상으로 남깁니다.
+    // 본 적 없는 건물과 아군 건물은 잔상을 남기지 않고 그대로 제거합니다.
+    public void HandleHide(string[] parts)
+    {
+        if (parts.Length != 2 || !uint.TryParse(parts[1], out uint id)) return;
+        if (_ghosts.ContainsKey(id)) return; // 중복 숨김은 잔상을 지우지 않습니다.
+        if (!_buildings.TryGetValue(id, out Building building) ||
+            _localTeam == 0 || building.SideId == _localTeam || !building.HasBeenSeen)
+        {
+            Remove(id);
+            return;
+        }
+        _buildings.Remove(id);
+        LayoutVersion++;
+        if (_selected == building) ClearSelectionCore();
+        building.SetGhost(true);
+        building.Visible = true;
+        _ghosts[id] = building;
+        RequirementsChanged?.Invoke();
+    }
+
+    public void RemoveBuildingGhost(uint id)
+    {
+        if (!_ghosts.Remove(id, out Building ghost)) return;
+        RemoveChild(ghost);
+        ghost.QueueFree();
+    }
+
     public void HandleRally(string[] parts)
     {
         if (!RallySnapshot.TryParse(parts, out var rally) ||
@@ -241,12 +275,14 @@ public partial class BuildingManager : Node3D
         bool selectionChanged = _selected != null;
         ClearSelectionCore();
         foreach (uint id in new List<uint>(_buildings.Keys)) Remove(id);
+        foreach (uint id in new List<uint>(_ghosts.Keys)) RemoveBuildingGhost(id);
         if (selectionChanged) SelectionChanged?.Invoke();
         RequirementsChanged?.Invoke();
     }
 
     private void Remove(uint id)
     {
+        RemoveBuildingGhost(id); // 파괴를 확인한 건물은 잔상도 남기지 않습니다.
         if (!_buildings.Remove(id, out Building building)) return;
         LayoutVersion++;
         bool selectionChanged = _selected == building;

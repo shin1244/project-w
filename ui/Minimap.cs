@@ -139,12 +139,28 @@ public partial class Minimap : Control
         }
         if ((Team == 0 && Units?.Spectating != true) || !Map.IsSynchronized) return;
 
+        // 건물 잔상은 작고 흐린 점으로, 실제 건물보다 먼저 그려 겹치면 실제 건물이 이깁니다.
+        if (GodotObject.IsInstanceValid(Buildings))
+            foreach (Building ghost in Buildings.GhostBuildings)
+            {
+                if (!GodotObject.IsInstanceValid(ghost) || ghost.IsQueuedForDeletion() ||
+                    !TryWorldToMap(ghost.GlobalPosition, out Vector2 ghostPoint)) continue;
+                ghostPoint = KeepMarkerInside(ghostPoint, 4, mapRect);
+                DrawRect(new Rect2(ghostPoint - Vector2.One * 2, Vector2.One * 4),
+                    EnemyColor with { A = .45f });
+            }
         // 건물은 서버가 공개한 목록을 그대로 표시합니다. 유닛의 적 시야 여부도 UNIT/HIDE가 결정합니다.
         if (GodotObject.IsInstanceValid(Buildings))
             foreach (Building building in Buildings.LiveBuildings)
             {
                 if (!GodotObject.IsInstanceValid(building) || !building.IsVisibleInTree() || building.IsQueuedForDeletion() ||
                     !TryWorldToMap(building.GlobalPosition, out Vector2 point)) continue;
+                if (building.IsGhost)
+                {
+                    point = KeepMarkerInside(point, 4, mapRect);
+                    DrawRect(new Rect2(point - Vector2.One * 2, Vector2.One * 4), EnemyColor with { A = .45f });
+                    continue;
+                }
                 float side = building.BuildingType == 0 ? 8 : 6;
                 point = KeepMarkerInside(point, side * .5f + 1, mapRect);
                 var rect = new Rect2(point - Vector2.One * side * .5f, Vector2.One * side);

@@ -70,6 +70,10 @@ public partial class FogSyncChecks : Main
             Check(Fog.Team == 1 && Fog.IsVisibleAt(new Vector3(8.35f, 0, 0)) && !Fog.IsVisibleAt(new Vector3(8.45f, 0, 0)), "Sight expands from the body edge without a fixed visual inset");
             Check(Fog.IsVisibleAt(new Vector3(25, 0, 0)) && Fog.IsVisibleAt(new Vector3(-30, 0, 0)), "Owner-zero allies and same-team buildings share sight");
             Check(!Fog.IsVisibleAt(new Vector3(60, 0, 0)) && Buildings.TryGetBuilding(302, out _), "Known enemy building does not grant vision");
+            Check(Fog.IsExploredAt(Vector3.Zero) && !Fog.IsExploredAt(new Vector3(60, 0, 0)),
+                "Explored terrain accumulates only where vision has reached");
+            Check(!Buildings.GetNode<Building>("Building_302").Visible &&
+                !Buildings.GetNode<Building>("Building_302").IsGhost, "Never-seen enemy building leaves no ghost");
             Check(!Fog.IsVisibleAt(new Vector3(10000, 0, 0)), "No vision outside map bounds");
 
             Check(Fog.IsVisibleAt(new Vector3(-26.05f, 0, 0)) && !Fog.IsVisibleAt(new Vector3(-25.95f, 0, 0)), "Building sight starts at its wall");
@@ -122,28 +126,34 @@ public partial class FogSyncChecks : Main
             if (OS.GetCmdlineUserArgs().Contains("--capture-building-fog")) await CaptureBuildingFog(camera, knownEnemy);
             Receive("BUILDING_VISION 302 0");
             Fog.RefreshVision();
-            Check(!knownEnemy.Visible && !knownEnemy.IsFogRevealed && !Buildings.CanInspect(knownEnemy),
-                "Server-hidden building has no model, health bar or minimap visibility despite local interpolation");
+            Check(knownEnemy.Visible && knownEnemy.IsGhost && !Buildings.CanInspect(knownEnemy),
+                "Server-hidden building stays only as a non-inspectable ghost despite local interpolation");
             foreach (string bad in new[] { "BUILDING_VISION 302 2", "BUILDING_VISION 302 1 extra", "BUILDING_VISION -1 1", "BUILDING_VISION 0 1" }) Receive(bad);
             Fog.RefreshVision();
-            Check(!knownEnemy.IsFogRevealed, "Malformed building visibility is ignored");
+            Check(knownEnemy.IsGhost && !Buildings.CanInspect(knownEnemy), "Malformed building visibility is ignored");
             Receive("BUILDING_VISION 302 1");
             Fog.RefreshVision();
-            Check(knownEnemy.IsFogRevealed && Buildings.CanInspect(knownEnemy), "Server visibility controls both reveal and inspection");
+            Check(!knownEnemy.IsGhost && knownEnemy.IsFogRevealed && Buildings.CanInspect(knownEnemy),
+                "Server visibility restores the real building from its ghost");
             Receive("POS 101 0 0");
             Receive("BUILDING_VISION 302 0");
             Buildings._Process(0);
             Check(Buildings.SelectedBuilding == null, "Current building inspection closes as the scout leaves");
 
             Receive("BUILDING_HIDE 302");
-            Check(!Buildings.TryGetBuilding(302, out _) && !knownEnemy.IsInsideTree() && !Buildings.CanInspect(knownEnemy),
-                "Building hide immediately removes model, selection, collision and minimap registry");
+            Check(!Buildings.TryGetBuilding(302, out _) && knownEnemy.IsInsideTree() && knownEnemy.IsGhost &&
+                Buildings.GhostBuildings.Contains(knownEnemy) && !Buildings.CanInspect(knownEnemy),
+                "Building hide leaves a ghost outside the live registry, selection and targeting");
+            Check(Fog.IsExploredAt(new Vector3(55, 0, 0)) && !Fog.IsVisibleAt(new Vector3(55, 0, 0)),
+                "Explored terrain stays remembered after the scout leaves");
+            if (OS.GetCmdlineUserArgs().Contains("--capture-fog-ghost")) await CaptureFogGhost(camera);
             Receive("HP 302 1 2000");
             Receive("CONSTRUCTION 302 50 8");
             Check(!Buildings.TryGetBuilding(302, out _), "Late hidden-building deltas cannot recreate it");
             Receive("BUILDING 0 302 2 60 0 0");
             Building rediscovered = Buildings.GetNode<Building>("Building_302");
-            Check(!rediscovered.Visible, "An unconfirmed enemy spawn never flashes through fog");
+            Check(!rediscovered.Visible && Buildings.GhostBuildings.Count == 0,
+                "Rediscovery replaces the ghost and an unconfirmed spawn never flashes through fog");
             Receive("CONSTRUCTION 302 100 8");
             Receive("HP 302 1700 2000");
             Receive("BUILDING_VISION 302 1");
@@ -154,6 +164,13 @@ public partial class FogSyncChecks : Main
             Receive("BUILDING_HIDE 302");
             Receive("BUILDING_HIDE 301 extra");
             Check(Buildings.TryGetBuilding(301, out _), "Malformed hide cannot remove an allied building");
+            Check(Buildings.GhostBuildings.Count == 1, "Second hide leaves the ghost again");
+            Receive("POS 101 55 0");
+            Fog.RefreshVision();
+            Check(Buildings.GhostBuildings.Count == 0,
+                "Scouting the ghost plot empty removes the ghost (destroyed while unseen)");
+            Receive("POS 101 0 0");
+            Fog.RefreshVision();
 
             // 빈 땅은 반지름 0인 대상이다. 유닛 반지름 0.4 + 시야 8의 경계가 유지되어야 한다.
             Receive("POS 101 0.23 0.37");
@@ -218,7 +235,9 @@ public partial class FogSyncChecks : Main
             Fog.RefreshVision();
             Check(!Fog.IsVisibleAt(new Vector3(-40, 0, 0)), "Destroyed tower stops granting sight");
             Receive($"MAP 2 {Map.MapHash}");
-            Check(Fog.Team == 0 && !Fog.IsVisibleAt(new Vector3(25, 0, 0)) && Units.LiveUnits.Count == 0, "Reconnect resets sight and units");
+            Check(Fog.Team == 0 && !Fog.IsVisibleAt(new Vector3(25, 0, 0)) && Units.LiveUnits.Count == 0 &&
+                !Fog.IsExploredAt(Vector3.Zero) && Buildings.GhostBuildings.Count == 0,
+                "Reconnect resets sight, explored terrain, ghosts and units");
             Receive("WORLD_READY");
             Receive("WELCOME 8 2 COMMANDER");
             Receive("SIGHT UNIT 0 8");
@@ -284,6 +303,31 @@ public partial class FogSyncChecks : Main
     }
 
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+
+    private async System.Threading.Tasks.Task CaptureFogGhost(Camera3D camera)
+    {
+        Transform3D previous = camera.Transform;
+        camera.Projection = Camera3D.ProjectionType.Orthogonal;
+        camera.Size = 54;
+        camera.Position = new Vector3(35, 46, 27);
+        camera.LookAt(new Vector3(35, 0, 0));
+        var environment = new WorldEnvironment { Environment = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("26323c"),
+            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = .65f
+        }};
+        AddChild(environment);
+        var light = new DirectionalLight3D { RotationDegrees = new Vector3(-55, -25, 0), LightEnergy = 1, ShadowEnabled = true };
+        AddChild(light);
+        Fog.RefreshVision();
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using Image capture = GetViewport().GetTexture().GetImage();
+        capture.SavePng("res://.godot/check-logs/fog-ghost.png");
+        light.QueueFree(); environment.QueueFree();
+        camera.Projection = Camera3D.ProjectionType.Perspective;
+        camera.Transform = previous;
+    }
 
     private async System.Threading.Tasks.Task CaptureBuildingFog(Camera3D camera, Building building)
     {

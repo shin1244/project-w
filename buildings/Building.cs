@@ -21,6 +21,11 @@ public partial class Building : Node3D
     public int ConstructionPercent { get; private set; } = 100;
     public uint ConstructionOwnerId { get; set; }
     public bool IsUnderConstruction => ConstructionPercent < 100;
+    // 안개 잔상: 시야를 잃은 적 건물의 마지막 모습. 클릭·선택·공격 대상이 되지 않습니다.
+    public bool IsGhost { get; private set; }
+    // 한 번이라도 시야에 들어왔는지. 본 적 없는 건물은 잔상을 남기지 않습니다.
+    public bool HasBeenSeen { get; private set; }
+    public void MarkSeen() => HasBeenSeen = true;
     public bool IsDefense => BuildingType is BuildingCatalog.TownHall or BuildingCatalog.Fortress or BuildingCatalog.Tower;
     public IReadOnlyList<uint> ProductionQueue { get; private set; } = Array.Empty<uint>();
     public IReadOnlyList<ProductionJob> ProductionJobs { get; private set; } = Array.Empty<ProductionJob>();
@@ -83,6 +88,7 @@ public partial class Building : Node3D
     private readonly List<(StandardMaterial3D Material, bool Banner, int Seed)> _propaganda = new();
     private readonly List<Node> _workParts = new();
     private bool _workApplied;
+    private bool _workBeforeGhost = true;
 
     public override void _Ready()
     {
@@ -321,6 +327,29 @@ public partial class Building : Node3D
         _fogReveal?.SetEnabled(revealed);
     }
 
+    // 잔상 전환. 실제 건물로 돌아오면 선택 영역·체력바·가동 연출을 되살립니다.
+    public void SetGhost(bool ghost)
+    {
+        if (IsGhost == ghost) return;
+        IsGhost = ghost;
+        if (ghost)
+        {
+            _workBeforeGhost = IsWorking;
+            SetSelected(false);
+            StopAttackEffects();
+            SetWorking(false);
+            if (_progressRing != null) _progressRing.Visible = false;
+        }
+        else SetWorking(_workBeforeGhost);
+        if (_selectionShape != null) _selectionShape.Disabled = ghost;
+        if (ghost || _fogReveal != null)
+        {
+            SetFogRevealed(ghost);
+            _fogReveal?.SetGhost(ghost);
+        }
+        if (!ghost) UpdateProgressRing();
+    }
+
     public void ApplyServerState(UnitState state)
     {
         if (!IsDefense || state.Activity is not (UnitActivity.Idle or UnitActivity.Attack) ||
@@ -338,7 +367,7 @@ public partial class Building : Node3D
     public override void _Process(double delta)
     {
         FaceCamera();
-        if (_turret != null) FaceTarget();
+        if (_turret != null && !IsGhost) FaceTarget();
     }
 
     // 직교 카메라는 모든 건물에 같은 시선 방향을 사용합니다. 이동/줌에는 회전하지 않습니다.

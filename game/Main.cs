@@ -70,6 +70,7 @@ public partial class Main : Node3D
         }
         Fog?.Configure(Map);
         if (Buildings != null && Fog != null) Buildings.VisibilityCheck = Fog.IsBuildingVisible;
+        if (Fog != null) Fog.GhostsChanged += () => Minimap?.Invalidate();
         // 블록 그래픽(설정): 로딩 화면이 띄운 실제 경기에서만. 검사 장면 안의 Main은 지금 모양 그대로다.
         if (Settings.Instance?.BlockLook == true && GetParent() == GetTree().Root) AddChild(new BlockLook { Name = "BlockLook" });
         // 경기 화면에서는 마우스가 창 밖으로 나가지 않아, 모니터가 여러 개여도 가장자리 카메라 이동이 끊기지 않는다 (docs/controls.md)
@@ -723,7 +724,7 @@ public partial class Main : Node3D
                 break;
             case "BUILDING_HIDE":
                 if (parts.Length == 2 && uint.TryParse(parts[1], out uint hiddenBuilding)) Fog?.ForgetBuilding(hiddenBuilding);
-                Buildings?.HandleRemove(parts);
+                Buildings?.HandleHide(parts);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;

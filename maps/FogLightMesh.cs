@@ -65,6 +65,19 @@ public sealed class FogLightMesh
         return true;
     }
 
+    public Vector2 Center => _body.Center;
+    public float Reach => _sight < 0 ? 0 : _body.HalfExtents.Length() + _sight + _body.Radius;
+
+    // 탐험 마스크에 찍을 반지름. 윤곽이 중심에서 별 모양이라 각도만으로 판정할 수 있습니다.
+    public float RadiusAt(float angle)
+    {
+        float step = Mathf.Tau / Segments;
+        float index = Mathf.PosMod(angle, Mathf.Tau) / step;
+        int lower = (int)index % Segments;
+        float fraction = index - (int)index;
+        return Mathf.Lerp(_polygon[lower].Length(), _polygon[(lower + 1) % Segments].Length(), fraction);
+    }
+
     public bool Contains(Vector2 point) => _sight >= 0 && _body.DistanceTo(new(point, Vector2.Zero, 0)) <= _sight &&
         Geometry2D.IsPointInPolygon(point - _body.Center, _polygon);
 
