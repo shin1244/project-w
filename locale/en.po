@@ -480,8 +480,8 @@ msgstr "Repairs machines only · fixes one machine in range without mana and att
 msgid "전방 부채꼴 화염 공격 · 공장 생산"
 msgstr "Flame attack in a cone ahead · trained at the Factory"
 
-msgid "일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가"
-msgstr "Single-target attack in normal mode · long-range area bombardment when deployed\nDeployed: cannot move or hit close targets · switching: cannot move or attack"
+msgid "일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"
+msgstr "Single-target attack in normal mode · long-range area bombardment when deployed\nDeployed: cannot move or hit close targets · switching: cannot move or attack\nShells also hit your own units · automatic fire skips enemies next to them"
 
 msgid "2티어 근접 미니언 · 등에 진 화로로 주변 적 유닛을 계속 태움"
 msgstr "Tier 2 melee minion · the furnace on its back keeps burning nearby enemy units"
@@ -2095,6 +2095,9 @@ msgstr "Long-range area shelling when deployed"
 msgid "전개 중 이동 불가"
 msgstr "Cannot move while deployed"
 
+msgid "포격은 내 병력도 맞힘"
+msgstr "Shells also hit your own units"
+
 msgid "아군 기계 수리"
 msgstr "Repairs allied machines"
 
@@ -2499,3 +2502,27 @@ msgstr "Clear"
 msgctxt "zone"
 msgid "지우기"
 msgstr "Erase"
+
+msgid "{0} 가속"
+msgstr "{0} Overdrive"
+
+msgid "아군 {0} 이동 속도 +{1}%"
+msgstr "Allied {0} movement speed +{1}%"
+
+msgid "한 번만 연구 · 이후 생산한 병력에도 적용 · 기술연구소를 잃어도 유지"
+msgstr "Researched once · applies to units produced later · kept if the Research Lab is lost"
+
+msgid "{0} 가속 · 이동 속도 +{1}%"
+msgstr "{0} Overdrive · movement speed +{1}%"
+
+msgid "{0} 가속 · 연구 중 {1:0}초"
+msgstr "{0} Overdrive · researching {1:0}s"
+
+msgid "{0} 가속 · 연구 전"
+msgstr "{0} Overdrive · not researched"
+
+msgid "{0} 가속 · 정보 수신 대기"
+msgstr "{0} Overdrive · waiting for data"
+
+msgid "{0} 가속 연구 · {1:0}초 남음"
+msgstr "{0} Overdrive research · {1:0}s left"
