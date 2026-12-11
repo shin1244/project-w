@@ -58,7 +58,7 @@ public partial class SelectionDetails : PanelContainer
 
         var body = new Control
         {
-            Name = "Body", CustomMinimumSize = new Vector2(0, 132),
+            Name = "Body", CustomMinimumSize = new Vector2(0, 112),
             SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore
         };
         content.AddChild(body);
@@ -74,7 +74,7 @@ public partial class SelectionDetails : PanelContainer
         _single.AddThemeConstantOverride("separation", 16);
         body.AddChild(_single);
         _single.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(124, 132), MouseFilter = MouseFilterEnum.Ignore };
+        var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(104, 112), MouseFilter = MouseFilterEnum.Ignore };
         var portraitStyle = Keep(Hud.Cell(Hud.IronDeep, Hud.BrassDim, 3));
         portraitFrame.AddThemeStyleboxOverride("panel", portraitStyle);
         _single.AddChild(portraitFrame);
@@ -125,7 +125,7 @@ public partial class SelectionDetails : PanelContainer
         _queueActive = Keep(Hud.CellActive(0));
         for (int i = 0; i < ProductionSnapshot.MaxQueue; i++)
         {
-            var frameSlot = new PanelContainer { CustomMinimumSize = new Vector2(30, 30), MouseFilter = MouseFilterEnum.Stop };
+            var frameSlot = new PanelContainer { CustomMinimumSize = new Vector2(26, 26), MouseFilter = MouseFilterEnum.Stop };
             frameSlot.AddThemeStyleboxOverride("panel", i == 0 ? _queueActive : _cardNormal);
             var queuePortrait = new TextureRect
             {

@@ -24,10 +24,10 @@ public partial class ZoneBar : HBoxContainer
     {
         Name = "ZoneBar";
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 4);
+        AddThemeConstantOverride("separation", 2);
         SetAnchorsPreset(LayoutPreset.BottomLeft);
-        // 미니맵(왼쪽 아래 300×168) 바로 위 한 줄
-        OffsetLeft = 0; OffsetRight = 300; OffsetTop = -200; OffsetBottom = -172;
+        // 미니맵(왼쪽 아래 264×148) 바로 위 한 줄
+        OffsetLeft = 0; OffsetRight = 264; OffsetTop = -180; OffsetBottom = -152;
         GrowVertical = GrowDirection.Begin;
         for (int i = 0; i < Tools.Length; i++)
         {
@@ -37,7 +37,7 @@ public partial class ZoneBar : HBoxContainer
                 Name = $"Zone{i + 1}", FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill,
                 ClipText = true, MouseFilter = MouseFilterEnum.Stop
             };
-            button.AddThemeFontSizeOverride("font_size", 12);
+            button.AddThemeFontSizeOverride("font_size", 11);
             Color color = ToolColor(kind);
             button.AddThemeColorOverride("font_color", color);
             button.AddThemeColorOverride("font_hover_color", color.Lightened(.25f));

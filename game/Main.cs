@@ -354,12 +354,12 @@ public partial class Main : Node3D
 
     // How far the camera zooms out (orthographic size). Neither role sees the whole map;
     // the commander a little more than a hero. Spectators keep the whole-map view.
-    private const float HeroCameraMaxSize = 50, CommanderCameraMaxSize = 60;
+    private const float HeroCameraMaxSize = 50, CommanderCameraMaxSize = 54;
 
     private void FrameStartingView()
     {
         if (!Map.IsSynchronized || Result != null || !TryGetHomePosition(out Vector3 home)) return;
-        Units.Camera.Size = LocalRole == PlayerRole.Hero ? 38 : 52;
+        Units.Camera.Size = LocalRole == PlayerRole.Hero ? 38 : 46;
         CameraNavigation.FocusGround(Units.Camera, home);
         _startingViewPlaced = true;
     }

@@ -16,7 +16,8 @@ public partial class Minimap : Control
     public uint Team { get; private set; }
     private uint DisplayTeam => Units?.DisplayTeam ?? Team;
     public TributeSnapshot Tribute { get; private set; }
-    public static readonly Color AllyColor = new("63e88a");
+    // 진영색 코발트(TeamMaterials.FriendlyColor)를 미니맵 점 크기에서도 읽히게 밝힌 값. 초록 지형 위 초록 점은 묻힙니다.
+    public static readonly Color AllyColor = new("5b9bff");
     public static readonly Color EnemyColor = new("ff635f");
     public static readonly Color NeutralColor = new("e8c35a");
     private static readonly Color MarkerOutline = new("101b1a");

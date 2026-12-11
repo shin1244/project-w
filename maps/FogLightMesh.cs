@@ -61,7 +61,7 @@ public sealed class FogLightMesh
         _mesh.SurfaceUpdateVertexRegion(0, 0, MemoryMarshal.AsBytes(_vertices.AsSpan()));
         _material.SetShaderParameter("half_extents", body.HalfExtents * pixelsPerWorldUnit);
         _material.SetShaderParameter("reach", reach * pixelsPerWorldUnit);
-        _material.SetShaderParameter("feather", Math.Min(reach, .35f * cell) * pixelsPerWorldUnit);
+        _material.SetShaderParameter("feather", Math.Min(reach, 1.4f * cell) * pixelsPerWorldUnit);
         return true;
     }
 
