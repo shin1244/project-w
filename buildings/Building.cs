@@ -40,9 +40,15 @@ public partial class Building : Node3D
     {
         ProductionJob[] jobs = snapshot.Jobs ?? snapshot.UnitTypes.Select(type => new ProductionJob(0, type, 0)).ToArray();
         if (ProductionPercent == snapshot.Percent && ProductionQueue.SequenceEqual(snapshot.UnitTypes) && ProductionJobs.SequenceEqual(jobs)) return false;
+        // 첫 작업이 끝나 다음 작업으로 넘어가거나 대기열이 비면 완료 반짝임을 한 번 보여 줍니다.
+        bool completed = _productionSeen && ProductionJobs.Count > 0 &&
+            (jobs.Length == 0 || jobs[0].Id != ProductionJobs[0].Id);
+        _productionSeen = true;
         ProductionPercent = snapshot.Percent;
         ProductionQueue = snapshot.UnitTypes;
         ProductionJobs = jobs;
+        UpdateProgressRing();
+        if (completed && IsInsideTree()) FlashProgressRing();
         return true;
     }
     public Func<uint, Node3D> ResolveFocus { get; set; }
@@ -68,6 +74,13 @@ public partial class Building : Node3D
     private Marker3D _entrance;
     private Vector3 _entranceOffset;
     private readonly HashSet<MeshInstance3D> _shotEffects = new();
+    // 생산 진행 고리: 건물 위에 떠서 대기열 첫 작업의 진행률을 황동 조각으로 보여 줍니다.
+    private Node3D _progressRing;
+    private readonly List<MeshInstance3D> _progressSegments = new();
+    private ShaderMaterial _progressMaterial;
+    private bool _productionSeen;
+    private Tween _progressFlash;
+    private readonly List<(StandardMaterial3D Material, bool Banner, int Seed)> _propaganda = new();
     private readonly List<Node> _workParts = new();
     private bool _workApplied;
 
@@ -99,8 +112,156 @@ public partial class Building : Node3D
             _completedShape = _selectionShape.Shape;
             _completedShapeTransform = _selectionShape.Transform;
         }
+        if (IsProducer) CreateProgressRing();
+        AddPropaganda();
+        AddSearchlightBeam();
         SetProcess(BuildingId != 0);
         if (IsUnderConstruction) UpdateConstructionVisuals();
+    }
+
+    // HQ·인력 사무소 앞면의 선전 포스터와 현수막. 글자는 가상 문자 글리프다(PropagandaPoster).
+    // Visual의 자식이라 카메라 쪽 회전과 공사 중 숨김을 그대로 따른다. 앞면은 -Z다.
+    private void AddPropaganda()
+    {
+        if (BuildingType is not (BuildingCatalog.TownHall or BuildingCatalog.Barracks)) return;
+        bool hall = BuildingType == BuildingCatalog.TownHall;
+        // Visual 배율이 건물마다 달라(HQ 1.25, 인력 사무소 1.33/1.5) 로컬 좌표로 맞춘다.
+        (Vector3 At, Vector2 Size, bool Banner, int Seed)[] pieces = hall
+            ? new[]
+            {
+                (new Vector3(-1.08f, .92f, -1.63f), new Vector2(.6f, .9f), false, 11),
+                (new Vector3(1.08f, .92f, -1.63f), new Vector2(.6f, .9f), false, 23),
+                (new Vector3(0, 1.72f, -1.63f), new Vector2(1.9f, .4f), true, 5)
+            }
+            : new[]
+            {
+                (new Vector3(-.98f, .72f, -1.02f), new Vector2(.48f, .66f), false, 31),
+                (new Vector3(.98f, .72f, -1.02f), new Vector2(.48f, .66f), false, 41)
+            };
+        foreach ((Vector3 at, Vector2 size, bool banner, int seed) in pieces)
+        {
+            MeshInstance3D piece = PropagandaPoster.Create(size, banner, seed, out StandardMaterial3D material);
+            piece.Position = at;
+            piece.Rotation = new Vector3(0, Mathf.Pi, 0); // QuadMesh는 +Z를 보므로 앞면(-Z)으로 돌린다.
+            _visual.AddChild(piece);
+            _propaganda.Add((material, banner, seed));
+        }
+        RefreshPropaganda();
+    }
+
+    private void RefreshPropaganda()
+    {
+        bool friendly = SideId == 0 || _localTeam == 0 || SideId == _localTeam;
+        foreach ((StandardMaterial3D material, bool banner, int seed) in _propaganda)
+            PropagandaPoster.SetTeam(material, banner, seed, friendly);
+    }
+
+    // 감시탑 탐조등은 이미 천천히 돌고, 요새에도 같은 탐조등을 얹는다. 빛줄기는 옅은 가스등 원뿔이다.
+    private void AddSearchlightBeam()
+    {
+        if (BuildingType is not (BuildingCatalog.Tower or BuildingCatalog.Fortress)) return;
+        var light = _visual.GetNodeOrNull<MeshInstance3D>("Searchlight");
+        if (light == null)
+        {
+            light = new SpinningPart
+            {
+                Name = "Searchlight",
+                Mesh = GD.Load<Mesh>("res://buildings/meshes/TowerSearchlight.res"),
+                Position = new Vector3(-.95f, 3.72f, -.95f),
+                Scale = Vector3.One * 1.5f,
+                Speed = .45f
+            };
+            _visual.AddChild(light);
+        }
+        var beam = new MeshInstance3D
+        {
+            Name = "SearchlightBeam",
+            Position = new Vector3(0, -.71f, 2.35f),
+            Rotation = new Vector3(Mathf.Pi / 2 + .35f, 0, 0),
+            Mesh = new CylinderMesh
+            {
+                TopRadius = .75f, BottomRadius = .07f, Height = 5f,
+                RadialSegments = 24, Rings = 1, CapTop = false, CapBottom = false
+            },
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                AlbedoColor = new Color("ffd37a", .035f)
+            },
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        light.AddChild(beam);
+    }
+
+    private void CreateProgressRing()
+    {
+        _progressMaterial = new ShaderMaterial
+        {
+            Shader = new Shader
+            {
+                Code = "shader_type spatial;\nrender_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled;\n" +
+                    "uniform vec4 color : source_color = vec4(0.83, 0.71, 0.37, 0.92);\n" +
+                    "void fragment() { ALBEDO = color.rgb; ALPHA = color.a; }"
+            },
+            RenderPriority = 126
+        };
+        // 굴뚝·돔에 가리지 않게 카메라 쪽을 향한 세로 고리로 세운다.
+        float front = GetMeta("footprint").AsVector2I().Y * .5f + .6f;
+        _progressRing = new Node3D { Name = "ProductionProgressRing", Visible = false,
+            Position = new Vector3(0, HealthBarHeight - 1.1f, -front), Rotation = new Vector3(-.55f, 0, 0) };
+        const int segments = 24;
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = i * Mathf.Tau / segments;
+            var segment = new MeshInstance3D
+            {
+                Name = $"Segment{i}",
+                Position = new Vector3(Mathf.Sin(angle), Mathf.Cos(angle), 0) * 1.3f,
+                Rotation = new Vector3(0, 0, -angle),
+                Mesh = new BoxMesh { Size = new Vector3(.34f, .12f, .16f) },
+                MaterialOverride = _progressMaterial,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            };
+            _progressRing.AddChild(segment);
+            _progressSegments.Add(segment);
+        }
+        AddChild(_progressRing);
+        UpdateProgressRing();
+    }
+
+    private void UpdateProgressRing()
+    {
+        if (_progressRing == null) return;
+        bool active = ProductionQueue.Count > 0 && !IsUnderConstruction;
+        _progressRing.Visible = active;
+        if (!active) return;
+        int lit = Mathf.Clamp(Mathf.CeilToInt(ProductionPercent / 100f * _progressSegments.Count),
+            ProductionPercent > 0 ? 1 : 0, _progressSegments.Count);
+        for (int i = 0; i < _progressSegments.Count; i++) _progressSegments[i].Visible = i < lit;
+    }
+
+    private void FlashProgressRing()
+    {
+        if (_progressRing == null) return;
+        _progressFlash?.Kill();
+        _progressRing.Visible = true;
+        foreach (MeshInstance3D segment in _progressSegments) segment.Visible = true;
+        _progressRing.Scale = Vector3.One;
+        _progressMaterial.SetShaderParameter("color", new Color("ffe9a8", 1));
+        _progressFlash = CreateTween();
+        _progressFlash.SetParallel();
+        _progressFlash.TweenProperty(_progressRing, "scale", Vector3.One * 1.45f, .45)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        _progressFlash.TweenMethod(Callable.From<float>(alpha =>
+            _progressMaterial.SetShaderParameter("color", new Color("ffe9a8", alpha))), 1f, 0f, .45);
+        _progressFlash.Chain().TweenCallback(Callable.From(() =>
+        {
+            _progressRing.Scale = Vector3.One;
+            _progressMaterial.SetShaderParameter("color", new Color("d4b45f", .92f));
+            UpdateProgressRing();
+        }));
     }
 
     // 서버 건물만 BuildingManager가 부릅니다. 미리보기처럼 부르지 않은 건물은 계속 움직입니다.
@@ -297,6 +458,7 @@ public partial class Building : Node3D
                 _selectionShape.Transform = new Transform3D(Basis.Identity, Vector3.Up * (ConstructionSite.SelectionHeight * .5f));
             }
             HealthBar.SetWorldHeight(ConstructionSite.HealthHeight);
+            UpdateProgressRing();
         }
         else
         {
@@ -310,6 +472,7 @@ public partial class Building : Node3D
                 _selectionShape.Transform = _completedShapeTransform;
             }
             HealthBar.SetWorldHeight(HealthBarHeight);
+            UpdateProgressRing();
             // 누적 발사 번호는 공사 중에도 갱신했습니다. 완성 통지만으로 발사를 재생하지 않습니다.
             FaceCamera();
         }
@@ -333,6 +496,9 @@ public partial class Building : Node3D
     public override void _ExitTree()
     {
         _recoil?.Kill();
+        _progressFlash?.Kill();
+        _progressMaterial?.Dispose();
+        foreach ((StandardMaterial3D material, _, _) in _propaganda) material.Dispose();
         _shotEffects.Clear();
         _fogReveal?.Dispose();
         _fogReveal = null;
@@ -361,6 +527,7 @@ public partial class Building : Node3D
         if (SideId == sideId) return;
         SideId = sideId;
         _teamMaterials?.Apply(SideId, _localTeam);
+        RefreshPropaganda();
         _fogReveal?.RefreshColors();
     }
 
@@ -368,6 +535,7 @@ public partial class Building : Node3D
     {
         _localTeam = team;
         _teamMaterials?.Apply(SideId, _localTeam);
+        RefreshPropaganda();
         _fogReveal?.RefreshColors();
     }
 }

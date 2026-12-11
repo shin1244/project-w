@@ -51,6 +51,8 @@ public partial class Main : Node3D
     private TributeEventPanel _tributePanel;
     // Team signals (pings) on the battlefield and minimap (docs/signals.md).
     public TeamSignals Signals { get; private set; }
+    public AttackAlerts Alerts { get; private set; }
+    private readonly Dictionary<uint, float> _lastHealth = new();
     private uint _serverTick;
     private bool _autoFrameStart, _startingViewPlaced;
     private readonly RangeIndicator _skillRange = new("SkillRangeRing", new Color(.22f, .95f, .78f, .95f));
@@ -103,6 +105,9 @@ public partial class Main : Node3D
             // Before the panels so signal markers stay under the HUD.
             Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
             ui.AddChild(Signals);
+            Alerts = new AttackAlerts { Camera = Units?.Camera };
+            Alerts.FocusRequested += MoveCameraFromMinimap;
+            ui.AddChild(Alerts);
             if (Minimap != null) Minimap.Signals = Signals;
             _firstGuide = new FirstMatchGuide { StepDone = FirstGuideStepDone };
             ui.AddChild(_firstGuide);
@@ -293,6 +298,22 @@ public partial class Main : Node3D
     {
         Spectator?.StopFollowing();
         CameraNavigation.FocusGround(Units.Camera, point);
+    }
+
+    // 화면 밖 아군 건물·영웅의 HP가 줄면 가장자리 알림을 띄웁니다. 첫 HP는 기준값으로만 저장합니다.
+    private void NotifyAttackAlert(HealthSnapshot health)
+    {
+        bool known = _lastHealth.TryGetValue(health.Id, out float previous);
+        _lastHealth[health.Id] = health.Current;
+        if (!known || health.Current >= previous || LocalRole is PlayerRole.None or PlayerRole.Spectator) return;
+        uint team = Units?.LocalTeam ?? 0;
+        if (team == 0 || Alerts == null) return;
+        if (Buildings != null && Buildings.TryGetBuilding(health.Id, out Building building) &&
+            building.SideId == team && !building.IsUnderConstruction)
+            Alerts.Notify(health.Id, building.GlobalPosition, building: true);
+        else if (Units.TryGetUnit(health.Id, out Unit unit) && unit.Team == team &&
+                 UnitCatalog.IsHero(unit.UnitType) && !unit.IsDying)
+            Alerts.Notify(health.Id, unit.GlobalPosition, building: false);
     }
 
     private void MoveCameraFromMinimap(Vector3 point)
@@ -745,6 +766,7 @@ public partial class Main : Node3D
             case "HP":
                 if (HealthSnapshot.TryParse(parts, out var health))
                 {
+                    NotifyAttackAlert(health);
                     Units.HandleHealth(health);
                     Buildings?.HandleHealth(health);
                     Skills?.HandleHealth(health);
@@ -996,6 +1018,8 @@ public partial class Main : Node3D
         Shop?.SetRole(role==PlayerRole.Hero);
         Map?.SetLocalTeam(team);
         Signals?.Clear(); // Signals are moments; a new role or snapshot starts without them.
+        Alerts?.Clear();
+        _lastHealth.Clear();
         Signals?.SetCrateAllowed(role == PlayerRole.Hero);
     }
 

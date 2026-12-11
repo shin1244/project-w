@@ -67,6 +67,9 @@ public partial class Unit : Node3D
     // 미니언 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
     private MeshInstance3D _minionTeamDisc;
     private StandardMaterial3D _minionTeamDiscMaterial;
+    // 노동자가 든 자원 표시: 손에 든 통나무·기름통은 줌아웃에서 작아 머리 위에 작은 마름모를 띄웁니다.
+    private MeshInstance3D _carryIcon;
+    private StandardMaterial3D _carryIconMaterial;
     // Main의 UnitRimLight가 비추는 렌더 층. 유닛 몸체 메시에만 켠다.
     public const uint RimLightLayer = 1u << 1;
     private HitReaction _hit;
@@ -98,6 +101,7 @@ public partial class Unit : Node3D
             : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
             : HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsMinion(UnitType)) AddMinionTeamDisc();
+        if (UnitType == UnitCatalog.Worker) AddCarryIcon();
         _teamMaterials = new TeamMaterials(visual);
         // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
         if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
@@ -136,6 +140,36 @@ public partial class Unit : Node3D
         AddChild(_minionTeamDisc);
     }
 
+    private void AddCarryIcon()
+    {
+        _carryIconMaterial = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            NoDepthTest = true
+        };
+        _carryIcon = new MeshInstance3D
+        {
+            Name = "CarryIcon",
+            Visible = false,
+            Position = new Vector3(0, HealthBarHeight + .9f, 0),
+            Rotation = new Vector3(-.55f, 0, Mathf.Pi / 4),
+            Mesh = new BoxMesh { Size = new Vector3(.3f, .3f, .04f) },
+            MaterialOverride = _carryIconMaterial,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        AddChild(_carryIcon);
+    }
+
+    private void UpdateCarryIcon()
+    {
+        if (_carryIcon == null) return;
+        _carryIcon.Visible = !IsDying && HasServerState && State.Carrying > 0 &&
+            State.Activity != UnitActivity.Inside;
+        // 목재는 통나무 갈색, 기름은 마법 공학 청록으로 갈립니다.
+        _carryIconMaterial.AlbedoColor = State.CarryType == ResourceType.Oil
+            ? new Color("5fe3d0") : new Color("c98a4a");
+    }
+
     public void ApplyHealth(HealthSnapshot health)
     {
         if (IsDying) return;
@@ -162,6 +196,9 @@ public partial class Unit : Node3D
         _minionTeamDiscMaterial?.Dispose();
         _minionTeamDiscMaterial = null;
         _minionTeamDisc = null;
+        _carryIconMaterial?.Dispose();
+        _carryIconMaterial = null;
+        _carryIcon = null;
     }
 
     public void Initialize(uint unitId, uint ownerId, uint team)
@@ -266,6 +303,7 @@ public partial class Unit : Node3D
         HasServerState = true;
         // A worker inside a derrick leaves the world until it comes back out.
         if ((state.Activity == UnitActivity.Inside) != wasInside) Visible = state.Activity != UnitActivity.Inside;
+        UpdateCarryIcon();
         SetProcess(state.Activity != UnitActivity.Idle && state.FocusId != 0 || HealingTargetId != 0);
         FaceActionTarget();
         if (swung && IsVisibleInTree() && SoundBank.Swing(UnitType, state.Activity) is string sound) Sfx.At(sound, GlobalPosition);
@@ -348,6 +386,7 @@ public partial class Unit : Node3D
         _positions.Clear();
         HealthBar.Clear();
         if (_minionTeamDisc != null) _minionTeamDisc.Visible = false;
+        if (_carryIcon != null) _carryIcon.Visible = false;
         SetProcess(false);
         _focusTarget = null;
         ResolveFocus = null;

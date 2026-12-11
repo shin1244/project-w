@@ -245,8 +245,10 @@ func add_exhaust_smoke(scene_path: String, at: Vector3) -> void:
 	var visual := root.get_node("Visual") as Node3D
 	var stack := smoke("Smoke", at)
 	stack.amount = 8
-	stack.scale_amount_min = 0.35
-	stack.scale_amount_max = 0.55
+	stack.lifetime = 4.6
+	stack.preprocess = 4.6
+	stack.scale_amount_min = 0.45
+	stack.scale_amount_max = 0.68
 	visual.add_child(stack)
 	stack.owner = root
 	var packed := PackedScene.new()

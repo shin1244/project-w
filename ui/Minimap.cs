@@ -167,12 +167,17 @@ public partial class Minimap : Control
                     DrawLine(point + new Vector2(2, 3), point + new Vector2(2, -3), MarkerOutline, 2);
                     continue;
                 }
-                bool ownHero = UnitCatalog.IsHero(unit.UnitType) && Units.CanControl(unit);
-                float radius = ownHero ? 4.5f : UnitRadius;
-                DrawCircle(point, radius + 1, MarkerOutline, antialiased: true);
-                DrawCircle(point, radius, ownHero ? new Color("f5e4a5") : unit.Team == 0 ? NeutralColor :
+                bool hero = UnitCatalog.IsHero(unit.UnitType);
+                bool ownHero = hero && Units.CanControl(unit);
+                float radius = hero ? 4.2f : UnitRadius;
+                point = KeepMarkerInside(point, radius + 2, mapRect);
+                // Heroes carry the fight, so every hero (not just the local one) is a large
+                // white-ringed dot in team colour; the local hero keeps a gold centre.
+                if (hero) DrawCircle(point, radius + 1.6f, Colors.White, antialiased: true);
+                DrawCircle(point, radius + .8f, MarkerOutline, antialiased: true);
+                DrawCircle(point, radius, unit.Team == 0 ? NeutralColor :
                     unit.Team == DisplayTeam ? AllyColor : EnemyColor, antialiased: true);
-                if (ownHero) DrawCircle(point, radius + 2.5f, Colors.White, filled: false, width: 1);
+                if (ownHero) DrawCircle(point, 1.8f, new Color("f5e4a5"), antialiased: true);
             }
         // 이벤트 위치는 모든 팀에 공개된다. 전장의 안개와 별개로 한타 위치를 안내한다.
         if (Tribute is { Active: true } tribute && TryWorldToMap(tribute.Position, out Vector2 objective))
