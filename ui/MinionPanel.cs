@@ -57,15 +57,17 @@ public partial class MinionPanel : Control
 
         _tabs = new HBoxContainer { Name = "Tabs", MouseFilter = MouseFilterEnum.Ignore,
             Alignment = BoxContainer.AlignmentMode.Center };
-        _tabs.AddThemeConstantOverride("separation", 8);
+        _tabs.AddThemeConstantOverride("separation", 4);
         AddChild(_tabs);
         _tabs.AnchorRight = 1;
-        _tabs.OffsetTop = -34;
+        _tabs.OffsetTop = -30;
         _tabs.OffsetBottom = -6;
-        _defaultTab = MakeButton("DefaultTab", Lang.T("명령"), new Vector2(86, 28));
-        _minionTab = MakeButton("MinionTab", Lang.T("생산"), new Vector2(86, 28));
+        _defaultTab = MakeButton("DefaultTab", Lang.T("명령"), new Vector2(78, 24));
+        _minionTab = MakeButton("MinionTab", Lang.T("생산"), new Vector2(78, 24));
         _defaultTab.TooltipText = Lang.T("명령 패널: 고른 유닛·건물에 명령 (TAB)");
         _minionTab.TooltipText = Lang.T("생산 패널: 미니언·병력 생산·건설 (TAB)");
+        _defaultTab.AddThemeFontSizeOverride("font_size", 12);
+        _minionTab.AddThemeFontSizeOverride("font_size", 12);
         _tabs.AddChild(_defaultTab);
         _tabs.AddChild(_minionTab);
         _defaultTab.Pressed += () => SwitchView(false);
@@ -204,8 +206,8 @@ public partial class MinionPanel : Control
     {
         if (!_ready) return;
         _body.Visible = IsMinionView;
-        _defaultTab.AddThemeStyleboxOverride("normal", IsMinionView ? _normal : _pressed);
-        _minionTab.AddThemeStyleboxOverride("normal", IsMinionView ? _pressed : _normal);
+        Hud.ApplyTab(_defaultTab, !IsMinionView);
+        Hud.ApplyTab(_minionTab, IsMinionView);
     }
 
     public void HandleMessage(string[] parts)

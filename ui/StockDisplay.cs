@@ -11,8 +11,8 @@ public partial class StockDisplay : PanelContainer
     private HBoxContainer _resources;
     private readonly Dictionary<uint, HBoxContainer> _rows = new();
     private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _genericIcon;
-    private static readonly Vector2 IconSize = new(30, 30);
-    private const int AmountSize = 20;
+    private static readonly Vector2 IconSize = new(22, 22);
+    private const int AmountSize = 16;
     private bool _woodSeen;
 
     // 첫 판 안내(FirstMatchGuide)의 "나무 캐기": 받은 목재가 앞서 받은 값보다 늘었는지.
@@ -22,8 +22,8 @@ public partial class StockDisplay : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         // Same plate as the match clock beside it, hanging from the top edge.
-        var frame = Hud.Frame(4, bandOnTop: false);
-        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
+        var frame = Hud.Frame(3, bandOnTop: false);
+        frame.ContentMarginLeft = frame.ContentMarginRight = 9;
         AddThemeStyleboxOverride("panel", frame);
         _woodIcon = GD.Load<Texture2D>("res://ui/icons/wood.svg");
         _oilIcon = GD.Load<Texture2D>("res://ui/icons/oil.svg");
@@ -31,7 +31,7 @@ public partial class StockDisplay : PanelContainer
         _genericIcon = GD.Load<Texture2D>("res://ui/icons/resource.svg");
         _resources = new HBoxContainer { Name = "Resources", Alignment = BoxContainer.AlignmentMode.End,
             MouseFilter = MouseFilterEnum.Ignore };
-        _resources.AddThemeConstantOverride("separation", 20);
+        _resources.AddThemeConstantOverride("separation", 14);
         AddChild(_resources);
         Clear();
     }
@@ -77,7 +77,7 @@ public partial class StockDisplay : PanelContainer
             if (!_rows.TryGetValue(type, out HBoxContainer row))
             {
                 row = new HBoxContainer { Name = $"Resource{type}", MouseFilter = MouseFilterEnum.Ignore };
-                row.AddThemeConstantOverride("separation", 8);
+                row.AddThemeConstantOverride("separation", 5);
                 row.AddChild(new TextureRect { Name = "Icon", Texture = type switch { 0 => _woodIcon, 2 => _oilIcon, 3 => _magicStoneIcon, _ => _genericIcon },
                     CustomMinimumSize = IconSize, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Pass,
