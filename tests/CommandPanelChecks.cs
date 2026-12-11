@@ -327,15 +327,30 @@ public partial class CommandPanelChecks : Main
         Check(Commands.ProductionView, "The commander is back on the production panel after the escort checks");
 
         CheckJobList();
-        Check(Commands.ToggleProductionView() && !Commands.ProductionView, "TAB switches to the command panel");
+        // TAB plays the clockwork switch sound once per switch; a held key and automatic switches stay quiet.
+        int switchSounds = 0;
+        Action<string, float> heard = (name, _) => { if (name == "panel-switch") switchSounds++; };
+        Sfx.Instance.Played += heard;
+        ulong clock = 1_000_000;
+        Sfx.ClockOverride = clock;
+        InputEventKey Tab(bool echo = false) => new() { Pressed = true, Echo = echo, Keycode = Key.Tab, PhysicalKeycode = Key.Tab };
+        Check(Commands.TryToggleProductionView(Tab()) && !Commands.ProductionView && switchSounds == 1,
+            "TAB switches to the command panel with the switch sound");
+        Check(Commands.TryToggleProductionView(Tab(true)) && !Commands.ProductionView && switchSounds == 1,
+            "A held TAB neither switches again nor repeats the sound");
         Check(!JobList.Visible, "The job list hides on the command panel");
         Expect("The command panel with nothing selected is empty");
         CheckNoWorkerTrain("The empty command panel cannot train");
-        Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB switches back to the production panel");
+        Sfx.ClockOverride = clock += 1000;
+        Check(Commands.TryToggleProductionView(Tab()) && Commands.ProductionView && switchSounds == 2,
+            "TAB switches back to the production panel with the switch sound");
         SelectUnit(101);
         Check(!Commands.ProductionView, "Selecting a unit switches to the command panel");
         InvokeMain("ClearSelection");
         Check(Commands.ProductionView, "Clearing the selection switches back to the production panel");
+        Check(switchSounds == 2, "Switching panels by selecting makes no sound");
+        Sfx.Instance.Played -= heard;
+        Sfx.ClockOverride = null;
 
         Receive("WELCOME 7 1 HERO 200");
         Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView(), "A hero player has no production panel or TAB");

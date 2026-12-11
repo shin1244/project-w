@@ -68,8 +68,8 @@ public partial class MinionPanel : Control
         _minionTab.TooltipText = Lang.T("생산 패널: 미니언·병력 생산·건설 (TAB)");
         _tabs.AddChild(_defaultTab);
         _tabs.AddChild(_minionTab);
-        _defaultTab.Pressed += () => SetView(false);
-        _minionTab.Pressed += () => SetView(true);
+        _defaultTab.Pressed += () => SwitchView(false);
+        _minionTab.Pressed += () => SwitchView(true);
 
         _body = new PanelContainer { Name = "Body", MouseFilter = MouseFilterEnum.Stop,
             MouseForcePassScrollEvents = false, Visible = false };
@@ -178,6 +178,14 @@ public partial class MinionPanel : Control
         RebuildLanes();
         RefreshTimer();
         SetHint("");
+    }
+
+    // 명령·생산 탭을 눌러 패널이 실제로 바뀌면 TAB과 같은 태엽 소리를 냅니다.
+    private void SwitchView(bool minions)
+    {
+        bool before = IsMinionView;
+        SetView(minions);
+        if (IsMinionView != before) Sfx.Alert("panel-switch");
     }
 
     // 미니언 보기는 지휘관 생산 패널(TAB)과 함께 켜지고 꺼집니다.

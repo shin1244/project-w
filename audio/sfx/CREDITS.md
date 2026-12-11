@@ -12,5 +12,6 @@
 | `tribute-break.wav` | [Glass Shatter 3](https://freesound.org/s/444136/) | lurpsis | 앞 무음 자름, 0.6초 |
 | `ram-depart.wav` | [Steam Whistle.mp3](https://freesound.org/s/71778/) | Bidone | 앞 무음 자름, 3.2초 |
 | `ram-impact.wav` | [Metal Boom](https://freesound.org/s/209772/) | Johnnyfarmer | 앞 무음 자름, 1.9초 |
+| `panel-switch.wav` | [clockwork.wav](https://freesound.org/s/586150/) | ChemiCatz | 미리듣기 mp3(128kbps)에서 태엽 한 번 감는 0.29초를 자름, 2반음 내리고 저음 4dB 올림(0.33초) |
 
 `order-move-1.wav`·`order-move-2.wav`는 예전에 `tools/synth_sfx.py`로 합성한 소리입니다.

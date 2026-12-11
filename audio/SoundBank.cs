@@ -17,6 +17,9 @@ public static class SoundBank
         new("tribute-channel", -8, 1, .5f, 4, 0),
         new("tribute-break", -6, 1, .5f, 4, 0),
         new("ram-depart", -6, 1, 1f, 5, 0),
+        // The interface: a short clockwork wind when the commander switches panels. Lowest priority,
+        // so it never cuts off an alert.
+        new("panel-switch", -12, 1, .08f, 0, .03f),
     };
 
     // A unit's attack. Minions, workers, healers and the steam artillery stay silent, so lanes

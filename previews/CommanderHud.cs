@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 
 // Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
-// --capture saves the headquarters and squad selections to .godot/commander-hud-*.png.
+// --capture saves the headquarters, squad, minion and placement views to .godot/commander-hud-*.png.
 public partial class CommanderHud : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -33,6 +33,21 @@ public partial class CommanderHud : Main
             await Capture("squad");
             ((Button)GetNode("SelectionUI/MinionPanel").FindChild("MinionTab", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
             await Capture("minions");
+            // Building placement on the first open spot found: the footprint grid and edge colours.
+            // The mouse does not drive it here, so the preview holds still for the capture.
+            if (Placement.Begin(BuildingCatalog.Barracks))
+            {
+                Placement.SetProcess(false);
+                CameraNavigation.FocusGround(Units.Camera, new Vector3(-60, 0, -14)); // Team 1's grass meadow.
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                Vector2 size = GetViewport().GetVisibleRect().Size;
+                for (float y = .2f; y < .6f && !Placement.CanPlace; y += .04f)
+                    for (float x = .1f; x < .9f && !Placement.CanPlace; x += .04f)
+                        Placement.UpdatePreview(size * new Vector2(x, y));
+                await Capture("placement");
+                Placement.SetProcess(true);
+            }
+            Placement.Cancel();
             if (OS.GetCmdlineUserArgs().Contains("--capture")) GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }

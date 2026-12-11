@@ -75,8 +75,10 @@ public static class Hud
     private static readonly Color BandColor = new("a7843e");
 }
 
-// Iron plate with a brass band on one long edge and a rivet in each corner.
-// StyleBoxFlat has one border color, so the band and rivets need their own drawing.
+// Iron plate with a brass band on one long edge. Large plates carry Art Deco trim in the spirit of
+// Victoria 3's gilt frames: a fine brass rule just inside the edge and stepped brass corners with a
+// small diamond. Small plates, where trim would crowd the content, keep a rivet in each corner.
+// StyleBoxFlat has one border color, so the band, trim and rivets need their own drawing.
 public partial class HudFrame : StyleBox
 {
     private Color _fill = Hud.Iron, _border = Hud.Edge, _band = Hud.Brass;
@@ -106,6 +108,11 @@ public partial class HudFrame : StyleBox
         float bandY = BandOnTop ? rect.Position.Y : rect.End.Y - 2;
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position.X, bandY, rect.Size.X, 2), Band);
         if (rect.Size.X < 24 || rect.Size.Y < 24) return;
+        if (rect.Size.X >= DecoMinSize.X && rect.Size.Y >= DecoMinSize.Y)
+        {
+            DrawDeco(canvasItem, rect);
+            return;
+        }
         var rivet = new Vector2(3, 3);
         Color rivetColor = Band.Darkened(.25f);
         foreach (Vector2 corner in new[]
@@ -114,5 +121,41 @@ public partial class HudFrame : StyleBox
             rect.Position + new Vector2(4, rect.Size.Y - 9), rect.Position + new Vector2(rect.Size.X - 7, rect.Size.Y - 9)
         })
             RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(corner, rivet), rivetColor);
+    }
+
+    private static readonly Vector2 DecoMinSize = new(80, 48);
+    private const float DecoInset = 3, DecoOuterArm = 18, DecoInnerArm = 10;
+
+    // All trim stays in the outer few pixels, inside the content margin.
+    private void DrawDeco(Rid canvasItem, Rect2 rect)
+    {
+        Rect2 inner = rect.Grow(-DecoInset);
+        var rule = new Color(Band, .3f);
+        Color bright = Band.Lightened(.22f);
+        var step = new Color(Band, .8f);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(inner.Position, new Vector2(inner.Size.X, 1)), rule);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(inner.Position.X, inner.End.Y - 1, inner.Size.X, 1), rule);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(inner.Position, new Vector2(1, inner.Size.Y)), rule);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(inner.End.X - 1, inner.Position.Y, 1, inner.Size.Y), rule);
+        foreach (Vector2 sign in new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1) })
+        {
+            // The corner pixel of the inner rule, and the directions pointing into the plate.
+            var corner = new Vector2(sign.X > 0 ? inner.Position.X : inner.End.X - 1, sign.Y > 0 ? inner.Position.Y : inner.End.Y - 1);
+            Arm(canvasItem, corner, sign, DecoOuterArm, bright);
+            Arm(canvasItem, corner + sign * 2, sign, DecoInnerArm, step);
+            Vector2 centre = corner + sign * 4.5f + new Vector2(.5f, .5f);
+            RenderingServer.CanvasItemAddPolygon(canvasItem,
+                new[] { centre + new Vector2(0, -1.6f), centre + new Vector2(1.6f, 0), centre + new Vector2(0, 1.6f), centre + new Vector2(-1.6f, 0) },
+                new[] { bright });
+        }
+    }
+
+    // An L of 1px lines from a corner pixel, running length pixels along each edge into the plate.
+    private static void Arm(Rid canvasItem, Vector2 corner, Vector2 sign, float length, Color color)
+    {
+        float x = sign.X > 0 ? corner.X : corner.X - length + 1;
+        float y = sign.Y > 0 ? corner.Y : corner.Y - length + 1;
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(x, corner.Y, length, 1), color);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(corner.X, y, 1, length), color);
     }
 }

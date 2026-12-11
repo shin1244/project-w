@@ -163,7 +163,7 @@ public partial class BuildingPlacement
 
     private void ShowRoadMark(int index, Vector2I piece, int cells, RoadPieceState state)
     {
-        _roadOpenMaterial ??= RoadMaterial(new Color(.45f, .95f, .5f, .45f));
+        _roadOpenMaterial ??= RoadMaterial(new Color(PlacementPreviewImage.Blueprint, .45f));
         _roadBlockedMaterial ??= RoadMaterial(new Color(1f, .4f, .35f, .5f));
         _roadPavedMaterial ??= RoadMaterial(new Color(.8f, .8f, .8f, .18f));
         while (_roadMarks.Count <= index)

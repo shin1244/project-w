@@ -217,7 +217,7 @@ public partial class CommandPanel : PanelContainer
     public bool TryToggleProductionView(InputEventKey key)
     {
         if (!CanProduce || key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        if (!key.Echo) ToggleProductionView();
+        if (!key.Echo && ToggleProductionView()) Sfx.Alert("panel-switch");
         return true;
     }
 

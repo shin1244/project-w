@@ -76,6 +76,7 @@ public partial class Building : Node3D
         HealthBar = HealthBar.Attach(this, HealthBarHeight, 76);
         _visual = GetNode<MeshInstance3D>("Visual");
         _completedVisualVisible = _visual.Visible;
+        ContactShadow.Attach(this, (MeshInstance3D)_visual);
         _teamMaterials = new TeamMaterials((MeshInstance3D)_visual);
         _teamMaterials.Apply(SideId, _localTeam);
         foreach (Node part in _visual.FindChildren("*", "", true, false))
