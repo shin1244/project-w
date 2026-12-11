@@ -93,7 +93,7 @@ public partial class UnitManager : Node3D
             _interpolation.Advance(delta);
             bool moved = false;
             foreach (Unit unit in _units.Values)
-                moved |= unit.RenderPosition(_interpolation.RenderTick);
+                moved |= unit.RenderPosition(_interpolation.RenderTick, delta);
             if (moved) PositionsRendered?.Invoke();
         }
         _targetIndicator.Refresh();
@@ -460,6 +460,7 @@ public partial class UnitManager : Node3D
             point.Z
         );
         _targetIndicator.Clear();
+        _targetIndicator.ShowGround(this, point, attack: false);
         CommandRequested?.Invoke(command);
     }
 
@@ -498,6 +499,7 @@ public partial class UnitManager : Node3D
 
         // 이동 중 적 탐색과 공격 전환은 서버에서 결정합니다.
         _targetIndicator.Clear();
+        _targetIndicator.ShowGround(this, point, attack: true);
         CommandRequested?.Invoke(Protocol.BuildAttackMove(_selectedUnitIds, point.X, point.Z));
     }
 

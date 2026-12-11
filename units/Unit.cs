@@ -178,7 +178,7 @@ public partial class Unit : Node3D
     }
 
     // 공격자가 가만히 있어도 대상의 보간된 화면 위치를 따라 바라봅니다.
-    public override void _Process(double delta) => FaceActionTarget();
+    public override void _Process(double delta) => FaceActionTarget(delta);
 
     public override void _ExitTree()
     {
@@ -262,17 +262,17 @@ public partial class Unit : Node3D
 
     public void CapturePosition(long tick) => _positions.Add(tick, _serverPosition);
 
-    public bool RenderPosition(double tick)
+    public bool RenderPosition(double tick, double delta = 0)
     {
         if (IsDying) return false;
         Vector3 next = _positions.Sample(tick, _serverPosition);
         if (next == GlobalPosition) return false;
-        ApplyDisplayPosition(next);
+        ApplyDisplayPosition(next, delta);
         return true;
     }
 
     // 루트 전체를 보간해 선택 영역·체력바·대상 표시가 모델과 같은 위치를 따르게 합니다.
-    private void ApplyDisplayPosition(Vector3 next)
+    private void ApplyDisplayPosition(Vector3 next, double delta = 0)
     {
         Vector3 direction = next - GlobalPosition;
         direction.Y = 0f;
@@ -284,12 +284,11 @@ public partial class Unit : Node3D
         if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobileArtillery)
             && direction.LengthSquared() > 0.000001f)
         {
-            Node3D visual = GetNode<Node3D>("Visual");
-            visual.LookAt(visual.GlobalPosition + direction, Vector3.Up);
+            TurnToward(GetNode<Node3D>("Visual"), direction, delta);
         }
 
         _hasServerPosition = true;
-        FaceActionTarget();
+        FaceActionTarget(delta);
     }
 
     public void ApplyServerState(UnitState state)
@@ -305,7 +304,7 @@ public partial class Unit : Node3D
         if ((state.Activity == UnitActivity.Inside) != wasInside) Visible = state.Activity != UnitActivity.Inside;
         UpdateCarryIcon();
         SetProcess(state.Activity != UnitActivity.Idle && state.FocusId != 0 || HealingTargetId != 0);
-        FaceActionTarget();
+        ResolveFocusTarget(); // 대상을 해석해 공격 연출이 바로 표적을 알 수 있게 합니다. 회전은 프레임에서 합니다.
         if (swung && IsVisibleInTree() && SoundBank.Swing(UnitType, state.Activity) is string sound) Sfx.At(sound, GlobalPosition);
         StateChanged?.Invoke(state, swung);
     }
@@ -331,14 +330,33 @@ public partial class Unit : Node3D
         SetProcess(State.Activity != UnitActivity.Idle && State.FocusId != 0 || HealingTargetId != 0);
     }
 
-    private void FaceActionTarget()
+    // 방향 전환은 한 프레임에 꺾지 않고 빠르게 돌립니다. 90도는 약 80ms, 180도는 약 160ms 걸립니다.
+    private const float TurnRate = 20f; // rad/s
+    private static void TurnToward(Node3D node, Vector3 direction, double delta)
+    {
+        direction.Y = 0;
+        if (direction.LengthSquared() <= .000001f) return;
+        float desired = Mathf.Atan2(-direction.X, -direction.Z);
+        Vector3 rotation = node.GlobalRotation;
+        float diff = Mathf.Wrap(desired - rotation.Y, -Mathf.Pi, Mathf.Pi);
+        float step = delta > 0 ? Mathf.Clamp(diff, -TurnRate * (float)delta, TurnRate * (float)delta) : diff;
+        node.GlobalRotation = new Vector3(rotation.X, rotation.Y + step, rotation.Z);
+    }
+
+    private void ResolveFocusTarget()
+    {
+        if (!IsAvailable(_focusTarget) && State.FocusId != 0)
+            _focusTarget = ResolveFocus?.Invoke(State.FocusId);
+    }
+
+    private void FaceActionTarget(double delta = 0)
     {
         if (!IsDying && KnightCharge is { } charge && charge.ActiveAt(EffectTick))
         {
             // The launched anchor is fixed. Turning toward a moving victim would bend a straight charge.
             Vector3 anchor = new(charge.Anchor.X, GlobalPosition.Y, charge.Anchor.Y);
-            Node3D visual = GetNode<Node3D>(AimNodePath);
-            if (anchor.DistanceSquaredTo(GlobalPosition) > .000001f) visual.LookAt(anchor, Vector3.Up);
+            if (anchor.DistanceSquaredTo(GlobalPosition) > .000001f)
+                TurnToward(GetNode<Node3D>(AimNodePath), anchor - GlobalPosition, delta);
             return;
         }
         if (!IsDying && (State.Activity == UnitActivity.Idle || State.FocusId == 0) && HealingTarget is Node3D patient)
@@ -346,21 +364,19 @@ public partial class Unit : Node3D
             // A healer that is not fighting turns to its patient; attacking keeps the attack target.
             Vector3 toward = patient.GlobalPosition - GlobalPosition;
             toward.Y = 0;
-            Node3D visual = GetNode<Node3D>(AimNodePath);
-            if (toward.LengthSquared() > .000001f) visual.LookAt(visual.GlobalPosition + toward, Vector3.Up);
+            if (toward.LengthSquared() > .000001f)
+                TurnToward(GetNode<Node3D>(AimNodePath), toward, delta);
             return;
         }
         if (IsDying || State.Activity == UnitActivity.Idle || State.FocusId == 0) return;
-        if (!IsAvailable(_focusTarget))
-            _focusTarget = ResolveFocus?.Invoke(State.FocusId);
+        ResolveFocusTarget();
         // 대상이 늦게 스폰되면 다음 프레임에 다시 조회하고, 삭제되면 마지막 방향을 유지합니다.
         if (!IsAvailable(_focusTarget) || _focusTarget == this) return;
         Vector3 direction = _focusTarget.GlobalPosition - GlobalPosition;
         direction.Y = 0;
         if (direction.LengthSquared() > 0.000001f)
         {
-            Node3D aim = GetNode<Node3D>(AimNodePath);
-            aim.LookAt(aim.GlobalPosition + direction, Vector3.Up);
+            TurnToward(GetNode<Node3D>(AimNodePath), direction, delta);
         }
     }
 

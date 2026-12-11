@@ -30,6 +30,32 @@ public sealed class CommandTargetIndicator
         target.AddChild(_ring); // 유닛이 움직이면 원도 같이 움직이며, 모델의 기울기와는 독립적입니다.
     }
 
+    // 이동·공격 이동 목적지: 서버 응답을 기다리지 않고 클릭한 자리에 짧게 수축하며 사라지는 고리를 남깁니다.
+    public void ShowGround(Node3D parent, Vector3 point, bool attack)
+    {
+        var material = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = attack ? new Color(1, 0.35f, 0.15f, 0.95f) : new Color(0.35f, 0.95f, 0.55f, 0.95f)
+        };
+        var ring = new MeshInstance3D
+        {
+            Name = "MoveMarker",
+            Position = new Vector3(point.X, 0.06f, point.Z),
+            Scale = Vector3.One * 1.5f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Mesh = new TorusMesh { InnerRadius = 0.42f, OuterRadius = 0.52f, Rings = 40, RingSegments = 8 },
+            MaterialOverride = material
+        };
+        parent.AddChild(ring);
+        Tween tween = ring.CreateTween().SetParallel();
+        tween.TweenProperty(ring, "scale", Vector3.One * 0.75f, 0.45)
+            .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(material, "albedo_color:a", 0f, 0.45).SetDelay(0.12);
+        tween.Chain().TweenCallback(Callable.From(ring.QueueFree));
+    }
+
     public void Refresh()
     {
         if (!GodotObject.IsInstanceValid(Target) || !Target.IsInsideTree() || Target.IsQueuedForDeletion() ||

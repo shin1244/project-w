@@ -25,6 +25,8 @@ public partial class LoggingZones : CellMaskLayer
     // 끌어서 지정하는 사각형. size가 0이면 미리보기를 지웁니다.
     public void SetPreview(Rect2I cells, bool removes)
     {
+        // 미리보기는 매 프레임 갱신되므로 같은 사각형이면 칸을 다시 칠하지 않습니다.
+        if (cells == _preview && removes == _previewRemoves) return;
         PaintPreview(_preview, false);
         _preview = cells;
         _previewRemoves = removes;
