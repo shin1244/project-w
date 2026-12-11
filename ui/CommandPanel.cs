@@ -600,7 +600,7 @@ public partial class CommandPanel : PanelContainer
         UnitCatalog.Archer => new[] { Lang.T("원거리 보병") },
         UnitCatalog.Medic => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("공격도 함") },
         UnitCatalog.FlameAutomaton => new[] { Lang.T("전방 부채꼴 화염") },
-        UnitCatalog.SteamArtillery => new[] { Lang.T("전개 시 장거리 범위 포격"), Lang.T("전개 중 이동 불가") },
+        UnitCatalog.SteamArtillery => new[] { Lang.T("전개 시 장거리 범위 포격"), Lang.T("전개 중 이동 불가"), Lang.T("포격은 내 병력도 맞힘") },
         _ => Array.Empty<string>()
     };
 

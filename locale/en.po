@@ -480,8 +480,8 @@ msgstr "Repairs machines only · fixes one machine in range without mana and att
 msgid "전방 부채꼴 화염 공격 · 공장 생산"
 msgstr "Flame attack in a cone ahead · trained at the Factory"
 
-msgid "일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가"
-msgstr "Single-target attack in normal mode · long-range area bombardment when deployed\nDeployed: cannot move or hit close targets · switching: cannot move or attack"
+msgid "일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"
+msgstr "Single-target attack in normal mode · long-range area bombardment when deployed\nDeployed: cannot move or hit close targets · switching: cannot move or attack\nShells also hit your own units · automatic fire skips enemies next to them"
 
 msgid "2티어 근접 미니언 · 등에 진 화로로 주변 적 유닛을 계속 태움"
 msgstr "Tier 2 melee minion · the furnace on its back keeps burning nearby enemy units"
@@ -2094,6 +2094,9 @@ msgstr "Long-range area shelling when deployed"
 
 msgid "전개 중 이동 불가"
 msgstr "Cannot move while deployed"
+
+msgid "포격은 내 병력도 맞힘"
+msgstr "Shells also hit your own units"
 
 msgid "아군 기계 수리"
 msgstr "Repairs allied machines"
