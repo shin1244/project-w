@@ -64,6 +64,9 @@ public partial class Unit : Node3D
     // 머리 위 체력바 색은 편을 나타낸다(다른 AOS처럼): 내 것 초록, 아군 파랑, 적 빨강.
     public static readonly Color OwnHealth = new("7fd35b"), AllyHealth = new("4ea6ec"), EnemyHealth = new("e5544b");
     private ModelOutline _outline;
+    // 미니언 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
+    private MeshInstance3D _minionTeamDisc;
+    private StandardMaterial3D _minionTeamDiscMaterial;
     // Main의 UnitRimLight가 비추는 렌더 층. 유닛 몸체 메시에만 켠다.
     public const uint RimLightLayer = 1u << 1;
     private HitReaction _hit;
@@ -94,6 +97,7 @@ public partial class Unit : Node3D
             : UnitCatalog.IsMinion(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
             : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
             : HealthBar.Attach(this, HealthBarHeight);
+        if (UnitCatalog.IsMinion(UnitType)) AddMinionTeamDisc();
         _teamMaterials = new TeamMaterials(visual);
         // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
         if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
@@ -106,6 +110,30 @@ public partial class Unit : Node3D
         _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsMinion(UnitType),
             machine ? .025f : .06f, HealthBarHeight * .5f);
         RefreshTeamPresentation();
+    }
+
+    private void AddMinionTeamDisc()
+    {
+        _minionTeamDiscMaterial = new StandardMaterial3D
+        {
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled
+        };
+        _minionTeamDisc = new MeshInstance3D
+        {
+            Name = "MinionTeamDisc",
+            Visible = false,
+            Position = new Vector3(0, .03f, 0),
+            Mesh = new CylinderMesh
+            {
+                TopRadius = .5f, BottomRadius = .5f, Height = .02f,
+                RadialSegments = 24, Rings = 1
+            },
+            MaterialOverride = _minionTeamDiscMaterial,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        AddChild(_minionTeamDisc);
     }
 
     public void ApplyHealth(HealthSnapshot health)
@@ -131,6 +159,9 @@ public partial class Unit : Node3D
         _teamMaterials = null;
         _outline?.Dispose();
         _outline = null;
+        _minionTeamDiscMaterial?.Dispose();
+        _minionTeamDiscMaterial = null;
+        _minionTeamDisc = null;
     }
 
     public void Initialize(uint unitId, uint ownerId, uint team)
@@ -166,6 +197,13 @@ public partial class Unit : Node3D
             : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHealth
             : Team == _localTeam ? AllyHealth : EnemyHealth);
         if (!_hero) _teamMaterials?.Apply(Team, _localTeam);
+        if (_minionTeamDisc != null)
+        {
+            // 관전자는 DisplayTeam=1로 들어와 1팀 파랑·2팀 빨강이 된다.
+            _minionTeamDisc.Visible = !IsDying && Team != 0 && _localTeam != 0;
+            Color team = Team == _localTeam ? TeamMaterials.FriendlyColor : TeamMaterials.EnemyColor;
+            _minionTeamDiscMaterial.AlbedoColor = new Color(team.R, team.G, team.B, .32f);
+        }
         // 테두리는 진영과 무관하게 모든 유닛이 같은 검은 테두리다.
         if (IsDying) _outline?.Clear();
         else _outline?.ApplyUnit();
@@ -309,6 +347,7 @@ public partial class Unit : Node3D
         KnightChargeChanged?.Invoke(this);
         _positions.Clear();
         HealthBar.Clear();
+        if (_minionTeamDisc != null) _minionTeamDisc.Visible = false;
         SetProcess(false);
         _focusTarget = null;
         ResolveFocus = null;

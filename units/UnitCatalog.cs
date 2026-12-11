@@ -49,7 +49,7 @@ public static class UnitCatalog
         Medic => .85f,
         FlameAutomaton => .9f,
         SteamArtillery => .75f,
-        _ when IsMinion(type) => .8f,
+        _ when IsMinion(type) => .88f,
         _ => 1f
     };
 
