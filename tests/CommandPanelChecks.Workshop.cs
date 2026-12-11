@@ -20,11 +20,14 @@ public partial class CommandPanelChecks
 
         // Arbitrary terms prove that UI and validation follow the wire, not balance constants.
         Receive("TRAIN_DEF 4 8 37 11 13.5 1 0 0");
-        Receive("TRAIN_DEF 5 8 61 23 19.5 1 0 0");
+        Receive("TRAIN_DEF 5 8 61 23 19.5 3 0 0");
         Receive("STOCK 0 37");
         Receive("STOCK 2 10");
         Check(_slots[7].Disabled && _slots[7].TooltipText.Contains(TrainTerms(37, 11, 13.5)),
             "Production shows server oil/time terms and locks insufficient oil");
+        // The crew is the server's too: a machine several workers become shows how many.
+        Check(_slots[8].TooltipText.Contains(TrainTerms(61, 23, 19.5, 3)) && _slots[8].TooltipText.Contains(Lang.F("노동자 {0}명이 함께 조종", 3)) &&
+            !_slots[7].TooltipText.Contains(Lang.F("노동자 {0}명이 함께 조종", 1)), "A crewed machine shows the server's worker count");
         KeyStroke(input, Key.Q);
         Units.RequestTrain(UnitCatalog.FlameAutomaton);
         Check(_commands.Count == before, "Insufficient oil blocks both shortcut and direct production requests");
@@ -33,7 +36,8 @@ public partial class CommandPanelChecks
         Check(_slots[7].Disabled, "Insufficient wood also blocks workshop production");
         Receive("STOCK 0 37");
         TrainingDefinition accepted = Buildings.TrainingTerms(UnitCatalog.FlameAutomaton).Value;
-        foreach (string invalid in new[] { "TRAIN_DEF 4 8 -1 0 1 1 0 0", "TRAIN_DEF 4 8 0 -1 1 1 0 0", "TRAIN_DEF 4 8 0 0 1 2 0 0",
+        foreach (string invalid in new[] { "TRAIN_DEF 4 8 -1 0 1 1 0 0", "TRAIN_DEF 4 8 0 -1 1 1 0 0", "TRAIN_DEF 4 8 0 0 1 -1 0 0",
+            "TRAIN_DEF 4 8 0 0 1 x 0 0", "TRAIN_DEF 4 8 0 0 1 99 0 0",
             "TRAIN_DEF 4 8 0 0 NaN 1 0 0", "TRAIN_DEF 4 8 0 0 Infinity 1 0 0", "TRAIN_DEF 4 8 0 0 -1 1 0 0", "TRAIN_DEF 4 8 0 0 1 1 -1 0",
             "TRAIN_DEF 4 8 0 0 1 1 0 NaN", "TRAIN_DEF 4 8 0 0 1 1", "TRAIN_DEF 4 8 0 0 1 1 0 0 extra", "TRAIN_DEF 4 9 0 0 1 1 0 0",
             "TRAIN_DEF 999 8 0 0 1 1 0 0" }) Receive(invalid);

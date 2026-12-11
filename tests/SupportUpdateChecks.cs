@@ -31,7 +31,7 @@ public partial class SupportUpdateChecks : Main
                 Buildings.SelectedBuilding.CanTrain(UnitCatalog.Medic),"The barracks offers the quack doctor but waits for its server terms");
             // Arbitrary terms: the button follows the wire, not balance constants.
             Receive("REQUIRES UNIT 3 4 5");Receive("TRAIN_DEF 3 4 12 5 7 1 0 0");Receive("STOCK 0 12");Receive("STOCK 2 5");
-            Check(!doctorSlot.Disabled && doctorSlot.TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초",12,5,7)),
+            Check(!doctorSlot.Disabled && doctorSlot.TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초",12,5,1,7)),
                 "A standing unlicensed lab and the server's terms open the quack doctor");
             doctorSlot.EmitSignal(BaseButton.SignalName.Pressed);
             Check(After(wire,before)=="TRAIN 901 3\n","The quack doctor trains at the selected barracks");
