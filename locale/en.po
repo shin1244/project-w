@@ -642,11 +642,11 @@ msgstr "Only the Director can train units"
 msgid "생산 대기열 가득 참"
 msgstr "Training queue full"
 
-msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초"
-msgstr "Wood {0:N0} · Oil {1:N0} · 1 worker · {2:0.##}s"
+msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초"
+msgstr "Wood {0:N0} · Oil {1:N0} · Workers {2} · {3:0.##}s"
 
-msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 1 · 즉시"
-msgstr "Wood {0:N0} · Oil {1:N0} · 1 worker · Instant"
+msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · 즉시"
+msgstr "Wood {0:N0} · Oil {1:N0} · Workers {2} · Instant"
 
 msgid "목재 {0:N0} · 기름 {1:N0} · 즉시"
 msgstr "Wood {0:N0} · Oil {1:N0} · Instant"
@@ -662,6 +662,9 @@ msgstr "+{0:0.##}s for each worker or troop"
 
 msgid "노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비"
 msgstr "Transforms as soon as the worker and resources arrive · building rests {0:0.##}s"
+
+msgid "노동자 {0}명이 함께 조종"
+msgstr "Crewed by {0} workers"
 
 msgid "공격력"
 msgstr "Attack"
@@ -2149,8 +2152,8 @@ msgstr "On my way"
 msgid "상자 배달 요청"
 msgstr "Deliver a crate"
 
-msgid "노동자 1"
-msgstr "1 worker"
+msgid "노동자 {0}"
+msgstr "Workers {0}"
 
 msgid "노동자 오는 중"
 msgstr "Worker on the way"

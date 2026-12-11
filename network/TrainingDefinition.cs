@@ -1,13 +1,18 @@
 using System;
 using System.Globalization;
 
-// TRAIN_DEF: the server's terms for one unit. FromWorker units are made by a worker walking into the building.
-// Seconds is the base production time (0: out the moment the worker and its loads are in), PerHeadSeconds is
+// TRAIN_DEF: the server's terms for one unit. Workers is how many workers walk into the building and become the
+// unit together (0: made from resources alone, like the HQ's worker; workshop machines take a crew). Seconds is the base production time (0: out the moment the worker and its loads are in), PerHeadSeconds is
 // added for each worker and army unit the commander has (TRAIN_TIME carries the current total), and
 // RestSeconds is how long the building waits after the unit comes out before the next one.
-public readonly record struct TrainingDefinition(uint UnitType, uint BuildingType, long Wood, long Oil, double Seconds, bool FromWorker,
+public readonly record struct TrainingDefinition(uint UnitType, uint BuildingType, long Wood, long Oil, double Seconds, int Workers,
     double PerHeadSeconds = 0, double RestSeconds = 0)
 {
+    // A sanity bound on the crew a message may name, not a game rule.
+    private const int MaxWorkers = 9;
+
+    public bool FromWorker => Workers > 0;
+
     public static bool TryParse(string[] parts, out TrainingDefinition definition)
     {
         definition = default;
@@ -17,9 +22,10 @@ public readonly record struct TrainingDefinition(uint UnitType, uint BuildingTyp
             building is not (BuildingCatalog.TownHall or BuildingCatalog.Barracks or BuildingCatalog.Workshop) ||
             !long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out long wood) ||
             !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out long oil) ||
-            !TryParseSeconds(parts[5], out double seconds) || parts[6] is not ("0" or "1") ||
+            !TryParseSeconds(parts[5], out double seconds) ||
+            !int.TryParse(parts[6], NumberStyles.None, CultureInfo.InvariantCulture, out int workers) || workers > MaxWorkers ||
             !TryParseSeconds(parts[7], out double perHead) || !TryParseSeconds(parts[8], out double rest)) return false;
-        definition = new(unit, building, wood, oil, seconds, parts[6] == "1", perHead, rest);
+        definition = new(unit, building, wood, oil, seconds, workers, perHead, rest);
         return true;
     }
 

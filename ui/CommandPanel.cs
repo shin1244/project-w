@@ -581,15 +581,17 @@ public partial class CommandPanel : PanelContainer
     // Units that slow down with headcount show the server's current time (TRAIN_TIME) once it has arrived.
     private CommandTerms? TrainingTermsOf(uint type) =>
         Buildings.TrainingTerms(type) is TrainingDefinition d
-            ? new CommandTerms(d.Wood, d.Oil, d.PerHeadSeconds > 0 && Buildings.TrainingTimeNow(type) is TrainingTime now ? now.Seconds : d.Seconds, d.FromWorker)
+            ? new CommandTerms(d.Wood, d.Oil, d.PerHeadSeconds > 0 && Buildings.TrainingTimeNow(type) is TrainingTime now ? now.Seconds : d.Seconds, d.Workers)
             : null;
 
     // What the unit does, then how its time works: workers take longer the more workers and army units the
-    // commander has; army units come out as soon as the worker and its loads are in, and the building then rests.
+    // commander has; army units come out as soon as the workers and their loads are in, and the building then rests.
     private string[] TrainingPoints(uint type)
     {
         var points = new List<string>(UnitPoints(type));
         if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return points.ToArray();
+        if (d.Workers > 1)
+            points.Add(Lang.F("노동자 {0}명이 함께 조종", d.Workers));
         if (d.PerHeadSeconds > 0)
             points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
                 ? Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)

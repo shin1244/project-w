@@ -508,9 +508,9 @@ public partial class CommandPanelChecks : Main
     private static string Cap(string name, string key) => Lang.T(name) + $"({key})";
 
     // Production terms as the barracks and workshop buttons print them.
-    // Units made from a worker list it with the cost.
-    private static string TrainTerms(int wood, int oil, double seconds) =>
-        Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · {2:0.##}초", wood, oil, seconds);
+    // Units made from workers list how many with the cost.
+    private static string TrainTerms(int wood, int oil, double seconds, int workers = 1) =>
+        Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초", wood, oil, workers, seconds);
 
     // The icons in a command's tooltip cost row, e.g. "wood,oil,time"; empty without a cost row.
     private static string TermIcons(Button slot)
@@ -1076,7 +1076,7 @@ public partial class CommandPanelChecks : Main
             _slots[9].TooltipText.Contains(TrainTerms(47, 6, 11.5)), "Barracks buttons display the server's terms");
         // Troops with no production time come out as soon as the worker and its loads are in; the barracks then rests.
         Receive("TRAIN_DEF 1 4 41 0 0 1 0 7.5");
-        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 1 · 즉시", 41, 0)) &&
+        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · 즉시", 41, 0, 1)) &&
             _slots[7].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)) &&
             !_slots[8].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)),
             "An instant troop shows no production time and the building's rest");
