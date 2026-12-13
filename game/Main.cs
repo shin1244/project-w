@@ -123,6 +123,7 @@ public partial class Main : Node3D
             _awayNotice.OffsetLeft = -220; _awayNotice.OffsetRight = 220; _awayNotice.OffsetTop = 62; _awayNotice.OffsetBottom = 80;
             _tributePanel = new TributeEventPanel { Name = "TributeEventPanel" };
             ui.AddChild(_tributePanel);
+            Signals.Banner = _tributePanel;
             Shop=new HeroShopPanel { Name="HeroShop" };
             ui.AddChild(Shop);
             Shop.CommandRequested+=SendCommand;

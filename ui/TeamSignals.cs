@@ -14,6 +14,8 @@ public partial class TeamSignals : Control
 
     public Camera3D Camera { get; set; }
     public Minimap Minimap { get; set; }
+    // The mana-stone banner at the top centre; the feed starts below it while it is shown.
+    public Control Banner { get; set; }
     public IReadOnlyList<Shown> Active => _active;
     // The feed lines, newest last, for checks and tooltips.
     public IEnumerable<string> FeedText
@@ -113,18 +115,23 @@ public partial class TeamSignals : Control
         }
     }
 
+    // Baseline of the first feed line: below the top bar, or below the mana-stone banner while it is up.
+    public float FeedTop(int size) => GodotObject.IsInstanceValid(Banner) && Banner.IsVisibleInTree()
+        ? Mathf.Max(96, Banner.GetGlobalRect().End.Y - GetGlobalRect().Position.Y + size + 4) : 96;
+
     public override void _Draw()
     {
         ulong now = Time.GetTicksMsec();
         Font font = ThemeDB.FallbackFont;
         const int size = 14;
+        float top = FeedTop(size);
         int first = Math.Max(0, _active.Count - FeedLines);
         for (int i = first; i < _active.Count; i++)
         {
             Shown shown = _active[i];
             string text = Line(shown);
             Vector2 textSize = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
-            Vector2 at = new((Size.X - textSize.X) * .5f, 96 + (i - first) * (size + 6));
+            Vector2 at = new((Size.X - textSize.X) * .5f, top + (i - first) * (size + 6));
             float alpha = 1 - Mathf.Max(0, Age(shown, now) - .8f) / .2f;
             DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, 4, Hud.Outline with { A = alpha });
             DrawString(font, at, text, HorizontalAlignment.Left, -1, size, TeamSignalKinds.Color(shown.Signal.Kind) with { A = alpha });
