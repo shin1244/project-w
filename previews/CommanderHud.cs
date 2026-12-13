@@ -41,6 +41,10 @@ public partial class CommanderHud : Main
             Invoke("ClearSelection");
             foreach (uint id in new uint[] { 403, 404, 405 }) Invoke("SelectUnit", Units.LiveUnits.Single(unit => unit.UnitId == id));
             await Capture("squad");
+            foreach (string message in new[] {
+                "MINION_RULES 12 30", "MINION_XP_RULE 6 5", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480",
+                "MINION_OPTION 102 0 140 540", "MINION_LANE 0 0 7 100 100 100 102 101 101 101",
+                "MINION_LANE 1 0 7 100 100 100 102 101 101 101", "MINION_WAVE 5700" }) Receive(message);
             ((Button)GetNode("SelectionUI/MinionPanel").FindChild("MinionTab", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
             await Capture("minions");
             // Building placement on the first open spot found: the footprint grid and edge colours.
