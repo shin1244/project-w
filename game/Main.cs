@@ -103,7 +103,7 @@ public partial class Main : Node3D
         {
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
             ui.AddChild(_battleGuide);
-            // Before the panels so signal markers stay under the HUD.
+            // Signal markers sort under the HUD panels by their own z index (TeamSignals); the feed and wheel stay on top.
             Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
             ui.AddChild(Signals);
             Alerts = new AttackAlerts { Camera = Units?.Camera };
@@ -123,6 +123,7 @@ public partial class Main : Node3D
             _awayNotice.OffsetLeft = -220; _awayNotice.OffsetRight = 220; _awayNotice.OffsetTop = 62; _awayNotice.OffsetBottom = 80;
             _tributePanel = new TributeEventPanel { Name = "TributeEventPanel" };
             ui.AddChild(_tributePanel);
+            Signals.Banner = _tributePanel;
             Shop=new HeroShopPanel { Name="HeroShop" };
             ui.AddChild(Shop);
             Shop.CommandRequested+=SendCommand;
@@ -138,6 +139,9 @@ public partial class Main : Node3D
             Zones = new ZoneBar { Units = Units, Placement = Placement };
             ui.AddChild(Zones);
             Zones.ZoneRequested += BeginZonePlacement;
+            // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
+            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
+                _firstGuide, Shop, Spectator, Teammates, JobList, Zones }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())

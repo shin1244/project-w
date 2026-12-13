@@ -20,7 +20,7 @@ public partial class SelectionDetails : PanelContainer
     private TextureRect _portrait;
     private ProgressBar _health;
     private ColorRect _shieldFill;
-    private VBoxContainer _production;
+    private HBoxContainer _production;
     private ProgressBar _productionProgress;
     private HBoxContainer _productionQueue;
     private readonly List<TextureRect> _queuePortraits = new();
@@ -85,17 +85,28 @@ public partial class SelectionDetails : PanelContainer
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
         };
         portraitFrame.AddChild(_portrait);
+        // The low bottom panel (docs/hud-style.md#배치) has room for about six rows, so the HP number
+        // shares a row with its bar and production shares one with its queue; a producing HQ or a
+        // researching lab then fits without its last rows running off the screen.
         var information = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        information.AddThemeConstantOverride("separation", 3);
+        information.AddThemeConstantOverride("separation", 2);
         _single.AddChild(information);
+        var healthRow = new HBoxContainer { Name = "HealthRow", MouseFilter = MouseFilterEnum.Ignore };
+        healthRow.AddThemeConstantOverride("separation", 10);
+        information.AddChild(healthRow);
         _healthText = Text("", Hud.TitleSize, Hud.Text);
         _healthText.Name = "HealthText";
-        information.AddChild(_healthText);
-        _health = new ProgressBar { Name = "Health", CustomMinimumSize = new Vector2(0, 10), ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore };
+        _healthText.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        healthRow.AddChild(_healthText);
+        _health = new ProgressBar
+        {
+            Name = "Health", CustomMinimumSize = new Vector2(0, 10), ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter
+        };
         _health.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
         _healthFill = Keep(Hud.Fill(Hud.Health));
         _health.AddThemeStyleboxOverride("fill", _healthFill);
-        information.AddChild(_health);
+        healthRow.AddChild(_health);
         _shieldFill = HealthDisplay.CreateShieldFill(_health);
         _activity = Text("", Hud.BodySize, Hud.Text);
         _activity.Name = "Activity";
@@ -107,15 +118,18 @@ public partial class SelectionDetails : PanelContainer
         _stats = Text("", Hud.BodySize, Hud.Muted);
         _stats.Name = "Stats";
         information.AddChild(_stats);
-        _production = new VBoxContainer { Name = "Production", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        _production.AddThemeConstantOverride("separation", 3);
+        _production = new HBoxContainer { Name = "Production", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        _production.AddThemeConstantOverride("separation", 8);
         information.AddChild(_production);
         _productionText = Text("", Hud.BodySize, Hud.Progress);
+        _productionText.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        _productionText.VerticalAlignment = VerticalAlignment.Center;
         _production.AddChild(_productionText);
         _productionProgress = new ProgressBar
         {
-            Name = "ProductionProgress", CustomMinimumSize = new Vector2(0, 12),
-            ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore
+            Name = "ProductionProgress", CustomMinimumSize = new Vector2(60, 12),
+            ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter
         };
         _productionProgress.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
         _productionProgress.AddThemeStyleboxOverride("fill", Keep(Hud.Fill(Hud.Progress)));
@@ -291,6 +305,8 @@ public partial class SelectionDetails : PanelContainer
             SetText(_title, BuildingCatalog.Name(_building.BuildingType) + tierText + rallyText);
             SetText(_stats, StatsText(_building.Stats, false));
             RefreshProduction();
+            // Research and tier upgrades hide the queue; its empty row would still keep the gap beside the bar.
+            _productionQueue.Visible = _queueFrames[0].Visible;
         }
         else if (Available(_tree))
         {

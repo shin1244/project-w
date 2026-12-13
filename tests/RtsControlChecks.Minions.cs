@@ -25,6 +25,11 @@ public partial class RtsControlChecks
         await Flush();
         Check(Minions.IsMinionView && !Details.Visible && Commands.Visible && Minimap.Visible && Minions.TimerText.Contains("20"),
             "Minion tab replaces only the center HUD and shows the server wave countdown");
+        string[] mapLanes = Map.LaneNames;
+        Check(Enumerable.Range(0, 2).All(i => ((Label)MinionControl($"Body/Content/Lanes/Rows/Lane{i}/Name")).Text.StartsWith(MinionPanel.LaneLabel(mapLanes[i], i))) &&
+            MinionPanel.LaneLabel("top", 0) == Lang.T("윗길") && MinionPanel.LaneLabel(" Bottom ", 1) == Lang.T("아랫길") &&
+            MinionPanel.LaneLabel("", 2) == Lang.F("라인 {0}", 3) && MinionPanel.LaneLabel("river", 0) == "river",
+            "Lane rows show the map's top/bottom as players call them, keep other names and number missing ones");
         Expect(1800);
         int before = _commands.Count;
         Click(MinionControl("Body/Content/Lanes/Rows/Lane0/Slot0").GetGlobalRect().GetCenter(), MouseButton.Left);
