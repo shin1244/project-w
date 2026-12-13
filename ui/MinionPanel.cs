@@ -604,8 +604,16 @@ public partial class MinionPanel : Control
         }
     }
 
-    private string LaneName(int index) => index >= 0 && index < _laneNames.Count && !string.IsNullOrWhiteSpace(_laneNames[index])
-        ? _laneNames[index] : Lang.F("라인 {0}", index + 1);
+    // The map names its lanes for the server ("top", "bottom"); the panel shows them as players call them.
+    private string LaneName(int index) => LaneLabel(index >= 0 && index < _laneNames.Count ? _laneNames[index] : null, index);
+
+    public static string LaneLabel(string mapName, int index) => (mapName ?? "").Trim().ToLowerInvariant() switch
+    {
+        "top" => Lang.T("윗길"),
+        "bottom" => Lang.T("아랫길"),
+        "" => Lang.F("라인 {0}", index + 1),
+        _ => mapName.Trim(),
+    };
     private static string ResourceName(uint resource) => resource switch
     {
         0 => Lang.T("목재"), 2 => Lang.T("기름"), 3 => Lang.T("마석"), _ => Lang.F("자원 {0}", resource)

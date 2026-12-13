@@ -1223,6 +1223,12 @@ msgstr "Requesting the new order…"
 msgid "라인 {0}"
 msgstr "Lane {0}"
 
+msgid "윗길"
+msgstr "Top lane"
+
+msgid "아랫길"
+msgstr "Bottom lane"
+
 msgid "미니언 {0}"
 msgstr "Minion {0}"
 
