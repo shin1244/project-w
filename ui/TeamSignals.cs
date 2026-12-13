@@ -22,6 +22,7 @@ public partial class TeamSignals : Control
     }
 
     private readonly List<Shown> _active = new();
+    private Control _markers;
     private Vector2? _wheelCenter;
     private TeamSignalKind? _wheelChoice;
     private bool _crateAllowed;
@@ -31,6 +32,12 @@ public partial class TeamSignals : Control
         Name = "TeamSignals";
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        // Markers stand on the battlefield, so the HUD panels cover them like the ground under them
+        // (z −1 sorts under every panel of this layer). The feed and the wheel stay on top.
+        _markers = new Control { Name = "Markers", MouseFilter = MouseFilterEnum.Ignore, ZIndex = -1 };
+        AddChild(_markers);
+        _markers.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _markers.Draw += DrawMarkers;
     }
 
     public void Add(SignalSnapshot signal, string senderName)
@@ -85,6 +92,7 @@ public partial class TeamSignals : Control
     private void Refresh()
     {
         QueueRedraw();
+        _markers?.QueueRedraw();
         if (GodotObject.IsInstanceValid(Minimap)) Minimap.Invalidate();
     }
 
@@ -93,24 +101,28 @@ public partial class TeamSignals : Control
 
     private static string Line(Shown shown) => $"{shown.SenderName}: {TeamSignalKinds.Label(shown.Signal.Kind)}";
 
+    private void DrawMarkers()
+    {
+        if (!GodotObject.IsInstanceValid(Camera)) return;
+        ulong now = Time.GetTicksMsec();
+        foreach (Shown shown in _active)
+        {
+            Vector3 world = shown.Signal.Position;
+            if (Camera.IsPositionBehind(world)) continue;
+            DrawMarker(_markers, Camera.UnprojectPosition(world), shown.Signal.Kind, Age(shown, now));
+        }
+    }
+
     public override void _Draw()
     {
         ulong now = Time.GetTicksMsec();
         Font font = ThemeDB.FallbackFont;
-        if (GodotObject.IsInstanceValid(Camera))
-            foreach (Shown shown in _active)
-            {
-                Vector3 world = shown.Signal.Position;
-                if (Camera.IsPositionBehind(world)) continue;
-                DrawMarker(Camera.UnprojectPosition(world), shown.Signal.Kind, Age(shown, now));
-            }
-
+        const int size = 14;
         int first = Math.Max(0, _active.Count - FeedLines);
         for (int i = first; i < _active.Count; i++)
         {
             Shown shown = _active[i];
             string text = Line(shown);
-            const int size = 14;
             Vector2 textSize = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
             Vector2 at = new((Size.X - textSize.X) * .5f, 96 + (i - first) * (size + 6));
             float alpha = 1 - Mathf.Max(0, Age(shown, now) - .8f) / .2f;
@@ -121,7 +133,7 @@ public partial class TeamSignals : Control
         if (_wheelCenter is Vector2 center) DrawWheel(center, font);
     }
 
-    private void DrawMarker(Vector2 at, TeamSignalKind kind, float age)
+    private static void DrawMarker(CanvasItem canvas, Vector2 at, TeamSignalKind kind, float age)
     {
         Color color = TeamSignalKinds.Color(kind);
         Color outline = Hud.Outline;
@@ -129,33 +141,33 @@ public partial class TeamSignals : Control
         for (int ring = 0; ring < 2; ring++)
         {
             float t = Mathf.PosMod(age * 3 + ring * .5f, 1);
-            DrawArc(at, MarkerRadius * (2.2f - 1.4f * t), 0, Mathf.Tau, 40, color with { A = (1 - t) * .9f }, 2.5f, true);
+            canvas.DrawArc(at, MarkerRadius * (2.2f - 1.4f * t), 0, Mathf.Tau, 40, color with { A = (1 - t) * .9f }, 2.5f, true);
         }
-        DrawCircle(at, MarkerRadius * .62f, outline with { A = .85f }, antialiased: true);
-        DrawIcon(at, kind, MarkerRadius * .42f, color);
-        DrawLine(at + new Vector2(0, MarkerRadius * .62f), at + new Vector2(0, MarkerRadius * 1.4f), color, 2, true);
+        canvas.DrawCircle(at, MarkerRadius * .62f, outline with { A = .85f }, antialiased: true);
+        DrawIcon(canvas, at, kind, MarkerRadius * .42f, color);
+        canvas.DrawLine(at + new Vector2(0, MarkerRadius * .62f), at + new Vector2(0, MarkerRadius * 1.4f), color, 2, true);
     }
 
     // Simple shapes so the four kinds differ by outline as well as colour.
-    public void DrawIcon(Vector2 at, TeamSignalKind kind, float r, Color color)
+    public static void DrawIcon(CanvasItem canvas, Vector2 at, TeamSignalKind kind, float r, Color color)
     {
         switch (kind)
         {
             case TeamSignalKind.Attack: // Crossed blades.
-                DrawLine(at + new Vector2(-r, -r), at + new Vector2(r, r), color, 3, true);
-                DrawLine(at + new Vector2(r, -r), at + new Vector2(-r, r), color, 3, true);
+                canvas.DrawLine(at + new Vector2(-r, -r), at + new Vector2(r, r), color, 3, true);
+                canvas.DrawLine(at + new Vector2(r, -r), at + new Vector2(-r, r), color, 3, true);
                 break;
             case TeamSignalKind.Danger: // Warning triangle.
-                DrawColoredPolygon(new[] { at + new Vector2(0, -r), at + new Vector2(r, r * .8f), at + new Vector2(-r, r * .8f) }, color);
-                DrawLine(at + new Vector2(0, -r * .35f), at + new Vector2(0, r * .25f), Hud.Outline, 2);
+                canvas.DrawColoredPolygon(new[] { at + new Vector2(0, -r), at + new Vector2(r, r * .8f), at + new Vector2(-r, r * .8f) }, color);
+                canvas.DrawLine(at + new Vector2(0, -r * .35f), at + new Vector2(0, r * .25f), Hud.Outline, 2);
                 break;
             case TeamSignalKind.Going: // Arrow.
-                DrawLine(at + new Vector2(-r, 0), at + new Vector2(r, 0), color, 3, true);
-                DrawColoredPolygon(new[] { at + new Vector2(r * 1.1f, 0), at + new Vector2(r * .2f, -r * .8f), at + new Vector2(r * .2f, r * .8f) }, color);
+                canvas.DrawLine(at + new Vector2(-r, 0), at + new Vector2(r, 0), color, 3, true);
+                canvas.DrawColoredPolygon(new[] { at + new Vector2(r * 1.1f, 0), at + new Vector2(r * .2f, -r * .8f), at + new Vector2(r * .2f, r * .8f) }, color);
                 break;
             default: // Crate.
-                DrawRect(new Rect2(at - Vector2.One * r * .85f, Vector2.One * r * 1.7f), color);
-                DrawLine(at + new Vector2(-r * .85f, -r * .2f), at + new Vector2(r * .85f, -r * .2f), Hud.Outline, 2);
+                canvas.DrawRect(new Rect2(at - Vector2.One * r * .85f, Vector2.One * r * 1.7f), color);
+                canvas.DrawLine(at + new Vector2(-r * .85f, -r * .2f), at + new Vector2(r * .85f, -r * .2f), Hud.Outline, 2);
                 break;
         }
     }
@@ -172,7 +184,7 @@ public partial class TeamSignals : Control
             Color color = allowed ? TeamSignalKinds.Color(kind) : new Color("6c7470");
             DrawCircle(at, chosen ? 22 : 18, chosen ? color with { A = .35f } : Hud.IronDeep, antialiased: true);
             DrawArc(at, chosen ? 22 : 18, 0, Mathf.Tau, 32, color, chosen ? 2.5f : 1.5f, true);
-            DrawIcon(at, kind, 8, color);
+            DrawIcon(this, at, kind, 8, color);
             string label = TeamSignalKinds.Label(kind);
             Vector2 size = font.GetStringSize(label, HorizontalAlignment.Left, -1, 12);
             Vector2 textAt = at + new Vector2(-size.X * .5f, kind == TeamSignalKind.Crate ? 36 : -26);

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 
 // Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
-// --capture saves the headquarters (idle and busy), research lab, squad, minion and placement views to .godot/commander-hud-*.png.
+// --capture saves the headquarters (idle and busy), research lab, squad, minion, signal/alert and placement views to .godot/commander-hud-*.png.
 public partial class CommanderHud : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -58,6 +58,20 @@ public partial class CommanderHud : Main
                 Placement.SetProcess(true);
             }
             Placement.Cancel();
+            // Signals and edge alerts next to the HUD: a danger ping under the command grid, a hit under the
+            // minimap and one off the bottom-right corner, with the mana-stone banner up at the top.
+            ((Button)GetNode("SelectionUI/MinionPanel").FindChild("DefaultTab", true, false)).EmitSignal(BaseButton.SignalName.Pressed);
+            CameraNavigation.FocusGround(Units.Camera, new Vector3(0, 0, 3));
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Vector2 view = GetViewport().GetVisibleRect().Size;
+            Receive("TRIBUTE 1 WAITING 0 0 9000 0 0 0 0 0 0");
+            Vector3 underGrid = Ground(view * new Vector2(.9f, .86f)), open = Ground(view * new Vector2(.42f, .42f));
+            Receive($"SIGNAL 7 DANGER {underGrid.X:0.##} {underGrid.Z:0.##} 0");
+            Receive($"SIGNAL 7 ATTACK {open.X:0.##} {open.Z:0.##} 0");
+            Signals.Add(new SignalSnapshot(0, TeamSignalKind.Danger, open + new Vector3(4, 0, 2), 0), Lang.T("자원 더미"));
+            Alerts.Notify(9001, Ground(view * new Vector2(.1f, .86f)), building: true);
+            Alerts.Notify(9002, Ground(view * new Vector2(1.3f, 1.3f)), building: false);
+            await Capture("signals");
             if (OS.GetCmdlineUserArgs().Contains("--capture")) GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -71,6 +85,13 @@ public partial class CommanderHud : Main
         using var picture = GetViewport().GetTexture().GetImage();
         if (picture.SavePng($"res://.godot/commander-hud-{name}.png") != Error.Ok) throw new Exception("Commander HUD capture failed");
         GD.Print($"PASS: commander HUD {name} captured (fixture messages)");
+    }
+
+    // The ground point under a screen point (y = 0), for placing fixture signals and alerts on screen.
+    private Vector3 Ground(Vector2 screen)
+    {
+        Vector3 origin = Units.Camera.ProjectRayOrigin(screen), normal = Units.Camera.ProjectRayNormal(screen);
+        return origin + normal * (-origin.Y / normal.Y);
     }
 
     private void Invoke(string method, params object[] arguments) => typeof(Main).GetMethod(method, Private).Invoke(this, arguments);
