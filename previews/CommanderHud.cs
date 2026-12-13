@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 
 // Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
-// --capture saves the headquarters, squad, minion and placement views to .godot/commander-hud-*.png.
+// --capture saves the headquarters (idle and busy), research lab, squad, minion and placement views to .godot/commander-hud-*.png.
 public partial class CommanderHud : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -17,7 +17,7 @@ public partial class CommanderHud : Main
             Fog.Configure(Map);
             Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
             foreach (string sight in new[] { "SIGHT UNIT 0 8", "SIGHT UNIT 1 8", "SIGHT UNIT 2 8", "SIGHT BUILDING 0 12" }) Receive(sight);
-            Receive("BUILDING 0 301 7 0 0 0"); Receive("HP 301 2100 2800");
+            Receive("BUILDING 0 301 1 0 0 0"); Receive("HP 301 2100 2800");
             Receive("UNIT 0 401 7 -5 4 1"); Receive("UNIT 0 402 7 -6 5 1");
             Receive("UNIT 1 403 7 4 4 1"); Receive("UNIT 1 404 7 5 5 1"); Receive("UNIT 2 405 7 4 6 1");
             foreach (uint id in new uint[] { 401, 402, 403, 404, 405 }) Receive($"HP {id} {(id == 404 ? 40 : 90)} 100");
@@ -28,6 +28,16 @@ public partial class CommanderHud : Main
             Buildings.TryGetBuilding(301, out Building hall);
             Invoke("SelectBuilding", hall);
             await Capture("hq");
+            // A busy headquarters (attack stats plus a full worker queue) and a researching lab are the
+            // tallest single selections; both must fit inside the low bottom panel.
+            Receive("STATS 301 120 8 1.4 0 12 0"); Receive("QUEUE 301 48 800:0:7:1 801:0:7:1 802:0:7:0 803:0:7:0 804:0:7:0");
+            await Capture("hq-busy");
+            Receive("BUILDING 9 9600 1 -14 14 0"); Receive("HP 9600 900 1200");
+            Receive("KNIGHT_RESEARCH 1 0 9600 4.5 13.5 37 11 13.5 7.25 3.5 8.5");
+            Buildings.TryGetBuilding(9600, out Building lab);
+            Invoke("ClearSelection");
+            Invoke("SelectBuilding", lab);
+            await Capture("lab");
             Invoke("ClearSelection");
             foreach (uint id in new uint[] { 403, 404, 405 }) Invoke("SelectUnit", Units.LiveUnits.Single(unit => unit.UnitId == id));
             await Capture("squad");
