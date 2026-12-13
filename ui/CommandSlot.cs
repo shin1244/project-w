@@ -37,6 +37,9 @@ public partial class CommandSlot : Button
 
     public CommandSlot()
     {
+        // Where the mouse last moved over this slot, in viewport coordinates, while it is still on it.
+        GuiInput += input => { if (input is InputEventMouseMotion motion) _hoverAt = motion.GlobalPosition; };
+        MouseExited += () => _hoverAt = null;
         _icon = new TextureRect
         {
             Name = "Icon", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -85,7 +88,7 @@ public partial class CommandSlot : Button
         _status.Visible = Status.Length > 0;
         if (CommandName.Length == 0)
         {
-            TooltipText = "";
+            SetTooltip("");
             return;
         }
         string text = Title;
@@ -94,7 +97,32 @@ public partial class CommandSlot : Button
         foreach (string point in Points) text += "\n• " + point;
         if (Detail.Length > 0) text += "\n" + Detail;
         if (Warning.Length > 0) text += "\n" + Warning;
+        SetTooltip(text);
+    }
+
+    private Vector2? _hoverAt;
+    private static bool _stillMotionQueued;
+
+    // Godot reads a shown tooltip again only when the mouse moves, so a slot that changed under a still
+    // mouse (the panel switched after the selected workshop fell) kept the old command's tooltip over the
+    // cell. A motion event at the same spot, after this input is done, makes the viewport read it again:
+    // an empty slot closes it, a changed one redraws it (the project's tooltip delay is 0).
+    private void SetTooltip(string text)
+    {
+        if (TooltipText == text) return;
         TooltipText = text;
+        if (_stillMotionQueued || _hoverAt is not Vector2 at || !IsVisibleInTree()) return;
+        _stillMotionQueued = true;
+        Viewport viewport = GetViewport();
+        Callable.From(() => PushStillMotion(viewport, at)).CallDeferred();
+    }
+
+    private static void PushStillMotion(Viewport viewport, Vector2 at)
+    {
+        _stillMotionQueued = false;
+        if (!GodotObject.IsInstanceValid(viewport)) return;
+        using var motion = new InputEventMouseMotion { Position = at, GlobalPosition = at, ButtonMask = Input.GetMouseButtonMask() };
+        viewport.PushInput(motion, true);
     }
 
     // Commands with a cost or a short list get the laid-out tooltip; the rest keep the plain one.

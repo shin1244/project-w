@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Threading.Tasks;
 
 public partial class CommandPanelChecks
 {
@@ -179,5 +180,42 @@ public partial class CommandPanelChecks
         Receive("REMOVE 9300");
         Receive("REMOVE 9301");
         SelectBuilding(201);
+    }
+
+    // A tooltip shown over a production slot must not outlive the command when the mouse holds still:
+    // the workshop falls, the panel changes, and the empty cell may not keep the machine's tooltip.
+    private async Task CheckWorkshopTooltipAfterLoss()
+    {
+        Vector2 mouse = GetViewport().GetMousePosition();
+        Receive("BUILDING 8 9310 1 -35 14 0");
+        SelectBuilding(9310);
+        string machine = ((CommandSlot)_slots[7]).CommandName;
+        Vector2 at = _slots[7].GetGlobalRect().GetCenter();
+        using (var move = new InputEventMouseMotion { Position = at, GlobalPosition = at }) GetViewport().PushInput(move, true);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(machine.Length > 0 && ShownTooltip().Contains(machine), "Hovering a workshop slot shows that machine's tooltip");
+        Receive("REMOVE 9310");
+        for (int frame = 0; frame < 3; frame++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(((CommandSlot)_slots[7]).CommandName != machine && !ShownTooltip().Contains(machine),
+            "A lost workshop's machine tooltip closes under a still mouse");
+        using (var back = new InputEventMouseMotion { Position = mouse, GlobalPosition = mouse }) GetViewport().PushInput(back, true);
+    }
+
+    // Text of the tooltip popup on screen, or "" when none is shown.
+    private string ShownTooltip()
+    {
+        string text = "";
+        void Visit(Node node)
+        {
+            foreach (Node child in node.GetChildren(true))
+            {
+                if (child is Window { Visible: true } window && window != GetTree().Root)
+                    foreach (Node label in window.FindChildren("*", "Label", true, false)) text += ((Label)label).Text + "\n";
+                if (child is Label plain && plain.GetParent() is Window { Visible: true }) text += plain.Text + "\n";
+                Visit(child);
+            }
+        }
+        Visit(GetTree().Root);
+        return text;
     }
 }

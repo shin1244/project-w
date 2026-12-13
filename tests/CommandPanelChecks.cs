@@ -90,6 +90,7 @@ public partial class CommandPanelChecks : Main
             await CheckBarracksProduction();
             await CheckCancellation();
             CheckWorkshopUnits();
+            await CheckWorkshopTooltipAfterLoss();
             CheckKnightResearch();
             CheckItemResearch();
             CheckFlameResearch();
