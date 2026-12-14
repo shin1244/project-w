@@ -13,6 +13,7 @@ public sealed class TeamMaterials : IDisposable
         public StandardMaterial3D Material;
         public Color OriginalColor;
         public float Shade;
+        public bool Enamel;
     }
 
     private sealed class Binding
@@ -45,6 +46,7 @@ public sealed class TeamMaterials : IDisposable
         foreach (TintMaterial entry in _materials.Values)
         {
             Color color = relationship == 1 ? FriendlyColor : EnemyColor;
+            if (entry.Enamel) color = Color.FromHsv(color.H, color.S * .7f, color.V * .87f);
             entry.Material.AlbedoColor = relationship == 0
                 ? entry.OriginalColor
                 : new Color(color.R * entry.Shade, color.G * entry.Shade,
@@ -95,6 +97,7 @@ public sealed class TeamMaterials : IDisposable
             {
                 Material = (StandardMaterial3D)source.Duplicate(),
                 OriginalColor = source.AlbedoColor,
+                Enamel = source.ResourceName == "team_enamel",
                 Shade = shade
             };
             _materials.Add(sourceId, entry);
@@ -116,7 +119,7 @@ public sealed class TeamMaterials : IDisposable
     {
         shade = name switch
         {
-            "team_cloth" or "banner" or "roof_light" => 1f,
+            "team_cloth" or "team_enamel" or "banner" or "roof_light" => 1f,
             "roof_mid" => .91f,
             "roof" => .8f,
             _ => 0f

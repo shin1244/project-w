@@ -468,8 +468,8 @@ msgstr "Elder Treant"
 msgid "유닛"
 msgstr "Unit"
 
-msgid "검과 방패를 갖춘 근접 보병\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"
-msgstr "Melee infantry with sword and shield\nThe Research Lab's Wire Charge research unlocks an automatic charge"
+msgid "증기 망치와 지지팔을 갖춘 근접 기체\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"
+msgstr "Melee automaton with a steam hammer and bracing arm\nThe Research Lab's Wire Charge research unlocks an automatic charge"
 
 msgid "면허 없는 의사 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 영웅은 모두, 병력·미니언은 생체만 · 비허가 실험실 필요"
 msgstr "An unlicensed doctor · spends mana to treat one ally in range and attacks too\nHeroes > troops > minions · treats any hero, but only living troops and minions · requires a Forge"

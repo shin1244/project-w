@@ -80,7 +80,7 @@ public partial class SteamKnightPreview : Node3D
         {
             foreach (float x in new[] { 2.3f, -2.3f })
                 AddChild(new MeshInstance3D { Position = new Vector3(x, -.025f, 0), Mesh = new CylinderMesh
-                    { TopRadius = 1.5f, BottomRadius = 1.54f, Height = .05f, RadialSegments = 64, Material = Material("41505a") } });
+                    { TopRadius = 1.94f, BottomRadius = 1.98f, Height = .05f, RadialSegments = 64, Material = Material("41505a") } });
         }
     }
 
@@ -109,7 +109,7 @@ public partial class SteamKnightPreview : Node3D
     {
         for (int i = 0; i < 2; i++)
         {
-            Unit knight = AddUnit("res://units/Knight.tscn", (uint)(101 + i), 1, i == 0 ? 2.3f : -2.3f);
+            Unit knight = AddUnit("res://units/Knight.tscn", (uint)(101 + i), (uint)(i + 1), i == 0 ? 2.3f : -2.3f);
             knight.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, i == 0 ? -35 : 145, 0);
             MarkChargeReady(knight);
             _knights.Add(knight);
@@ -136,19 +136,19 @@ public partial class SteamKnightPreview : Node3D
         _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     BARRACKS", 64, 42, 1100, 18, "b6a282");
         Text("스팀돌격병", 60, 80, 1100, 43, "f0e7d4");
-        Text(_battle ? "와이어 사출 · 증기 분사 · 고속 돌진" : "검과 방패 · 황동 압력통 · 양옆 톱니 윈치", 64, 143, 1200, 19, "a5b4bb");
+        Text(_battle ? "와이어 사출 · 증기 분사 · 고속 돌진" : "증기 망치 · 지지팔 · 구형 조종석", 64, 143, 1200, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
         if (_battle)
         {
             Text("와이어 돌진", 64, 775, 1472, 32, "f0e7d4", HorizontalAlignment.Center);
-            Text("표적 고정 → 압력 해방 → 저상 슬라이딩 → 검 공격", 64, 827, 1472, 20, "bd9c65", HorizontalAlignment.Center);
+            Text("표적 고정 → 압력 해방 → 저상 슬라이딩 → 망치 공격", 64, 827, 1472, 20, "bd9c65", HorizontalAlignment.Center);
             _phase = Text("압력 충전 완료 · 자동 돌진 준비", 64, 891, 1472, 21, "c6b18b", HorizontalAlignment.Center);
         }
         else
         {
-            Text("전면", 174, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
-            Text("리벳 흉갑 · 가죽 하네스 · 검과 방패", 174, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
-            Text("후면", 916, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
+            Text("아군 · 전면", 174, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
+            Text("황동 보일러 · 유리 조종석 · 증기 망치", 174, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
+            Text("적군 · 후면", 916, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
             Text("압력 게이지 · 증기 배출구 · 와이어 윈치", 916, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
             _phase = Text("붉은 게이지 · 미세한 증기 누출 = 돌진 준비 완료", 64, 891, 1472, 21, "c6b18b", HorizontalAlignment.Center);
         }
@@ -205,7 +205,7 @@ public partial class SteamKnightPreview : Node3D
         _target.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation")._Process(1.0 / FramesPerSecond);
         _phase.Text = frame < LaunchFrame ? "압력 충전 완료 · 자동 돌진 준비" :
             frame < ArrivalFrame ? "앵커 고정 · 증기 분사 · 와이어 회수" :
-            frame < ArrivalFrame + 18 ? "돌진 종료 · 검 공격으로 전환" : "돌진 재사용 대기 · 게이지 압력 낮음";
+            frame < ArrivalFrame + 18 ? "돌진 종료 · 망치 공격으로 전환" : "돌진 재사용 대기 · 게이지 압력 낮음";
     }
 
     private async Task CaptureCycle()

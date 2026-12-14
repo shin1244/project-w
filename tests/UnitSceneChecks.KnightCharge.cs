@@ -20,6 +20,43 @@ public partial class UnitSceneChecks
         Receive("UNIT 2 9401 8 -10 -1 2");
         Units.TryGetUnit(9400, out Unit knight);
         Units.TryGetUnit(9401, out Unit target);
+        var animation = knight.GetNode<SteamKnightAnimation>("SteamKnightAnimation");
+        var hammer = knight.GetNode<Node3D>("Visual/Rig/RightArm/Hammer");
+        var guard = hammer.GlobalTransform;
+        var brace = knight.GetNode<Node3D>("Visual/Rig/LeftArm/Brace");
+        var planted = brace.GlobalTransform;
+        var torso = knight.GetNode<Node3D>("Visual/Rig/Body");
+        var rest = torso.Transform;
+        Receive("STATE 9400 ATTACK 0 9401 7");
+        animation._Process(.12);
+        Check(hammer.GlobalTransform.IsEqualApprox(guard), "The first attack snapshot does not replay a hammer swing");
+        Receive("STATE 9400 ATTACK 0 9401 8");
+        animation._Process(.12);
+        Check(!hammer.GlobalTransform.IsEqualApprox(guard) && !torso.Transform.IsEqualApprox(rest),
+            "A new swing moves both the torso and hammer arm");
+        Check(brace.GlobalTransform.IsEqualApprox(planted), "The support claw stays planted during the swing");
+        Receive("STATE 9400 ATTACK 0 9401 8");
+        animation._Process(.54);
+        Check(hammer.GlobalTransform.IsEqualApprox(guard) && torso.Transform.IsEqualApprox(rest),
+            "Duplicate snapshots allow the hammer arm and torso to return to rest");
+
+        // Walk straight along the model's forward axis. During stance the shoulder
+        // advances while the claw stays on the same patch of ground.
+        var claw = brace.GetNode<Node3D>("Claw");
+        var start = knight.GlobalPosition;
+        knight.ApplyServerPosition(start.X, start.Z - .12f);
+        animation._Process(.12);
+        Vector3 contact = claw.GlobalPosition;
+        knight.ApplyServerPosition(start.X, start.Z - .27f);
+        animation._Process(.06);
+        Check(contact.DistanceTo(claw.GlobalPosition) < .002f, "The walking support claw holds its ground during stance");
+        knight.ApplyServerPosition(start.X, start.Z - 1.08f);
+        animation._Process(.16);
+        Check(claw.GlobalPosition.Y > contact.Y, "The support claw clears the ground on the return stroke");
+        knight.ApplyServerPosition(start.X, start.Z);
+        animation._Process(.16);
+        Check(brace.GlobalTransform.IsEqualApprox(planted), "The support arm settles back into its idle pose");
+
         Check(knight.KnightCharge == null, "A newly visible knight waits for its own charge snapshot");
         Receive("KNIGHT_CHARGE 9400 0 0 0 0 0 0 0");
         Check(knight.KnightCharge == locked, "Main routes authoritative charge state to the live knight");
@@ -33,7 +70,6 @@ public partial class UnitSceneChecks
             "Charge presentation uses bounded server ticks without moving the unit or predicting a new charge");
         Check(knight.KnightChargeTarget == target && knight.GlobalPosition.IsEqualApprox(new Vector3(-10, 0, 6)),
             "A charge packet resolves only its visible target and does not predict movement");
-        var animation = knight.GetNode<SteamKnightAnimation>("SteamKnightAnimation");
         var cables = animation.GetNode<Node3D>("ChargeCables");
         Check(cables.Visible, "A live charge presents the visible server-approved wire target");
         int beforeDuplicate = changed;
