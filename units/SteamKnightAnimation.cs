@@ -10,7 +10,7 @@ public partial class SteamKnightAnimation : Node
     private readonly List<MeshInstance3D> _wires = new(), _anchors = new(), _idlePuffs = new(), _burstPuffs = new();
     private Node3D _cables, _steam;
     private Transform3D _boilerRest;
-    private const float StrideLength = 1.48f;
+    internal const float StrideLength = 1.48f;
     private WalkerLimb _left, _right, _support;
     private Node3D _leftHeel, _rightHeel;
     private MeshInstance3D _contacts;

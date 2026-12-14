@@ -44,14 +44,19 @@ public partial class UnitSceneChecks
         // advances while the claw stays on the same patch of ground.
         var claw = brace.GetNode<Node3D>("Claw");
         var start = knight.GlobalPosition;
-        knight.ApplyServerPosition(start.X, start.Z - .12f);
+        // Distances are fractions of one stride so the check holds at any model scale.
+        float stride = knight.GetNode<Node3D>("Visual/Rig").GlobalBasis.Z.Length() * SteamKnightAnimation.StrideLength;
+        knight.ApplyServerPosition(start.X, start.Z - .085f * stride);
         animation._Process(.12);
         Vector3 contact = claw.GlobalPosition;
-        knight.ApplyServerPosition(start.X, start.Z - .27f);
+        knight.ApplyServerPosition(start.X, start.Z - .19f * stride);
         animation._Process(.06);
         Check(contact.DistanceTo(claw.GlobalPosition) < .002f, "The walking support claw holds its ground during stance");
-        knight.ApplyServerPosition(start.X, start.Z - 1.08f);
-        animation._Process(.16);
+        // Two shorter steps: a single jump of a metre or more reads as a teleport, not a walk.
+        knight.ApplyServerPosition(start.X, start.Z - .5f * stride);
+        animation._Process(.08);
+        knight.ApplyServerPosition(start.X, start.Z - .76f * stride);
+        animation._Process(.08);
         Check(claw.GlobalPosition.Y > contact.Y, "The support claw clears the ground on the return stroke");
         knight.ApplyServerPosition(start.X, start.Z);
         animation._Process(.16);
