@@ -264,12 +264,15 @@ func hub(p: Vector3, axis: Vector3, r: float, width: float) -> void:
 	rod("bronze", end + axis * .026, end + axis * .04, r * .67)
 	rod("gold", end + axis * .04, end + axis * .056, r * .36)
 
+# Chunky teeth: at the RTS zoom a fine ring of teeth blurs into a plain disc,
+# so about half the requested count is drawn, each wider and deeper.
 func gear(p: Vector3, axis: Vector3, r: float, teeth: int) -> void:
 	var frame := Basis(Quaternion(Vector3.UP, axis))
-	hub(p, axis, r * .92, .066)
-	for i in range(teeth):
-		var turn := frame * Basis(Vector3.UP, TAU * i / teeth)
-		box("bronze", p + turn.x * r * .97, Vector3(.23 * r, .069, 3.3 * r / teeth), turn)
+	var count := maxi(6, roundi(teeth * .5))
+	hub(p, axis, r * .86, .066)
+	for i in range(count):
+		var turn := frame * Basis(Vector3.UP, TAU * i / count)
+		box("bronze", p + turn.x * r * .97, Vector3(.36 * r, .069, 2.9 * r / count), turn)
 
 func piston(a: Vector3, b: Vector3, r: float) -> void:
 	rod("steel", a, b, r * .60)
