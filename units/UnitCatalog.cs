@@ -46,7 +46,7 @@ public static class UnitCatalog
         Worker => .85f,
         Medic => .85f,
         FlameAutomaton => .9f,
-        SteamArtillery => .75f,
+        SteamArtillery => 1f, // 중장비답게 크게(2026-12-14 사용자 요청). 서버 몸 반지름은 그대로.
         _ when IsMinion(type) => .88f,
         _ => 1f
     };
