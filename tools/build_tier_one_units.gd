@@ -304,7 +304,7 @@ func boiler() -> void:
 	course("bronze", 2.09, .455, 2.21, .27)
 	course("soot", 2.21, .27, 2.235, 0)
 	for band in [Vector2(1.12, .333), Vector2(1.54, .544), Vector2(1.89, .54), Vector2(2.10, .46)]:
-		course("gold", band.x - .018, band.y, band.x + .018, band.y)
+		course("gold", band.x - .03, band.y, band.x + .03, band.y)
 		for i in range(16):
 			var a := TAU * i / 16
 			box("bronze", Vector3(sin(a) * band.y, band.x, -.84 * cos(a) * band.y), Vector3.ONE * .024, Basis(Vector3.UP, -a))
@@ -324,9 +324,9 @@ func boiler() -> void:
 		gear(Vector3(x, 1.96, -.203), Vector3.RIGHT * side, .268, 19)
 		gear(Vector3(x + .04 * side, 1.71, .18), Vector3.RIGHT * side, .17, 13)
 		# Gold scrolls hug the sides of the lower shell.
-		for i in range(3):
-			beam("gold", Vector3(.14 * side, 1.39 + i * .04, -.406),
-				Vector3((.23 + .037 * i) * side, 1.46 + i * .04, -.37), .018, .026)
+		for i in range(2):
+			beam("gold", Vector3(.14 * side, 1.39 + i * .06, -.406),
+				Vector3((.23 + .055 * i) * side, 1.46 + i * .06, -.37), .034, .036)
 	stack(.19, 2.60, .077)
 	stack(-.12, 2.43, .056)
 	# Maintenance hatch with a narrow landing, ladder and handrails.
@@ -343,7 +343,7 @@ func boiler() -> void:
 		rod("brass", Vector3(x, 1.71, .64), Vector3(x, 1.71, .41), .016)
 		rod("bronze", Vector3(.045 + side * .106, .72, .64), Vector3(.045 + side * .106, 1.49, .64), .017)
 	for i in range(7):
-		box("brass", Vector3(.045, .75 + .106 * i, .64), Vector3(.221, .021, .025))
+		box("brass", Vector3(.045, .75 + .106 * i, .64), Vector3(.221, .036, .036))
 	finish_part()
 	var body := part
 	body.basis = LEAN
@@ -505,7 +505,7 @@ func automaton_arm(side: float) -> void:
 	primitive("team", dome, cap - Vector3.UP * .082)
 	cylinder("brass", cap - Vector3.UP * .104, .295, .30, .046)
 	cylinder("team", cap - Vector3.UP * .027, .27, .295, .107)
-	cylinder("gold", cap + Vector3.UP * .028, .27, .275, .022)
+	cylinder("gold", cap + Vector3.UP * .034, .27, .278, .045)
 	cylinder("bronze", cap + Vector3.UP * .186, .012, .067, .124)
 	# Raised sunburst on both faces of the mantle.
 	for normal in [FACE, Vector3.BACK]:
@@ -515,7 +515,7 @@ func automaton_arm(side: float) -> void:
 		for sign_x in [-1.0, 1.0]:
 			for i in range(2):
 				var root := badge + Vector3(.041 * sign_x, -.038 + i * .035, 0)
-				beam("gold", root, root + Vector3(sign_x * (.061 + i * .025), .048, 0), .019, .026)
+				beam("gold", root, root + Vector3(sign_x * (.061 + i * .025), .048, 0), .032, .034)
 	box("brass", cap + out * .26, Vector3(.046, .19, .14))
 	box("gold", cap + out * .284, Vector3(.027, .096, .096), Basis(Vector3.RIGHT, PI / 4))
 	hose([shoulder + out * .144, shoulder.lerp(elbow, .51) + out * .197,
@@ -687,7 +687,7 @@ func truss(a: Vector3, b: Vector3, offset: Vector3, size: float) -> void:
 		beam("bronze", a + offset * side, b + offset * side, size, size)
 	for i in 4:
 		var crossbar := offset if i % 2 == 0 else -offset
-		beam("brass", a.lerp(b, i * .25) + crossbar, a.lerp(b, (i + 1) * .25) - crossbar, size * .60, size * .60)
+		beam("brass", a.lerp(b, i * .25) + crossbar, a.lerp(b, (i + 1) * .25) - crossbar, size * .80, size * .80)
 
 func walker_chassis() -> void:
 	begin_part("Body", Vector3(0, 1.09, 0))
@@ -798,7 +798,7 @@ func walker_cab() -> void:
 		var k := (i+1)%4
 		for row in [bottom,belt,roof]:
 			beam("brass",row[i],row[k],.035,.038)
-		beam("gold",belt[i]+Vector3.DOWN*.032,belt[k]+Vector3.DOWN*.032,.016,.022)
+		beam("gold",belt[i]+Vector3.DOWN*.036,belt[k]+Vector3.DOWN*.036,.03,.034)
 		for row in [bottom,roof]:
 			beam("bronze",belt[i],row[i],.043,.043)
 		box("gold",belt[i],Vector3.ONE*.048)
@@ -896,7 +896,7 @@ func walker_rail() -> void:
 		var out := Vector3.RIGHT * side
 		box("gunmetal",center+out*.115,Vector3(.134,.20,1.67))
 		box("steel",center+out*.114+Vector3.UP*.107,Vector3(.105,.032,1.694))
-		box("team",center+out*.184,Vector3(.024,.119,1.32))
+		box("team",center+out*.184,Vector3(.04,.119,1.32))
 		for z in [-.65,-1.32,-1.91]:
 			box("brass",Vector3(side*.129,RAIL.y,z),Vector3(.154,.247,.05))
 		# Decorative side sprockets, a double row of links and the spinning silhouette.
@@ -904,7 +904,7 @@ func walker_rail() -> void:
 			gear(Vector3(side*.225,RAIL.y,z),out,.117,11)
 		for h: float in [-.078,.078]:
 			var row := center+out*.219+Vector3.UP*h
-			beam("soot",row+FACE*.613,row-FACE*.653,.027,.029)
+			beam("soot",row+FACE*.613,row-FACE*.653,.052,.054)
 			for i in 11:
 				box("bronze" if i%2 else "steel",row+Vector3.BACK*(.594-.116*i),Vector3(.044,.043,.1))
 		var axle := Vector3(side*.296,RAIL.y,-1.99)
