@@ -44,8 +44,8 @@ public static class UnitCatalog
     public static float ModelScale(uint type) => type switch
     {
         Worker => .85f,
-        Knight => .75f,
-        Archer => .8f,
+        Knight => .85f,
+        Archer => .9f,
         Medic => .85f,
         FlameAutomaton => .9f,
         SteamArtillery => .75f,
