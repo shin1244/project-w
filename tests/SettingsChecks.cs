@@ -205,6 +205,13 @@ public partial class SettingsChecks : Node
         Check(!panel.FullscreenToggle.ButtonPressed, "An open panel follows a fullscreen change made elsewhere (Alt+Enter)");
         _settings.Load(Path);
         Check(!_settings.Fullscreen, "Turning fullscreen back off is saved");
+        Check(_settings.EdgeScrollSpeed == 1f && panel.EdgeScrollSlider.Value == 1, "Edge scrolling starts at 1x");
+        panel.EdgeScrollSlider.Value = 1.7;
+        _settings.Load(Path);
+        Check(Mathf.IsEqualApprox(_settings.EdgeScrollSpeed, 1.7f), "A new edge scrolling speed is saved and read back");
+        _settings.SetEdgeScrollSpeed(99);
+        Check(_settings.EdgeScrollSpeed == Settings.EdgeScrollMax, "Edge scrolling speed stays inside the slider's range");
+        _settings.SetEdgeScrollSpeed(1);
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }

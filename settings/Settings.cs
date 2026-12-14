@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // The player's own preferences, kept in user://settings.cfg across restarts: the interface
-// language, camera shake, block graphics, sharp rendering and fullscreen the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
+// language, camera shake, block graphics, sharp rendering, fullscreen and edge scrolling speed the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
 // language (docs/settings.md). Autoloaded first, so the other autoloads already see the chosen
 // language.
 public partial class Settings : Node
@@ -29,6 +29,12 @@ public partial class Settings : Node
     // Fullscreen: the window covers the screen it is on (borderless, so Alt+Tab is quick). Off by
     // default; Alt+Enter toggles it anywhere and saves the choice like the settings panel does.
     public bool Fullscreen { get; private set; }
+    // Edge scrolling speed: how fast the match camera pans when the mouse is at the screen edge, as a
+    // multiple of ArenaCamera.gd's pan_speed. The next match picks up a change.
+    public float EdgeScrollSpeed { get; private set; } = 1f;
+    public const float EdgeScrollMin = 0.5f, EdgeScrollMax = 2.5f;
+    // Read by Main when a match starts; 1 when there is no autoload (checks, previews).
+    public static float EdgeScrollSpeedNow => Instance?.EdgeScrollSpeed ?? 1f;
 
     private string _path = DefaultPath;
     // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "hero".
@@ -64,6 +70,7 @@ public partial class Settings : Node
         SharpRender = config.GetValue("display", "sharp_render", true).AsBool();
         ApplyRenderScale();
         Fullscreen = config.GetValue("display", "fullscreen", false).AsBool();
+        EdgeScrollSpeed = ClampEdgeScroll((float)config.GetValue("camera", "edge_scroll_speed", 1f).AsDouble());
         ApplyWindowMode();
         _guidesDone.Clear();
         if (config.HasSection("guide"))
@@ -79,6 +86,7 @@ public partial class Settings : Node
         config.SetValue("display", "block_graphics", BlockLook);
         config.SetValue("display", "sharp_render", SharpRender);
         config.SetValue("display", "fullscreen", Fullscreen);
+        config.SetValue("camera", "edge_scroll_speed", EdgeScrollSpeed);
         foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
     }
@@ -121,6 +129,18 @@ public partial class Settings : Node
         Save();
         FullscreenChanged?.Invoke();
     }
+
+    public void SetEdgeScrollSpeed(float speed)
+    {
+        speed = ClampEdgeScroll(speed);
+        if (Mathf.IsEqualApprox(EdgeScrollSpeed, speed)) return;
+        EdgeScrollSpeed = speed;
+        Save();
+    }
+
+    // Out-of-range or unreadable values (a hand-edited file) fall back inside the slider's range.
+    private static float ClampEdgeScroll(float speed) =>
+        float.IsFinite(speed) ? Mathf.Clamp(Mathf.Snapped(speed, 0.1f), EdgeScrollMin, EdgeScrollMax) : 1f;
 
     public override void _UnhandledInput(InputEvent input)
     {

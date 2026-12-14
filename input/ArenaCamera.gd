@@ -2,6 +2,8 @@ extends Camera3D
 ## Orthographic map inspection. Does not consume right-click unit orders.
 
 @export var pan_speed := 55.0
+## Player setting (Settings.EdgeScrollSpeed, set by Main): multiplies pan_speed for edge scrolling.
+var edge_speed_scale := 1.0
 @export var minimum_size := 22.0
 @export var maximum_size := 125.0
 @export var edge_pan_enabled := false
@@ -99,7 +101,7 @@ func _process(delta: float) -> void:
 	# Edge scrolling, middle drag, wheel zoom, the minimap, Home and Space move it.
 	var direction := _edge_direction()
 	if direction.length_squared() > 0:
-		position += direction.normalized() * pan_speed * (size / home_size) * delta
+		position += direction.normalized() * pan_speed * edge_speed_scale * (size / home_size) * delta
 		clamp_position()
 
 func _unhandled_input(event: InputEvent) -> void:

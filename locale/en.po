@@ -58,6 +58,9 @@ msgstr "Block graphics"
 msgid "선명한 화면"
 msgstr "Sharp rendering"
 
+msgid "화면 가장자리 스크롤 속도"
+msgstr "Edge scroll speed"
+
 msgid "닫기"
 msgstr "Close"
 
@@ -1550,6 +1553,9 @@ msgstr "Armed"
 msgid "사용 중"
 msgstr "Active"
 
+msgid "구역"
+msgstr "Zones"
+
 msgid "마나 · {0}"
 msgstr "Mana · {0}"
 
@@ -1976,8 +1982,8 @@ msgstr "Close the guide (it will not show in later matches)"
 msgid "나무 캐기"
 msgstr "Gather wood"
 
-msgid "F2를 누르고 숲을 끌어 채집 구역 칠하기"
-msgstr "Press F2 and drag over a forest to paint a gathering zone"
+msgid "F4 다음 W를 누르고 숲을 끌어 채집 구역 칠하기"
+msgstr "Press F4, then W, and drag over a forest to paint a gathering zone"
 
 msgid "인력 사무소 짓기"
 msgstr "Build a Barracks"
@@ -2382,9 +2388,6 @@ msgstr "Click a site not yet raised or ground not yet trimmed to cancel it · fu
 msgid "할 일 없이 서 있는 노동자 전부를 채집·벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음"
 msgstr "Sends every idle worker to the nearest tree in a gathering or clearing zone · construction and production may take them"
 
-msgid "다듬은 땅 위에서 모든 유닛 이동 속도 +{0}%"
-msgstr "Every unit moves {0}% faster on trimmed ground"
-
 msgid "조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 그루터기도 없어지고 건물은 지을 수 있음"
 msgstr "Each piece is paid when ordered · full refund if cancelled before work starts · removes stumps; buildings can still go on it"
 
@@ -2504,22 +2507,6 @@ msgstr "Idle workers fell the trees inside on their own and the stumps regrow ·
 
 msgid "쉬는 노동자가 나무를 베고 그루터기까지 뽑아 공터로 만듦 · 구역 안 나무는 적갈색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"
 msgstr "Idle workers fell the trees and pull the stumps for open ground · trees inside get a rust outline · drag to add, start inside the zone to clear"
-
-msgctxt "zone"
-msgid "저장"
-msgstr "Store"
-
-msgctxt "zone"
-msgid "채집"
-msgstr "Gather"
-
-msgctxt "zone"
-msgid "벌목"
-msgstr "Clear"
-
-msgctxt "zone"
-msgid "지우기"
-msgstr "Erase"
 
 msgid "{0} 가속"
 msgstr "{0} Overdrive"

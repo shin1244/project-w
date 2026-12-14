@@ -690,6 +690,8 @@ public partial class RtsControlChecks : Main
         await Flush();
         Check(_commands.Count == before + 1 && _commands.Last() == "SKILL 1 961", "W targets another player's ally using its server definition");
         KeyPress(Key.E);
+        // The hero camera zooms out no further than Main.CameraMaxSize, so bring the target point on screen first.
+        CameraNavigation.FocusGround(Units.Camera, new Vector3(10, 0, -8));
         Click(Units.Camera.UnprojectPosition(new Vector3(10, 0, -8)), MouseButton.Left);
         await Flush();
         Check(_commands.Count == before + 2 && _commands.Last().StartsWith("SKILL 2 ") && _commands.Last().Split(' ').Length == 4,
