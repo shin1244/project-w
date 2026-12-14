@@ -22,9 +22,26 @@ public partial class UnitSceneChecks
         var legs = artillery.GetNode<Node3D>("Visual/Rig/Legs").GetChildren().OfType<Node3D>().ToArray();
         var smallMuzzle = hull.GetNode<Node3D>("MobileTurret/Barrel/Tube/Muzzle");
         var largeMuzzle = hull.GetNode<Node3D>("MainTurret/Barrel/Tube/Muzzle");
+        var blade = hull.GetNode<Node3D>("Blade");
+        var gear = hull.GetNode<Node3D>("MainTurret/LeftGear");
+        var cab = hull.GetNode<Node3D>("MainTurret/Cab");
+        var barrel = hull.GetNode<Node3D>("MainTurret/Barrel");
+        var extension = barrel.GetNode<Node3D>("Tube");
+        float mobileLength = extension.Position.Length();
+        float carryAngle = gear.Rotation.X;
+        Check(cab.Position.X * gear.Position.X < 0 && blade.GlobalPosition.Y > 0, "The cab and gear flank the drum and the blade clears the road");
+        var pads = hull.GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Jack"))
+            .Select(n => n.GetNode<Node3D>("Shoe")).ToArray();
+        var stowed = pads.Select(n => n.Position).ToArray();
+        Check(pads.Length == 4 && pads.All(n => n.GlobalPosition.Y > 0), "All four jacks clear the ground in transit");
         float mobileHeight = hull.Position.Y;
         int Shells() => artillery.GetChildren().OfType<WorkshopShellFlight>().Count(shell => !shell.IsQueuedForDeletion());
         Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
+        Check(gear.Rotation.X > carryAngle && gear.Basis.IsEqualApprox(barrel.Basis) &&
+            extension.Position.Length() > mobileLength && Mathf.IsZeroApprox(blade.GlobalPosition.Y),
+            "Deploying lowers the blade and turns the elevation gear with the extending barrel");
+        Check(pads.Select((pad, i) => Mathf.IsZeroApprox(pad.GlobalPosition.Y)
+            && Mathf.Abs(pad.Position.X) > Mathf.Abs(stowed[i].X)).All(ok => ok), "All four jacks spread and touch down");
         float deployedHeight = hull.Position.Y;
         Check(deployedHeight < mobileHeight && legs.All(leg =>
         {
@@ -89,13 +106,13 @@ public partial class UnitSceneChecks
         artillery.Show(); motion._Process(0);
         Check(pressureSteam.Visible, "A visible machine reconstructs pressure steam from the current transition tick");
         Vector3 halfwayHull = hull.Position;
-        Vector3[] halfwayLegs = legs.Select(leg => leg.Rotation).ToArray();
+        Vector3[] halfwayLegs = legs.Select(leg => leg.GetNode<Node3D>("Foot").Position).ToArray();
         Check(!artilleryFire.Visible && legs.All(leg => leg.GetNode<Node3D>("Foot").GlobalPosition.Y >= 0),
             "Beginning a mode change clears the old muzzle flash and keeps folding feet above ground");
         Receive("STATE 9501 ATTACK 0 9502 82");
         Check(Shells() == 1 && !artilleryFire.Visible, "A delayed attack state cannot fire while the artillery changes mode");
         Receive("SIEGE_STATE 9501 PACKING 100 140");
-        Check(hull.Position.IsEqualApprox(halfwayHull) && legs.Select((leg, i) => leg.Rotation.IsEqualApprox(halfwayLegs[i])).All(same => same),
+        Check(hull.Position.IsEqualApprox(halfwayHull) && legs.Select((leg, i) => leg.GetNode<Node3D>("Foot").Position.IsEqualApprox(halfwayLegs[i])).All(same => same),
             "Deployment and packing at the same authoritative fraction reproduce the same rig pose");
         Check(pressureSteam.Visible && pressureSteam.Multimesh == cloudPool && cloudPool.InstanceCount == cloudCount,
             "Packing reuses the same bounded cloud pool rather than allocating another burst");
@@ -111,6 +128,7 @@ public partial class UnitSceneChecks
             "Joining with an already completed transition reconstructs the final pose without replaying a tween");
         Check(!pressureSteam.Visible, "A late historical transition snapshot cannot replay pressure steam");
         Receive("SIEGE_STATE 9501 MOBILE 0 0");
+        Check(pads.Select((pad, i) => pad.Position.IsEqualApprox(stowed[i])).All(ok => ok), "Packing retracts every jack");
         Check(Mathf.IsEqualApprox(hull.Position.Y, mobileHeight), "The mobile snapshot restores the raised hull immediately");
         target.ApplyServerPosition(artillery.GlobalPosition.X + 3, artillery.GlobalPosition.Z - 8);
         Receive("STATE 9501 ATTACK 0 9502 83");
@@ -150,6 +168,23 @@ public partial class UnitSceneChecks
         motion._Process(.1);
         Check(!footBefore.IsEqualApprox(footAfter) && footAfter.IsEqualApprox(legs[0].GetNode<Node3D>("Foot").Position),
             "Walking linkages advance with rendered movement and stop cycling when the unit stops");
+        var pins = new Vector2[JansenLinkage.PinCount];
+        bool rigid = true;
+        for (int step = 0; step < 72; step++)
+        {
+            JansenLinkage.Solve(step * Mathf.Tau / 72, pins);
+            foreach (var (from, to, length) in JansenLinkage.Bars)
+                rigid &= Mathf.Abs(pins[from].DistanceTo(pins[to]) - length) < .01f;
+        }
+        Check(rigid, "The Jansen linkage keeps every bar at its own length through a whole crank turn");
+        // The lowest pad is the planted one: walking turns the cranks so it stays put while the hull moves on.
+        Node3D planted = legs.Select(leg => leg.GetNode<Node3D>("Foot")).OrderBy(foot => foot.GlobalPosition.Y).First();
+        Vector3 plantedBefore = planted.GlobalPosition;
+        artillery.ApplyServerPosition(artillery.GlobalPosition.X, artillery.GlobalPosition.Z - .05f);
+        motion._Process(.1);
+        Vector3 slip = planted.GlobalPosition - plantedBefore;
+        slip.Y = 0;
+        Check(slip.Length() < .05f * .25f, "A planted Jansen foot barely slides while the walker moves forward");
         motion.SetProcess(true);
         Receive("HIDE 9502");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

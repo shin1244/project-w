@@ -12,6 +12,8 @@ const PALETTE := {
 	"ember": Color("ff8134"), "glass": Color.WHITE,
 	"pressure_red": Color("bd503d"),
 }
+var vertex_palette := PALETTE
+var occlusion_strength := .66
 var surfaces: Dictionary = {}
 var materials: Dictionary = {}
 var rig: Node3D
@@ -92,7 +94,7 @@ func triangle(key: String, a: Vector3, b: Vector3, c: Vector3) -> void:
 	var normal := (b - a).cross(c - a).normalized()
 	for v in [a, c, b]:
 		st.set_normal(normal)
-		st.set_color(PALETTE[key])
+		st.set_color(vertex_palette[key])
 		if weathered: st.set_uv(metal_uv(v, normal))
 		st.add_vertex(bake_transform * v - origin)
 
@@ -108,7 +110,7 @@ func primitive(key: String, mesh: Mesh, center: Vector3, basis := Basis.IDENTITY
 	var st := surface(key)
 	for i in indices:
 		st.set_normal((basis * normals[i]).normalized())
-		st.set_color(PALETTE[key])
+		st.set_color(vertex_palette[key])
 		if weathered: st.set_uv(metal_uv(basis * vertices[i] + center, basis * normals[i]))
 		st.add_vertex(bake_transform * (basis * vertices[i] + center) - origin)
 
@@ -181,7 +183,7 @@ func bake_occlusion(mesh: ArrayMesh) -> ArrayMesh:
 					var dir := frame * Vector3(r * cos(a), sqrt(1 - r * r), r * sin(a))
 					var hit := geometry.intersect_segment(start, start + dir * .18)
 					if not hit.is_empty(): blocked += 1.0 - start.distance_to(hit.position) / .18
-				colors[j] = colors[j].darkened(.66 * blocked / 12)
+				colors[j] = colors[j].darkened(occlusion_strength * blocked / 12)
 			data[Mesh.ARRAY_COLOR] = colors
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 		result.surface_set_material(i, mat)

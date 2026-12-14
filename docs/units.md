@@ -3,6 +3,7 @@
 - `units/Worker.tscn`: 타입 0. 작업복, 모자, 배낭, 벌목용 도끼가 있는 임시 노동자 모델.
 - `units/Knight.tscn`: 타입 1. 1티어 RTS 스팀돌격병. 둥근 유리 조종석과 비대칭 팔이 달린 증기 기체. 허리에는 와이어 윈치, 등에는 쌍굴뚝·사다리·압력계가 있습니다.
 - `units/Archer.tscn`: 타입 2. 1티어 RTS 공압사수. 목제 공압식 조총, 황동 압력 장치, 등짐 압축공기통, 연결 호스.
+- `units/SteamArtillery.tscn`은 타입 5 증기포격차입니다. `SteamArtilleryRig.tscn`의 여덟 얀센 링크 다리(`JansenLinkage.cs`)와 늘 도는 가로 레미콘 드럼과 포미로 흐르는 콘크리트, 유압 지지대 네 개, 회전 상판과 포가를 `SteamArtilleryPose.cs`에서 이동 거리와 서버 전환 진행률에 맞춰 움직입니다. 서버 충돌, 선택 영역, 체력바 위치는 그대로입니다. [양쪽에서 본 이동·공성 모드](images/steam-artillery-modes.png) · [보행과 모드 전환](images/steam-artillery-walker-cycle.gif)
 - `units/MinionKnight.tscn`: 타입 100. 근접 라인 미니언. 소유자는 0입니다.
 - `units/MinionArcher.tscn`: 타입 101. 원거리 라인 미니언. 소유자는 0입니다.
 - `units/HeroTest.tscn`: 타입 200. 첫 영웅인 돌연변이 늑대. 네 다리와 오른쪽의 작은 팔 하나, 굽힌 손목과 세 갈래 발톱에 등의 약품 실린더와 왼쪽 앞다리 의족을 단 독립 모델·초상화를 사용합니다. 서버 호환을 위해 씬 경로와 타입 번호는 유지합니다.

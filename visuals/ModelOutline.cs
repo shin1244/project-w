@@ -49,7 +49,7 @@ public sealed class ModelOutline : IDisposable
     // 셰이더 재질)와 다른 연출이 이미 덮개 재질을 쓰는 메시는 건드리지 않습니다.
     public static bool Accepts(MeshInstance3D mesh)
     {
-        if (mesh.Mesh == null || mesh.MaterialOverlay != null) return false;
+        if (mesh.Mesh == null || mesh.MaterialOverlay != null || mesh.HasMeta("skip_outline")) return false;
         Vector3 size = mesh.Mesh.GetAabb().Size * mesh.Scale.Abs();
         if (size.Y < FlatHeight || Mathf.Max(size.X, Mathf.Max(size.Y, size.Z)) < MinimumPartSize) return false;
         if (mesh.MaterialOverride != null) return Solid(mesh.MaterialOverride);
