@@ -1,17 +1,18 @@
 using Godot;
 
 // The lobby screens' settings: a header button opens a card over the screen with the interface
-// language and the camera shake, block graphics and sharp rendering switches. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
+// language and the fullscreen, camera shake, block graphics and sharp rendering switches. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
 public partial class SettingsPanel : Control
 {
     private Settings _settings;
     private Button _open, _close;
     private Label _title, _languageCaption;
     private OptionButton _language;
-    private CheckButton _shake, _blocks, _sharp;
+    private CheckButton _fullscreen, _shake, _blocks, _sharp;
 
     public Button OpenButton => _open;
     public OptionButton LanguagePicker => _language;
+    public CheckButton FullscreenToggle => _fullscreen;
     public CheckButton CameraShakeToggle => _shake;
     public CheckButton BlockLookToggle => _blocks;
     public CheckButton SharpRenderToggle => _sharp;
@@ -61,6 +62,10 @@ public partial class SettingsPanel : Control
         foreach (var (_, name) in Lang.Supported) _language.AddItem(name);
         _language.ItemSelected += index => _settings?.SetLanguage(Lang.Supported[(int)index].Code);
         content.AddChild(_language);
+        _fullscreen = new CheckButton { ThemeTypeVariation = "SecondaryButton", CustomMinimumSize = new Vector2(0, 38) };
+        _fullscreen.AddThemeFontSizeOverride("font_size", 15);
+        _fullscreen.Toggled += enabled => _settings?.SetFullscreen(enabled);
+        content.AddChild(_fullscreen);
         _shake = new CheckButton { ThemeTypeVariation = "SecondaryButton", CustomMinimumSize = new Vector2(0, 38) };
         _shake.AddThemeFontSizeOverride("font_size", 15);
         _shake.Toggled += enabled => _settings?.SetCameraShake(enabled);
@@ -81,17 +86,25 @@ public partial class SettingsPanel : Control
 
     public override void _Ready()
     {
-        if (_settings != null) _settings.LanguageChanged += ApplyText;
+        if (_settings != null) { _settings.LanguageChanged += ApplyText; _settings.FullscreenChanged += ShowFullscreen; }
         ApplyText();
     }
 
-    public override void _ExitTree() { if (_settings != null) _settings.LanguageChanged -= ApplyText; }
+    public override void _ExitTree()
+    {
+        if (_settings == null) return;
+        _settings.LanguageChanged -= ApplyText;
+        _settings.FullscreenChanged -= ShowFullscreen;
+    }
+
+    private void ShowFullscreen() => _fullscreen.SetPressedNoSignal(_settings?.Fullscreen ?? false);
 
     private void ApplyText()
     {
         _open.Text = Lang.T("설정");
         _title.Text = Lang.T("설정");
         _languageCaption.Text = Lang.T("언어");
+        _fullscreen.Text = Lang.T("전체 화면 (Alt+Enter)");
         _shake.Text = Lang.T("화면 흔들림");
         _blocks.Text = Lang.T("블록 그래픽");
         _sharp.Text = Lang.T("선명한 화면");
@@ -102,6 +115,7 @@ public partial class SettingsPanel : Control
     {
         int language = System.Array.FindIndex(Lang.Supported, l => l.Code == (_settings?.Language ?? Lang.Default));
         _language.Select(language);
+        ShowFullscreen();
         _shake.SetPressedNoSignal(_settings?.CameraShake ?? true);
         _blocks.SetPressedNoSignal(_settings?.BlockLook ?? false);
         _sharp.SetPressedNoSignal(_settings?.SharpRender ?? true);

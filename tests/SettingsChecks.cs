@@ -197,6 +197,14 @@ public partial class SettingsChecks : Node
         _settings.Load(Path);
         Check(!_settings.SharpRender && GetTree().Root.Scaling3DScale == 1f, "Sharp rendering off is saved and read back");
         panel.SharpRenderToggle.ButtonPressed = true;
+        Check(!_settings.Fullscreen && !panel.FullscreenToggle.ButtonPressed, "Fullscreen starts off");
+        panel.FullscreenToggle.ButtonPressed = true;
+        _settings.Load(Path);
+        Check(_settings.Fullscreen, "Turning fullscreen on is saved and read back");
+        _settings.SetFullscreen(false);
+        Check(!panel.FullscreenToggle.ButtonPressed, "An open panel follows a fullscreen change made elsewhere (Alt+Enter)");
+        _settings.Load(Path);
+        Check(!_settings.Fullscreen, "Turning fullscreen back off is saved");
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }

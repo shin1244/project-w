@@ -344,9 +344,13 @@ func boiler() -> void:
 		var x: float = .045 + side * .263
 		rod("brass", Vector3(x, 1.49, .64), Vector3(x, 1.71, .64), .016)
 		rod("brass", Vector3(x, 1.71, .64), Vector3(x, 1.71, .41), .016)
-		rod("bronze", Vector3(.045 + side * .106, .72, .64), Vector3(.045 + side * .106, 1.49, .64), .017)
+	# The ladder is one solid plate with its rails and rungs laid flat on it: open rungs
+	# against the ground flickered at match zoom.
+	box("soot", Vector3(.045, 1.105, .64), Vector3(.25, .77, .03))
+	for side in [-1.0, 1.0]:
+		box("bronze", Vector3(.045 + side * .106, 1.105, .658), Vector3(.038, .77, .008))
 	for i in range(7):
-		box("brass", Vector3(.045, .75 + .106 * i, .64), Vector3(.221, .036, .036))
+		box("brass", Vector3(.045, .75 + .106 * i, .658), Vector3(.212, .036, .008))
 	finish_part()
 	var body := part
 	body.basis = LEAN
