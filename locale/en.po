@@ -480,8 +480,8 @@ msgstr "Unit"
 msgid "증기 망치와 지지팔을 갖춘 근접 기체\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"
 msgstr "Melee automaton with a steam hammer and bracing arm\nThe Research Lab's Wire Charge research unlocks an automatic charge"
 
-msgid "면허 없는 의사 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 영웅은 모두, 병력·미니언은 생체만 · 비허가 실험실 필요"
-msgstr "An unlicensed doctor · spends mana to treat one ally in range and attacks too\nHeroes > troops > minions · treats any hero, but only living troops and minions · requires a Forge"
+msgid "정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 기계도 고침, 노동자는 못 고침 · 비허가 실험실 필요"
+msgstr "An unlicensed mechanic in a repair walker · spends mana to fix one ally in range and attacks too\nHeroes > troops > minions · fixes machines too, but not workers · requires a Forge"
 
 msgid "기계 전용 수리기 · 마나 없이 사거리 안 기계 하나를 고치며 공격도 함\n병력 > 미니언 순 · 영웅·생체는 못 고침 · 기술연구소 필요"
 msgstr "Repairs machines only · fixes one machine in range without mana and attacks too\nTroops > minions · cannot fix heroes or living units · requires a Research Lab"
