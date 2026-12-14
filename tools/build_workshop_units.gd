@@ -543,15 +543,25 @@ func chassis() -> void:
 		box("iron", Vector3((i-2.5)*.267,.07,-.119), Vector3(.139,.064,.205), Basis(Vector3.RIGHT,.38))
 	attach_artillery_part("Hull", Vector3(0,-.64,-2.0))
 
-# Ready-mix drum like a real truck's: narrow at both ends, raised toward its rear mouth, one broad
-# spiral band. SteamArtilleryPose spins it about its own axis all the time.
-const DRUM_FRONT := Vector3(0,.70,-.05)
-const DRUM_TILT := -.14
-# Distance along the axis from the front cap, radius.
+# Ready-mix drum like a real truck's: narrow at both ends, one broad spiral band. It lies across the deck
+# behind the gun (user sketch, top view): its raised mouth on the right pours concrete down a chute into
+# the breech. SteamArtilleryPose spins it about its own axis all the time.
+const DRUM_LENGTH := 1.5
+const DRUM_TILT := .14
+const DRUM_CENTER := Vector3(0,1.15,.90)
+# Drum-local +Z is the drum axis, running across the deck from the drive end (left) to the mouth (right).
+const DRUM_BASIS := Basis(Vector3.BACK,DRUM_TILT)*Basis(Vector3.UP,PI/2)
+var DRUM_FRAME := Transform3D(DRUM_BASIS,DRUM_CENTER-DRUM_BASIS.z*DRUM_LENGTH*.5)
+# Distance along the axis from the drive end, radius.
 const DRUM_PROFILE := [[0.0,.22],[.08,.34],[.20,.45],[.42,.50],[.70,.49],[.98,.42],[1.26,.30],[1.42,.22],[1.50,.20]]
+# Chute from under the drum mouth forward along the right flank, then across into the breech funnel.
+const CHUTE := [Vector3(.84,1.0,.92),Vector3(.84,.95,.30),Vector3(.12,.90,.18)]
+const GEAR_DRUM_R := .34
+const GEAR_PINION_R := .13
 
-func drum_axis(z: float) -> Vector3:
-	return Vector3(0,DRUM_FRONT.y+(z-DRUM_FRONT.z)*tan(-DRUM_TILT),z)
+# Turret point to drum-local coordinates (for fixed cradle parts drawn in the drum's frame).
+func drum_local(p: Vector3) -> Vector3:
+	return DRUM_FRAME.affine_inverse()*p
 
 func drum_radius(t: float) -> float:
 	for i in range(DRUM_PROFILE.size()-1):
@@ -586,8 +596,15 @@ func mixer_drum() -> void:
 			var nb := (rb*slope.y-Vector3(0,0,slope.x)).normalized()
 			lathe_quad("team",[ra*a[1]+Vector3(0,0,a[0]),rb*a[1]+Vector3(0,0,a[0]),rb*b[1]+Vector3(0,0,b[0]),ra*b[1]+Vector3(0,0,b[0])],
 				[na,nb,nb,na])
-	# Drive hub on the front cap and the open mouth at the rear.
+	# Drive end: a big ring gear turned by the steam motor's pinion, and a clockwork winding key on the hub.
 	cylinder("bronze",Vector3(0,0,-.03),.16,.16,.08,LONG)
+	gear(Vector3(0,0,-.05),Vector3.FORWARD,GEAR_DRUM_R,20)
+	# A wind-up toy's butterfly key, big enough to read at match zoom; it turns with the drum.
+	rod("polished",Vector3(0,0,-.08),Vector3(0,0,-.40),.065)
+	box("brass",Vector3(0,0,-.46),Vector3(.08,.34,.12))
+	for lobe in [-1.0,1.0]:
+		cylinder("brass",Vector3(0,lobe*.17,-.47),.15,.15,.08,ACROSS)
+		cylinder("dark",Vector3(0,lobe*.17,-.47),.06,.06,.09,ACROSS)
 	cylinder("iron",Vector3(0,0,1.50),.22,.20,.06,LONG)
 	cylinder("dark",Vector3(0,0,1.53),.15,.15,.02,LONG)
 	# One broad raised spiral band: a single wide stripe shows the drum turning without shimmer.
@@ -609,18 +626,67 @@ func mixer_drum() -> void:
 				quad("brass",prev[e],prev[e+1],row[e+1],row[e])
 		prev = row
 
+# Fixed parts in the drum's frame: two roller saddles under the drum, the steam motor and its pinion.
+func drum_cradle() -> void:
+	begin_part("DrumCradle",Vector3.ZERO)
+	for t in [.30,1.20]:
+		var r := drum_radius(t)+.07
+		for side in [-1.0,1.0]:
+			var roller := Vector3(side*sin(.62)*r,-cos(.62)*r,t)
+			cylinder("iron",roller,.07,.07,.14,LONG)
+			var at := DRUM_FRAME*roller
+			beam("iron",roller,drum_local(Vector3(at.x,.16,at.z)),.10,.10)
+	# Steam motor at the drive end, with a pressure gauge facing outward.
+	var motor := Vector3(0,-(GEAR_DRUM_R+GEAR_PINION_R),-.24)
+	cylinder("gunmetal",motor,.15,.15,.26,LONG)
+	cylinder("bronze",motor+Vector3(0,0,-.14),.16,.16,.05,LONG)
+	cylinder("brass",motor+Vector3(0,.20,-.10),.10,.10,.05,LONG)
+	cylinder("amber",motor+Vector3(0,.20,-.13),.08,.08,.02,LONG)
+	box("dark",motor+Vector3(.02,.23,-.145),Vector3(.035,.09,.012),Basis(Vector3.BACK,-.6))
+	var base := DRUM_FRAME*motor
+	beam("iron",motor,drum_local(Vector3(base.x,.16,base.z)),.16,.16)
+	# Copper steam feed from the left chimney foot.
+	tube("bronze",drum_local(Vector3(-.324,.40,1.48)),motor+Vector3(0,0,.10),.05)
+	attach_artillery_part("Hull/MainTurret",DRUM_FRAME.origin)
+	part.basis = DRUM_FRAME.basis
+	begin_part("DrumPinion",Vector3.ZERO)
+	gear(Vector3.ZERO,Vector3.FORWARD,GEAR_PINION_R,10)
+	attach_artillery_part("Hull/MainTurret/DrumCradle",Vector3(0,-(GEAR_DRUM_R+GEAR_PINION_R),-.05))
+
+# An open brass trough, sides up, from each chute point to the next.
+func chute() -> void:
+	for i in range(CHUTE.size()-1):
+		var a: Vector3 = CHUTE[i]
+		var b: Vector3 = CHUTE[i+1]
+		var along := (b-a).normalized()
+		# Right-handed frame (lateral x up = along) so the boxes keep their outward faces.
+		var lateral := Vector3.UP.cross(along).normalized()
+		var up := along.cross(lateral).normalized()
+		var frame := Basis(lateral,up,along)
+		var mid := (a+b)*.5
+		var length := a.distance_to(b)+.12
+		box("brass",mid,Vector3(.28,.04,length),frame)
+		for side in [-1.0,1.0]: box("brass",mid+lateral*side*.14+up*.06,Vector3(.045,.13,length),frame)
+		box("iron",mid-up*.03,Vector3(.12,.03,length*.6),frame)
+	for i in range(2):
+		var p: Vector3 = CHUTE[i]
+		beam("iron",p-Vector3(0,.04,0),Vector3(p.x,.16,p.z),.09,.09)
+	box("hazard",CHUTE[0]+Vector3(.15,.06,0),Vector3(.04,.13,.18))
+
+# The concrete stream (SteamArtilleryPose) runs mouth -> chute points -> the breech funnel.
+func chute_markers() -> void:
+	artillery_node("Chute","Hull/MainTurret")
+	var mouth := DRUM_FRAME*Vector3(0,-drum_radius(DRUM_LENGTH)+.02,DRUM_LENGTH)
+	var points := [mouth]
+	for p in CHUTE: points.append(p+Vector3(0,.08,0))
+	for i in points.size(): marker("Hull/MainTurret/Chute","P"+str(i),points[i])
+
 func mixer() -> void:
 	begin_part("MainTurret", Vector3.ZERO)
 	chamfered("iron", Vector3(0,.047,.337), Vector2(1.51,3.26), Vector2(1.54,3.33),.159)
 	chamfered("gunmetal",Vector3(0,.135,.337),Vector2(1.54,3.33),Vector2(1.45,3.24),.05)
-	# Cast cradle: the turning drum (mixer_drum) rides on two side bearings at its tilted axis.
+	chute()
 	for side: float in [-1.0,1.0]:
-		var x := side*.60
-		for z in [.19, 1.19]:
-			var axis := drum_axis(z)
-			beam("iron",Vector3(x,.15,z-.179),Vector3(x,axis.y,z),.098,.107)
-			beam("iron",Vector3(x,.15,z+.179),Vector3(x,axis.y,z),.098,.107)
-			hub(Vector3(x,axis.y,z),Vector3.RIGHT*side,.104,.105)
 		for z in [.0,.89,1.86]:
 			box("iron",Vector3(side*.716,.3,z),Vector3(.047,.354,.047))
 		for y in [.26,.452]:
@@ -651,8 +717,10 @@ func mixer() -> void:
 	attach_artillery_part("Hull", Vector3(0,.804,0))
 	begin_part("Drum",Vector3.ZERO)
 	mixer_drum()
-	attach_artillery_part("Hull/MainTurret",DRUM_FRONT)
-	part.rotation.x = DRUM_TILT
+	attach_artillery_part("Hull/MainTurret",DRUM_FRAME.origin)
+	part.basis = DRUM_FRAME.basis
+	drum_cradle()
+	chute_markers()
 	begin_part("TraverseBearing",Vector3.ZERO)
 	cylinder("dark",Vector3.ZERO,.89,.91,.114)
 	cylinder("steel",Vector3.UP*.034,.914,.914,.042)
@@ -711,7 +779,14 @@ func carriage() -> void:
 	for i in 6:
 		var rot := Basis(Vector3.BACK,i*TAU/6)
 		beam("brass",rot.y*.30+FACE*.09,rot.y*.30+FACE*.565,.052,.057)
+	# Breech block with a funnel on its back: the chute pours concrete in here.
+	chamfered("gunmetal",Vector3(0,0,.27),Vector2(.46,.38),Vector2(.42,.34),.44)
+	box("brass",Vector3(0,.0,.46),Vector3(.30,.30,.03))
+	cylinder("bronze",Vector3(0,.02,.58),.18,.09,.20)
+	cylinder("dark",Vector3(0,.115,.58),.15,.15,.015)
+	for side in [-1.0,1.0]: hub(Vector3(side*.23,-.05,.27),Vector3.RIGHT*side,.08,.04)
 	attach_artillery_part("Hull/MainTurret",PIVOT)
+	marker("Hull/MainTurret/Barrel","Funnel",Vector3(0,.12,.58))
 	begin_part("Sleeve",Vector3.ZERO)
 	cylinder("steel",Vector3.ZERO,.227,.227,.923,LONG)
 	collar("iron",FACE*.41,.26,.105)

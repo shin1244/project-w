@@ -18,11 +18,17 @@ internal sealed class SteamArtilleryPose
     private readonly Vector2[] _pins = new Vector2[JansenLinkage.PinCount];
     /// <summary>Rig units a grounded foot slides back per crank radian; the walker turns its cranks by distance over this.</summary>
     public float StanceTravelPerRadian { get; }
-    // The mixer drum turns all the time: walking, deployed or idle.
-    private readonly Node3D _drum;
-    private readonly float _drumTilt;
-    private float _drumAngle;
-    private const float DrumSpeed = 1.3f;
+    // The mixer drum turns all the time: walking, deployed or idle. Its steam motor's pinion drives the drum gear,
+    // and concrete pours from the drum mouth down the chute into the breech funnel.
+    private readonly Node3D _drum, _pinion, _funnel;
+    private readonly Basis _drumRest, _drumPinionRest;
+    private float _drumAngle, _pour;
+    private const float DrumSpeed = 1.3f, PinionRatio = .34f / .13f, PourSpeed = .55f;
+    private readonly Vector3[] _chute;
+    private readonly MeshInstance3D[] _concrete = new MeshInstance3D[11];
+    private static readonly SphereMesh ConcreteMesh = new() { Radius = .085f, Height = .12f, RadialSegments = 8, Rings = 4,
+        Material = new StandardMaterial3D { AlbedoColor = new Color("57544e"), Roughness = .75f } };
+    private static readonly Vector3 StreamStretch = new(1, .85f, 1.8f);
     private const float HullDrop = .55f;
     private const float SiegeRecoilDepth = .7f;
     private readonly List<Leg> _legs = new();
@@ -88,7 +94,19 @@ internal sealed class SteamArtilleryPose
         _mainBarrelRest = _mainBarrel.Position;
         _pinionRest = _traversePinion.Rotation;
         _drum = _mainTurret.GetNode<Node3D>("Drum");
-        _drumTilt = _drum.Rotation.X;
+        _drumRest = _drum.Basis;
+        _pinion = _mainTurret.GetNode<Node3D>("DrumCradle/DrumPinion");
+        _drumPinionRest = _pinion.Basis;
+        _funnel = _mainBarrel.GetNode<Node3D>("Funnel");
+        var chute = _mainTurret.GetNode<Node3D>("Chute");
+        _chute = new Vector3[chute.GetChildCount() + 1];
+        for (int i = 0; i < _chute.Length - 1; i++) _chute[i] = chute.GetChild<Node3D>(i).Position;
+        for (int i = 0; i < _concrete.Length; i++)
+        {
+            _concrete[i] = new MeshInstance3D { Name = "Concrete" + i, Mesh = ConcreteMesh,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            _mainTurret.AddChild(_concrete[i]);
+        }
         for (int side = -1; side <= 1; side += 2)
             for (int i = 0; i < 4; i++)
             {
@@ -135,7 +153,8 @@ internal sealed class SteamArtilleryPose
         // Jansen feet run a flat stroke, so the hull glides without bobbing.
         _hull.Position = _hullRest + Vector3.Down * (HullDrop * settle);
         _drumAngle = Mathf.PosMod(_drumAngle + dt * DrumSpeed, Mathf.Tau);
-        _drum.Basis = new Basis(Vector3.Right, _drumTilt) * new Basis(Vector3.Back, _drumAngle);
+        _drum.Basis = _drumRest * new Basis(Vector3.Back, _drumAngle);
+        _pinion.Basis = _drumPinionRest * new Basis(Vector3.Back, -_drumAngle * PinionRatio);
         if (returnAim) _aim.Rotation = new Vector3(0, Mathf.LerpAngle(_aim.Rotation.Y, 0, Mathf.Min(1, dt * 8)), 0);
         if (target is Vector3 point)
         {
@@ -163,6 +182,7 @@ internal sealed class SteamArtilleryPose
         _sleeve.Position = _sleeveRest + Vector3.Forward * (.417f * extend);
         _tube.Position = _tubeRest + Vector3.Forward * (1.035f * extend);
         foreach (Leg leg in _legs) ApplyLeg(leg, gait, fold, settle);
+        PourConcrete(dt);
         PlaceBlade(deployment);
         // Swing clear of the folded links before lowering the horizontal pads.
         float spread = Ease((deployment - .22f) / .53f);
@@ -183,6 +203,33 @@ internal sealed class SteamArtilleryPose
         Vector3 direction = turret.GetParent<Node3D>().ToLocal(target) - turret.Position;
         direction.Y = 0;
         return direction.LengthSquared() > .000001f ? Mathf.Atan2(-direction.X, -direction.Z) : fallback;
+    }
+
+    // Lumps of concrete slide from the drum mouth down the chute and drop into the funnel, which moves with the gun.
+    private void PourConcrete(float dt)
+    {
+        _chute[^1] = _mainBarrel.Transform * _funnel.Position;
+        float total = 0;
+        for (int i = 1; i < _chute.Length; i++) total += _chute[i].DistanceTo(_chute[i - 1]);
+        _pour = Mathf.PosMod(_pour + dt * PourSpeed / total, 1);
+        for (int lump = 0; lump < _concrete.Length; lump++)
+        {
+            float travel = Mathf.PosMod(_pour + lump / (float)_concrete.Length, 1) * total;
+            int segment = 1;
+            float length = _chute[1].DistanceTo(_chute[0]);
+            while (segment < _chute.Length - 1 && travel > length)
+            {
+                travel -= length;
+                segment++;
+                length = _chute[segment].DistanceTo(_chute[segment - 1]);
+            }
+            // Each lump is stretched along its segment so neighbours overlap into one wet stream.
+            Vector3 from = _chute[segment - 1], to = _chute[segment];
+            Vector3 along = to - from;
+            Basis basis = along.LengthSquared() > .000001f && Mathf.Abs(along.Normalized().Y) < .99f
+                ? Basis.LookingAt(along, Vector3.Up) * Basis.FromScale(StreamStretch) : Basis.Identity;
+            _concrete[lump].Transform = new Transform3D(basis, from.Lerp(to, Mathf.Clamp(travel / length, 0, 1)));
+        }
     }
 
     private void ApplyLeg(Leg leg, float gait, float fold, float settle)
