@@ -347,6 +347,13 @@ public partial class CommandPanelChecks : Main
             "TAB switches back to the production panel with the switch sound");
         SelectUnit(101);
         Check(!Commands.ProductionView, "Selecting a unit switches to the command panel");
+        Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB shows the production panel with the unit still selected");
+        SelectUnit(101);
+        Check(!Commands.ProductionView, "Selecting the same unit again switches back to the command panel");
+        Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB again");
+        InvokeMain("SelectBox", new Rect2(-100000, -100000, 1, 1));
+        if (Units.SelectedUnitIds.Count > 0) Check(!Commands.ProductionView, "A drag selection switches to the command panel");
+        SelectUnit(101);
         InvokeMain("ClearSelection");
         Check(Commands.ProductionView, "Clearing the selection switches back to the production panel");
         Check(switchSounds == 2, "Switching panels by selecting makes no sound");
@@ -355,9 +362,7 @@ public partial class CommandPanelChecks : Main
 
         Receive("WELCOME 7 1 HERO 200");
         Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView(), "A hero player has no production panel or TAB");
-        Zones._Process(0);
-        Check(!Zones.Visible && !Zones.TryHandleShortcut(new InputEventKey { Pressed = true, Keycode = Key.F1, PhysicalKeycode = Key.F1 }),
-            "A hero player has no zone bar or its shortcuts");
+        Check(!Press(Key.F4) && !Commands.ProductionView, "A hero player has no production pages or zone shortcuts");
         Expect("A hero player with nothing selected sees an empty panel");
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
@@ -368,13 +373,13 @@ public partial class CommandPanelChecks : Main
         Expect("Reconnecting as commander returns to the production panel", CommanderBoard);
     }
 
-    // 1 건설 · 2 유닛 · 3 업그레이드: 생산 패널을 볼 때 숫자로 쪽을 바꾸고, 각 쪽은 같은 칸 키를 씁니다.
-    // 명령 패널에서는 숫자가 부대 호출이라 쪽을 바꾸지 않습니다.
+    // F1 생산 · F2 건물 · F3 업그레이드 · F4 구역: 각 쪽은 같은 칸 키를 씁니다. 숫자 키는 늘 부대 호출입니다.
     private void CheckProductionPages()
     {
-        Check(Commands.Page == CommandPanel.ProductionPage.Units, "The production panel opens on page 2, units");
-        Check(Press(Key.Key1) && Commands.Page == CommandPanel.ProductionPage.Build, "1 opens the build page");
-        Expect("Page 1 lists every building, road and job cancel; zones moved to the zone bar", BuildBoard);
+        Check(Commands.Page == CommandPanel.ProductionPage.Units, "The production panel opens on F1, units");
+        Check(!Press(Key.Key1) && Commands.Page == CommandPanel.ProductionPage.Units, "Number keys are left to control groups");
+        Check(Press(Key.F2) && Commands.Page == CommandPanel.ProductionPage.Build, "F2 opens the building page");
+        Expect("F2 lists every building, road and job cancel; zones moved to F4", BuildBoard);
         int sent = _commands.Count;
         _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
         Check(Placement.CancellingJobs && _commands.Count == sent, "V picks up the job cancel tool without sending anything");
@@ -385,26 +390,28 @@ public partial class CommandPanelChecks : Main
             Check(Placement.Active && Commands.ProductionView, "A on the build page starts placing a barracks on the production panel");
             Placement.Cancel();
         }
-        Check(Press(Key.Key3) && Commands.Page == CommandPanel.ProductionPage.Upgrades, "3 opens the upgrade page");
-        Expect("Page 3 lists the HQ tier and the research", UpgradeBoard());
+        Check(Press(Key.F3) && Commands.Page == CommandPanel.ProductionPage.Upgrades, "F3 opens the upgrade page");
+        Expect("F3 lists the HQ tier and the research", UpgradeBoard());
         ExpectUpgradeNames();
         if (Units.PanelPick(BuildingCatalog.Forge, forge => Units.ArmyUpgradeBlockReason(forge, true)) == null)
             Check(_slots[8].Disabled && ((CommandSlot)_slots[8]).Warning == Lang.F("{0} 필요", BuildingCatalog.Name(BuildingCatalog.Forge)),
                 "Research without its building is locked with a reason");
         Check(Units.PanelPick(BuildingCatalog.TownHall, Units.TownHallUpgradeBlockReason)?.BuildingId == 201,
-            "Page 3 uses the friendly hall without selecting it");
+            "F3 uses the friendly hall without selecting it");
         sent = _commands.Count;
         if (_slots[8].Disabled)
         {
             _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_commands.Count == sent, "A locked research sends nothing");
         }
-        Check(Press(Key.Key2) && Commands.Page == CommandPanel.ProductionPage.Units, "2 opens the units page");
+        Check(Press(Key.F4) && Commands.Page == CommandPanel.ProductionPage.Zones, "F4 opens the zone page");
+        Expect("F4 lists the storage, gathering and clearing zones and the eraser", ZoneBoard);
+        Check(Press(Key.F1) && Commands.Page == CommandPanel.ProductionPage.Units, "F1 opens the units page");
         Commands.ToggleProductionView();
-        Check(!Commands.ProductionView && !Press(Key.Key2) && !Commands.ProductionView,
-            "On the command panel 2 is left to control group 2");
-        Check(!Press(Key.F2) && Commands.ToggleProductionView() && Commands.ProductionView, "F keys no longer switch pages; TAB comes back");
-        Check(Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
+        Check(!Commands.ProductionView && Press(Key.F3) && Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Upgrades,
+            "On the command panel an F key opens the production panel at that page");
+        Check(Press(Key.F1) && Commands.ToggleProductionView() && !Commands.ProductionView && Commands.ToggleProductionView() &&
+            Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
     }
 
     private bool Press(Key key)
@@ -457,7 +464,7 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F2(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛, F 쉬는 노동자 채집.
+    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛, F 쉬는 노동자 채집.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
@@ -466,7 +473,7 @@ public partial class CommandPanelChecks : Main
         (11, Cap("쉬는 노동자 채집", "F"))
     };
 
-    // 1: 모든 건물·길과 작업 취소(V). Q는 지운 브랜치 자리, C는 구역 막대로 옮긴 구역 자리라 비어 있습니다.
+    // F2: 모든 건물·길과 작업 취소(V). Q는 지운 브랜치 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
     private static (int Slot, string Text)[] BuildBoard => new[]
     {
         (8, Cap("다듬기", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
@@ -476,10 +483,17 @@ public partial class CommandPanelChecks : Main
         (2, BuildingCatalog.Name(BuildingCatalog.Tunnel) + "(X)"), (12, Cap("작업 취소", "V"))
     };
 
+    // F4: Q 저장 · W 채집 · E 벌목 · R 구역 지우기
+    private static (int Slot, string Text)[] ZoneBoard => new[]
+    {
+        (7, Cap("저장 구역", "Q")), (8, Cap("채집 구역", "W")), (9, Cap("벌목 구역", "E")), (10, Cap("구역 지우기", "R"))
+    };
+
     private (int Slot, string Text)[] PageEntries(CommandPanel.ProductionPage page) => page switch
     {
         CommandPanel.ProductionPage.Build => BuildBoard,
         CommandPanel.ProductionPage.Upgrades => UpgradeBoard(),
+        CommandPanel.ProductionPage.Zones => ZoneBoard,
         _ => CommanderBoard
     };
 
@@ -848,11 +862,11 @@ public partial class CommandPanelChecks : Main
             Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == Cap("다듬기", "W") && _slots[8].Disabled &&
                 _slots[8].TooltipText.Contains(Lang.T("다듬기 정보 수신 대기")),
                 "The removed quarters are not accepted from the wire and their W cell waits for the road terms");
-            Receive("ROAD_DEF 13 0 3.5 2 15 64");
-            Receive("ROAD_DEF 13 0 3.5 2 15");
+            Receive("ROAD_DEF 13 0 3.5 2 64");
+            Receive("ROAD_DEF 13 0 3.5 2");
             Check(!_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 13, 0, 3.5)) &&
-                _slots[8].TooltipText.Contains(Lang.F("다듬은 땅 위에서 모든 유닛 이동 속도 +{0}%", 15)) && Buildings.RoadTerms?.MaxPieces == 64,
-                "ROAD_DEF opens the road cell with the server's cost, time and speed bonus; a malformed line changes nothing");
+                Buildings.RoadTerms?.MaxPieces == 64,
+                "ROAD_DEF opens the road cell with the server's cost and time; a malformed line changes nothing");
             int roads = 0;
             void OnRoad() => roads++;
             Commands.RoadRequested += OnRoad;
@@ -862,7 +876,7 @@ public partial class CommandPanelChecks : Main
             Placement?.Cancel();
             KeyStroke(input, Key.C);
             Check(Placement?.Active != true && !Commands.IsBuildMenuOpen, "C on the worker panel is an empty cell now");
-            CheckZoneBar(input);
+            CheckZonePage(input);
             _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Knight)) &&
                 _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Medic)), "The barracks tooltip lists the units it trains");
@@ -986,25 +1000,29 @@ public partial class CommandPanelChecks : Main
     private static InputEventKey KeyEvent(Key key, bool pressed, bool echo = false) =>
         new() { Keycode = key, PhysicalKeycode = key, Pressed = pressed, Echo = echo };
 
-    // 미니맵 위 구역 막대: 지휘관에게만 보이고, F1 저장 · F2 채집 · F3 벌목 · F4 지우기 도구를 집습니다.
-    // 같은 키를 다시 누르면 내려놓고, 다른 키는 바로 그 도구로 바꿉니다. 영웅 화면에는 없습니다.
-    private void CheckZoneBar(PlayerInput input)
+    // 생산 패널 F4 구역 쪽: 고른 노동자가 있어도 F4가 생산 패널의 구역 쪽을 열고, Q 저장 · W 채집 · E 벌목 · R 지우기
+    // 도구를 집습니다. 쥔 도구 칸에는 '사용 중'이 뜨고, 같은 키를 다시 누르면 내려놓습니다. 끝나면 명령 패널로 돌아갑니다.
+    private void CheckZonePage(PlayerInput input)
     {
-        Zones._Process(0); // 막대는 매 프레임 역할을 보고 보이거나 숨습니다.
-        Check(Zones != null && Zones.Shown && Zones.Visible, "The commander sees the zone bar above the minimap");
-        (Key Key, ZoneKind Kind)[] tools = { (Key.F1, ZoneKind.Store), (Key.F2, ZoneKind.Gather), (Key.F3, ZoneKind.Clear), (Key.F4, BuildingPlacement.EraseZones) };
+        KeyStroke(input, Key.F4);
+        Check(Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Zones, "F4 opens the zone page over the worker panel");
+        (Key Key, ZoneKind Kind)[] tools = { (Key.Q, ZoneKind.Store), (Key.W, ZoneKind.Gather), (Key.E, ZoneKind.Clear), (Key.R, BuildingPlacement.EraseZones) };
         foreach ((Key key, ZoneKind kind) in tools)
         {
             KeyStroke(input, key);
-            Check(Placement.PlacingZone && Placement.ZoneTool == kind, $"{key} picks up the {kind} zone tool");
+            Check(Placement.PlacingZone && Placement.ZoneTool == kind, $"{key} on the zone page picks up the {kind} zone tool");
         }
-        KeyStroke(input, Key.F4);
+        Commands._Process(0);
+        Check(((CommandSlot)_slots[10]).Status == Lang.T("사용 중") && ((CommandSlot)_slots[7]).Status == "", "The held tool's cell says it is in use");
+        KeyStroke(input, Key.R);
         Check(!Placement.Active, "Pressing the held tool's key again puts it down");
-        Zones.GetNode<Button>("Zone3").EmitSignal(BaseButton.SignalName.Pressed);
-        Check(Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "The bar's third button picks up the clearing zone tool");
+        _slots[9].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "The E cell picks up the clearing zone tool");
         Placement.Cancel();
-        Check(!Zones.TryHandleShortcut(new InputEventKey { Pressed = true, Keycode = Key.F1, CtrlPressed = true }),
-            "Modified F keys are not zone shortcuts");
+        Check(!Commands.TryHandleShortcut(new InputEventKey { Pressed = true, Keycode = Key.F1, PhysicalKeycode = Key.F1, CtrlPressed = true }),
+            "Modified F keys do not switch pages");
+        Commands.SetProductionPage(CommandPanel.ProductionPage.Units);
+        Commands.ToggleProductionView();
     }
 
     private static void KeyStroke(PlayerInput input, Key key)

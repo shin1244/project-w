@@ -1,7 +1,7 @@
 using Godot;
 
 // The lobby screens' settings: a header button opens a card over the screen with the interface
-// language and the fullscreen, camera shake, block graphics and sharp rendering switches. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
+// language, the fullscreen, camera shake, block graphics and sharp rendering switches and the edge scrolling speed. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
 public partial class SettingsPanel : Control
 {
     private Settings _settings;
@@ -9,6 +9,8 @@ public partial class SettingsPanel : Control
     private Label _title, _languageCaption;
     private OptionButton _language;
     private CheckButton _fullscreen, _shake, _blocks, _sharp;
+    private Label _edgeCaption, _edgeValue;
+    private HSlider _edgeSpeed;
 
     public Button OpenButton => _open;
     public OptionButton LanguagePicker => _language;
@@ -16,6 +18,7 @@ public partial class SettingsPanel : Control
     public CheckButton CameraShakeToggle => _shake;
     public CheckButton BlockLookToggle => _blocks;
     public CheckButton SharpRenderToggle => _sharp;
+    public HSlider EdgeScrollSlider => _edgeSpeed;
 
     // Adds the button to the screen's header and the hidden panel over the whole screen.
     public static SettingsPanel Attach(Control screen)
@@ -78,6 +81,21 @@ public partial class SettingsPanel : Control
         _sharp.AddThemeFontSizeOverride("font_size", 15);
         _sharp.Toggled += enabled => _settings?.SetSharpRender(enabled);
         content.AddChild(_sharp);
+        _edgeCaption = LobbyPalette.Caption("", 14, LobbyPalette.Brass);
+        content.AddChild(_edgeCaption);
+        var edgeRow = new HBoxContainer();
+        edgeRow.AddThemeConstantOverride("separation", 12);
+        _edgeSpeed = new HSlider
+        {
+            MinValue = Settings.EdgeScrollMin, MaxValue = Settings.EdgeScrollMax, Step = 0.1,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(0, 24)
+        };
+        _edgeSpeed.ValueChanged += value => { _settings?.SetEdgeScrollSpeed((float)value); ShowEdgeValue(); };
+        edgeRow.AddChild(_edgeSpeed);
+        _edgeValue = new Label { CustomMinimumSize = new Vector2(52, 0), HorizontalAlignment = HorizontalAlignment.Right };
+        _edgeValue.AddThemeFontSizeOverride("font_size", 15);
+        edgeRow.AddChild(_edgeValue);
+        content.AddChild(edgeRow);
         content.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         _close = new Button { CustomMinimumSize = new Vector2(0, 42) };
         _close.Pressed += Close;
@@ -108,6 +126,7 @@ public partial class SettingsPanel : Control
         _shake.Text = Lang.T("화면 흔들림");
         _blocks.Text = Lang.T("블록 그래픽");
         _sharp.Text = Lang.T("선명한 화면");
+        _edgeCaption.Text = Lang.T("화면 가장자리 스크롤 속도");
         _close.Text = Lang.T("닫기");
     }
 
@@ -119,9 +138,13 @@ public partial class SettingsPanel : Control
         _shake.SetPressedNoSignal(_settings?.CameraShake ?? true);
         _blocks.SetPressedNoSignal(_settings?.BlockLook ?? false);
         _sharp.SetPressedNoSignal(_settings?.SharpRender ?? true);
+        _edgeSpeed.SetValueNoSignal(_settings?.EdgeScrollSpeed ?? 1f);
+        ShowEdgeValue();
         Show();
         _close.GrabFocus();
     }
+
+    private void ShowEdgeValue() => _edgeValue.Text = $"{_edgeSpeed.Value:0.0}x";
 
     public void Close() => Hide();
 

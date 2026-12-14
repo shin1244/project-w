@@ -20,19 +20,20 @@ public partial class CommandPanel : PanelContainer
     public event Action SiegeRequested;
     public event Action<Building> TunnelExitRequested;
     public event Action<bool> ProductionViewChanged;
+    public event Action<ZoneKind> ZoneRequested;
     public bool IsBuildMenuOpen => _buildTier != 0;
-    // 생산 패널(TAB): 지휘관의 노동자·병력 생산(가장 한가한 건물로), 건설·쉬는 노동자 채집·작업 취소.
-    // 구역(저장·채집·벌목·지우기)은 패널이 아니라 미니맵 위 구역 막대(ZoneBar, F1~F4)에 있습니다.
-    // 유닛이나 건물을 고르면 명령 패널(고른 것의 명령)로, 선택을 모두 풀면 생산 패널로 바뀝니다. TAB은 언제든 오갑니다.
+    // 생산 패널(TAB): 지휘관의 노동자·병력 생산(가장 한가한 건물로), 건설·쉬는 노동자 채집·작업 취소, 업그레이드, 구역.
+    // 유닛이나 건물을 고르면(클릭·끌기·부대 호출, 이미 고른 것을 다시 골라도) 명령 패널로, 선택을 모두 풀면 생산 패널로
+    // 바뀝니다. TAB은 언제든 오갑니다.
     public bool ProductionView { get; private set; }
     private bool _wasCommander;
-    // 생산 패널의 세 쪽: 1 건설, 2 유닛 생산, 3 업그레이드. 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
-    // 숫자 1·2·3은 생산 패널을 보고 있을 때만 쪽을 바꾸고, 그때는 부대 1·2·3을 부르지 않습니다(명령 패널에서는 부대 호출).
-    public enum ProductionPage { Build = 1, Units = 2, Upgrades = 3 }
+    // 생산 패널의 네 쪽: F1 유닛 생산, F2 건물, F3 업그레이드, F4 구역(2026-12-14 사용자 결정). 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
+    // F1~F4는 명령 패널을 보고 있어도 생산 패널의 그 쪽을 엽니다. 숫자 키는 늘 부대 호출입니다.
+    public enum ProductionPage { Units = 1, Build = 2, Upgrades = 3, Zones = 4 }
     public ProductionPage Page { get; private set; } = ProductionPage.Units;
     private HBoxContainer _pageTabs;
-    private readonly Button[] _pageButtons = new Button[3];
-    private enum DisplayMode { Unset, Empty, ProductionBuild, ProductionUnits, ProductionUpgrades, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
+    private readonly Button[] _pageButtons = new Button[4];
+    private enum DisplayMode { Unset, Empty, ProductionBuild, ProductionUnits, ProductionUpgrades, ProductionZones, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
     // Slots keep their old numpad numbers (7 8 9 / 4 5 6 / 1 2 3, plus 10 11 12) as identities for commands and
     // hotkeys; ArrangeSlots decides where each one sits in the 4x3 grid.
     private static readonly int[] SlotNumbers = { 7, 8, 9, 10, 4, 5, 6, 11, 1, 2, 3, 12 };
@@ -44,11 +45,12 @@ public partial class CommandPanel : PanelContainer
     private DisplayMode _display;
     private int _buildTier; // The worker's open construction menu: 0 none, 1 (Z) or 2 (X).
     private bool BuildMenu => _display is DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo;
-    private static bool IsProduction(DisplayMode mode) => mode is DisplayMode.ProductionBuild or DisplayMode.ProductionUnits or DisplayMode.ProductionUpgrades;
+    private static bool IsProduction(DisplayMode mode) => mode is DisplayMode.ProductionBuild or DisplayMode.ProductionUnits or DisplayMode.ProductionUpgrades or DisplayMode.ProductionZones;
     private DisplayMode ProductionDisplay => Page switch
     {
         ProductionPage.Build => DisplayMode.ProductionBuild,
         ProductionPage.Upgrades => DisplayMode.ProductionUpgrades,
+        ProductionPage.Zones => DisplayMode.ProductionZones,
         _ => DisplayMode.ProductionUnits
     };
 
@@ -105,17 +107,20 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널 위의 쪽 탭(1 2 3). 패널과 같은 부모에 두고 생산 패널을 볼 때만 보입니다.
+    // 생산 패널 위의 쪽 탭(F1~F4). 패널과 같은 부모에 두고 생산 패널을 볼 때만 보입니다.
     private void BuildPageTabs()
     {
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
         _pageTabs.AddThemeConstantOverride("separation", 3);
         _pageTabs.SetAnchorsPreset(LayoutPreset.BottomRight);
-        _pageTabs.OffsetLeft = -252; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
+        _pageTabs.OffsetLeft = -300; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
         (ProductionPage Page, string Key, string Name)[] pages =
-            { (ProductionPage.Build, "1", Lang.T("건설")), (ProductionPage.Units, "2", Lang.T("유닛")), (ProductionPage.Upgrades, "3", Lang.T("업그레이드")) };
+        {
+            (ProductionPage.Units, "F1", Lang.T("생산")), (ProductionPage.Build, "F2", Lang.T("건물")),
+            (ProductionPage.Upgrades, "F3", Lang.T("업그레이드")), (ProductionPage.Zones, "F4", Lang.T("구역"))
+        };
         for (int i = 0; i < pages.Length; i++)
         {
             ProductionPage page = pages[i].Page;
@@ -148,7 +153,7 @@ public partial class CommandPanel : PanelContainer
         }
     }
 
-    // 생산 패널의 그 쪽을 엽니다(탭이나 생산 패널을 볼 때의 1~3). 명령 패널을 보고 있었으면 생산 패널로 바꿉니다.
+    // 생산 패널의 그 쪽을 엽니다(탭이나 F1~F4). 명령 패널을 보고 있었으면 생산 패널로 바꿉니다.
     public bool SetProductionPage(ProductionPage page)
     {
         if (!CanProduce) return false;
@@ -271,6 +276,10 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionUpgrades, 4) => (Lang.T("아이템 할인"), "A", Icon("research-discount")),
                 (DisplayMode.ProductionUpgrades, 5) => (Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), "S", UnitIcon(UnitCatalog.Knight)),
                 (DisplayMode.ProductionUpgrades, 6) => (Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), "D", UnitIcon(UnitCatalog.FlameAutomaton)),
+                (DisplayMode.ProductionZones, 7) => (ZoneName(ZoneKind.Store), "Q", Icon("zone-store")),
+                (DisplayMode.ProductionZones, 8) => (ZoneName(ZoneKind.Gather), "W", Icon("zone-gather")),
+                (DisplayMode.ProductionZones, 9) => (ZoneName(ZoneKind.Clear), "E", Icon("zone-clear")),
+                (DisplayMode.ProductionZones, 10) => (ZoneName(BuildingPlacement.EraseZones), "R", Icon("zone-erase")),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
                 (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "F", Icon("command-gather-idle")),
@@ -306,6 +315,8 @@ public partial class CommandPanel : PanelContainer
             Slot(5).Detail = Lang.T("현재 작업 중단 · 주변 적을 추격하고 제자리로 복귀");
             Slot(6).Detail = Lang.T("현재 작업 중단 · 자리를 지키며 사거리 안의 적만 공격");
         }
+        if (next == DisplayMode.ProductionZones)
+            foreach (ZoneKind kind in ZoneTools) Slot(ZoneSlot(kind)).Detail = ZoneDetail(kind);
         if (BoardPanel(next) || next is DisplayMode.ProductionBuild or DisplayMode.ProductionUnits)
         {
             string who = next == DisplayMode.Workers ? Lang.T("고른 노동자가 맡음") : Lang.T("가장 가까운 노동자가 맡음");
@@ -323,6 +334,42 @@ public partial class CommandPanel : PanelContainer
         RefreshProduction();
     }
 
+    // 생산 패널 F4: Q 저장 · W 채집 · E 벌목 · R 구역 지우기. 누르면 그 구역 도구를 쥐고(Main → BuildingPlacement.BeginZone),
+    // 쥔 도구의 칸에는 '사용 중'을 띄웁니다. 같은 키를 다시 누르면 내려놓습니다.
+    private static readonly ZoneKind[] ZoneTools = { ZoneKind.Store, ZoneKind.Gather, ZoneKind.Clear, BuildingPlacement.EraseZones };
+    private static int ZoneSlot(ZoneKind kind) => 7 + Array.IndexOf(ZoneTools, kind);
+    // 지금 쥔 구역 도구(없으면 null). Main이 배치 도구를 넣어 줍니다.
+    public Func<ZoneKind?> HeldZone;
+
+    public static string ZoneName(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Store => Lang.T("저장 구역"),
+        ZoneKind.Gather => Lang.T("채집 구역"),
+        ZoneKind.Clear => Lang.T("벌목 구역"),
+        _ => Lang.T("구역 지우기"),
+    };
+
+    private static string ZoneDetail(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Store => Lang.T("노동자가 자원 더미를 놓는 땅 · 나무·그루터기 칸만 빼고 어디든 칠함 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        ZoneKind.Gather => Lang.T("쉬는 노동자가 구역 안 나무를 스스로 베고 그루터기는 다시 자람 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        ZoneKind.Clear => Lang.T("쉬는 노동자가 나무를 베고 그루터기까지 뽑아 공터로 만듦 · 구역 안 나무는 적갈색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        _ => Lang.T("끌어서 그 안의 저장·채집·벌목 구역을 모두 해제"),
+    };
+
+    private ZoneKind? _shownZone;
+
+    public override void _Process(double delta)
+    {
+        if (_display == DisplayMode.ProductionZones && HeldZone?.Invoke() != _shownZone) RefreshProduction();
+    }
+
+    private void RefreshPanelZones()
+    {
+        ZoneKind? held = _shownZone = HeldZone?.Invoke();
+        foreach (ZoneKind kind in ZoneTools) Slot(ZoneSlot(kind)).Status = held == kind ? Lang.T("사용 중") : "";
+    }
+
     // The tier-one W cell where the supply house used to be paves roads (ROAD).
     private const int RoadSlot = 8;
 
@@ -333,7 +380,7 @@ public partial class CommandPanel : PanelContainer
         slot.Terms = road is RoadDefinition r ? new CommandTerms(r.Wood, r.Oil, r.Seconds) : null;
         slot.Heading = "";
         slot.Points = road is RoadDefinition d
-            ? new[] { Lang.F("다듬은 땅 위에서 모든 유닛 이동 속도 +{0}%", d.SpeedPercent), Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
+            ? new[] { Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
                 Lang.T("조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 그루터기도 없어지고 건물은 지을 수 있음") }
             : System.Array.Empty<string>();
         slot.Warning = road == null ? Lang.T("다듬기 정보 수신 대기") : "";
@@ -394,6 +441,11 @@ public partial class CommandPanel : PanelContainer
         if (_display == DisplayMode.ProductionUpgrades)
         {
             RefreshPanelUpgrades();
+            return;
+        }
+        if (_display == DisplayMode.ProductionZones)
+        {
+            RefreshPanelZones();
             return;
         }
         if (_display == DisplayMode.Units)
@@ -754,8 +806,8 @@ public partial class CommandPanel : PanelContainer
         (DisplayMode.BuildTierTwo, 8) => BuildingCatalog.Tunnel,
         (DisplayMode.BuildTierTwo, 4) => BuildingCatalog.Workshop,
         (DisplayMode.BuildTierTwo, 5) => BuildingCatalog.ResearchLab,
-        // 생산 패널 F1: 1티어 W 다듬기 · E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q는 지운 브랜치 자리라 비움),
-        // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, V 작업 취소(C는 구역 막대로 옮겨 비움)
+        // 생산 패널 F2: 1티어 W 다듬기 · E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q는 지운 브랜치 자리라 비움),
+        // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, V 작업 취소(C는 구역이 F4로 옮겨 비움)
         (DisplayMode.ProductionBuild, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.ProductionBuild, 10) => BuildingCatalog.Tower,
         (DisplayMode.ProductionBuild, 4) => BuildingCatalog.Barracks,
@@ -802,6 +854,7 @@ public partial class CommandPanel : PanelContainer
         else if (_display == DisplayMode.ProductionUnits && PanelUnit(number) is uint unit) Units.RequestPanelTrain(unit);
         else if (_display == DisplayMode.ProductionUnits && number == 11) GatherIdleRequested?.Invoke();
         else if (_display == DisplayMode.ProductionUpgrades) RequestPanelUpgrade(number);
+        else if (_display == DisplayMode.ProductionZones && number is >= 7 and <= 10) ZoneRequested?.Invoke(ZoneTools[number - 7]);
         else if (_display == DisplayMode.ProductionBuild && number == 12) JobCancelRequested?.Invoke();
         else if (_display == DisplayMode.ProductionBuild && number == RoadSlot) { if (Buildings.RoadTerms != null) RoadRequested?.Invoke(); }
         else if (_display == DisplayMode.ProductionBuild && BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(_display, number)))
@@ -844,10 +897,10 @@ public partial class CommandPanel : PanelContainer
         // 건물 선택 직후 키 반복으로 A 공격이나 메뉴가 다시 실행되지 않도록 합니다.
         if (_heldMenuKeys.Contains(code)) return true;
         if (key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        // 생산 패널을 보는 동안 숫자 1·2·3은 쪽 전환입니다. 부대 1·2·3 호출로 넘기지 않습니다.
-        if (code is Key.Key1 or Key.Key2 or Key.Key3 && ProductionView && CanProduce)
+        // F1 생산 · F2 건물 · F3 업그레이드 · F4 구역: 명령 패널을 보고 있어도 생산 패널의 그 쪽을 엽니다.
+        if (code is Key.F1 or Key.F2 or Key.F3 or Key.F4 && CanProduce)
         {
-            if (!key.Echo) SetProductionPage(code == Key.Key1 ? ProductionPage.Build : code == Key.Key2 ? ProductionPage.Units : ProductionPage.Upgrades);
+            if (!key.Echo) SetProductionPage((ProductionPage)((int)(code - Key.F1) + 1));
             return true;
         }
         RefreshSelection();
@@ -885,6 +938,12 @@ public partial class CommandPanel : PanelContainer
     }
 
     private void SetMenuOpen(int tier) => _buildTier = tier;
+
+    // 유닛·건물을 고르는 입력(클릭·끌기·부대 호출)이 오면, 선택이 그대로여도 명령 패널로 바꿉니다.
+    public void ShowSelectionCommands()
+    {
+        if (CanProduce && !NothingSelected) SetProductionView(false);
+    }
 
     private void OnSelectionChanged()
     {

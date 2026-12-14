@@ -273,7 +273,7 @@ public partial class BuildingPlacementChecks : Main
         Units.Camera.LookAt(new Vector3(-8, 0, 0));
         Units.Camera.Size = 32;
         Check(!Placement.BeginRoad() && !Placement.Active, "Road placement waits for the server's ROAD_DEF");
-        Receive("ROAD_DEF 10 0 2 2 15 4");
+        Receive("ROAD_DEF 10 0 2 2 4");
         Receive("STOCK 0 1000");
 
         // Edge-connected pieces on the piece grid, never more than the server allows.
@@ -457,7 +457,7 @@ public partial class BuildingPlacementChecks : Main
     private void CheckJobs()
     {
         BeginSession();
-        Receive("ROAD_DEF 10 0 2 2 15 4");
+        Receive("ROAD_DEF 10 0 2 2 4");
         Receive("STOCK 0 1000");
         Receive("UNIT 0 101 7 -12 2 1");
         Units.ClearSelection();

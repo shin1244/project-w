@@ -31,7 +31,6 @@ public partial class Main : Node3D
     public SpectatorPanel Spectator { get; private set; }
     public TeamFrame Teammates { get; private set; }
     public JobListPanel JobList { get; private set; }
-    public ZoneBar Zones { get; private set; }
     public IReadOnlyDictionary<uint,ItemCrateView> Crates => _crates;
     private readonly Dictionary<uint,ItemCrateView> _crates=new();
     public IReadOnlyDictionary<uint,GoldNuggetView> Nuggets => _nuggets;
@@ -137,19 +136,15 @@ public partial class Main : Node3D
             JobList = new JobListPanel { Buildings = Buildings, Units = Units, Map = Map };
             ui.AddChild(JobList);
             JobList.FocusRequested += FocusJob;
-            Zones = new ZoneBar { Units = Units, Placement = Placement };
-            ui.AddChild(Zones);
-            Zones.ZoneRequested += BeginZonePlacement;
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
             Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
-                _firstGuide, Shop, Spectator, Teammates, JobList, Zones }.Where(panel => panel != null).ToArray();
+                _firstGuide, Shop, Spectator, Teammates, JobList }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())
                 if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
-        _playerInput.Zones = Zones;
         if (Buildings != null) Buildings.RoadJobChanged += OnRoadJobChanged;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
@@ -182,6 +177,8 @@ public partial class Main : Node3D
             Commands.GatherIdleRequested += RequestGatherIdle;
             Commands.TunnelExitRequested += BeginTunnelExit;
             Commands.ProductionViewChanged += OnProductionViewChanged;
+            Commands.ZoneRequested += BeginZonePlacement;
+            Commands.HeldZone = () => Placement is { PlacingZone: true } ? Placement.ZoneTool : null;
         }
         if (Minions != null)
         {
@@ -208,7 +205,7 @@ public partial class Main : Node3D
         Placement?.BeginRoad();
     }
 
-    // 구역 막대(F1~F4)의 도구를 집습니다. 쥔 도구와 같은 것을 다시 누르면 내려놓습니다.
+    // 생산 패널 F4 쪽(Q 저장 · W 채집 · E 벌목 · R 지우기)의 구역 도구를 집습니다. 쥔 도구와 같은 것을 다시 누르면 내려놓습니다.
     private void BeginZonePlacement(ZoneKind kind)
     {
         bool putDown = Placement?.PlacingZone == true && Placement.ZoneTool == kind;
@@ -283,6 +280,7 @@ public partial class Main : Node3D
         Buildings?.ClearSelection();
         if (sameType) Units.SelectSameTypeOnScreen(unit, shift);
         else Units.ToggleSelection(unit);
+        Commands?.ShowSelectionCommands();
     }
 
     private void ModifyBoxSelection(Rect2 rect)
@@ -290,6 +288,7 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
         Units.SelectBoxWithMode(rect, true);
         if (Units.SelectedUnitIds.Count > 0) Buildings?.ClearSelection();
+        Commands?.ShowSelectionCommands();
     }
 
     private void HandleControlGroup(int number, bool save, bool focus)
@@ -297,6 +296,7 @@ public partial class Main : Node3D
         if (save) { Units.SaveControlGroup(number); return; }
         if (!Units.RecallControlGroup(number)) return;
         Buildings?.ClearSelection();
+        Commands?.ShowSelectionCommands();
         if (focus && Units.TryGetSelectionCenter(out Vector3 center)) CameraNavigation.FocusGround(Units.Camera, center);
     }
 
@@ -379,14 +379,15 @@ public partial class Main : Node3D
         SendCommand(Protocol.EscortRelease);
     }
 
-    // How far the camera zooms out (orthographic size). Neither role sees the whole map;
-    // the commander a little more than a hero. Spectators keep the whole-map view.
-    private const float HeroCameraMaxSize = 50, CommanderCameraMaxSize = 54;
+    // How far the camera zooms out (orthographic size): the same for every role, spectators included
+    // (2026-12-14). Kept close so the heavier unit models read well; the minimap shows the whole map.
+    // The closest zoom is ArenaCamera.gd's minimum_size, also shared. The match starts at CameraStartSize.
+    public const float CameraMaxSize = 42, CameraStartSize = 36;
 
     private void FrameStartingView()
     {
         if (!Map.IsSynchronized || Result != null || !TryGetHomePosition(out Vector3 home)) return;
-        Units.Camera.Size = LocalRole == PlayerRole.Hero ? 38 : 46;
+        Units.Camera.Size = CameraStartSize;
         CameraNavigation.FocusGround(Units.Camera, home);
         _startingViewPlaced = true;
     }
@@ -396,6 +397,7 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Hero) { UnitInfo?.Inspect(unit); return; }
         Buildings?.ClearSelection();
         Units.SelectSingle(unit);
+        Commands?.ShowSelectionCommands();
     }
 
     private void UpgradeHeroSkill(int slot)
@@ -426,6 +428,7 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
         Units.ClearSelection();
         Buildings?.SelectSingle(building);
+        Commands?.ShowSelectionCommands();
     }
 
     // A tree is only inspected: it takes no commands and joins no group.
@@ -481,6 +484,7 @@ public partial class Main : Node3D
         Buildings?.ClearSelection();
         Resources?.ClearSelection();
         Units.SelectBox(rect);
+        Commands?.ShowSelectionCommands();
     }
 
     private void OnMessage(string message)
@@ -981,12 +985,10 @@ public partial class Main : Node3D
     {
         LocalRole = role;
         if (Units?.Camera is Camera3D camera && camera.HasMethod("limit_zoom")) // ArenaCamera.gd
-            camera.Call("limit_zoom", role switch
-            {
-                PlayerRole.Hero => HeroCameraMaxSize,
-                PlayerRole.Commander => CommanderCameraMaxSize,
-                _ => 0f
-            });
+        {
+            camera.Call("limit_zoom", CameraMaxSize);
+            camera.Set("edge_speed_scale", Settings.EdgeScrollSpeedNow);
+        }
         _away.Clear(); // The snapshot after WELCOME lists the seats the AI plays now.
         RefreshAwayNotice();
         Buildings?.ResetTeamTiers();
@@ -1192,10 +1194,10 @@ public partial class Main : Node3D
             Commands.GatherIdleRequested -= RequestGatherIdle;
             Commands.TunnelExitRequested -= BeginTunnelExit;
             Commands.ProductionViewChanged -= OnProductionViewChanged;
+            Commands.ZoneRequested -= BeginZonePlacement;
         }
         if (GodotObject.IsInstanceValid(Buildings)) Buildings.RoadJobChanged -= OnRoadJobChanged;
         if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
-        if (GodotObject.IsInstanceValid(Zones)) Zones.ZoneRequested -= BeginZonePlacement;
         if (GodotObject.IsInstanceValid(Minions))
         {
             Minions.CommandRequested -= SendMinionCommand;
