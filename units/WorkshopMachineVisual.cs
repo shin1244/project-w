@@ -110,7 +110,7 @@ public partial class WorkshopMachineVisual : Node3D
         _walk = Mathf.Lerp(_walk, Mathf.Clamp(move / 2f, 0, 1), Mathf.Min(1, dt * 10));
         if (Artillery)
         {
-            if (distance < 1 && _unit.Siege?.Mode is null or SiegeMode.Mobile) _gait = Mathf.PosMod(_gait + distance * Mathf.Tau / (SteamArtilleryPose.Stride * _rig.GlobalBasis.Z.Length()), Mathf.Tau);
+            if (distance < 1 && _unit.Siege?.Mode is null or SiegeMode.Mobile) _gait = Mathf.PosMod(_gait + distance / (_artilleryPose.StanceTravelPerRadian * _rig.GlobalBasis.Z.Length()), Mathf.Tau);
             ApplyArtilleryPose(dt);
             _pressureSteam.Update(_unit);
         }

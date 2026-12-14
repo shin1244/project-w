@@ -362,64 +362,144 @@ func stabilizers() -> void:
 			cylinder("gunmetal",Vector3(0,.133,0),.105,.15,.085)
 			attach_artillery_part(path,Vector3(side*.24,-.51,end*.18))
 
+# Theo Jansen's linkage in his published proportions; units/JansenLinkage.cs solves the same pins every frame.
+const JANSEN := {"a":38.0,"b":41.5,"c":39.3,"d":40.1,"e":55.8,"f":39.4,"g":36.7,"h":65.7,"i":49.0,"j":50.0,"k":61.9,"l":7.8,"m":15.0}
+# Jansen units to rig units, and the pad depth below the foot pin. Must match SteamArtilleryPose (LegScale, LegPad).
+const LEG_SCALE := .013
+const LEG_PAD := .09
+const LEG_SIDE_X := .76
+const LEG_CRANK_Z := [-.9,.9]
+# Outward offset of each rod layer from the hull side; the mirrored leg of a pair sits outside the first.
+const LEG_LAYERS := {"frame":-.02,"crank":.05,"inner":.13,"outer":.22}
+const LEG_MIRROR_OFFSET := .25
+
+func circle_meet(p0: Vector2, r0: float, p1: Vector2, r1: float, sign_value: float) -> Vector2:
+	var delta := p1-p0
+	var distance := delta.length()
+	var along := (r0*r0-r1*r1+distance*distance)/(2.0*distance)
+	var height := sqrt(maxf(0.0,r0*r0-along*along))
+	var unit := delta/distance
+	return p0+unit*along+Vector2(-unit.y,unit.x)*(sign_value*height)
+
+func jansen_pins(angle: float) -> Dictionary:
+	var k := JANSEN
+	var pins := {"O":Vector2.ZERO,"A":Vector2(cos(angle),sin(angle))*k.m,"B":Vector2(-k.a,-k.l)}
+	pins.C = circle_meet(pins.A,k.j,pins.B,k.b,-1)
+	pins.D = circle_meet(pins.A,k.k,pins.B,k.c,1)
+	pins.E = circle_meet(pins.B,k.d,pins.C,k.e,1)
+	pins.F = circle_meet(pins.E,k.f,pins.D,k.g,-1)
+	pins.G = circle_meet(pins.F,k.h,pins.D,k.i,-1)
+	return pins
+
+func jansen_lowest_foot() -> float:
+	var lowest := 0.0
+	for i in range(360): lowest = minf(lowest,jansen_pins(i*TAU/360.0).G.y)
+	return lowest
+
+# The crank axle height that puts the lowest pad on the ground.
+func leg_crank_height() -> float:
+	return -jansen_lowest_foot()*LEG_SCALE+LEG_PAD
+
+# Turning +Z about X onto the rod direction, as SteamArtilleryPose does every frame.
+func rod_angle(from: Vector3, to: Vector3) -> float:
+	return atan2(-(to.y-from.y),to.z-from.z)
+
+func leg_pin(x: float, at: Vector3) -> void:
+	cylinder("dark",at,.09,.09,.095,ACROSS)
+	cylinder("polished",at+Vector3(sign(x)*.012,0,0),.05,.05,.12,ACROSS)
+
+# Plate rods 0.11 wide: Jansen bars are thin in life, but thin bars stair-step at match zoom.
+func leg_rod(key: String, length: float, x: float) -> void:
+	box(key,Vector3(x,0,length*.5),Vector3(.065,.11,length))
+	for z in [0.0,length]: leg_pin(x,Vector3(x,0,z))
+
+# One broad warning band per leg: finer repeated stripes turned into flickering specks at match zoom.
+func striped_bar(from: Vector3, to: Vector3) -> void:
+	beam("steel",from,to,.065,.11)
+	var mid: Vector3 = from.lerp(to,.5)
+	var span := (to-from)*.16
+	beam("hazard",mid-span,mid+span,.076,.122)
+
+# A rigid triangle (two Jansen bars and their web plate) with its first edge along +Z.
+# a: first pin to second, b: first to third, c: second to third.
+func leg_triangle(a_len: float, b_len: float, c_len: float, chirality: float, x: float, stripes: bool) -> void:
+	var z3 := (b_len*b_len+a_len*a_len-c_len*c_len)/(2.0*a_len)
+	var y3 := chirality*sqrt(maxf(0.0,b_len*b_len-z3*z3))
+	var p1 := Vector3(x,0,0)
+	var p2 := Vector3(x,0,a_len)
+	var p3 := Vector3(x,y3,z3)
+	var centroid := (p1+p2+p3)/3.0
+	var web := []
+	for p in [p1,p2,p3]: web.append(p+(centroid-p).normalized()*.07)
+	for face_x in [-.02,.02]:
+		var o := Vector3(face_x,0,0)
+		# Both windings: the web reads from either side of the leg.
+		triangle("iron",web[0]+o,web[1]+o,web[2]+o)
+		triangle("iron",web[0]+o,web[2]+o,web[1]+o)
+	beam("steel",p1,p2,.065,.11)
+	beam("steel",p1,p3,.065,.11)
+	if stripes: striped_bar(p2,p3)
+	else: beam("steel",p2,p3,.065,.11)
+	for p in [p1,p2,p3]: leg_pin(x,p)
+
 func artillery_leg(side: float, index: int) -> void:
+	# 0/1 share the front crank, 2/3 the rear one. The odd leg is the mirror image reaching backward,
+	# as on a Strandbeest: one crank pin drives a front-reaching and a rear-reaching leg.
 	var label := ("Left" if side < 0 else "Right") + str(index)
 	var path := "Legs/" + label
-	artillery_node(label, "Legs", Vector3(side * .655, 1.25, (index - 1.5) * .84))
-	var pins := {
-		"A": Vector3.ZERO, "B": Vector3(side * .23, .085, -.14),
-		"C": Vector3(side * .22, -.23, .14), "D": Vector3(side * .56, -.37, -.13),
-		"E": Vector3(side * .39, -.63, .14), "F": Vector3(side * .48, -1.175, 0)
-	}
-	for pair in ["AB","AC","BD","CD","DE","CE","EF","CF"]:
-		begin_part("Link" + pair, Vector3.ZERO)
-		var outer: bool = pair in ["AB","BD","EF"]
-		var w := .162 if outer else .117
-		box("iron" if outer else "dark", Vector3.ZERO, Vector3(w, 1, w))
-		if outer:
-			box("gunmetal", Vector3.ZERO, Vector3(w + .012, .67, w + .012))
-		if pair in ["BD","EF","CD"]:
-			# Tapered cast web and a recessed central panel on the wide link.
-			chamfered("iron",Vector3.ZERO,Vector2(w*1.12,w),Vector2(w*1.67,w*1.2),.78)
-			chamfered("dark",Vector3.ZERO,Vector2(w*.6,w*1.12),Vector2(w*1.12,w*1.32),.48)
-		attach_artillery_part(path)
-		if not outer: part.get_node("Mesh").set_meta("skip_outline", true)
-		var a: Vector3 = pins[pair[0]]
-		var b: Vector3 = pins[pair[1]]
-		part.position = (a + b) * .5
-		part.basis = Basis(Quaternion(Vector3.UP, (b-a).normalized()))
-		part.scale.y = a.distance_to(b)
-	# A solid triangular web follows the three animated pins in barycentric space.
-	begin_part("Web", Vector3.ZERO)
-	var corners := [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]
-	var offset := Vector3.BACK*.052
-	for sign_z in [-1,1]:
-		var a: Vector3 = corners[0] + offset*sign_z
-		var b: Vector3 = corners[1 if sign_z > 0 else 2] + offset*sign_z
-		var c: Vector3 = corners[2 if sign_z > 0 else 1] + offset*sign_z
-		triangle("gunmetal",a,b,c)
-	for i in 3:
-		var a: Vector3 = corners[i]
-		var b: Vector3 = corners[(i+1)%3]
-		quad("iron",a-offset,b-offset,b+offset,a+offset)
-	attach_artillery_part(path,pins.C)
-	var u: Vector3 = pins.D-pins.C
-	var v: Vector3 = pins.E-pins.C
-	part.basis = Basis(u,v,u.cross(v).normalized())
+	var mirrored := index % 2 == 1
+	artillery_node(label,"Legs",Vector3(side*LEG_SIDE_X,leg_crank_height(),LEG_CRANK_Z[index/2]))
+	var base := LEG_MIRROR_OFFSET if mirrored else 0.0
+	var mz := -1.0 if mirrored else 1.0
+	var k := JANSEN
+	var pins := jansen_pins(0.0)
+	var at := {}
+	for pin in pins: at[pin] = Vector3(0,pins[pin].y*LEG_SCALE,mz*pins[pin].x*LEG_SCALE)
+	var x := {}
+	for layer in LEG_LAYERS: x[layer] = side*(base+LEG_LAYERS[layer])
+	# Fixed frame: the strut from the crank bearing back to the fixed pivot B.
+	begin_part("Frame",Vector3.ZERO)
+	var frame := Vector3(x.frame,0,0)
+	beam("iron",frame,frame+at.B,.07,.14)
+	cylinder("iron",frame,.13,.13,.10,ACROSS)
+	leg_pin(x.frame,frame+at.B)
+	attach_artillery_part(path)
 	part.get_node("Mesh").set_meta("skip_outline",true)
-	for pin in pins:
-		begin_part("Joint" + pin, Vector3.ZERO)
-		cylinder("iron", Vector3.ZERO, .076, .076, .20, ACROSS)
-		cylinder("gunmetal", Vector3.ZERO, .057, .057, .226, ACROSS)
-		cylinder("steel", Vector3.ZERO, .034, .034, .246, ACROSS)
-		attach_artillery_part(path, pins[pin])
-		part.get_node("Mesh").set_meta("skip_outline", true)
-	begin_part("Foot", Vector3.ZERO)
-	cylinder("iron", Vector3(0, -.025, 0), .116, .178, .10)
-	for i in 6:
-		var turn := Basis(Vector3.UP, TAU * i / 6)
-		box("iron", turn.z * .13, Vector3(.089, .08, .125), turn * Basis(Vector3.RIGHT, .54))
-	attach_artillery_part(path, pins["F"])
+	# Crank disc large enough to read turning at match zoom; its pin runs through both legs of the pair.
+	begin_part("Crank",Vector3.ZERO)
+	var crank_r: float = k.m*LEG_SCALE
+	if not mirrored:
+		cylinder("brass",Vector3(x.crank,0,0),crank_r+.075,crank_r+.075,.06,ACROSS)
+		cylinder("dark",Vector3(x.crank,0,0),.08,.08,.10,ACROSS)
+		# A counterweight opposite the pin makes the rotation obvious.
+		box("iron",Vector3(x.crank+side*.03,0,-crank_r*.7),Vector3(.06,crank_r*1.4,crank_r*.62))
+	rod("polished",Vector3(side*LEG_LAYERS.crank,0,crank_r),Vector3(side*(LEG_MIRROR_OFFSET+LEG_LAYERS.outer+.05),0,crank_r),.045)
+	attach_artillery_part(path)
+	part.get_node("Mesh").set_meta("skip_outline",true)
+	# Single rods, each named after Jansen's letter for it.
+	# Weathered bronze rods over steel triangles, so the moving bars separate from the dark hull.
+	for spec in [["LinkJ","A","C",k.j,"outer","bronze"],["LinkK","A","D",k.k,"outer","bronze"],
+			["LinkC","B","D",k.c,"inner","gunmetal"],["LinkF","E","F",k.f,"outer","brass"]]:
+		begin_part(spec[0],Vector3.ZERO)
+		leg_rod(spec[5],spec[3]*LEG_SCALE,x[spec[4]])
+		attach_artillery_part(path,at[spec[1]])
+		part.rotation.x = rod_angle(at[spec[1]],at[spec[2]])
+	# Rigid triangles: B-C-E (upper, warning-striped like the reference) and D-F-G (shin to foot).
+	begin_part("UpperTriangle",Vector3.ZERO)
+	leg_triangle(k.b*LEG_SCALE,k.d*LEG_SCALE,k.e*LEG_SCALE,mz,x.inner,true)
+	attach_artillery_part(path,at.B)
+	part.rotation.x = rod_angle(at.B,at.C)
+	begin_part("LowerTriangle",Vector3.ZERO)
+	leg_triangle(k.g*LEG_SCALE,k.i*LEG_SCALE,k.h*LEG_SCALE,mz,x.inner,false)
+	attach_artillery_part(path,at.D)
+	part.rotation.x = rod_angle(at.D,at.F)
+	# Clawed pad, its sole exactly LEG_PAD below the foot pin.
+	begin_part("Foot",Vector3.ZERO)
+	chamfered("iron",Vector3(x.inner,-LEG_PAD+.04,0),Vector2(.34,.40),Vector2(.24,.28),.08)
+	box("bronze",Vector3(x.inner,-.03,0),Vector3(.12,.07,.15))
+	for toe in [-1.0,0.0,1.0]:
+		box("dark",Vector3(x.inner+toe*.105,-LEG_PAD+.02,-.25),Vector3(.075,.04,.16))
+	attach_artillery_part(path,at.G)
 
 func chassis() -> void:
 	begin_part("Hull", Vector3.ZERO)
@@ -434,6 +514,9 @@ func chassis() -> void:
 		rod("brass", Vector3(x, .36, -1.69), Vector3(x, .36, -1.91), .096)
 		rod("amber", Vector3(x, .36, -1.91), Vector3(x, .36, -1.93), .062)
 		box("iron", Vector3(side * .678, .288, 0), Vector3(.116, .228, 3.07))
+		# Bearings for the two Jansen crank axles on each flank.
+		for z in LEG_CRANK_Z:
+			cylinder("iron",Vector3(side*.70,leg_crank_height()-.91,z),.18,.18,.12,ACROSS)
 		cylinder("brass", Vector3(x, .092, -1.72), .10, .10, .21, ACROSS)
 	attach_artillery_part("", Vector3(0, .91, 0))
 
@@ -459,28 +542,84 @@ func chassis() -> void:
 		box("iron", Vector3((i-2.5)*.267,.07,-.119), Vector3(.139,.064,.205), Basis(Vector3.RIGHT,.38))
 	attach_artillery_part("Hull", Vector3(0,-.64,-2.0))
 
+# Ready-mix drum like a real truck's: narrow at both ends, raised toward its rear mouth, one broad
+# spiral band. SteamArtilleryPose spins it about its own axis all the time.
+const DRUM_FRONT := Vector3(0,.70,-.05)
+const DRUM_TILT := -.14
+# Distance along the axis from the front cap, radius.
+const DRUM_PROFILE := [[0.0,.22],[.08,.34],[.20,.45],[.42,.50],[.70,.49],[.98,.42],[1.26,.30],[1.42,.22],[1.50,.20]]
+
+func drum_axis(z: float) -> Vector3:
+	return Vector3(0,DRUM_FRONT.y+(z-DRUM_FRONT.z)*tan(-DRUM_TILT),z)
+
+func drum_radius(t: float) -> float:
+	for i in range(DRUM_PROFILE.size()-1):
+		var a: Array = DRUM_PROFILE[i]
+		var b: Array = DRUM_PROFILE[i+1]
+		if t >= a[0] and t <= b[0]: return lerpf(a[1],b[1],(t-a[0])/(b[0]-a[0]))
+	return DRUM_PROFILE[-1][1]
+
+# Smooth radial normals keep the big drum round instead of a ring of flat facets.
+func lathe_quad(key: String, corners: Array, normals: Array) -> void:
+	var st := surface(key)
+	for i in [0,2,1,0,3,2]:
+		var v: Vector3 = corners[i]
+		var n: Vector3 = normals[i]
+		st.set_normal(n)
+		st.set_color(vertex_palette[key])
+		if weathered: st.set_uv(metal_uv(v,n))
+		st.add_vertex(bake_transform*v-origin)
+
+func mixer_drum() -> void:
+	const SEGMENTS := 28
+	for i in range(DRUM_PROFILE.size()-1):
+		var a: Array = DRUM_PROFILE[i]
+		var b: Array = DRUM_PROFILE[i+1]
+		var slope := Vector2(b[1]-a[1],b[0]-a[0]).normalized()
+		for s in range(SEGMENTS):
+			var u := s*TAU/SEGMENTS
+			var v := (s+1)*TAU/SEGMENTS
+			var ra := Vector3(cos(u),sin(u),0)
+			var rb := Vector3(cos(v),sin(v),0)
+			var na := (ra*slope.y-Vector3(0,0,slope.x)).normalized()
+			var nb := (rb*slope.y-Vector3(0,0,slope.x)).normalized()
+			lathe_quad("team",[ra*a[1]+Vector3(0,0,a[0]),rb*a[1]+Vector3(0,0,a[0]),rb*b[1]+Vector3(0,0,b[0]),ra*b[1]+Vector3(0,0,b[0])],
+				[na,nb,nb,na])
+	# Drive hub on the front cap and the open mouth at the rear.
+	cylinder("bronze",Vector3(0,0,-.03),.16,.16,.08,LONG)
+	cylinder("iron",Vector3(0,0,1.50),.22,.20,.06,LONG)
+	cylinder("dark",Vector3(0,0,1.53),.15,.15,.02,LONG)
+	# One broad raised spiral band: a single wide stripe shows the drum turning without shimmer.
+	const STEPS := 72
+	var prev := []
+	for n in range(STEPS+1):
+		var f := float(n)/STEPS
+		var t := lerpf(.14,1.30,f)
+		var angle := f*1.25*TAU
+		var radial := Vector3(cos(angle),sin(angle),0)
+		var r := drum_radius(t)
+		var half := Vector3(0,0,.06)
+		var center := Vector3(0,0,t)
+		var row := [radial*(r-.01)+center+half, radial*(r+.04)+center+half,
+			radial*(r+.04)+center-half, radial*(r-.01)+center-half]
+		if not prev.is_empty():
+			for e in range(3):
+				quad("brass",prev[e],row[e],row[e+1],prev[e+1])
+				quad("brass",prev[e],prev[e+1],row[e+1],row[e])
+		prev = row
+
 func mixer() -> void:
 	begin_part("MainTurret", Vector3.ZERO)
 	chamfered("iron", Vector3(0,.047,.337), Vector2(1.51,3.26), Vector2(1.54,3.33),.159)
 	chamfered("gunmetal",Vector3(0,.135,.337),Vector2(1.54,3.33),Vector2(1.45,3.24),.05)
-	# Small, straight-sided drum in a cast cradle.
-	for course in [["bronze",-.25,.07,.274,.49],["gunmetal",.07,.16,.49,.53],
-			["steel",.16,1.22,.53,.53],["gunmetal",1.22,1.31,.53,.49],
-			["bronze",1.31,1.46,.49,.34]]:
-		cylinder(course[0],Vector3(0,.712,(course[1]+course[2])*.5),course[4],course[3],course[2]-course[1],LONG)
-	for z in [.19,1.19]:
-		collar("iron",Vector3(0,.712,z),.574,.12)
-		cylinder("team",Vector3(0,.712,z),.58,.58,.078,LONG)
-	collar("bronze",Vector3(0,.712,.7),.559,.109)
-	for i in 10:
-		var rot := Basis(Vector3.BACK, TAU*i/10)
-		box("iron", Vector3(0,.712,.70) + rot.y*.56,Vector3(.105,.061,.116),rot)
+	# Cast cradle: the turning drum (mixer_drum) rides on two side bearings at its tilted axis.
 	for side: float in [-1.0,1.0]:
-		var x := side*.576
+		var x := side*.60
 		for z in [.19, 1.19]:
-			beam("iron",Vector3(x,.15,z-.179),Vector3(x,.712,z),.098,.107)
-			beam("iron",Vector3(x,.15,z+.179),Vector3(x,.712,z),.098,.107)
-			hub(Vector3(x,.712,z),Vector3.RIGHT*side,.104,.105)
+			var axis := drum_axis(z)
+			beam("iron",Vector3(x,.15,z-.179),Vector3(x,axis.y,z),.098,.107)
+			beam("iron",Vector3(x,.15,z+.179),Vector3(x,axis.y,z),.098,.107)
+			hub(Vector3(x,axis.y,z),Vector3.RIGHT*side,.104,.105)
 		for z in [.0,.89,1.86]:
 			box("iron",Vector3(side*.716,.3,z),Vector3(.047,.354,.047))
 		for y in [.26,.452]:
@@ -509,6 +648,10 @@ func mixer() -> void:
 	for i in 4:
 		box("gunmetal",Vector3(.373,.095-i*.184,2.01),Vector3(.322,.052,.062))
 	attach_artillery_part("Hull", Vector3(0,.804,0))
+	begin_part("Drum",Vector3.ZERO)
+	mixer_drum()
+	attach_artillery_part("Hull/MainTurret",DRUM_FRONT)
+	part.rotation.x = DRUM_TILT
 	begin_part("TraverseBearing",Vector3.ZERO)
 	cylinder("dark",Vector3.ZERO,.89,.91,.114)
 	cylinder("steel",Vector3.UP*.034,.914,.914,.042)

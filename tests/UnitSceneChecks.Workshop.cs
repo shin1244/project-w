@@ -168,6 +168,23 @@ public partial class UnitSceneChecks
         motion._Process(.1);
         Check(!footBefore.IsEqualApprox(footAfter) && footAfter.IsEqualApprox(legs[0].GetNode<Node3D>("Foot").Position),
             "Walking linkages advance with rendered movement and stop cycling when the unit stops");
+        var pins = new Vector2[JansenLinkage.PinCount];
+        bool rigid = true;
+        for (int step = 0; step < 72; step++)
+        {
+            JansenLinkage.Solve(step * Mathf.Tau / 72, pins);
+            foreach (var (from, to, length) in JansenLinkage.Bars)
+                rigid &= Mathf.Abs(pins[from].DistanceTo(pins[to]) - length) < .01f;
+        }
+        Check(rigid, "The Jansen linkage keeps every bar at its own length through a whole crank turn");
+        // The lowest pad is the planted one: walking turns the cranks so it stays put while the hull moves on.
+        Node3D planted = legs.Select(leg => leg.GetNode<Node3D>("Foot")).OrderBy(foot => foot.GlobalPosition.Y).First();
+        Vector3 plantedBefore = planted.GlobalPosition;
+        artillery.ApplyServerPosition(artillery.GlobalPosition.X, artillery.GlobalPosition.Z - .05f);
+        motion._Process(.1);
+        Vector3 slip = planted.GlobalPosition - plantedBefore;
+        slip.Y = 0;
+        Check(slip.Length() < .05f * .25f, "A planted Jansen foot barely slides while the walker moves forward");
         motion.SetProcess(true);
         Receive("HIDE 9502");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

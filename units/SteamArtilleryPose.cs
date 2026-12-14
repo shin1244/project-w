@@ -11,23 +11,38 @@ internal sealed class SteamArtilleryPose
     private readonly Vector3 _sleeveRest, _tubeRest, _bladeRest;
     private readonly Vector3 _hullRest, _mobileBarrelRest, _mainBarrelRest, _pinionRest;
     private float _mobileAimYaw, _mainAimYaw;
-    public const float Stride = .57f;
+    // Must match tools/build_workshop_units.gd (LEG_SCALE, LEG_PAD): Jansen units to rig units, pad sole below the foot pin.
+    private const float LegScale = .013f, LegPad = .09f;
+    // Deployed, every crank parks with its pin straight down, so both legs of a pair are mirror images.
+    private const float StanceCrank = 3 * Mathf.Pi / 2;
+    private readonly Vector2[] _pins = new Vector2[JansenLinkage.PinCount];
+    /// <summary>Rig units a grounded foot slides back per crank radian; the walker turns its cranks by distance over this.</summary>
+    public float StanceTravelPerRadian { get; }
+    // The mixer drum turns all the time: walking, deployed or idle.
+    private readonly Node3D _drum;
+    private readonly float _drumTilt;
+    private float _drumAngle;
+    private const float DrumSpeed = 1.3f;
     private const float HullDrop = .55f;
     private const float SiegeRecoilDepth = .7f;
     private readonly List<Leg> _legs = new();
     public Node3D MobileMuzzle { get; }
     public Node3D SiegeMuzzle { get; }
-    private static readonly (int From, int To)[] Links = { (0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (2, 4), (4, 5), (2, 5) };
-    private static readonly string[] LinkNames = { "AB", "AC", "BD", "CD", "DE", "CE", "EF", "CF" };
-
     private sealed class Leg
     {
-        public Node3D Root, Foot, Web;
-        public readonly Node3D[] Links = new Node3D[8], Joints = new Node3D[6];
-        public readonly Vector3[] Points = new Vector3[6];
+        public Node3D Root, Crank, Upper, Lower, Foot;
+        public Node3D[] Rods;
         public Vector3 Rest;
-        public int Side, Index;
+        public int Side;
+        public bool Mirrored;
+        public float Phase;
     }
+    // Rod nodes baked by the build script, each from its first pin toward its second.
+    private static readonly (string Name, int From, int To)[] Rods =
+    {
+        ("LinkJ", JansenLinkage.Crank, JansenLinkage.Upper), ("LinkK", JansenLinkage.Crank, JansenLinkage.Lower),
+        ("LinkC", JansenLinkage.Fixed, JansenLinkage.Lower), ("LinkF", JansenLinkage.Back, JansenLinkage.Knee),
+    };
 
     private void PlaceBlade(float deployment)
     {
@@ -72,15 +87,41 @@ internal sealed class SteamArtilleryPose
         _hullRest = _hull.Position; _mobileBarrelRest = _mobileBarrel.Position;
         _mainBarrelRest = _mainBarrel.Position;
         _pinionRest = _traversePinion.Rotation;
+        _drum = _mainTurret.GetNode<Node3D>("Drum");
+        _drumTilt = _drum.Rotation.X;
         for (int side = -1; side <= 1; side += 2)
             for (int i = 0; i < 4; i++)
             {
                 var root = rig.GetNode<Node3D>($"Legs/{(side < 0 ? "Left" : "Right")}{i}");
-                var leg = new Leg { Root = root, Web = root.GetNode<Node3D>("Web"), Foot = root.GetNode<Node3D>("Foot"), Rest = root.Position, Side = side, Index = i };
-                for (int link = 0; link < LinkNames.Length; link++) leg.Links[link] = root.GetNode<Node3D>("Link" + LinkNames[link]);
-                for (int joint = 0; joint < 6; joint++) leg.Joints[joint] = root.GetNode<Node3D>("Joint" + (char)('A' + joint));
+                var leg = new Leg
+                {
+                    Root = root, Rest = root.Position, Side = side, Mirrored = i % 2 == 1,
+                    Crank = root.GetNode<Node3D>("Crank"), Upper = root.GetNode<Node3D>("UpperTriangle"),
+                    Lower = root.GetNode<Node3D>("LowerTriangle"), Foot = root.GetNode<Node3D>("Foot"),
+                    // Front and rear cranks half a turn apart, the two sides a quarter turn apart.
+                    Phase = (i < 2 ? 0 : Mathf.Pi) + (side < 0 ? 0 : Mathf.Pi / 2),
+                    Rods = new Node3D[Rods.Length],
+                };
+                for (int rod = 0; rod < Rods.Length; rod++) leg.Rods[rod] = root.GetNode<Node3D>(Rods[rod].Name);
                 _legs.Add(leg);
             }
+        StanceTravelPerRadian = MeasureStanceTravel();
+    }
+
+    // Foot speed at the bottom of its flat stroke, so walking cranks keep planted feet from sliding.
+    private float MeasureStanceTravel()
+    {
+        float lowest = float.MaxValue, angle = 0;
+        for (int step = 0; step < 360; step++)
+        {
+            JansenLinkage.Solve(step * Mathf.Tau / 360, _pins);
+            if (_pins[JansenLinkage.Foot].Y < lowest) { lowest = _pins[JansenLinkage.Foot].Y; angle = step * Mathf.Tau / 360; }
+        }
+        const float delta = .01f;
+        JansenLinkage.Solve(angle + delta, _pins);
+        float ahead = _pins[JansenLinkage.Foot].X;
+        JansenLinkage.Solve(angle - delta, _pins);
+        return Mathf.Abs(ahead - _pins[JansenLinkage.Foot].X) / (2 * delta) * LegScale;
     }
 
     private static float Ease(float value) => Mathf.SmoothStep(0, 1, Mathf.Clamp(value, 0, 1));
@@ -91,8 +132,10 @@ internal sealed class SteamArtilleryPose
         // Tuck the legs, then lower the hull while keeping the underside vents clear. Equal ticks reproduce the same pose.
         float fold = Ease(deployment / .72f), settle = Ease((deployment - .15f) / .85f);
         float gun = Ease((deployment - .28f) / .72f);
-        float bob = Mathf.Sin(gait * 2) * .025f * walk * (1 - fold);
-        _hull.Position = _hullRest + Vector3.Down * (HullDrop * settle) + Vector3.Up * bob;
+        // Jansen feet run a flat stroke, so the hull glides without bobbing.
+        _hull.Position = _hullRest + Vector3.Down * (HullDrop * settle);
+        _drumAngle = Mathf.PosMod(_drumAngle + dt * DrumSpeed, Mathf.Tau);
+        _drum.Basis = new Basis(Vector3.Right, _drumTilt) * new Basis(Vector3.Back, _drumAngle);
         if (returnAim) _aim.Rotation = new Vector3(0, Mathf.LerpAngle(_aim.Rotation.Y, 0, Mathf.Min(1, dt * 8)), 0);
         if (target is Vector3 point)
         {
@@ -119,7 +162,7 @@ internal sealed class SteamArtilleryPose
         float extend = Ease((deployment - .45f) / .55f);
         _sleeve.Position = _sleeveRest + Vector3.Forward * (.417f * extend);
         _tube.Position = _tubeRest + Vector3.Forward * (1.035f * extend);
-        foreach (Leg leg in _legs) ApplyLeg(leg, gait, fold, settle, bob);
+        foreach (Leg leg in _legs) ApplyLeg(leg, gait, fold, settle);
         PlaceBlade(deployment);
         // Swing clear of the folded links before lowering the horizontal pads.
         float spread = Ease((deployment - .22f) / .53f);
@@ -142,38 +185,34 @@ internal sealed class SteamArtilleryPose
         return direction.LengthSquared() > .000001f ? Mathf.Atan2(-direction.X, -direction.Z) : fallback;
     }
 
-    private static void ApplyLeg(Leg leg, float gait, float fold, float settle, float bob)
+    private void ApplyLeg(Leg leg, float gait, float fold, float settle)
     {
-        float phase = gait + (leg.Index % 2) * Mathf.Pi + (leg.Side < 0 ? 0 : Mathf.Pi);
-        // Alternating groups of four. A planted foot travels backwards at ground speed.
-        float t = Mathf.PosMod(phase, Mathf.Tau) / Mathf.Tau;
-        float swing = Mathf.Max(0, (t - .56f) / .44f);
-        float stride = (t - .28f - Ease(swing)) * Stride * (1 - fold);
-        float lift = Mathf.Pow(Mathf.Sin(swing * Mathf.Pi), 2) * .175f * (1 - fold);
-        float crank = Mathf.Sin(phase) * .074f * (1 - fold);
-        int s = leg.Side;
-        var p = leg.Points;
-        // Corner pairs spread out as stabilisers. The two inner pairs tuck under the body.
-        bool corner = leg.Index is 0 or 3;
-        float spread = (corner ? .234f : -.165f) * fold;
-        float reach = (leg.Index == 0 ? -.45f : leg.Index == 3 ? .45f : 0) * fold + stride;
-        leg.Root.Position = leg.Rest - Vector3.Up * (HullDrop * settle);
-        p[0] = Vector3.Up * bob;
-        p[1] = new Vector3(s * (.23f + spread * .4f), .085f + crank, -.14f + reach * .36f);
-        p[2] = new Vector3(s * .22f, -.23f + settle * .09f, .14f + reach * .21f);
-        p[3] = new Vector3(s * (.56f + spread), -.37f + lift * .48f + settle * .21f, -.13f + reach * .73f);
-        p[4] = new Vector3(s * (.39f + spread), -.63f + lift * .66f + settle * .294f, .14f + reach * .8f);
-        p[5] = new Vector3(s * (.48f + spread), .075f + lift - leg.Root.Position.Y, reach);
-        for (int i = 0; i < leg.Links.Length; i++)
-        {
-            Vector3 from = p[Links[i].From], to = p[Links[i].To], direction = to - from;
-            Vector3 y = direction.Normalized();
-            Vector3 x = y.Cross(Vector3.Forward).Normalized(), z = x.Cross(y).Normalized();
-            leg.Links[i].Transform = new Transform3D(new Basis(x, direction, z), (from + to) * .5f);
-        }
-        Vector3 cd = p[3] - p[2], ce = p[4] - p[2];
-        leg.Web.Transform = new Transform3D(new Basis(cd, ce, cd.Cross(ce).Normalized()), p[2]);
-        for (int i = 0; i < leg.Joints.Length; i++) leg.Joints[i].Position = p[i];
-        leg.Foot.Position = p[5];
+        // One crank angle per pair; the mirrored leg sees it from the other side (pi - angle).
+        float crank = Mathf.LerpAngle(gait + leg.Phase, StanceCrank, fold);
+        JansenLinkage.Solve(leg.Mirrored ? Mathf.Pi - crank : crank, _pins);
+        float mirror = leg.Mirrored ? -1 : 1;
+        Vector3 Pin(int pin) => new(0, _pins[pin].Y * LegScale, mirror * _pins[pin].X * LegScale);
+        leg.Crank.Rotation = new Vector3(RodAngle(Vector3.Zero, Pin(JansenLinkage.Crank)), 0, 0);
+        for (int i = 0; i < Rods.Length; i++) Place(leg.Rods[i], Pin(Rods[i].From), Pin(Rods[i].To));
+        Place(leg.Upper, Pin(JansenLinkage.Fixed), Pin(JansenLinkage.Upper));
+        Place(leg.Lower, Pin(JansenLinkage.Lower), Pin(JansenLinkage.Knee));
+        Vector3 foot = Pin(JansenLinkage.Foot);
+        leg.Foot.Position = foot;
+
+        leg.Root.Position = leg.Rest + Vector3.Down * (HullDrop * settle);
+        // The linkage is rigid, so a settling hull splays each leg sideways about its crank axle just enough to keep
+        // the pad on the ground. Zero while the pad already clears the ground, so walking legs never splay.
+        float splay = Mathf.Acos(Mathf.Clamp((leg.Root.Position.Y - LegPad) / -foot.Y, 0, 1));
+        leg.Root.Rotation = new Vector3(0, 0, leg.Side * splay);
+        // Pads stay level however the leg leans.
+        leg.Foot.Rotation = -leg.Root.Rotation;
+    }
+
+    // The build script bakes every rod along +Z from its first pin; turning about X lays it onto the pins.
+    private static float RodAngle(Vector3 from, Vector3 to) => Mathf.Atan2(-(to.Y - from.Y), to.Z - from.Z);
+    private static void Place(Node3D rod, Vector3 from, Vector3 to)
+    {
+        rod.Position = from;
+        rod.Rotation = new Vector3(RodAngle(from, to), 0, 0);
     }
 }
