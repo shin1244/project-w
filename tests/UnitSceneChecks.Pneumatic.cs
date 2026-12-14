@@ -45,9 +45,16 @@ public partial class UnitSceneChecks
         animation._Process(5);
         Check(after == before + 2 && shooter.GetChildren().OfType<PneumaticPelletFlight>().Count() == after && !burst.Visible,
             "Reload time cannot invent another shot and muzzle pressure expires without another state update");
+        Vector3 facing = -shooter.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized();
+        Vector3 Barrel() => (muzzle.GlobalPosition - rifle.GlobalPosition).Normalized();
+        Check(Mathf.Abs(Barrel().Dot(facing)) > .8f, "Attacking points the rail ahead of the walker");
         shooter.ApplyServerState(shooter.State with { Activity = UnitActivity.Idle, FocusId = 0 });
-        Check(!burst.Visible && HoldingRail() && loaded.Visible,
-            "Stopping an attack clears the muzzle effect and restores the support hand");
+        animation._Process(.5f);
+        var carryGrip = rifle.GetNode<Node3D>("CarryGrip");
+        Check(!burst.Visible && loaded.Visible && Mathf.Abs(Barrel().Dot(facing)) < .2f &&
+            leftHand.GlobalPosition.DistanceTo(carryGrip.GlobalPosition) < .006f &&
+            rightHand.GlobalPosition.DistanceTo(rightGrip.GlobalPosition) < .006f,
+            "Out of combat the walker carries the rail across its front with both hands on it");
     }
 
     // HeroRanger still uses the human arms, pressure button and pellet.

@@ -7,7 +7,11 @@ public partial class PneumaticRifleAnimation : Node
 {
     private Unit _unit;
     private Node3D _rig, _rifle, _muzzle, _leftGrip, _rightGrip, _button, _tankExit, _gunInlet, _hose;
-    private Node3D _leftLeg, _rightLeg, _airBurst, _shotTarget;
+    private Node3D _leftLeg, _rightLeg, _airBurst, _shotTarget, _carryGrip;
+    // Out of combat the rail walker carries the rail across its front, breech on the right and the
+    // barrel to the left, the left hand on the barrel (user sketch 2026-12-14). Aiming swings it forward.
+    private static readonly Vector3 CarryPivot = new(.98f, 1.0f, -.66f);
+    private static readonly Vector3 CarryLeftHand = new(0, .2f, -1.5f);
     private Arm _leftArm, _rightArm;
     // The bounty hunter uses the original human rig and pressure valve.
     private WalkerPose _walker;
@@ -34,7 +38,12 @@ public partial class PneumaticRifleAnimation : Node
         _muzzle = _rifle.GetNode<Node3D>("Muzzle");
         _leftGrip = _rifle.GetNode<Node3D>("LeftGrip");
         _rightGrip = _rifle.GetNode<Node3D>("RightGrip");
-        if (_unit.UnitType == UnitCatalog.Archer) _walker = new WalkerPose(_rig, _rifle);
+        if (_unit.UnitType == UnitCatalog.Archer)
+        {
+            _walker = new WalkerPose(_rig, _rifle);
+            _carryGrip = new Marker3D { Name = "CarryGrip", Position = CarryLeftHand };
+            _rifle.AddChild(_carryGrip);
+        }
         else _button = _rig.GetNode<Node3D>("Body/PumpButton");
         _tankExit = _rig.GetNode<Node3D>("Body/HoseTankExit");
         _gunInlet = _rifle.GetNode<Node3D>("HoseGunInlet");
@@ -96,8 +105,10 @@ public partial class PneumaticRifleAnimation : Node
         {
             _walker.Place(_stride, _walk, recoil, _shotAge / _reloadDuration);
         }
-        _rifle.Position = _rifleRest.Origin + Vector3.Back * (recoil * (_walker == null ? .085f : .16f));
-        Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Right, (_walker == null ? -.12f : -.035f) * (1 - _aim));
+        float carry = _walker == null ? 0 : Ease(1 - _aim);
+        _rifle.Position = _rifleRest.Origin.Lerp(CarryPivot, carry) + Vector3.Back * (recoil * (_walker == null ? .085f : .16f));
+        Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Up, Mathf.Pi / 2 * carry)
+            * new Quaternion(Vector3.Right, (_walker == null ? -.12f : -.035f) * (1 - _aim));
         _rifle.Quaternion = rest;
         Node3D target = VisibleTarget();
         if (target != null && _aim > 0)
@@ -125,8 +136,9 @@ public partial class PneumaticRifleAnimation : Node
         float p = Mathf.Clamp(_shotAge / _reloadDuration, 0, 1);
         if (_walker != null)
         {
-            // Both hands stay locked to the top handles as the carriage recoils.
-            _leftArm.Reach(_rig.ToLocal(_leftGrip.GlobalPosition));
+            // Both hands stay locked to the top handles as the carriage recoils; carrying, the left
+            // hand moves out to the barrel.
+            _leftArm.Reach(_rig.ToLocal(_leftGrip.GlobalPosition.Lerp(_carryGrip.GlobalPosition, carry)));
             _rightArm.Reach(_rig.ToLocal(_rightGrip.GlobalPosition));
             PoseHose();
             return;
