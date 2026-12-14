@@ -73,8 +73,9 @@ public partial class Main : Node3D
         if (Fog != null) Fog.GhostsChanged += () => Minimap?.Invalidate();
         // 블록 그래픽(설정): 로딩 화면이 띄운 실제 경기에서만. 검사 장면 안의 Main은 지금 모양 그대로다.
         if (Settings.Instance?.BlockLook == true && GetParent() == GetTree().Root) AddChild(new BlockLook { Name = "BlockLook" });
-        // 경기 화면에서는 마우스가 창 밖으로 나가지 않아, 모니터가 여러 개여도 가장자리 카메라 이동이 끊기지 않는다 (docs/controls.md)
-        Input.MouseMode = Input.MouseModeEnum.Confined;
+        // 경기 화면에서는 마우스가 창 밖으로 나가지 않아, 창 모드나 모니터가 여러 개여도 가장자리 카메라 이동이 끊기지 않는다.
+        // 창이 포커스를 되찾거나 가두기가 풀린 것을 보면 다시 가두고, 경기를 나가면(로비·방) 풀어 준다 (docs/controls.md)
+        AddChild(new MouseConfine { Name = "MouseConfine" });
         ConnectInput();
         Units.CommandRequested += SendCommand;
         Units.PositionsRendered += OnPositionsRendered;
@@ -1180,7 +1181,6 @@ public partial class Main : Node3D
 
     public override void _ExitTree()
     {
-        if (Input.MouseMode == Input.MouseModeEnum.Confined) Input.MouseMode = Input.MouseModeEnum.Visible; // 로비·방에서는 풀어 준다
         if (GodotObject.IsInstanceValid(Shop)) { Shop.CommandRequested-=SendCommand;Shop.RecallRequested-=RequestRecall;Shop.EscortReleaseRequested-=RequestEscortRelease; }
         _skillRange.Clear();
         ClearAttackRanges();
