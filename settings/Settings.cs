@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // The player's own preferences, kept in user://settings.cfg across restarts: the interface
-// language, camera shake, block graphics and sharp rendering the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
+// language, camera shake, block graphics, sharp rendering and fullscreen the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
 // language (docs/settings.md). Autoloaded first, so the other autoloads already see the chosen
 // language.
 public partial class Settings : Node
@@ -11,6 +11,8 @@ public partial class Settings : Node
 
     public static Settings Instance { get; private set; }
     public event Action LanguageChanged;
+    // Fullscreen changed (also by Alt+Enter), so an open settings panel can show it.
+    public event Action FullscreenChanged;
     public string Language { get; private set; } = Lang.Default;
     // Short camera jolts for heavy blows (visuals/CameraShake.cs). On by default.
     public bool CameraShake { get; private set; } = true;
@@ -24,6 +26,9 @@ public partial class Settings : Node
     // MSAA leaves on thin parts and metal highlights. On by default; off draws at 1x for slower GPUs.
     public bool SharpRender { get; private set; } = true;
     public const float SharpRenderScale = 1.5f;
+    // Fullscreen: the window covers the screen it is on (borderless, so Alt+Tab is quick). Off by
+    // default; Alt+Enter toggles it anywhere and saves the choice like the settings panel does.
+    public bool Fullscreen { get; private set; }
 
     private string _path = DefaultPath;
     // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "hero".
@@ -58,6 +63,8 @@ public partial class Settings : Node
         BlockLook = config.GetValue("display", "block_graphics", false).AsBool();
         SharpRender = config.GetValue("display", "sharp_render", true).AsBool();
         ApplyRenderScale();
+        Fullscreen = config.GetValue("display", "fullscreen", false).AsBool();
+        ApplyWindowMode();
         _guidesDone.Clear();
         if (config.HasSection("guide"))
             foreach (string role in config.GetSectionKeys("guide"))
@@ -71,6 +78,7 @@ public partial class Settings : Node
         config.SetValue("display", "camera_shake", CameraShake);
         config.SetValue("display", "block_graphics", BlockLook);
         config.SetValue("display", "sharp_render", SharpRender);
+        config.SetValue("display", "fullscreen", Fullscreen);
         foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
     }
@@ -103,6 +111,34 @@ public partial class Settings : Node
         SharpRender = enabled;
         ApplyRenderScale();
         Save();
+    }
+
+    public void SetFullscreen(bool enabled)
+    {
+        if (Fullscreen == enabled) return;
+        Fullscreen = enabled;
+        ApplyWindowMode();
+        Save();
+        FullscreenChanged?.Invoke();
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (input is not InputEventKey { Pressed: true, Echo: false, AltPressed: true } key) return;
+        if (key.Keycode != Key.Enter && key.Keycode != Key.KpEnter) return;
+        GetViewport().SetInputAsHandled();
+        SetFullscreen(!Fullscreen);
+    }
+
+    // Applies at once. Only switches when the window is in the other state, so a maximized window
+    // stays maximized when fullscreen is off. A game embedded in the editor stays windowed (Godot refuses).
+    private void ApplyWindowMode()
+    {
+        if (!IsInsideTree() || DisplayServer.GetName() == "headless") return;
+        var mode = DisplayServer.WindowGetMode();
+        bool full = mode == DisplayServer.WindowMode.Fullscreen || mode == DisplayServer.WindowMode.ExclusiveFullscreen;
+        if (Fullscreen && !full) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+        else if (!Fullscreen && full) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
     }
 
     // Applies at once, in the lobby and in a match alike: only the window's own viewport is scaled.
