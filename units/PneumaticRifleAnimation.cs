@@ -10,7 +10,7 @@ public partial class PneumaticRifleAnimation : Node
     private Node3D _leftLeg, _rightLeg, _airBurst, _shotTarget, _carryGrip;
     // Out of combat the rail walker carries the rail across its front, breech on the right and the
     // barrel to the left, the left hand on the barrel (user sketch 2026-12-14). Aiming swings it forward.
-    private static readonly Vector3 CarryPivot = new(.98f, 1.0f, -.66f);
+    private static readonly Vector3 CarryPivot = new(.98f, 1.2f, -.72f);
     private static readonly Vector3 CarryLeftHand = new(0, .2f, -1.5f);
     private Arm _leftArm, _rightArm;
     // The bounty hunter uses the original human rig and pressure valve.
