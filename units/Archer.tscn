@@ -18,15 +18,15 @@ height = 2.916
 
 [node name="Archer" instance=ExtResource("1_base")]
 UnitType = 2
-HealthBarHeight = 3.24
+HealthBarHeight = 2.916
 BodyRadius = 0.6
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
-scale = Vector3(1.08, 1.08, 1.08)
+scale = Vector3(0.972, 0.972, 0.972)
 
 [node name="Contacts" type="MeshInstance3D" parent="Visual"]
 visible = false
-position = Vector3(0, 0.012, -0.23)
+position = Vector3(0, 0.012, -0.207)
 cast_shadow = 0
 mesh = SubResource("Ground")
 
