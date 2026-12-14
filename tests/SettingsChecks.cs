@@ -190,6 +190,13 @@ public partial class SettingsChecks : Node
         panel.BlockLookToggle.ButtonPressed = false;
         _settings.Load(Path);
         Check(!_settings.BlockLook, "Turning block graphics back off is saved");
+        Check(_settings.SharpRender && GetTree().Root.Scaling3DScale == Settings.SharpRenderScale,
+            "Sharp rendering starts on and scales the window's 3D drawing");
+        panel.SharpRenderToggle.ButtonPressed = false;
+        Check(GetTree().Root.Scaling3DScale == 1f, "Turning sharp rendering off applies at once");
+        _settings.Load(Path);
+        Check(!_settings.SharpRender && GetTree().Root.Scaling3DScale == 1f, "Sharp rendering off is saved and read back");
+        panel.SharpRenderToggle.ButtonPressed = true;
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }

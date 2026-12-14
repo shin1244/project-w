@@ -116,8 +116,9 @@ public partial class UnitSceneChecks : Main
             Check(Shots(shooter) == 1, "Repeated attack state cannot duplicate ranged shots");
         }
         Check(archer.GetChildren().OfType<PneumaticPelletFlight>().Count() == 1 &&
-            !archer.GetChildren().OfType<ArrowFlight>().Any(), "Barracks rifle uses a pellet while the ranged minion keeps its arrow");
+            !archer.GetChildren().OfType<ArrowFlight>().Any(), "Barracks walker fires rebar while the ranged minion keeps its arrow");
         CheckPneumaticReload(archer);
+        CheckHunterReload(archer);
         ArrowFlight minionShot = minion.GetChildren().OfType<ArrowFlight>().Single();
         Receive("HIDE 930");
         Check(!minionShot.IsInsideTree(), "Hiding the shooter also removes its visual projectile");

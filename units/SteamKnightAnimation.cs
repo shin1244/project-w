@@ -10,8 +10,8 @@ public partial class SteamKnightAnimation : Node
     private readonly List<MeshInstance3D> _wires = new(), _anchors = new(), _idlePuffs = new(), _burstPuffs = new();
     private Node3D _cables, _steam;
     private Transform3D _boilerRest;
-    private const float StrideLength = 1.48f;
-    private Limb _left, _right, _support;
+    internal const float StrideLength = 1.48f;
+    private WalkerLimb _left, _right, _support;
     private Node3D _leftHeel, _rightHeel;
     private MeshInstance3D _contacts;
     private Node3D _hammerContact;
@@ -43,9 +43,9 @@ public partial class SteamKnightAnimation : Node
         var leftArm = _rig.GetNode<Node3D>("LeftArm");
         _rightArm = _rig.GetNode<Node3D>("RightArm");
         _hammer = _rightArm.GetNode<Node3D>("Hammer");
-        _left = new Limb(_rig.GetNode<Node3D>("LeftLeg"), "Shin", "Foot");
-        _right = new Limb(_rig.GetNode<Node3D>("RightLeg"), "Shin", "Foot");
-        _support = new Limb(leftArm, "Brace", "Claw");
+        _left = new WalkerLimb(_rig.GetNode<Node3D>("LeftLeg"), "Shin", "Foot");
+        _right = new WalkerLimb(_rig.GetNode<Node3D>("RightLeg"), "Shin", "Foot");
+        _support = new WalkerLimb(leftArm, "Brace", "Claw");
         _hammerContact = _hammer.GetNode<Node3D>("Contact");
         _contacts = _unit.GetNode<MeshInstance3D>("Visual/Contacts");
         _contacts.Show();
@@ -176,40 +176,6 @@ public partial class SteamKnightAnimation : Node
         float travel = t - stance / 2 - Mathf.SmoothStep(0, 1, air);
         return new Vector3(0, lift * Mathf.Pow(Mathf.Sin(air * Mathf.Pi), 2) * gait - dip,
             travel * StrideLength * gait);
-    }
-
-    // Rotate the two rigid links around their baked pivots. The bend direction
-    // comes from the original knee/elbow, and the sole stays level through stance.
-    private sealed class Limb(Node3D root, string jointName, string tipName)
-    {
-        private readonly Node3D _joint = root.GetNode<Node3D>(jointName);
-        private readonly Node3D _tip = root.GetNode<Node3D>($"{jointName}/{tipName}");
-
-        public void Place(Vector3 offset, Vector3 slide)
-        {
-            Vector3 upper = _joint.Position, lower = _tip.Position;
-            if (offset.IsZeroApprox())
-            {
-                root.Rotation = slide;
-                _joint.Basis = _tip.Basis = Basis.Identity;
-                return;
-            }
-            Vector3 reach = upper + lower + offset;
-            float a = upper.Length(), b = lower.Length();
-            float distance = Mathf.Clamp(reach.Length(), Mathf.Abs(a - b) + .001f, a + b - .001f);
-            Vector3 axis = reach.Normalized();
-            float along = (a * a - b * b + distance * distance) / (2 * distance);
-            Vector3 pole = upper.Slide((upper + lower).Normalized()).Slide(axis).Normalized();
-            Vector3 bend = axis * along + pole * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
-            Basis first = new(new Quaternion(upper.Normalized(), bend.Normalized()));
-            Basis second = new(new Quaternion(lower.Normalized(), (axis * distance - bend).Normalized()));
-            root.Basis = Basis.FromEuler(slide) * first;
-            _joint.Basis = first.Transposed() * second;
-            _tip.Basis = second.Transposed();
-        }
-
-        public Vector3 Contact(Node3D plane) =>
-            plane.ToLocal(_tip.GlobalPosition) - Vector3.Up * (root.Position + _joint.Position + _tip.Position).Y;
     }
 
     private void PoseUpperBody(float step)

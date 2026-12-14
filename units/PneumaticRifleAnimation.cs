@@ -9,6 +9,8 @@ public partial class PneumaticRifleAnimation : Node
     private Node3D _rig, _rifle, _muzzle, _leftGrip, _rightGrip, _button, _tankExit, _gunInlet, _hose;
     private Node3D _leftLeg, _rightLeg, _airBurst, _shotTarget;
     private Arm _leftArm, _rightArm;
+    // The bounty hunter uses the original human rig and pressure valve.
+    private WalkerPose _walker;
     private readonly List<Node3D> _hoseSegments = new();
     private readonly List<MeshInstance3D> _puffs = new();
     private Transform3D _rifleRest;
@@ -32,7 +34,8 @@ public partial class PneumaticRifleAnimation : Node
         _muzzle = _rifle.GetNode<Node3D>("Muzzle");
         _leftGrip = _rifle.GetNode<Node3D>("LeftGrip");
         _rightGrip = _rifle.GetNode<Node3D>("RightGrip");
-        _button = _rig.GetNode<Node3D>("Body/PumpButton");
+        if (_unit.UnitType == UnitCatalog.Archer) _walker = new WalkerPose(_rig, _rifle);
+        else _button = _rig.GetNode<Node3D>("Body/PumpButton");
         _tankExit = _rig.GetNode<Node3D>("Body/HoseTankExit");
         _gunInlet = _rifle.GetNode<Node3D>("HoseGunInlet");
         _hose = _rig.GetNode<Node3D>("Hose");
@@ -59,15 +62,18 @@ public partial class PneumaticRifleAnimation : Node
     public override void _Process(double delta)
     {
         if (!_ready) return;
-        if (_unit.IsDying) { ClearShot(); SetProcess(false); return; }
+        if (_unit.IsDying) { _walker?.Shadow.Hide(); ClearShot(); SetProcess(false); return; }
         float dt = Mathf.Max(0, (float)delta);
         Vector3 position = _unit.GlobalPosition;
         float distance = position.DistanceTo(_lastPosition);
         _lastPosition = position;
         if (!_unit.IsVisibleInTree()) { ClearShot(); return; }
-        float moving = dt > 0 && distance < 1 ? Mathf.Clamp(distance / dt / 4, 0, 1) : 0;
+        float moving = dt > 0 && distance > .00001f && distance < 1
+            ? (_walker != null ? 1 : Mathf.Clamp(distance / dt / 4, 0, 1)) : 0;
         _walk = Mathf.MoveToward(_walk, moving, dt * 8);
-        if (distance < 1) _stride += distance * 5.5f;
+        if (distance < 1)
+            _stride = Mathf.PosMod(_stride + distance * (_walker == null ? 5.5f :
+                Mathf.Tau / (WalkerPose.Stride * _rig.GlobalBasis.Z.Length())), Mathf.Tau);
         _shotAge = Mathf.Min(10, _shotAge + dt);
         Node3D target = VisibleTarget();
         if (_shotTarget != null && !Available(_shotTarget)) ClearShot();
@@ -78,13 +84,20 @@ public partial class PneumaticRifleAnimation : Node
 
     private void Pose()
     {
-        float step = Mathf.Sin(_stride) * .36f * _walk;
-        _leftLeg.Rotation = new Vector3(step, 0, 0);
-        _rightLeg.Rotation = new Vector3(-step, 0, 0);
-        _rig.Position = _rigRest + Vector3.Up * (Mathf.Abs(Mathf.Sin(_stride)) * .025f * _walk);
         float recoil = Mathf.Sin(Mathf.Clamp(_shotAge / Mathf.Min(.14f, _reloadDuration * .22f), 0, 1) * Mathf.Pi);
-        _rifle.Position = _rifleRest.Origin + Vector3.Back * (recoil * .085f);
-        Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Right, -.12f * (1 - _aim));
+        if (_walker == null)
+        {
+            float step = Mathf.Sin(_stride) * .36f * _walk;
+            _leftLeg.Rotation = new Vector3(step, 0, 0);
+            _rightLeg.Rotation = new Vector3(-step, 0, 0);
+            _rig.Position = _rigRest + Vector3.Up * (Mathf.Abs(Mathf.Sin(_stride)) * .025f * _walk);
+        }
+        else
+        {
+            _walker.Place(_stride, _walk, recoil, _shotAge / _reloadDuration);
+        }
+        _rifle.Position = _rifleRest.Origin + Vector3.Back * (recoil * (_walker == null ? .085f : .16f));
+        Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Right, (_walker == null ? -.12f : -.035f) * (1 - _aim));
         _rifle.Quaternion = rest;
         Node3D target = VisibleTarget();
         if (target != null && _aim > 0)
@@ -99,12 +112,25 @@ public partial class PneumaticRifleAnimation : Node
                 Vector3 forward = -_rifle.GlobalBasis.Z.Normalized();
                 Vector3 perpendicularOffset = offset - forward * offset.Dot(forward);
                 _rifle.LookAt(point - perpendicularOffset, Vector3.Up);
+                // The unit turns toward its target. Keep the heavy rail within the
+                // arm span during turns and when a target passes under the muzzle.
+                if (_walker != null)
+                    _rifle.Rotation = new Vector3(Mathf.Clamp(_rifle.Rotation.X, -.23f, .24f),
+                        Mathf.Clamp(_rifle.Rotation.Y, -.21f, .21f), 0);
                 _rifle.Quaternion = rest.Slerp(_rifle.Quaternion, _aim);
             }
         }
         _rifle.Quaternion *= new Quaternion(Vector3.Right, recoil * .035f);
 
         float p = Mathf.Clamp(_shotAge / _reloadDuration, 0, 1);
+        if (_walker != null)
+        {
+            // Both hands stay locked to the top handles as the carriage recoils.
+            _leftArm.Reach(_rig.ToLocal(_leftGrip.GlobalPosition));
+            _rightArm.Reach(_rig.ToLocal(_rightGrip.GlobalPosition));
+            PoseHose();
+            return;
+        }
         float reach = p < .45f ? Ease((p - .14f) / .31f) : 1 - Ease((p - .60f) / .35f);
         Vector3 grip = _rig.ToLocal(_leftGrip.GlobalPosition);
         Vector3 button = _rig.ToLocal(_button.GlobalPosition);
@@ -152,7 +178,7 @@ public partial class PneumaticRifleAnimation : Node
         Vector3 start = _muzzle.GlobalPosition, end = AimPoint(target);
         var pellet = new PneumaticPelletFlight();
         _unit.AddChild(pellet);
-        pellet.Launch(start, end, target);
+        pellet.Launch(start, end, target, _walker?.Bar);
         _shotAge = 0; _shotTarget = target;
         _airBurst.GlobalTransform = new Transform3D(_muzzle.GlobalBasis.Orthonormalized(), start);
         _airBurst.Show();
@@ -187,6 +213,68 @@ public partial class PneumaticRifleAnimation : Node
     public override void _ExitTree()
     {
         if (GodotObject.IsInstanceValid(_unit)) _unit.StateChanged -= OnStateChanged;
+    }
+
+    private sealed class WalkerPose
+    {
+        internal const float Stride = 1.24f;
+        private readonly WalkerLimb _left, _right;
+        private readonly Node3D _rig, _leftWheel, _rightWheel, _spade;
+        private readonly Vector3 _rigRest;
+        private bool _planted;
+        private readonly Vector3 _loaded;
+        private readonly float _scale;
+        public readonly MeshInstance3D Bar;
+        public readonly MeshInstance3D Shadow;
+
+        public WalkerPose(Node3D rig, Node3D rail)
+        {
+            _rig = rig;
+            _rigRest = rig.Position;
+            _spade = rig.GetNode<Node3D>("LeftLeg/Shin/Foot/Spade");
+            _scale = rig.Scale.Y;
+            _left = new WalkerLimb(rig.GetNode<Node3D>("LeftLeg"), "Shin", "Foot");
+            _right = new WalkerLimb(rig.GetNode<Node3D>("RightLeg"), "Shin", "Foot");
+            _leftWheel = rail.GetNode<Node3D>("LeftWheel");
+            _rightWheel = rail.GetNode<Node3D>("RightWheel");
+            Bar = rail.GetNode<MeshInstance3D>("Rebar/Mesh");
+            _loaded = Bar.Position;
+            Shadow = rig.GetParent().GetNode<MeshInstance3D>("Contacts");
+            Shadow.Scale = rig.Scale;
+            // The shared shadow shader uses the third contact for the rear spade.
+            Shadow.SetInstanceShaderParameter("hammer", Vector3.Up);
+            Shadow.Show();
+        }
+
+        public void Place(float stride, float walk, float recoil, float progress)
+        {
+            bool resting = walk == 0 && progress >= 1;
+            if (resting && _planted) return;
+            _planted = resting;
+            float dip = -.056f * recoil - .029f * Mathf.Sin(stride * 2) * walk;
+            _rig.Position = _rigRest + Vector3.Up * (dip * _scale);
+            _left.Place(Step(stride, walk, dip), Vector3.Zero);
+            _right.Place(Step(Mathf.PosMod(stride + Mathf.Pi, Mathf.Tau), walk, dip), Vector3.Zero);
+            Shadow.SetInstanceShaderParameter("left_foot", _left.Contact(Shadow));
+            Shadow.SetInstanceShaderParameter("right_foot", _right.Contact(Shadow));
+            Shadow.SetInstanceShaderParameter("claw", Shadow.ToLocal(_spade.GlobalPosition));
+
+            // Fast initial spin, easing back to the same indexed pose.
+            float t = Mathf.Min(progress, 1);
+            float angle = 3 * Mathf.Tau * t * (2 - t);
+            _leftWheel.Rotation = Vector3.Up * angle;
+            _rightWheel.Rotation = Vector3.Down * angle;
+            Bar.Visible = t >= .32f;
+            Bar.Position = _loaded + Vector3.Back * (.72f * (1 - Ease((t - .32f) / .62f)));
+        }
+
+        private static Vector3 Step(float phase, float walk, float dip)
+        {
+            float t = phase / Mathf.Tau;
+            float lift = Mathf.Max(0, (t - .56f) / .44f);
+            float rise = Mathf.Sin(lift * Mathf.Pi);
+            return new Vector3(0, rise * rise * .158f * walk - dip, (t - .28f - Ease(lift)) * Stride * walk);
+        }
     }
 
     private sealed class Arm

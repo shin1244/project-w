@@ -10,11 +10,18 @@ public partial class UnitSceneChecks
         var muzzle = rifle.GetNode<Node3D>("Muzzle");
         var leftHand = shooter.GetNode<Node3D>("Visual/Rig/LeftArm/Elbow/Hand");
         var rightHand = shooter.GetNode<Node3D>("Visual/Rig/RightArm/Elbow/Hand");
-        var button = shooter.GetNode<Node3D>("Visual/Rig/Body/PumpButton");
+        var loaded = rifle.GetNode<MeshInstance3D>("Rebar/Mesh");
+        var wheel = rifle.GetNode<Node3D>("LeftWheel");
+        var leftGrip = rifle.GetNode<Node3D>("LeftGrip");
+        var rightGrip = rifle.GetNode<Node3D>("RightGrip");
+        bool HoldingRail() => leftHand.GlobalPosition.DistanceTo(leftGrip.GlobalPosition) < .006f &&
+            rightHand.GlobalPosition.DistanceTo(rightGrip.GlobalPosition) < .006f;
         var burst = animation.GetNode<Node3D>("PneumaticAirBurst");
         var pellet = shooter.GetChildren().OfType<PneumaticPelletFlight>().Single();
         Check(pellet.GlobalPosition.DistanceTo(muzzle.GlobalPosition) < .001f && burst.Visible,
-            "A new rifle swing starts its pellet and pressure burst at the displayed muzzle");
+            "A new rifle swing starts its rebar and pressure burst at the displayed muzzle");
+        Check(!loaded.Visible && pellet.GetNode<MeshInstance3D>("Rebar").Mesh == loaded.Mesh,
+            "A launched bar takes the place of the loaded bar");
         int before = shooter.GetChildren().OfType<PneumaticPelletFlight>().Count();
         foreach (float interval in new[] { .25f, 1.15f })
         {
@@ -22,15 +29,16 @@ public partial class UnitSceneChecks
             uint sequence = shooter.State.SwingSequence + 1;
             shooter.ApplyServerState(shooter.State with { SwingSequence = sequence });
             float reload = interval * .52f;
-            animation._Process(reload * .52f);
-            Check(leftHand.GlobalPosition.DistanceTo(button.GlobalPosition) < .10f,
-                "The support hand reaches the tank button after firing at the received attack cadence");
-            Check(rightHand.GlobalPosition.DistanceTo(rifle.GetNode<Node3D>("RightGrip").GlobalPosition) < .035f,
-                "The firing hand stays attached to the rifle while the other hand charges the tank");
+            animation._Process(reload * .10f);
+            Check(HoldingRail() && !loaded.Visible && !wheel.Basis.IsEqualApprox(Basis.Identity),
+                "The wheels spin and both hands stay on their handles during recoil");
             CheckHoseEndpoints(shooter);
+            animation._Process(reload * .42f);
+            Check(HoldingRail() && loaded.Visible && loaded.Position.Z > 0,
+                "The next bar slides into view at the received cadence");
             animation._Process(reload * .60f);
-            Check(leftHand.GlobalPosition.DistanceTo(rifle.GetNode<Node3D>("LeftGrip").GlobalPosition) < .035f,
-                "The support hand returns to its rifle grip before the next server attack interval");
+            Check(HoldingRail() && loaded.Position.IsZeroApprox() && loaded.Visible,
+                "The bar returns to the muzzle before the next server interval");
             CheckHoseEndpoints(shooter);
         }
         int after = shooter.GetChildren().OfType<PneumaticPelletFlight>().Count();
@@ -38,8 +46,29 @@ public partial class UnitSceneChecks
         Check(after == before + 2 && shooter.GetChildren().OfType<PneumaticPelletFlight>().Count() == after && !burst.Visible,
             "Reload time cannot invent another shot and muzzle pressure expires without another state update");
         shooter.ApplyServerState(shooter.State with { Activity = UnitActivity.Idle, FocusId = 0 });
-        Check(!burst.Visible && leftHand.GlobalPosition.DistanceTo(rifle.GetNode<Node3D>("LeftGrip").GlobalPosition) < .035f,
+        Check(!burst.Visible && HoldingRail() && loaded.Visible,
             "Stopping an attack clears the muzzle effect and restores the support hand");
+    }
+
+    // HeroRanger still uses the human arms, pressure button and pellet.
+    private void CheckHunterReload(Unit target)
+    {
+        var hero = GD.Load<PackedScene>("res://units/HeroRanger.tscn").Instantiate<Unit>();
+        hero.Initialize(9412, 7, 1);
+        hero.ResolveFocus = _ => target;
+        AddChild(hero);
+        hero.Stats = new StatsSnapshot(hero.UnitId, 10, 8, 1, 3, 10);
+        hero.ApplyServerState(new UnitState(UnitActivity.Attack, 0, target.UnitId, 0));
+        hero.ApplyServerState(hero.State with { SwingSequence = 1 });
+        var shot = hero.GetChildren().OfType<PneumaticPelletFlight>().Single();
+        var animation = hero.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation");
+        animation._Process(.27f);
+        var hand = hero.GetNode<Node3D>("Visual/Rig/LeftArm/Elbow/Hand");
+        var valve = hero.GetNode<Node3D>("Visual/Rig/Body/PumpButton");
+        Check(shot.HasNode("Pellet") && hand.GlobalPosition.DistanceTo(valve.GlobalPosition) < .10f,
+            "The bounty hunter keeps its pellet and human reload animation");
+        CheckHoseEndpoints(hero);
+        hero.QueueFree();
     }
 
     private void CheckHoseEndpoints(Unit shooter)

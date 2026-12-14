@@ -52,6 +52,9 @@ msgstr "Camera shake"
 msgid "블록 그래픽"
 msgstr "Block graphics"
 
+msgid "선명한 화면"
+msgstr "Sharp rendering"
+
 msgid "닫기"
 msgstr "Close"
 
@@ -413,6 +416,9 @@ msgstr "Worker"
 
 msgid "스팀돌격병"
 msgstr "Steam Trooper"
+
+msgid "철근을 발사하는 레일건을 든 원거리 기체"
+msgstr "Ranged walker carrying a rebar railgun"
 
 msgid "공압사수"
 msgstr "Pneumatic Rifleman"

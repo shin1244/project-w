@@ -1,6 +1,6 @@
 using Godot;
 
-// A small metal pellet, never an arrow. The server already resolved damage before this cue.
+// The hero uses a pellet, the walker reuses its baked bar. Both are visual cues only.
 public partial class PneumaticPelletFlight : Node3D
 {
     private Vector3 _start, _end;
@@ -13,15 +13,16 @@ public partial class PneumaticPelletFlight : Node3D
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
     };
 
-    public void Launch(Vector3 start, Vector3 end, Node3D target)
+    public void Launch(Vector3 start, Vector3 end, Node3D target, MeshInstance3D bar = null)
     {
         TopLevel = true; _start = start; _end = end; _target = target;
         _duration = Mathf.Clamp(start.DistanceTo(end) / 42, .075f, .24f);
         GlobalPosition = start;
         if (start.DistanceSquaredTo(end) > .0001f)
             LookAt(end, Mathf.Abs((end - start).Normalized().Dot(Vector3.Up)) > .98f ? Vector3.Right : Vector3.Up);
-        AddChild(new MeshInstance3D { Mesh = PelletMesh, MaterialOverride = PelletMaterial,
-            Scale = new Vector3(1, 1, 2.4f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(new MeshInstance3D { Name = bar == null ? "Pellet" : "Rebar",
+            Mesh = bar?.Mesh ?? PelletMesh, MaterialOverride = bar == null ? PelletMaterial : null,
+            Scale = bar?.GlobalBasis.Scale ?? new Vector3(1, 1, 2.4f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new ProjectileTrail { Name = "Trail", Life = .05f, Width = .07f, HeadColor = new Color(.95f, .97f, 1f, .85f) });
     }
 
