@@ -26,19 +26,31 @@ public partial class HealerUnitsPreview : Node3D
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -32, 0), LightEnergy = 1.25f,
             LightColor = new Color("ffe6c1"), ShadowEnabled = true, DirectionalShadowMaxDistance = 35 });
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-28, 140, 0), LightEnergy = .7f, LightColor = new Color("a2c8e5") });
-        AddChild(new MeshInstance3D { Position = new Vector3(0, -.04f, 0), Mesh = new PlaneMesh
+        AddChild(new MeshInstance3D { Position = new Vector3(0, -.003f, 0), Mesh = new PlaneMesh
             { Size = new Vector2(200, 200), Material = new StandardMaterial3D { AlbedoColor = new Color("14202b"), Roughness = .85f } }});
-        Pair(1, "Medic", new Vector2(.95f, .2f), 2, "Knight", new Vector2(-.95f, -1.7f));
-        _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = overhead ? 11 : 7.6f, Current = true };
+        bool models = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--models");
+        bool back = models && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--rear");
+        if (models)
+        {
+            var standard = Spawn(1, "Medic", new Vector2(1.62f, 0));
+            var enhanced = Spawn(2, "Medic", new Vector2(-1.62f, 0));
+            enhanced.Initialize(2, 7, 2);
+            enhanced.GetNode<QuackDoctorRig>("Visual/Rig").Overtime = true;
+            standard.GetNode<Node3D>("Visual").RotationDegrees = new(0, back ? 145 : 49, 0);
+            enhanced.GetNode<Node3D>("Visual").RotationDegrees = new(0, back ? -155 : -52, 0);
+        }
+        else Pair(1, "Medic", new Vector2(.95f, .2f), 2, "Knight", new Vector2(-.95f, -1.7f));
+        _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = overhead ? 19 : models ? 3.79f : 7.6f, Current = true };
         AddChild(_camera);
         SetView(overhead);
-        GetViewport().Msaa3D = Viewport.Msaa.Msaa4X;
-        CreateLayout();
+        GetViewport().Msaa3D = Viewport.Msaa.Msaa2X;
+        if (models && !overhead) _camera.LookAt(new Vector3(0,1.36f,0));
+        if (!models && !overhead) CreateLayout();
         if (!Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture")) return;
         for (int i = 0; i < 20; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
-        string path = overhead ? "res://.godot/healer-units-overhead.png" : "res://docs/images/healer-units-preview.png";
+        string path = overhead ? "res://.godot/healer-units-overhead.png" : back ? "res://docs/images/repair-walker-rear.png" : models ? "res://docs/images/repair-walker.png" : "res://docs/images/healer-units-preview.png";
         Error result = image.SavePng(path);
         GD.Print($"Healer units captured: {path} ({result})");
         GetTree().Quit(result == Error.Ok ? 0 : 1);
@@ -71,10 +83,10 @@ public partial class HealerUnitsPreview : Node3D
         _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     MENDERS", 64, 42, 1100, 18, "b6a282");
         Text("회복 유닛", 60, 80, 1100, 43, "f0e7d4");
-        Text("돌팔이 의사: 마나를 쓴 청록 약물 · 기계는 못 고침", 64, 143, 1300, 19, "a5b4bb");
+        Text("돌팔이 정비 워커 · 개방형 조종석과 접이식 작업 발판", 64, 143, 1300, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
         Text("돌팔이 의사", 546, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
-        Text("영웅 > 병력 > 미니언 · 생체만 · 인력 사무소", 546, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
+        Text("마나로 아군 한 명 회복 · 병영 생산", 546, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
         Text("실제 게임 모델  ·  동일 배율", 64, 931, 900, 17, "94a5af");
     }
 
@@ -107,6 +119,9 @@ public partial class HealerUnitsPreview : Node3D
             _healing = !_healing;
             foreach (var (healer, patient) in _pairs) healer.ApplyHealing(_healing ? patient.UnitId : 0);
         }
+        if (key.Keycode == Key.G)
+            foreach (Unit unit in _units.Values)
+                if (unit.GetNodeOrNull<Node3D>("Visual/Rig") is QuackDoctorRig rig) rig.Overtime = !rig.Overtime;
         if (key.Keycode == Key.T)
         {
             _enemy = !_enemy;

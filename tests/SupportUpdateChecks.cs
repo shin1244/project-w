@@ -38,7 +38,15 @@ public partial class SupportUpdateChecks : Main
 
             Receive("UNIT 3 951 7 -2 2 1");Receive("UNIT 1 952 7 -1 2 1");Receive("UNIT 1 953 7 0 2 1");
             Units.TryGetUnit(951,out Unit doctor);Units.TryGetUnit(952,out Unit knight);
+            var rig = doctor.GetNode<QuackDoctorRig>("Visual/Rig");
+            Check(!rig.Overtime && rig.HasNode("Body/RightArm/Forearm/Tool/BeamOrigin"),
+                "The base walker carries the welder without the optional vapor pack");
+            var basket = rig.GetNode<Node3D>("Body/Basket");
+            var stowed = basket.Position;
+            var motion = doctor.GetNode<QuackDoctorAnimation>("QuackDoctorAnimation");
             Receive("HEALING 951 952");
+            motion._Process(.6);
+            Check(basket.Position.Z < stowed.Z, "Healing extends the work platform");
             Check(doctor.HealingTargetId==952 && doctor.HealingTarget==knight,"HEALING names the doctor's patient");
             foreach (string malformed in new[]{"HEALING 951","HEALING 951 953 1","HEALING 951 -1","HEALING 951 951","HEALING x 953"}) Receive(malformed);
             Receive("HEALING 952 953");
@@ -46,6 +54,8 @@ public partial class SupportUpdateChecks : Main
             Receive("MANA 951 37 200");
             Check(doctor.Mana is { Current: 37, Maximum: 200 },"The quack doctor keeps its mana for the information panel");
             Receive("HEALING 951 0");
+            motion._Process(.6);
+            Check(basket.Position.IsEqualApprox(stowed), "Stopping healing stows the platform");
             Check(doctor.HealingTargetId==0 && doctor.HealingTarget==null,"HEALING 0 stops the beam");
 
             ConfigureMinions();

@@ -24,7 +24,8 @@ public partial class BakeSelectionPortraits : Node
             bool oilDerrickOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--oil-derrick-only") >= 0;
             bool golemOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--golem-only") >= 0;
             bool knightOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--knight-only") >= 0;
-            bool soldiersOnly = knightOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--soldiers-only") >= 0;
+            bool medicOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--medic-only") >= 0;
+            bool soldiersOnly = medicOnly || knightOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--soldiers-only") >= 0;
             bool defensesOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--defenses-only") >= 0;
             bool inspectionOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--inspection-only") >= 0;
             bool hunterOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--bounty-hunter-only") >= 0;
@@ -44,12 +45,13 @@ public partial class BakeSelectionPortraits : Node
                         portraits.Add((hero == "HeroGolem" ? "rune-golem" : "mutant-wolf") + (enemy ? "-enemy" : ""),
                             GetPortrait(GD.Load<PackedScene>($"res://units/{hero}.tscn"), enemy: enemy));
             if (!workshopUnitsOnly && !tierTwoOnly && !oilDerrickOnly && !storeOnly && !rangedOnly && !heroOnly && !defensesOnly && !inspectionOnly && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--buildings-only") < 0)
-                foreach (string unit in knightOnly ? new[] { "Knight" } : soldiersOnly ? new[] { "Knight", "Archer" } : new[] { "Worker", "Knight", "Archer" })
+                foreach (string unit in medicOnly ? new[] { "Medic" } : knightOnly ? new[] { "Knight" } : soldiersOnly ? new[] { "Knight", "Archer" } : new[] { "Worker", "Knight", "Archer", "Medic" })
                     portraits.Add(unit.ToLowerInvariant(), GetPortrait(GD.Load<PackedScene>($"res://units/{unit}.tscn")));
+            if (medicOnly) portraits.Add("medic-enemy", GetPortrait(GD.Load<PackedScene>("res://units/Medic.tscn"), enemy: true));
             if (knightOnly) portraits.Add("knight-enemy", GetPortrait(GD.Load<PackedScene>("res://units/Knight.tscn"), enemy: true));
             if (!workshopUnitsOnly && !tierTwoOnly && !oilDerrickOnly && !storeOnly && !rangedOnly && !heroOnly && (inspectionOnly || (!soldiersOnly && !defensesOnly && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--buildings-only") < 0)))
             {
-                foreach (string unit in new[] { "Worker", "Knight", "Archer" })
+                foreach (string unit in new[] { "Worker", "Knight", "Archer", "Medic" })
                     portraits.Add(unit.ToLowerInvariant() + "-enemy", GetPortrait(GD.Load<PackedScene>($"res://units/{unit}.tscn"), enemy: true));
                 foreach (string unit in new[] { "Knight", "Archer", "Healer", "Furnace", "Warden", "Arc" })
                     foreach (bool enemy in new[] { false, true })
@@ -132,6 +134,7 @@ public partial class BakeSelectionPortraits : Node
             RotationDegrees = new Vector3(-40, -35, 0),
             LightColor = new Color("fff0d5"), LightEnergy = 1.6f
         });
+        bool medic = scene.ResourcePath == "res://units/Medic.tscn";
         bool walker = scene.ResourcePath == "res://units/Archer.tscn";
         bool knight = scene.ResourcePath == "res://units/Knight.tscn";
         bool beast = scene.ResourcePath == "res://units/HeroTest.tscn";
@@ -140,11 +143,11 @@ public partial class BakeSelectionPortraits : Node
         var camera = new Camera3D
         {
             Projection = Camera3D.ProjectionType.Orthogonal, Current = true,
-            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : walker ? 3.75f : knight ? 4.22f : artillery ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
-            Position = building ? new Vector3(7, 6, -10) : artillery ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
+            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : medic ? 2.46f : walker ? 3.75f : knight ? 4.22f : artillery ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
+            Position = building ? new Vector3(7, 6, -10) : medic ? new Vector3(-3.3f, 3.8f, -6) : artillery ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
         };
         viewport.AddChild(camera);
-        camera.LookAt(walker ? new Vector3(0, 1.47f, -.24f) : knight ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
+        camera.LookAt(medic ? new Vector3(0,1.83f,-.37f) : walker ? new Vector3(0, 1.47f, -.24f) : knight ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
         _cache.Add(key, viewport);
         return viewport.GetTexture();
     }

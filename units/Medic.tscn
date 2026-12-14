@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="Script" path="res://units/QuackDoctorRig.cs" id="2_rig"]
+[ext_resource type="PackedScene" path="res://units/models/RepairWalkerRig.tscn" id="2_rig"]
 [ext_resource type="Script" path="res://units/QuackDoctorAnimation.cs" id="3_walk"]
 [ext_resource type="Script" path="res://units/HealingBeam.cs" id="4_beam"]
+[ext_resource type="Script" path="res://units/QuackDoctorRig.cs" id="5_control"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
 radius = 0.55
@@ -14,9 +15,9 @@ UnitType = 3
 HealthBarHeight = 2.85
 BodyRadius = 0.6
 
-[node name="Rig" type="Node3D" parent="Visual"]
+[node name="Rig" parent="Visual" instance=ExtResource("2_rig")]
 transform = Transform3D(1.08, 0, 0, 0, 1.08, 0, 0, 0, 1.08, 0, 0, 0)
-script = ExtResource("2_rig")
+script = ExtResource("5_control")
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
 position = Vector3(0, 1.225, 0)
