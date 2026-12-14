@@ -42,7 +42,7 @@
 
 [와이어 사출·증기 분사·돌진 애니메이션](images/steam-knight-charge-cycle.gif)
 
-공압사수는 새 ATTACK 타격번호마다 공기 분출·탄환·반동을 표시합니다. 곧바로 보조 손이 어깨 뒤의 공기통 밸브를 눌렀다가 총을 받치는 자세로 복귀합니다. 연결 호스는 공기통 출구와 총의 공기 주입구를 따라 휘며, 재장전은 수신한 STATS 공격 간격 안에 마칩니다. 최초 스냅샷의 과거 공격이나 같은 번호로 다시 발사하지 않습니다. 탄환은 화면 연출이며 피해·사거리·공격 주기를 판정하지 않습니다. 숨겨진 대상을 추적하지 않고 HIDE·죽음·씬 정리 시 효과를 제거합니다. 원거리 미니언은 기존 활·화살 동작을 사용합니다.
+공압사수(레일건 기체)는 이동하거나 서 있을 때 레일건을 몸 앞에 가로로 듭니다(오른쪽 손잡이와 왼쪽 총열을 두 손으로 잡음). 공격 상태가 되면 앞으로 돌려 겨눕니다. 공압사수는 새 ATTACK 타격번호마다 공기 분출·탄환·반동을 표시합니다. 곧바로 보조 손이 어깨 뒤의 공기통 밸브를 눌렀다가 총을 받치는 자세로 복귀합니다. 연결 호스는 공기통 출구와 총의 공기 주입구를 따라 휘며, 재장전은 수신한 STATS 공격 간격 안에 마칩니다. 최초 스냅샷의 과거 공격이나 같은 번호로 다시 발사하지 않습니다. 탄환은 화면 연출이며 피해·사거리·공격 주기를 판정하지 않습니다. 숨겨진 대상을 추적하지 않고 HIDE·죽음·씬 정리 시 효과를 제거합니다. 원거리 미니언은 기존 활·화살 동작을 사용합니다.
 
 `previews/PneumaticRifle.tscn`은 실제 공압사수의 전면·후면과 반복 사격을 보여 줍니다. Space 발사, T 진영색, 1/2 시점으로 조작하며 `-- --capture`, `-- --capture --attack`, `-- --capture --reload`로 각 자세를 저장합니다. `-- --cycle`은 `.godot/pneumatic-rifle-cycle/`에 발사·밸브 재충전 연속 프레임을 생성합니다. 모델 재생성은 `tools/build_tier_one_units.gd -- --archer-only`, 공압사수 초상화 두 장만 갱신하려면 `tools/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 미니언 초상화도 함께 갱신합니다.
 
@@ -72,7 +72,10 @@
 
 ![돌팔이 의사](images/healer-units-preview.png)
 
-- 돌팔이 의사(타입 3, `units/Medic.tscn`): 실행 중에 기본 도형으로 만드는 모델(`QuackDoctorRig`)과 걷기·주사기 들기·찌르기 연출(`QuackDoctorAnimation`). 서버 `MANA`를 받아 정보 패널에 마나를 보여 줍니다(영웅 스킬 패널과 팀원 표시에는 쓰지 않음).
+- 돌팔이 의사(타입 3, `units/Medic.tscn`)는 `RepairWalkerRig.tscn`을 씁니다. 이동 거리에 맞춰 역관절 다리를 번갈아 딛고, 회복 중에는 작업 바구니를 내밀며 정비공이 몸을 숙입니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
+- 기본형에는 보일러와 작업용 가스통이 있습니다. 미리보기에서 G를 누르면 `QuackDoctorRig.Overtime`이 약품 탱크 두 개와 압력계, 어깨 노즐, 박하빛 증기를 함께 켜고 끕니다. 구매와 공격 속도 효과는 구현하지 않았습니다. 치유 대상과 판정은 기존 서버 규칙을 따릅니다.
+- [기본형과 활력 증기 강화형](images/repair-walker.png) · [등짐과 배관](images/repair-walker-rear.png) · [보행과 정비 동작](images/repair-walker-motion.gif)
+- 모델은 `godot --headless --path . --script res://tools/build_repair_walker.gd`로, 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다. 미리보기 장면에 `-- --models --capture`를 주면 두 형태를 나란히 촬영하고 `--rear`를 추가하면 뒤에서 봅니다.
 - `HEALING`이 정한 환자에게 [회복 줄기](combat-feedback.md#회복-줄기)를 그립니다. 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 표시만 합니다.
 - 기계를 고치던 급유 기계(타입 6)는 2026-12-10에 서버와 함께 지웠습니다. 모델(`Refueler.tscn`, `RefuelerRig`, `RefuelerVisual`)과 아이콘도 지웠습니다.
 - 미리보기: `previews/HealerUnits.tscn`(T 진영색, 1/2 시점, Space 공격, H 회복 켜기/끄기). `-- --capture`는 위 이미지를, `-- --capture --overhead`는 게임 카메라 높이의 확인용 이미지를 `.godot/`에 저장합니다.

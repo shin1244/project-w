@@ -1,7 +1,7 @@
 using Godot;
 
 // Presentation of HEALING: a stream from the healer's device (BeamOrigin) to its patient's
-// chest. The quack doctor's dose is teal chemical light from the syringe's glass barrel.
+// chest. The repair walker's teal arc follows the moving tool.
 // Droplets travel along the stream; nothing is drawn while the server reports no patient
 // or the patient is not shown here.
 public partial class HealingBeam : Node3D

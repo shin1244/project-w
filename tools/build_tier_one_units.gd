@@ -13,6 +13,19 @@ const PALETTE := {
 	"pressure_red": Color("bd503d"),
 }
 var vertex_palette := PALETTE
+# Seen from the match camera the three barracks walkers must differ in value, not only in shape
+# (docs/art-direction.md "병과별 명도"): the melee walker is the darkest, blackened iron with dull
+# brass trim; the rail walker is mid-value polished brass. The repair walker (build_repair_walker.gd)
+# is the lightest, in chipped ivory and safety-yellow paint.
+const KNIGHT_TONES := {
+	"steel": Color("464c50"), "edge": Color("7a827f"), "iron": Color("262a2e"), "dark": Color("14181b"),
+	"gunmetal": Color("32373b"), "brass": Color("8a6a3e"), "bronze": Color("5c4331"), "gold": Color("87703f"),
+}
+const ARCHER_TONES := {
+	"steel": Color("c2ccce"), "edge": Color("e9eee8"), "iron": Color("74818a"), "gunmetal": Color("8b959c"),
+	"brass": Color("f0c070"), "bronze": Color("cf9a63"), "gold": Color("f2c878"),
+	"dark": Color("4a5560"), "soot": Color("5a524a"),
+}
 var occlusion_strength := .66
 var surfaces: Dictionary = {}
 var materials: Dictionary = {}
@@ -170,7 +183,7 @@ func bake_occlusion(mesh: ArrayMesh) -> ArrayMesh:
 	for i in mesh.get_surface_count():
 		var data := mesh.surface_get_arrays(i)
 		var mat := mesh.surface_get_material(i)
-		if mat == materials["neutral"] or mat == materials["team"]:
+		if mat in [materials["neutral"], materials["team"], materials.get("paint")]:
 			var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
 			for j in colors.size():
 				var n: Vector3 = data[Mesh.ARRAY_NORMAL][j]
@@ -247,6 +260,7 @@ func begin_walker(canopy: String) -> Dictionary:
 
 func build_knight() -> void:
 	var saved := begin_walker("res://visuals/SteamCanopy.gdshader")
+	vertex_palette = PALETTE.merged(KNIGHT_TONES, true)
 	boiler()
 	cockpit()
 	for side in [-1.0, 1.0]:
@@ -254,6 +268,7 @@ func build_knight() -> void:
 		hip_winch(side)
 		automaton_arm(side)
 	save_model("res://units/models/KnightRig.tscn")
+	vertex_palette = PALETTE
 	materials = saved
 	weathered = false
 
@@ -677,6 +692,7 @@ const ARM_LOWER := .84
 
 func build_archer() -> void:
 	var saved := begin_walker("res://visuals/WalkerGlass.gdshader")
+	vertex_palette = PALETTE.merged(ARCHER_TONES, true)
 	walker_chassis()
 	walker_cab()
 	walker_rail()
@@ -685,6 +701,7 @@ func build_archer() -> void:
 		walker_arm(side)
 	archer_hose(TANK_PORT, RAIL_PORT)
 	save_model("res://units/models/RebarWalkerRig.tscn")
+	vertex_palette = PALETTE
 	materials = saved
 	weathered = false
 

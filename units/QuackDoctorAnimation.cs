@@ -1,58 +1,82 @@
 using Godot;
 
-// Presentation only. Walks like SoldierAnimation; raises the syringe arm forward while the
-// server reports a patient (HEALING) or a fight, and jabs on each server swing.
+// The server selects the patient. Only move the hardware and operator locally.
 public partial class QuackDoctorAnimation : Node
 {
     private Unit _unit;
-    private Node3D _rig, _leftLeg, _rightLeg, _leftArm, _rightArm, _body;
-    private Vector3 _lastPosition;
-    private float _stride, _walk, _raise, _jab = 1;
-    private bool _positionKnown;
+    private QuackDoctorRig _rig;
+    private WalkerLimb _left, _right;
+    private Node3D _body, _basket, _pilot, _wrench, _hook, _torch, _clamp, _sparks, _elbow;
+    private Vector3 _last, _seat, _rest;
+    private float _phase, _walk, _reach, _time, _jab = 1;
+    private bool _known;
 
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
-        _rig = _unit.GetNode<Node3D>("Visual/Rig");
-        _leftLeg = _rig.GetNode<Node3D>("LeftLeg");
-        _rightLeg = _rig.GetNode<Node3D>("RightLeg");
-        _leftArm = _rig.GetNode<Node3D>("LeftArm");
-        _rightArm = _rig.GetNode<Node3D>("RightArm");
+        _rig = _unit.GetNode<QuackDoctorRig>("Visual/Rig");
+        _left = new WalkerLimb(_rig.GetNode<Node3D>("LeftLeg"), "Knee", "Foot");
+        _right = new WalkerLimb(_rig.GetNode<Node3D>("RightLeg"), "Knee", "Foot");
         _body = _rig.GetNode<Node3D>("Body");
+        _basket = _body.GetNode<Node3D>("Basket");
+        _seat = _basket.Position;
+        _rest = _body.Position;
+        _pilot = _basket.GetNode<Node3D>("Pilot");
+        _wrench = _pilot.GetNode<Node3D>("Wrench");
+        _hook = _body.GetNode<Node3D>("Crane/Hook");
+        _torch = _body.GetNode<Node3D>("RightArm");
+        _elbow = _torch.GetNode<Node3D>("Forearm");
+        _clamp = _body.GetNode<Node3D>("LeftArm");
+        _sparks = _elbow.GetNode<Node3D>("Tool/BeamOrigin/Sparks");
         _unit.StateChanged += OnStateChanged;
+    }
+
+    private void Step(WalkerLimb leg, float phase, float stride)
+    {
+        float t = Mathf.PosMod(phase, 1);
+        float swing = Mathf.Clamp((t - .55f) / .45f, 0, 1);
+        float z = (t - .275f - Mathf.SmoothStep(0, 1, swing)) * stride;
+        leg.Place(new Vector3(0, Mathf.Sin(Mathf.Pi * swing) * .164f, z) * _walk, Vector3.Zero);
     }
 
     public override void _Process(double delta)
     {
-        if (_unit.IsDying) { SetProcess(false); return; }
+        if (_unit.IsDying) { _sparks.Hide(); SetProcess(false); return; }
         float dt = (float)delta;
-        Vector3 position = _unit.GlobalPosition;
-        float distance = _positionKnown ? position.DistanceTo(_lastPosition) : 0;
-        _lastPosition = position;
-        _positionKnown = true;
-        // Spawn/reconnect teleports are not steps. The server still owns speed and movement.
-        float moving = dt > 0 && distance < 1 && _unit.State.Activity is UnitActivity.Idle or UnitActivity.Guard
-            ? Mathf.Clamp(distance / dt / 5f, 0, 1) : 0;
-        _walk = Mathf.MoveToward(_walk, moving, dt * 10);
-        _stride += distance < 1 ? distance * 5 : 0;
-        float step = Mathf.Sin(_stride) * .4f * _walk;
-        _leftLeg.Rotation = new Vector3(step, 0, 0);
-        _rightLeg.Rotation = new Vector3(-step, 0, 0);
-        _rig.Position = new Vector3(0, Mathf.Abs(Mathf.Cos(_stride)) * .025f * _walk, 0);
-
-        // Positive X swings an arm forward in this rig (front is -Z).
-        bool busy = _unit.HealingTargetId != 0 || _unit.State.Activity == UnitActivity.Attack;
-        _raise = Mathf.MoveToward(_raise, busy ? 1 : 0, dt * 4);
-        _jab = Mathf.Min(1, _jab + dt / .3f);
+        float distance = _known ? _unit.GlobalPosition.DistanceTo(_last) : 0;
+        _last = _unit.GlobalPosition;
+        _known = true;
+        _time += dt;
+        const float stride = 1.15f;
+        if (distance >= 1) distance = 0;
+        _phase = Mathf.PosMod(_phase + distance / (stride * _rig.GlobalBasis.Z.Length()), 1);
+        _walk = Mathf.MoveToward(_walk, distance > .0001f ? 1 : 0, dt * 9);
+        Step(_left, _phase, stride);
+        Step(_right, _phase + .5f, stride);
+        float roll = Mathf.Sin(_phase * Mathf.Tau) * _walk;
+        bool working = _unit.HealingTargetId != 0;
+        _reach = Mathf.MoveToward(_reach, working ? 1 : 0, dt * 2);
+        float work = Mathf.SmoothStep(0, 1, _reach);
+        _jab = Mathf.Min(1, _jab + dt / .36f);
         float jab = Mathf.Sin(_jab * Mathf.Pi);
-        _rightArm.Rotation = new Vector3(Mathf.Lerp(-step * .45f, 1.3f, _raise) + jab * .3f, 0, -.08f * _raise);
-        _leftArm.Rotation = new Vector3(step * .3f, 0, 0);
-        _body.Rotation = new Vector3(jab * .12f + _raise * .05f, step * .08f, 0);
+        float turn = Mathf.Sin(_time * 7) * work;
+        _body.Position = _rest + Vector3.Up * (.047f * roll * roll);
+        _body.Rotation = new(-.136f * work, .035f * roll, -.043f * roll);
+        _basket.Position = _seat + Vector3.Forward * (.263f * work);
+        _basket.Rotation = new(.136f * work, 0, 0);
+        _pilot.Rotation = new(-.38f * work + .043f * turn, 0, 0);
+        _wrench.Rotation = new(-.65f * work, 0, -.43f * turn + (_rig.Overtime ? .56f : 0));
+        _hook.Rotation = new(.136f * work + roll * .16f, 0, roll * .074f);
+        _torch.Rotation = new(.46f * work + .32f * jab - .13f * roll, -.18f * work, 0);
+        _elbow.Rotation = new(.18f * work + .049f * turn, 0, 0);
+        _clamp.Rotation = new(.51f * work + .13f * roll, .22f * work, 0);
+        _sparks.Visible = working && work > .78f && Mathf.Sin(_time * 33) > -.18f;
+        _sparks.Rotation = new(0, 0, _time * 5);
     }
 
     private void OnStateChanged(UnitState state, bool swung)
     {
-        if (swung) _jab = 0; // Do not replay historical swings from an initial snapshot.
+        if (swung) _jab = 0;
     }
 
     public override void _ExitTree()
