@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 
 // Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
-// --capture saves the headquarters (idle and busy), research lab, squad, minion, signal/alert and placement views to .godot/commander-hud-*.png.
+// --capture saves the headquarters (idle and busy), research lab, squad, production pages, minion, signal/alert and placement views to .godot/commander-hud-*.png.
 public partial class CommanderHud : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -40,7 +40,11 @@ public partial class CommanderHud : Main
             await Capture("lab");
             Invoke("ClearSelection");
             foreach (uint id in new uint[] { 403, 404, 405 }) Invoke("SelectUnit", Units.LiveUnits.Single(unit => unit.UnitId == id));
+            Invoke("HandleControlGroup", 1, true, false); // Ctrl+1: the group bar above the details.
             await Capture("squad");
+            Invoke("ClearSelection");
+            Commands.SetProductionPage(CommandPanel.ProductionPage.Upgrades);
+            await Capture("pages");
             foreach (string message in new[] {
                 "MINION_RULES 12 30", "MINION_XP_RULE 6 5", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480",
                 "MINION_OPTION 102 0 140 540", "MINION_LANE 0 0 7 100 100 100 102 101 101 101",

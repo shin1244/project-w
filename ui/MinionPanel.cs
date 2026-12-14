@@ -55,17 +55,18 @@ public partial class MinionPanel : Control
         _pressed = Keep(Hud.CellPressed());
         _disabled = Keep(Hud.CellDisabled());
 
+        // 탭은 오른쪽에 붙여, 왼쪽의 부대 번호 줄(ControlGroupBar)과 겹치지 않게 합니다.
         _tabs = new HBoxContainer { Name = "Tabs", MouseFilter = MouseFilterEnum.Ignore,
-            Alignment = BoxContainer.AlignmentMode.Center };
+            Alignment = BoxContainer.AlignmentMode.End };
         _tabs.AddThemeConstantOverride("separation", 4);
         AddChild(_tabs);
         _tabs.AnchorRight = 1;
         _tabs.OffsetTop = -30;
         _tabs.OffsetBottom = -6;
-        _defaultTab = MakeButton("DefaultTab", Lang.T("명령"), new Vector2(78, 24));
-        _minionTab = MakeButton("MinionTab", Lang.T("생산"), new Vector2(78, 24));
-        _defaultTab.TooltipText = Lang.T("명령 패널: 고른 유닛·건물에 명령 (TAB)");
-        _minionTab.TooltipText = Lang.T("생산 패널: 미니언·병력 생산·건설 (TAB)");
+        _defaultTab = MakeButton("DefaultTab", Lang.T("선택 정보"), new Vector2(78, 24));
+        _minionTab = MakeButton("MinionTab", Lang.T("미니언 배치"), new Vector2(78, 24));
+        _defaultTab.TooltipText = Lang.T("고른 유닛·건물의 정보 (TAB)");
+        _minionTab.TooltipText = Lang.T("라인별 미니언 편성 (TAB)");
         _defaultTab.AddThemeFontSizeOverride("font_size", 12);
         _minionTab.AddThemeFontSizeOverride("font_size", 12);
         _tabs.AddChild(_defaultTab);
@@ -182,7 +183,15 @@ public partial class MinionPanel : Control
         SetHint("");
     }
 
-    // 명령·생산 탭을 눌러 패널이 실제로 바뀌면 TAB과 같은 태엽 소리를 냅니다.
+    // TAB 키: 미니언 배치를 열고 닫습니다. 누르고 있을 때의 반복 입력은 먹기만 합니다.
+    public bool TryToggleView(InputEventKey key)
+    {
+        if (!_enabled || key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
+        if (!key.Echo) SwitchView(!IsMinionView);
+        return true;
+    }
+
+    // 선택 정보·미니언 배치 탭을 눌러 패널이 실제로 바뀌면 TAB과 같은 태엽 소리를 냅니다.
     private void SwitchView(bool minions)
     {
         bool before = IsMinionView;
@@ -190,7 +199,7 @@ public partial class MinionPanel : Control
         if (IsMinionView != before) Sfx.Alert("panel-switch");
     }
 
-    // 미니언 보기는 지휘관 생산 패널(TAB)과 함께 켜지고 꺼집니다.
+    // 미니언 배치(TAB)를 열고 닫습니다. 선택 정보 패널 자리에 열립니다.
     public void SetView(bool minions)
     {
         CancelSlotDrag();

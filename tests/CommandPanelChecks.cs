@@ -209,7 +209,7 @@ public partial class CommandPanelChecks : Main
         if (Units.TryGetSelectedWorker(out _))
             Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")),
                 (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")),
-                (11, Cap("쉬는 노동자 채집", "F")), (12, Cap("작업 취소", "V")));
+                (11, Cap("쉬는 노동자 채집", "`")), (12, Cap("작업 취소", "V")));
         else Expect(message, (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
     }
 
@@ -309,7 +309,7 @@ public partial class CommandPanelChecks : Main
             "Q on the production panel trains a worker without selecting the hall");
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "F sends idle workers to the logging zone");
+        Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "The idle-worker cell sends idle workers to the logging zone");
         CheckProductionPages();
 
         // 우클릭: 지형은 병력 공용 랠리, Ctrl(노동자)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
@@ -328,40 +328,44 @@ public partial class CommandPanelChecks : Main
         Check(Commands.ProductionView, "The commander is back on the production panel after the escort checks");
 
         CheckJobList();
-        // TAB plays the clockwork switch sound once per switch; a held key and automatic switches stay quiet.
+        // TAB은 미니언 배치를 열고 닫고(태엽 소리 한 번), 명령 패널의 쪽은 건드리지 않습니다.
         int switchSounds = 0;
         Action<string, float> heard = (name, _) => { if (name == "panel-switch") switchSounds++; };
         Sfx.Instance.Played += heard;
         ulong clock = 1_000_000;
         Sfx.ClockOverride = clock;
         InputEventKey Tab(bool echo = false) => new() { Pressed = true, Echo = echo, Keycode = Key.Tab, PhysicalKeycode = Key.Tab };
-        Check(Commands.TryToggleProductionView(Tab()) && !Commands.ProductionView && switchSounds == 1,
-            "TAB switches to the command panel with the switch sound");
-        Check(Commands.TryToggleProductionView(Tab(true)) && !Commands.ProductionView && switchSounds == 1,
+        Check(Minions.TryToggleView(Tab()) && Minions.IsMinionView && Commands.ProductionView && switchSounds == 1,
+            "TAB opens the minion lineup with the switch sound and leaves the production pages alone");
+        Check(!Details.Visible, "The minion lineup takes the selection details' place");
+        Check(Minions.TryToggleView(Tab(true)) && Minions.IsMinionView && switchSounds == 1,
             "A held TAB neither switches again nor repeats the sound");
-        Check(!JobList.Visible, "The job list hides on the command panel");
-        Expect("The command panel with nothing selected is empty");
-        CheckNoWorkerTrain("The empty command panel cannot train");
         Sfx.ClockOverride = clock += 1000;
-        Check(Commands.TryToggleProductionView(Tab()) && Commands.ProductionView && switchSounds == 2,
-            "TAB switches back to the production panel with the switch sound");
+        Check(Minions.TryToggleView(Tab()) && !Minions.IsMinionView && Details.Visible && switchSounds == 2, "TAB closes the minion lineup");
+        Check(Commands.ProductionView && JobList.Shown, "With nothing selected the panel shows the commander pages and the job list");
         SelectUnit(101);
-        Check(!Commands.ProductionView, "Selecting a unit switches to the command panel");
-        Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB shows the production panel with the unit still selected");
+        Check(!Commands.ProductionView, "Selecting a unit shows its commands");
+        Check(Press(Key.F1) && Commands.ProductionView, "F1 shows the production page with the unit still selected");
         SelectUnit(101);
-        Check(!Commands.ProductionView, "Selecting the same unit again switches back to the command panel");
-        Check(Commands.ToggleProductionView() && Commands.ProductionView, "TAB again");
+        Check(!Commands.ProductionView, "Selecting the same unit again switches back to its commands");
+        Check(Press(Key.F2) && Commands.ProductionView, "F2 again");
         InvokeMain("SelectBox", new Rect2(-100000, -100000, 1, 1));
-        if (Units.SelectedUnitIds.Count > 0) Check(!Commands.ProductionView, "A drag selection switches to the command panel");
+        if (Units.SelectedUnitIds.Count > 0) Check(!Commands.ProductionView, "A drag selection switches to the commands");
+        Press(Key.F1);
+        Minions.SetView(true);
         SelectUnit(101);
+        Check(!Minions.IsMinionView && Details.Visible, "Selecting a unit closes the minion lineup so its details show");
         InvokeMain("ClearSelection");
-        Check(Commands.ProductionView, "Clearing the selection switches back to the production panel");
-        Check(switchSounds == 2, "Switching panels by selecting makes no sound");
+        Check(Commands.ProductionView, "Clearing the selection shows the commander pages again");
+        Check(switchSounds == 2, "Switching by selecting makes no sound");
         Sfx.Instance.Played -= heard;
         Sfx.ClockOverride = null;
+        CheckGatherIdleKey();
 
         Receive("WELCOME 7 1 HERO 200");
-        Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView(), "A hero player has no production panel or TAB");
+        Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView() &&
+            !Minions.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
+            "A hero player has no production pages or minion lineup");
         Check(!Press(Key.F4) && !Commands.ProductionView, "A hero player has no production pages or zone shortcuts");
         Expect("A hero player with nothing selected sees an empty panel");
         sent = _commands.Count;
@@ -412,6 +416,26 @@ public partial class CommandPanelChecks : Main
             "On the command panel an F key opens the production panel at that page");
         Check(Press(Key.F1) && Commands.ToggleProductionView() && !Commands.ProductionView && Commands.ToggleProductionView() &&
             Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
+    }
+
+    // ` 키: 어느 패널을 보든 쉬는 노동자를 보냅니다. F 칸 키는 더 이상 이 명령을 부르지 않습니다.
+    private void CheckGatherIdleKey()
+    {
+        int sent = _commands.Count;
+        Check(Press(Key.Quoteleft) && _commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "` sends idle workers on the pages");
+        SelectUnit(101);
+        Check(Press(Key.Quoteleft) && _commands.Count == sent + 2 && _commands[^1] == "GATHER_IDLE", "` also works with a unit selected");
+        InvokeMain("ClearSelection");
+        Check(_commands.Count == sent + 2, "Nothing else was sent");
+        // 자원 패널 아래 생산 현황: 우리 HQ 대기열을 종류·수·진행률로 보여 주고, 비면 숨습니다.
+        Receive("QUEUE 201 40 9801:0:7:1 9802:0:7:1");
+        ProductionQueue.Refresh();
+        Check(ProductionQueue.Visible && ProductionQueue.Entries.Any(e =>
+                e.Name == UnitCatalog.Name(UnitCatalog.Worker) && e.State == Lang.F("×{0} · {1}%", 2, 40)),
+            "The production status lists two queued workers and the head's progress: " + string.Join(", ", ProductionQueue.Entries.Select(e => e.Name + " " + e.State)));
+        Receive("QUEUE 201 0");
+        ProductionQueue.Refresh();
+        Check(ProductionQueue.Entries.All(e => e.Name != UnitCatalog.Name(UnitCatalog.Worker)), "An emptied queue drops its line");
     }
 
     private bool Press(Key key)
@@ -470,7 +494,7 @@ public partial class CommandPanelChecks : Main
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
         (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)"),
-        (11, Cap("쉬는 노동자 채집", "F"))
+        (11, Cap("쉬는 노동자 채집", "`"))
     };
 
     // F2: 모든 건물·길과 작업 취소(V). Q는 지운 브랜치 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
@@ -1316,12 +1340,13 @@ public partial class CommandPanelChecks : Main
 
     private int Cell(int number) => _slots[number].GetIndex();
 
-    // Every button sits on the cell of its hotkey, read Q W E R / A S D F / Z X C V; Esc takes the bottom-right cell.
+    // Every button sits on the cell of its hotkey, read Q W E R / A S D F / Z X C V; Esc takes the bottom-right cell
+    // and the idle-worker button (`) keeps the F cell.
     private void ExpectKeyCells(string message)
     {
         foreach (CommandSlot slot in Commands.GetNode("Slots").GetChildren().OfType<CommandSlot>())
         {
-            int cell = slot.Hotkey == "Esc" ? 11 : slot.Hotkey.Length == 1 ? "QWERASDFZXCV".IndexOf(slot.Hotkey) : slot.GetIndex();
+            int cell = slot.Hotkey == "Esc" ? 11 : slot.Hotkey == "`" ? 7 : slot.Hotkey.Length == 1 ? "QWERASDFZXCV".IndexOf(slot.Hotkey) : slot.GetIndex();
             Check(cell == slot.GetIndex(), $"{message}: {slot.Caption} sits in cell {slot.GetIndex()}, not its key's cell {cell}");
         }
     }

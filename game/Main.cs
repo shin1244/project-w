@@ -30,6 +30,9 @@ public partial class Main : Node3D
     public HeroShopPanel Shop { get; private set; }
     public SpectatorPanel Spectator { get; private set; }
     public TeamFrame Teammates { get; private set; }
+    // 자원 패널 아래 생산 대기·업그레이드 진행(지휘관), 선택 정보 위 부대 번호 줄
+    public ProductionStatus ProductionQueue { get; private set; }
+    public ControlGroupBar Groups { get; private set; }
     public JobListPanel JobList { get; private set; }
     public IReadOnlyDictionary<uint,ItemCrateView> Crates => _crates;
     private readonly Dictionary<uint,ItemCrateView> _crates=new();
@@ -136,15 +139,22 @@ public partial class Main : Node3D
             JobList = new JobListPanel { Buildings = Buildings, Units = Units, Map = Map };
             ui.AddChild(JobList);
             JobList.FocusRequested += FocusJob;
+            ProductionQueue = new ProductionStatus { Units = Units, Buildings = Buildings };
+            ui.AddChild(ProductionQueue);
+            Groups = new ControlGroupBar { Units = Units };
+            ui.AddChild(Groups);
+            Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
+            if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
             Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
-                _firstGuide, Shop, Spectator, Teammates, JobList }.Where(panel => panel != null).ToArray();
+                _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, Groups }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())
                 if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
+        _playerInput.Minions = Minions;
         if (Buildings != null) Buildings.RoadJobChanged += OnRoadJobChanged;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
@@ -249,23 +259,28 @@ public partial class Main : Node3D
             Units.RequestContextOrder(target, point);
     }
 
-    // 생산 패널과 미니언 보기, 랠리 선 표시는 함께 켜지고 꺼집니다.
+    // 명령 패널이 지휘관 쪽(F1~F4)을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(노동자 ID 없이)으로 보냅니다.
     private void OnProductionViewChanged(bool on)
     {
-        Minions?.SetView(on);
         Buildings?.SetRallyOverview(on);
         if (Placement != null) Placement.BoardWork = on;
         if (JobList != null) JobList.Shown = on;
-        if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !on;
     }
 
+    // 미니언 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
     private void OnMinionViewChanged(bool showMinions)
     {
-        Commands?.SetProductionView(showMinions);
         if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showMinions;
         _playerInput?.ResetInteraction();
         Placement?.Cancel();
         Commands?.CancelMenu();
+    }
+
+    // 유닛·건물을 고르는 입력: 명령 패널은 그 명령으로 돌아오고, 열려 있던 미니언 배치는 닫혀 선택 정보가 보입니다.
+    private void OnSelectionMade()
+    {
+        Commands?.ShowSelectionCommands();
+        if (Units.SelectedUnitIds.Count > 0 || Buildings?.SelectedBuilding != null) Minions?.SetView(false);
     }
 
     private void ModifyUnitSelection(Unit unit, bool shift, bool sameType)
@@ -280,7 +295,7 @@ public partial class Main : Node3D
         Buildings?.ClearSelection();
         if (sameType) Units.SelectSameTypeOnScreen(unit, shift);
         else Units.ToggleSelection(unit);
-        Commands?.ShowSelectionCommands();
+        OnSelectionMade();
     }
 
     private void ModifyBoxSelection(Rect2 rect)
@@ -288,15 +303,15 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
         Units.SelectBoxWithMode(rect, true);
         if (Units.SelectedUnitIds.Count > 0) Buildings?.ClearSelection();
-        Commands?.ShowSelectionCommands();
+        OnSelectionMade();
     }
 
     private void HandleControlGroup(int number, bool save, bool focus)
     {
-        if (save) { Units.SaveControlGroup(number); return; }
+        if (save) { Units.SaveControlGroup(number); Groups?.Refresh(); return; }
         if (!Units.RecallControlGroup(number)) return;
         Buildings?.ClearSelection();
-        Commands?.ShowSelectionCommands();
+        OnSelectionMade();
         if (focus && Units.TryGetSelectionCenter(out Vector3 center)) CameraNavigation.FocusGround(Units.Camera, center);
     }
 
@@ -397,7 +412,7 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Hero) { UnitInfo?.Inspect(unit); return; }
         Buildings?.ClearSelection();
         Units.SelectSingle(unit);
-        Commands?.ShowSelectionCommands();
+        OnSelectionMade();
     }
 
     private void UpgradeHeroSkill(int slot)
@@ -428,7 +443,7 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
         Units.ClearSelection();
         Buildings?.SelectSingle(building);
-        Commands?.ShowSelectionCommands();
+        OnSelectionMade();
     }
 
     // A tree is only inspected: it takes no commands and joins no group.
@@ -484,7 +499,7 @@ public partial class Main : Node3D
         Buildings?.ClearSelection();
         Resources?.ClearSelection();
         Units.SelectBox(rect);
-        Commands?.ShowSelectionCommands();
+        OnSelectionMade();
     }
 
     private void OnMessage(string message)
