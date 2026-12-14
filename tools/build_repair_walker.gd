@@ -15,10 +15,20 @@ func _initialize() -> void:
 		if key == "team": mat.albedo_color = Color("48779a")
 		materials[key] = mat
 	begin_walker("res://visuals/WalkerGlass.gdshader")
+	# The lightest of the three barracks walkers at match zoom: chipped non-metal paint on the deck
+	# and the crane, over the same rusty iron frame (docs/art-direction.md "병과별 명도").
+	var paint: StandardMaterial3D = materials["neutral"].duplicate()
+	paint.resource_name = "chipped_paint"
+	paint.metallic = .08
+	paint.metallic_texture = null
+	paint.roughness = .78
+	paint.roughness_texture = null
+	materials["paint"] = paint
 	vertex_palette = PALETTE.duplicate()
 	vertex_palette.merge({"iron":Color("4c4b49"),"gunmetal":Color("676965"),
 		"steel":Color("939890"),"brass":Color("b48b56"),"bronze":Color("966442"),
-		"gold":Color("eeaf48"),"jacket":Color("744831"),"skin":Color("ca9066")},true)
+		"gold":Color("eeaf48"),"jacket":Color("744831"),"skin":Color("ca9066"),
+		"ivory":Color("e2d7b8"),"safety":Color("e9b43a"),"hazard":Color("2d2925")},true)
 	occlusion_strength = .78
 	chassis()
 	for s: int in [-1,1]:
@@ -66,10 +76,10 @@ func chassis() -> void:
 	chamfered("bronze",HIP,Vector2(.42,.42),Vector2(.55,.49),.24)
 	cylinder("dark",Vector3(0,1.28,0),.295,.237,.167)
 	cylinder("brass",Vector3(0,1.326,0),.303,.303,.059)
-	chamfered("gunmetal",Vector3(0,1.56,.08),Vector2(.72,.7),Vector2(.88,.84),.413)
-	chamfered("steel",Vector3(0,1.787,.08),Vector2(.894,.862),Vector2(.71,.68),.083)
+	chamfered("ivory",Vector3(0,1.56,.08),Vector2(.72,.7),Vector2(.88,.84),.413)
+	chamfered("ivory",Vector3(0,1.787,.08),Vector2(.894,.862),Vector2(.71,.68),.083)
 	box("team",Vector3(0,1.527,-.324),Vector3(.664,.196,.079))
-	tank(Vector3(0,1.66,.553),.257,.705,"bronze")
+	tank(Vector3(0,1.66,.553),.257,.705,"ivory")
 	cylinder("team",Vector3(0,1.62,.553),.267,.267,.132)
 	for s: int in [-1,1]:
 		var x := s*.326
@@ -94,7 +104,7 @@ func leg(s: int) -> void:
 	begin_part(side,hip)
 	hub(hip,outward,.176,.233)
 	beam("iron",hip,knee,.196,.204)
-	beam("gunmetal",hip.lerp(knee,.18),hip.lerp(knee,.74),.239,.233)
+	beam("ivory",hip.lerp(knee,.18),hip.lerp(knee,.74),.239,.233)
 	piston(hip+FACE*.135,knee+FACE*.167,.061)
 	mount()
 	begin_part("Knee",knee)
@@ -103,7 +113,7 @@ func leg(s: int) -> void:
 	piston(knee+Vector3.BACK*.093,ankle+Vector3.BACK*.153,.057)
 	var tilt := Basis(Vector3.RIGHT,.68)
 	var center := knee.lerp(ankle,.54)+FACE*.066
-	box("steel",center,Vector3(.28,.427,.183),tilt)
+	box("ivory",center,Vector3(.28,.427,.183),tilt)
 	box("team",center+tilt.y*.125,Vector3(.295,.109,.2),tilt)
 	box("soot",center-tilt.y*.135,Vector3(.295,.118,.2),tilt)
 	for i in [-1,0,1]:
@@ -135,7 +145,7 @@ func tool_arm(s: int) -> void:
 	hub(b,axis,.129,.224)
 	beam("gunmetal",b,c,.162,.172)
 	piston(b+Vector3.UP*.091,c+Vector3.UP*.11,.051)
-	beam("bronze",b.lerp(c,.34),b.lerp(c,.82),.189,.198)
+	beam("safety",b.lerp(c,.34),b.lerp(c,.82),.189,.198)
 	hub(c,axis,.11,.19)
 	mount(path)
 	path += "/Forearm"
@@ -231,7 +241,7 @@ func jib() -> void:
 	var tail := Vector3(0,2.444,.531)
 	cylinder("bronze",origin,.224,.239,.106)
 	for s: int in [-1,1]:
-		var x := s*.107
+		var x := s*.15
 		for z in [.027,.331]:
 			beam("iron",Vector3(x,1.834,z),heel+Vector3(x,0,z-.165),.074,.077)
 		beam("bronze",Vector3(x,1.881,.033),Vector3(x,2.443,.365),.063,.064)
@@ -239,17 +249,27 @@ func jib() -> void:
 		var offset := Vector3(x,0,0)
 		for h: float in [-.082,.082]:
 			var d := offset+Vector3.UP*h
-			beam("gunmetal" if h>0 else "iron",tail+d,tip+d,.063,.067)
-		for i in 8:
+			beam("safety" if h>0 else "iron",tail+d,tip+d,.095,.095)
+		for i in 6:
 			var rise := Vector3.UP*(.082 if i%2==0 else -.082)
-			beam("brass",tail.lerp(tip,i/8.0)+offset+rise,tail.lerp(tip,(i+1)/8.0)+offset-rise,.043,.045)
+			beam("brass",tail.lerp(tip,i/6.0)+offset+rise,tail.lerp(tip,(i+1)/6.0)+offset-rise,.055,.055)
 		hub(heel+offset,Vector3.RIGHT*s,.135,.081)
 		piston(Vector3(x,1.866,.037),heel.lerp(tip,.46)+offset,.055)
 	for wheel in [tip,tail]:
 		cylinder("iron",wheel,.119,.119,.266,AXLE)
 		cylinder("bronze",wheel,.081,.081,.295,AXLE)
 		cylinder("steel",wheel,.041,.041,.332,AXLE)
-	rod("soot",tail+Vector3.UP*.119,tip+Vector3.UP*.119,.018)
+	# From above the open truss vanished into the ground; a broad painted walkway on top of the boom
+	# gives it a solid shape, with a few wide hazard bands (wide on purpose: thin stripes alias).
+	var span := tail.lerp(tip,.24)
+	var boom_up := Vector3.RIGHT.cross((tip-tail).normalized())
+	for i in 5:
+		var a := span.lerp(tip,i/5.0)
+		var b := span.lerp(tip,(i+1)/5.0)
+		beam("hazard" if i%2==1 else "safety",a+boom_up*.13,b+boom_up*.13,.42,.05)
+	# Amber work beacon at the boom tip: a warm dot that stays above a crowd.
+	cylinder("iron",tip+Vector3.UP*.19,.085,.1,.06)
+	cylinder("amber",tip+Vector3.UP*.27,.075,.085,.11)
 	box("team",tail+Vector3.BACK*.091,Vector3(.479,.248,.204))
 	var along := (tip-tail).normalized()
 	var up := Vector3.RIGHT.cross(along)
@@ -307,6 +327,13 @@ func vapor_pack() -> void:
 	part.visible = false
 
 func surface(key: String) -> SurfaceTool:
+	if key in ["ivory","safety","hazard"]:
+		if not surfaces.has("paint"):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			st.set_material(materials["paint"])
+			surfaces["paint"] = st
+		return surfaces["paint"]
 	if key not in ["mint","honey"]: return super.surface(key)
 	if not surfaces.has(key):
 		var st := SurfaceTool.new()
