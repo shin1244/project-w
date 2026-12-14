@@ -12,6 +12,8 @@ public partial class PlayerInput : Node
 	[Export] public SelectionBox SelectionBox;
 	[Export] public BuildingPlacement Placement;
 	[Export] public CommandPanel Commands;
+	// 지휘관의 미니언 배치 패널(TAB). Main이 넣어 줍니다.
+	public MinionPanel Minions { get; set; }
 	[Export] public HeroSkillPanel Skills;
 
 	public event Action<Unit> UnitClicked;
@@ -146,11 +148,11 @@ public partial class PlayerInput : Node
 			GetViewport().SetInputAsHandled();
 			return;
 		}
-		// TAB: 지휘관의 생산 패널과 명령 패널을 오갑니다. 글을 입력하는 중에는 건드리지 않습니다.
+		// TAB: 지휘관의 미니언 배치 패널을 열고 닫습니다. 글을 입력하는 중에는 건드리지 않습니다.
 		if (@event is InputEventKey { Pressed: true } tabKey &&
 			(tabKey.PhysicalKeycode == Key.Tab || tabKey.Keycode == Key.Tab) &&
 			GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit) &&
-			Commands?.TryToggleProductionView(tabKey) == true)
+			Minions?.TryToggleView(tabKey) == true)
 		{
 			GetViewport().SetInputAsHandled();
 			return;
@@ -453,10 +455,11 @@ public partial class PlayerInput : Node
 		_actions.Enqueue(() => ContextClicked?.Invoke(null, point));
 	}
 
+	// 부대 번호: 숫자 줄 1~9와 넘패드 1~9가 같습니다(넘패드는 Num Lock과 상관없이 물리 키로 봅니다).
 	private static bool TryGroupNumber(InputEventKey key, out int number)
 	{
 		Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
-		number = (int)code - (int)Key.Key0;
+		number = code is >= Key.Kp1 and <= Key.Kp9 ? (int)(code - Key.Kp0) : (int)code - (int)Key.Key0;
 		return number >= 1 && number <= 9;
 	}
 

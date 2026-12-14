@@ -1050,6 +1050,27 @@ public partial class UnitManager : Node3D
         return true;
     }
 
+    // 부대 번호 줄(ui/ControlGroupBar.cs)이 읽는 부대 n의 모습: 지금 조종할 수 있는 유닛 수, 가장 많은 종류(같으면 번호가 작은 종류),
+    // 지금 선택이 이 부대와 똑같은지. 유닛이 없으면 0입니다.
+    public int ControlGroupInfo(int number, out uint leadType, out bool selected)
+    {
+        leadType = 0;
+        selected = false;
+        if (!_controlGroups.TryGetValue(number, out HashSet<uint> ids)) return 0;
+        var counts = new Dictionary<uint, int>();
+        int count = 0;
+        foreach (uint id in ids)
+            if (_units.TryGetValue(id, out Unit unit) && CanControl(unit))
+            {
+                count++;
+                counts[unit.UnitType] = counts.GetValueOrDefault(unit.UnitType) + 1;
+            }
+        if (count == 0) return 0;
+        leadType = counts.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key).First().Key;
+        selected = _selectedUnitIds.Count == count && ids.IsSupersetOf(_selectedUnitIds);
+        return count;
+    }
+
     public bool TryGetSelectionCenter(out Vector3 center)
     {
         center = Vector3.Zero;

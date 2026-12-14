@@ -1556,6 +1556,26 @@ msgstr "Active"
 msgid "구역"
 msgstr "Zones"
 
+# ---------------------------------------------------------------- production status, control groups (ui/ProductionStatus.cs, ui/ControlGroupBar.cs)
+
+msgid "×{0} · {1}%"
+msgstr "×{0} · {1}%"
+
+msgid "×{0} 대기"
+msgstr "×{0} queued"
+
+msgid "HQ {0}티어"
+msgstr "HQ tier {0}"
+
+msgid "공격력 {0}단계"
+msgstr "Attack level {0}"
+
+msgid "체력 {0}단계"
+msgstr "Health level {0}"
+
+msgid "부대 {0} (Ctrl+{0}으로 지정)"
+msgstr "Group {0} (Ctrl+{0} to assign)"
+
 msgid "마나 · {0}"
 msgstr "Mana · {0}"
 
@@ -2317,11 +2337,17 @@ msgstr "Command"
 msgid "생산"
 msgstr "Production"
 
-msgid "명령 패널: 고른 유닛·건물에 명령 (TAB)"
-msgstr "Command panel: orders for the selected units or building (TAB)"
+msgid "고른 유닛·건물의 정보 (TAB)"
+msgstr "Details of the selected units or building (TAB)"
 
-msgid "생산 패널: 미니언·병력 생산·건설·벌목 구역 (TAB)"
-msgstr "Production panel: minions, training, construction and logging zones (TAB)"
+msgid "라인별 미니언 편성 (TAB)"
+msgstr "Minion lineup for each lane (TAB)"
+
+msgid "선택 정보"
+msgstr "Selection"
+
+msgid "미니언 배치"
+msgstr "Minions"
 
 msgid "대기열이 가장 짧은 건물에서 생산 · 건물을 골라 직접 생산할 수도 있음"
 msgstr "Trains at the building with the shortest queue · You can still select a building to train there"
@@ -2447,9 +2473,6 @@ msgstr "Picking up"
 
 msgid "자재 {0} 기다림"
 msgstr "Waiting for {0} materials"
-
-msgid "생산 패널: 미니언·병력 생산·건설 (TAB)"
-msgstr "Production panel: minions, army, construction (TAB)"
 
 msgid "다듬기 조각"
 msgstr "Trimming piece"
