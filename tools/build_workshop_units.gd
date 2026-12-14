@@ -367,7 +367,8 @@ const JANSEN := {"a":38.0,"b":41.5,"c":39.3,"d":40.1,"e":55.8,"f":39.4,"g":36.7,
 # Jansen units to rig units, and the pad depth below the foot pin. Must match SteamArtilleryPose (LegScale, LegPad).
 const LEG_SCALE := .013
 const LEG_PAD := .09
-const LEG_SIDE_X := .76
+# Clear of the traverse ring teeth that stick out over the flanks.
+const LEG_SIDE_X := .86
 const LEG_CRANK_Z := [-.9,.9]
 # Outward offset of each rod layer from the hull side; the mirrored leg of a pair sits outside the first.
 const LEG_LAYERS := {"frame":-.02,"crank":.05,"inner":.13,"outer":.22}
@@ -516,7 +517,7 @@ func chassis() -> void:
 		box("iron", Vector3(side * .678, .288, 0), Vector3(.116, .228, 3.07))
 		# Bearings for the two Jansen crank axles on each flank.
 		for z in LEG_CRANK_Z:
-			cylinder("iron",Vector3(side*.70,leg_crank_height()-.91,z),.18,.18,.12,ACROSS)
+			cylinder("iron",Vector3(side*.76,leg_crank_height()-.91,z),.18,.18,.22,ACROSS)
 		cylinder("brass", Vector3(x, .092, -1.72), .10, .10, .21, ACROSS)
 	attach_artillery_part("", Vector3(0, .91, 0))
 
@@ -656,15 +657,16 @@ func mixer() -> void:
 	cylinder("dark",Vector3.ZERO,.89,.91,.114)
 	cylinder("steel",Vector3.UP*.034,.914,.914,.042)
 	attach_artillery_part("Hull",Vector3(0,.598,0))
+	# The traverse ring's teeth stick out past the deck on both flanks, so the turning gear shows from the side.
 	begin_part("TraverseRing",Vector3.ZERO)
 	cylinder("bronze",Vector3.ZERO,.914,.914,.135)
-	for i in 16:
-		var rot := Basis(Vector3.UP,TAU*i/16)
-		box("gunmetal",rot.z*.939,Vector3(.193,.123,.156),rot)
+	for i in 14:
+		var rot := Basis(Vector3.UP,TAU*i/14)
+		box("brass",rot.z*.98,Vector3(.21,.15,.20),rot)
 	attach_artillery_part("Hull/MainTurret",Vector3(0,-.092,0))
 	begin_part("TraversePinion",Vector3.ZERO)
-	gear(Vector3.ZERO,Vector3.UP,.152,12)
-	attach_artillery_part("Hull",Vector3(-.68,.71,-.893))
+	gear(Vector3.ZERO,Vector3.UP,.19,12)
+	attach_artillery_part("Hull",Vector3(-.70,.71,-.92))
 
 func crane_cab() -> void:
 	begin_part("Cab",Vector3.ZERO)
@@ -693,7 +695,7 @@ func crane_cab() -> void:
 
 func carriage() -> void:
 	begin_part("LeftGear",Vector3.ZERO)
-	gear(Vector3.ZERO,Vector3.LEFT,.446,20)
+	gear(Vector3.ZERO,Vector3.LEFT,.54,20)
 	rod("bronze",Vector3.ZERO,Vector3.RIGHT*.285,.136)
 	cylinder("iron",Vector3.ZERO,.292,.292,.151,ACROSS)
 	for i in 6:
