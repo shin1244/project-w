@@ -414,6 +414,9 @@ msgstr "Worker"
 msgid "스팀돌격병"
 msgstr "Steam Trooper"
 
+msgid "철근을 발사하는 레일건을 든 원거리 기체"
+msgstr "Ranged walker carrying a rebar railgun"
+
 msgid "공압사수"
 msgstr "Pneumatic Rifleman"
 

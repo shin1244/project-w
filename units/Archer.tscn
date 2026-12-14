@@ -1,11 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://units/models/ArcherRig.tscn" id="2_model"]
+[ext_resource type="PackedScene" path="res://units/models/RebarWalkerRig.tscn" id="2_model"]
 [ext_resource type="Script" path="res://units/PneumaticRifleAnimation.cs" id="3_animation"]
+[ext_resource type="Shader" path="res://visuals/SteamKnightShadow.gdshader" id="4_shadow"]
+
+[sub_resource type="ShaderMaterial" id="Shade"]
+shader = ExtResource("4_shadow")
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("Shade")
+size = Vector2(4.7, 4.8)
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
-radius = 0.6696
+radius = 0.78
 height = 2.916
 
 [node name="Archer" instance=ExtResource("1_base")]
@@ -15,6 +23,12 @@ BodyRadius = 0.6
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
 scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Contacts" type="MeshInstance3D" parent="Visual"]
+visible = false
+position = Vector3(0, 0.012, -0.23)
+cast_shadow = 0
+mesh = SubResource("Ground")
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
 position = Vector3(0, 1.458, 0)

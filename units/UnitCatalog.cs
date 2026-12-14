@@ -65,6 +65,7 @@ public static class UnitCatalog
     };
     public static string Description(uint type) => type switch
     {
+        Archer => Lang.T("철근을 발사하는 레일건을 든 원거리 기체"),
         Knight => Lang.T("증기 망치와 지지팔을 갖춘 근접 기체\n기술연구소의 와이어 돌진 연구로 자동 돌진 해금"),
         Medic => Lang.T("면허 없는 의사 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 영웅은 모두, 병력·미니언은 생체만 · 비허가 실험실 필요"),
         FlameAutomaton => Lang.T("전방 부채꼴 화염 공격 · 공장 생산"),

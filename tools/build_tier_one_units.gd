@@ -9,7 +9,7 @@ const PALETTE := {
 	"wood": Color("9a6b40"), "hair": Color("44372d"), "team": Color.WHITE,
 	"gunmetal": Color("596674"), "soot": Color("342f2b"), "leather_pad": Color("512d21"),
 	"brass": Color("d8a459"), "bronze": Color("a37853"), "amber": Color("ffc06a"), "lamp": Color("8bede0"), "jacket": Color("393029"),
-	"ember": Color("ff8134"),
+	"ember": Color("ff8134"), "glass": Color.WHITE,
 	"pressure_red": Color("bd503d"),
 }
 var surfaces: Dictionary = {}
@@ -29,13 +29,17 @@ func _initialize() -> void:
 		materials[key] = mat
 	DirAccess.make_dir_recursive_absolute("res://units/models")
 	var args := OS.get_cmdline_user_args()
+	if "--ranger-only" in args:
+		build_ranger_base()
+		quit()
+		return
 	if "--archer-only" in args and "--knight-only" in args:
 		push_error("Choose exactly one of --archer-only or --knight-only")
 		quit(1)
 		return
 	if not "--archer-only" in args: build_knight()
 	if not "--knight-only" in args: build_archer()
-	print("PASS: baked steam assault infantry rig" if "--knight-only" in args else "PASS: baked pneumatic rifleman rig" if "--archer-only" in args else "PASS: baked steam assault infantry and pneumatic rifleman rigs")
+	print("PASS: baked steam assault infantry rig" if "--knight-only" in args else "PASS: baked rebar walker rig" if "--archer-only" in args else "PASS: baked steam assault infantry and rebar walker rigs")
 	quit()
 
 func begin_model(model_name: String) -> void:
@@ -73,6 +77,7 @@ func save_model(path: String) -> void:
 func surface(key: String) -> SurfaceTool:
 	var category := "team" if key == "team" else "neutral"
 	if weathered:
+		if key == "glass": category = "glass"
 		if key in ["skin", "hair", "jacket", "leather_pad", "linen"]: category = "interior"
 		if key in ["lamp", "amber", "ember"]: category = "light"
 	if not surfaces.has(category):
@@ -210,7 +215,7 @@ func metal_uv(v: Vector3, n: Vector3) -> Vector2:
 		Vector3.AXIS_Y: return Vector2(v.x, v.z)
 		_: return Vector2(v.x, v.y)
 
-func build_knight() -> void:
+func begin_walker(canopy: String) -> Dictionary:
 	begin_model("Rig")
 	weathered = true
 	var saved := materials
@@ -233,8 +238,12 @@ func build_knight() -> void:
 	materials["light"] = light
 	var glass := ShaderMaterial.new()
 	glass.resource_name = "amber_canopy"
-	glass.shader = load("res://visuals/SteamCanopy.gdshader")
+	glass.shader = load(canopy)
 	materials["glass"] = glass
+	return saved
+
+func build_knight() -> void:
+	var saved := begin_walker("res://visuals/SteamCanopy.gdshader")
 	boiler()
 	cockpit()
 	for side in [-1.0, 1.0]:
@@ -336,7 +345,7 @@ func boiler() -> void:
 	var body := part
 	body.basis = LEAN
 	body.position += HUNKER
-	knight_marker(body, "SteamVent", Vector3(.19, 2.61, .18) - WAIST)
+	rig_marker(body, "SteamVent", Vector3(.19, 2.61, .18) - WAIST)
 	pressure_dial(body)
 
 func stack(x: float, top: float, r: float) -> void:
@@ -347,6 +356,29 @@ func stack(x: float, top: float, r: float) -> void:
 	for y in [2.235, top - .082, top - .021]:
 		cylinder("brass", Vector3(x, y, .18), r * 1.29, r * 1.19, .031)
 	cylinder("dark", mouth, r, r, .009)
+
+func seat_operator(seat: Vector3) -> void:
+	chamfered("leather_pad", seat + Vector3(0, -.042, .049), Vector2(.141, .062), Vector2(.161, .062), .19)
+	chamfered("jacket", seat, Vector2(.106, .074), Vector2(.136, .079), .124)
+	cylinder("skin", seat + Vector3.UP * .066, .028, .028, .042)
+	chamfered("skin", seat + Vector3(0, .108, -.01), Vector2(.057, .06), Vector2(.082, .077), .077)
+	cylinder("hair", seat + Vector3(0, .15, -.009), .036, .047, .034)
+	box("jacket", seat + Vector3(0, .116, -.047), Vector3(.074, .016, .009))
+	for side in [-1.0, 1.0]:
+		var eye := seat + Vector3(side * .018, .117, -.047)
+		rod("brass", eye, eye + FACE * .009, .014)
+		rod("dark", eye + FACE * .009, eye + FACE * .012, .01)
+	for side in [-1.0, 1.0]:
+		var hand := seat + Vector3(side * .085, -.024, -.079)
+		var elbow := seat + Vector3(side * .079, -.016, -.014)
+		beam("linen", seat + Vector3(side * .052, .043, 0), elbow, .028, .034)
+		beam("jacket", elbow, hand, .026, .026)
+		box("skin", hand, Vector3.ONE * .027)
+		beam("iron", hand, seat + Vector3(side * .101, -.093, -.033), .017, .017)
+		beam("bronze", seat + Vector3(side * .042, -.059, -.01), seat + Vector3(side * .048, .055, -.04), .015, .015)
+	box("dark", seat + Vector3(0, -.08, -.087), Vector3(.205, .052, .05))
+	for i in range(-2, 3):
+		box("amber" if i % 2 else "lamp", seat + Vector3(i * .034, -.066, -.115), Vector3(.019, .011, .008))
 
 func cockpit() -> void:
 	begin_part("Head", WAIST)
@@ -369,27 +401,7 @@ func cockpit() -> void:
 			glow.set_uv(Vector2.ZERO)
 			glow.add_vertex(back + v * .223 - origin)
 	var seat := c + Vector3(0, -.028, -.154)
-	chamfered("leather_pad", seat + Vector3(0, -.042, .049), Vector2(.141, .062), Vector2(.161, .062), .19)
-	chamfered("jacket", seat, Vector2(.106, .074), Vector2(.136, .079), .124)
-	cylinder("skin", seat + Vector3.UP * .066, .028, .028, .042)
-	chamfered("skin", seat + Vector3(0, .108, -.01), Vector2(.057, .06), Vector2(.082, .077), .077)
-	cylinder("hair", seat + Vector3(0, .15, -.009), .036, .047, .034)
-	box("jacket", seat + Vector3(0, .116, -.047), Vector3(.074, .016, .009))
-	for side in [-1.0, 1.0]:
-		var eye := seat + Vector3(side * .018, .117, -.047)
-		rod("brass", eye, eye + FACE * .009, .014)
-		rod("dark", eye + FACE * .009, eye + FACE * .012, .01)
-	for side in [-1.0, 1.0]:
-		var hand := seat + Vector3(side * .085, -.024, -.079)
-		var elbow := seat + Vector3(side * .079, -.016, -.014)
-		beam("linen", seat + Vector3(side * .052, .043, 0), elbow, .028, .034)
-		beam("jacket", elbow, hand, .026, .026)
-		box("skin", hand, Vector3.ONE * .027)
-		beam("iron", hand, seat + Vector3(side * .101, -.093, -.033), .017, .017)
-		beam("bronze", seat + Vector3(side * .042, -.059, -.01), seat + Vector3(side * .048, .055, -.04), .015, .015)
-	box("dark", seat + Vector3(0, -.08, -.087), Vector3(.205, .052, .05))
-	for i in range(-2, 3):
-		box("amber" if i % 2 else "lamp", seat + Vector3(i * .034, -.066, -.115), Vector3(.019, .011, .008))
+	seat_operator(seat)
 	var dome := SphereMesh.new()
 	dome.radius = .25
 	dome.height = .50
@@ -445,14 +457,14 @@ func walking_leg(side: float) -> void:
 	var shin := part
 	begin_part("Foot", ankle)
 	# Inside rear corner is the low point when the unit leans into a slide.
-	knight_marker(part, "Heel", Vector3(-side * .308 * .36, -ankle.y, .05 + .344 * .5 - ankle.z))
+	rig_marker(part, "Heel", Vector3(-side * .308 * .36, -ankle.y, .05 + .344 * .5 - ankle.z))
 	hub(ankle, out, .095, .265)
 	chamfered("iron", Vector3(ankle.x, .07, .05), Vector2(.308, .344), Vector2(.23, .22), .14)
 	for dx in [-.089, .089]:
 		chamfered("iron", Vector3(ankle.x + dx, .055, -.148), Vector2(.164, .296), Vector2(.125, .15), .11)
 	finish_part()
-	knight_reparent(part, shin)
-	knight_reparent(shin, thigh)
+	rig_reparent(part, shin)
+	rig_reparent(shin, thigh)
 
 func hip_winch(side: float) -> void:
 	var center := Vector3(.172 * side, .946, 0) + HUNKER
@@ -462,11 +474,11 @@ func hip_winch(side: float) -> void:
 	rod("dark", center + FACE * .239, center + FACE * .244, .044)
 	finish_part()
 	var winch := part
-	knight_marker(winch, "CableExit", FACE * .25)
+	rig_marker(winch, "CableExit", FACE * .25)
 	begin_part("Gear", center + FACE * .14)
 	gear(origin, Vector3.RIGHT * side, .099, 9)
 	finish_part()
-	knight_reparent(part, winch)
+	rig_reparent(part, winch)
 
 func automaton_arm(side: float) -> void:
 	var hammer := side > 0
@@ -515,7 +527,7 @@ func automaton_arm(side: float) -> void:
 		finish_part()
 	else:
 		support(elbow)
-	knight_reparent(part, upper)
+	rig_reparent(part, upper)
 
 func hammer_face(center: Vector3, r: float, width: float, frame: Basis, key := "iron") -> void:
 	var bevel := minf(.034, width * .24)
@@ -540,7 +552,7 @@ func hammer_face(center: Vector3, r: float, width: float, frame: Basis, key := "
 
 func steam_hammer(elbow: Vector3) -> void:
 	var block := Vector3(1.095, .482, -.765)
-	knight_marker(part, "Contact", block - elbow - Vector3.UP * .45)
+	rig_marker(part, "Contact", block - elbow - Vector3.UP * .45)
 	var axis := (block - elbow).normalized()
 	var frame := Basis(Quaternion(Vector3.UP, axis))
 	rod("steel", elbow, block, .073)
@@ -602,7 +614,7 @@ func support(elbow: Vector3) -> void:
 		beam("brass", wrist - Vector3.UP * .046, mid, .082, .083)
 		beam("iron", mid, wrist + frame.z * .328 - Vector3.UP * .20, .09, .068)
 	finish_part()
-	knight_reparent(part, forearm)
+	rig_reparent(part, forearm)
 	part = forearm
 
 func pressure_dial(body: Node3D) -> void:
@@ -621,12 +633,12 @@ func pressure_dial(body: Node3D) -> void:
 	beam("pressure_red", gauge_center + Vector3(0, -.024, .064), gauge_center + Vector3(0, .119, .064), .018, .015)
 	cylinder("gold", gauge_center + Vector3(0, 0, .066), .034, .034, .025, Basis(Vector3.RIGHT, PI / 2))
 	finish_part()
-	knight_reparent(part, gauge)
+	rig_reparent(part, gauge)
 	part.rotation.z = deg_to_rad(120)
-	knight_reparent(gauge, body)
+	rig_reparent(gauge, body)
 	gauge.scale = Vector3.ONE * .69
 
-func knight_reparent(node: Node3D, parent: Node3D) -> void:
+func rig_reparent(node: Node3D, parent: Node3D) -> void:
 	var position := node.position - parent.position
 	node.owner = null
 	for child in node.find_children("*", "", true, false): child.owner = null
@@ -636,12 +648,302 @@ func knight_reparent(node: Node3D, parent: Node3D) -> void:
 	node.owner = rig
 	for child in node.find_children("*", "", true, false): child.owner = rig
 
-func knight_marker(parent: Node3D, marker_name: String, position: Vector3) -> void:
+func rig_marker(parent: Node3D, marker_name: String, position: Vector3) -> void:
 	var marker := Marker3D.new()
 	marker.name = marker_name
 	parent.add_child(marker)
 	marker.position = position
 	marker.owner = rig
+
+# Light rebar walker. Keep the human rig used by HeroRanger independent.
+const RAIL := Vector3(0, 1.205, -.48)
+const LEFT_HANDLE := Vector3(-.066, 1.455, -.79)
+const RIGHT_HANDLE := Vector3(.066, 1.455, -1.183)
+const ROD_TIP := Vector3(0, 1.205, -2.50)
+const TANK_PORT := Vector3(.38, 1.58, .29)
+const RAIL_PORT := Vector3(.177, 1.18, -.49)
+const ARM_UPPER := .61
+const ARM_LOWER := .84
+
+func build_archer() -> void:
+	var saved := begin_walker("res://visuals/WalkerGlass.gdshader")
+	walker_chassis()
+	walker_cab()
+	walker_rail()
+	for side in [-1.0, 1.0]:
+		walker_leg(side)
+		walker_arm(side)
+	archer_hose(TANK_PORT, RAIL_PORT)
+	save_model("res://units/models/RebarWalkerRig.tscn")
+	materials = saved
+	weathered = false
+
+# Open girders with diagonal ties. The narrow member is visible against the sky.
+func truss(a: Vector3, b: Vector3, offset: Vector3, size: float) -> void:
+	for side in [-1.0, 1.0]:
+		beam("bronze", a + offset * side, b + offset * side, size, size)
+	for i in 4:
+		var crossbar := offset if i % 2 == 0 else -offset
+		beam("brass", a.lerp(b, i * .25) + crossbar, a.lerp(b, (i + 1) * .25) - crossbar, size * .60, size * .60)
+
+func walker_chassis() -> void:
+	begin_part("Body", Vector3(0, 1.09, 0))
+	var axle := Vector3(0, 1.04, .03)
+	rod("soot", axle - Vector3.RIGHT * .39, axle + Vector3.RIGHT * .39, .122)
+	chamfered("bronze", axle, Vector2(.40,.33), Vector2(.53,.38), .24)
+	chamfered("team", axle + FACE * .038, Vector2(.28,.38), Vector2(.39,.42), .177)
+	for i in 4:
+		cylinder("dark" if i % 2 else "bronze", Vector3(0, 1.179 + .049 * i, 0), .213, .205, .052)
+	chamfered("gunmetal", Vector3(0, 1.625, .02), Vector2(.565, .51), Vector2(.77, .70), .612)
+	chamfered("bronze", Vector3(0, 1.94, .02), Vector2(.8,.75), Vector2(.70,.63), .12)
+	chamfered("team", Vector3(0, 1.545, -.035), Vector2(.60,.526), Vector2(.725,.64), .31)
+	for side in [-1.0, 1.0]:
+		var out: Vector3 = Vector3.RIGHT * side
+		hub(Vector3(.43 * side,1.872,0), out, .186, .305)
+		truss(Vector3(.343 * side,1.395,-.208), Vector3(.399 * side,1.94,-.374), Vector3(0,0,.103), .039)
+		truss(Vector3(.344 * side,1.46,.27), Vector3(.365 * side,1.57,-.185), Vector3.UP * .075,.043)
+		# Angular mantles with curved brass hems and riveted enamel panels.
+		var cap := Vector3(side * .56, 1.925, .008)
+		for i in 6:
+			var a := (i-3) * .435
+			var b := a + .435
+			var v := Vector3(0, cos(a), sin(a)) * .24
+			var w := Vector3(0, cos(b), sin(b)) * .24
+			var rot := Basis(Vector3.RIGHT, a + .2175)
+			box("team", cap + (v + w) * .5, Vector3(.343,.048,.108), rot)
+			for dx in [-.169,.169]:
+				box("brass", cap + (v + w) * .5 + Vector3.RIGHT * dx, Vector3(.031,.062,.118), rot)
+			for dx in [-.125,.125]:
+				box("gold", cap + (v + w) * .56 + Vector3.RIGHT * dx, Vector3.ONE * .022, rot)
+		rod("bronze", cap + out * .161, cap + out * .178, .155)
+		hub(cap + out * .18, out, .11, .043)
+		rod("brass", Vector3(side * .10,1.675,-.327), Vector3(side * .10,1.675,-.498), .053)
+		rod("lamp", Vector3(side * .10,1.675,-.50), Vector3(side * .10,1.675,-.51), .036)
+	# Riveted reservoir, exhaust and copper drum behind the cabin.
+	var tank := Vector3(.194,1.79,.397)
+	cylinder("bronze", tank, .162,.162,.59)
+	for h: float in [-.29,-.16,.16,.29]:
+		cylinder("brass",tank + Vector3.UP * h,.174,.174,.031)
+	cylinder("team",tank,.167,.167,.245)
+	rod("brass", tank - Vector3.UP * .19, TANK_PORT,.049)
+	var drum := Vector3(-.115,2.135,.292)
+	rod("bronze", drum - Vector3.RIGHT * .234, drum + Vector3.RIGHT * .234,.176)
+	for x in [-.22,-.134,.134,.22]:
+		rod("brass",drum + Vector3.RIGHT * (x-.014),drum + Vector3.RIGHT * (x+.014),.19)
+	hub(drum + Vector3.LEFT * .24,Vector3.LEFT,.128,.062)
+	stack(.238,2.57,.066)
+	hose([Vector3(.29,1.45,.28),Vector3(.32,1.38,.41),Vector3(.21,1.363,.421),tank - Vector3.UP * .24],.026)
+	# Two strapped rows of ribbed steel, fanned slightly at the exposed ends.
+	var pack := Vector3(-.358,1.51,.35)
+	var rack := Basis(Vector3.RIGHT,.82) * Basis(Vector3.BACK,.15)
+	box("iron",pack + rack.y * .226,Vector3(.463,.523,.255),rack)
+	for j in 2:
+		for i in 5:
+			var base := pack + rack * Vector3((i-2)*.083,0,(j-.5)*.089)
+			var length := 1.20 + .045 * ((i * 3 + j) % 4)
+			var tip := base + rack.y * length + rack.x * (i-2)*.023
+			ribbed_steel(base.lerp(tip,.33),tip,.035,8)
+	for h: float in [.14,.47,.991]:
+		var width := .51 + h * .071
+		var center := pack + rack.y * h
+		for side: float in [-1.0,1.0]:
+			box("brass",center + rack.x * side * width * .5, Vector3(.046,.083,.286),rack)
+			box("bronze",center + rack.z * side * .132, Vector3(width,.083,.041),rack)
+			box("gold",center + rack.z * .156 + rack.x * side * .198,Vector3.ONE * .034,rack)
+	finish_part()
+	rig_marker(part,"HoseTankExit",TANK_PORT - origin)
+	var steam := MeshInstance3D.new()
+	steam.name = "Exhaust"
+	var wisp := QuadMesh.new()
+	wisp.size = Vector2(.84,.84)
+	wisp.center_offset = Vector3.UP * .42
+	var mist := ShaderMaterial.new()
+	mist.shader = load("res://visuals/WalkerExhaust.gdshader")
+	wisp.material = mist
+	steam.mesh = wisp
+	steam.position = Vector3(.238,2.56,.18) - origin
+	steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.add_child(steam)
+	steam.owner = rig
+
+func ribbed_steel(a: Vector3,b: Vector3,r: float, count: int) -> void:
+	var axis := (b-a).normalized()
+	var frame := Basis(Quaternion(Vector3.UP,axis))
+	rod("gunmetal",a,b,r)
+	for i in count:
+		var pos := a.lerp(b,(i+.5)/count)
+		cylinder("steel", pos, r*1.14, r*1.14, r*.50,frame * Basis(Vector3.RIGHT,.58))
+	rod("steel", b, b + axis * .012,r*.94)
+
+func walker_cab() -> void:
+	begin_part("Head",Vector3(0,1.855,-.35))
+	# Wide raked windscreen, lower vision panel, two side panes and skylight.
+	var bottom := [Vector3(-.20,1.775,-.629),Vector3(.20,1.775,-.629),Vector3(.20,1.775,-.175),Vector3(-.20,1.775,-.175)]
+	var belt := [Vector3(-.248,1.959,-.742),Vector3(.248,1.959,-.742),Vector3(.248,1.959,-.136),Vector3(-.248,1.959,-.136)]
+	var roof := [Vector3(-.221,2.382,-.542),Vector3(.221,2.382,-.542),Vector3(.221,2.382,-.111),Vector3(-.221,2.382,-.111)]
+	box("bronze",Vector3(0,1.768,-.397),Vector3(.449,.057,.507))
+	box("soot",Vector3(0,2.128,-.158),Vector3(.435,.471,.045))
+	box("amber",Vector3(0,2.131,-.185),Vector3(.278,.267,.017))
+	chamfered("dark",Vector3(0,1.91,-.321),Vector2(.36,.312),Vector2(.214,.193),.25)
+	for side in [-1.0,1.0]:
+		var knee := Vector3(side*.059,2.005,-.459)
+		beam("jacket",knee,Vector3(side*.045,2.024,-.367),.053,.051)
+		beam("leather_pad",knee,Vector3(side*.082,1.91,-.511),.049,.053)
+		var edge := Vector3(side*.214,2.155,-.193)
+		box("bronze",edge,Vector3(.04,.44,.153))
+		for d in [-.14,.0,.14]:
+			box("gold",edge + Vector3(side*.024,d,0),Vector3.ONE*.023)
+	seat_operator(Vector3(0,2.088,-.375))
+	for i in 4:
+		var k := (i+1)%4
+		for row in [bottom,belt,roof]:
+			beam("brass",row[i],row[k],.035,.038)
+		beam("gold",belt[i]+Vector3.DOWN*.032,belt[k]+Vector3.DOWN*.032,.016,.022)
+		for row in [bottom,roof]:
+			beam("bronze",belt[i],row[i],.043,.043)
+		box("gold",belt[i],Vector3.ONE*.048)
+		beam("bronze",bottom[i],bottom[k],.062,.051)
+		if i != 2:
+			quad("glass",bottom[i],belt[i],belt[k],bottom[k])
+			quad("glass",belt[i],roof[i],roof[k],belt[k])
+	quad("glass",roof[0],roof[3],roof[2],roof[1])
+	var glazing := MeshInstance3D.new()
+	glazing.name = "Glass"
+	glazing.mesh = surfaces["glass"].commit()
+	glazing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.add_child(glazing)
+	glazing.owner = rig
+	surfaces.erase("glass")
+	finish_part()
+
+func walker_leg(side: float) -> void:
+	var out := Vector3.RIGHT * side
+	var hip := Vector3(.338 * side,1.04,.03)
+	var knee := Vector3(.469 * side,.648,-.245)
+	var ankle := Vector3(.52 * side,.156,.086)
+	begin_part("LeftLeg" if side < 0 else "RightLeg",hip)
+	hub(hip,out,.135,.22)
+	beam("iron",hip,knee,.173,.165)
+	beam("team",hip.lerp(knee,.19)+FACE*.061,hip.lerp(knee,.81)+FACE*.061,.216,.126)
+	for t in [.2,.78]:
+		beam("brass",hip.lerp(knee,t)+FACE*.063,hip.lerp(knee,t+.06)+FACE*.063,.224,.135)
+	piston(hip+Vector3.BACK*.076,knee+Vector3.BACK*.095,.06)
+	finish_part()
+	var thigh := part
+	begin_part("Shin",knee)
+	hub(knee,out,.131,.244)
+	var hock := knee.lerp(ankle,.42)+Vector3.BACK*.092
+	beam("gunmetal",knee,hock,.155,.155)
+	hub(hock,out,.09,.201)
+	truss(hock,ankle,Vector3.RIGHT*.078,.05)
+	piston(hock+Vector3.BACK*.076,ankle+Vector3.BACK*.064,.054)
+	finish_part()
+	var shin := part
+	begin_part("Foot",ankle)
+	hub(ankle,out,.094,.305)
+	chamfered("bronze",Vector3(ankle.x,.072,.086),Vector2(.326,.333),Vector2(.274,.245),.144)
+	if side < 0:
+		var heel := Vector3(-.53,.115,.86)
+		rig_marker(part,"Spade",heel - ankle - Vector3.UP * .115)
+		piston(ankle+Vector3.UP*.226,heel,.068)
+		beam("bronze",ankle,ankle+Vector3.UP*.225,.075,.092)
+		box("bronze",heel,Vector3(.362,.202,.068),Basis(Vector3.RIGHT,-.42))
+		box("iron",heel+Vector3(0,-.09,.036),Vector3(.40,.05,.072))
+	for dx in [-.119,0,.119]:
+		chamfered("iron",Vector3(ankle.x+dx,.052,-.145),Vector2(.109,.306),Vector2(.086,.181),.104)
+		box("steel",Vector3(ankle.x+dx,.053,-.239),Vector3(.079,.024,.122),Basis(Vector3.RIGHT,-.55))
+	finish_part()
+	rig_reparent(part,shin)
+	rig_reparent(shin,thigh)
+
+func walker_arm(side: float) -> void:
+	var out := Vector3.RIGHT * side
+	var shoulder := Vector3(.55 * side,1.871,-.029)
+	var joint := shoulder + Vector3.DOWN * ARM_UPPER
+	var wrist := joint + Vector3.DOWN * ARM_LOWER
+	begin_part("LeftArm" if side < 0 else "RightArm",shoulder)
+	beam("dark",shoulder,joint,.118,.128)
+	for sign_z: float in [-1.0,1.0]:
+		var offset := Vector3(0,0,sign_z*.083)
+		piston(shoulder+offset,joint+offset,.056)
+	finish_part()
+	var upper := part
+	begin_part("Elbow",joint)
+	hub(joint,out,.124,.221)
+	truss(joint,wrist,Vector3.FORWARD*.083,.048)
+	piston(joint + out*.077,wrist + out*.069,.05)
+	for t in [.16,.76]:
+		box("brass",joint.lerp(wrist,t),Vector3(.174,.043,.233))
+	box("team",joint.lerp(wrist,.85),Vector3(.174,.125,.219))
+	hub(wrist,out,.081,.134)
+	finish_part()
+	rig_marker(part,"Hand",wrist - joint)
+	rig_reparent(part,upper)
+	var reach := (LEFT_HANDLE if side < 0 else RIGHT_HANDLE) - shoulder
+	var direction := reach.normalized()
+	var pole := Vector3(side * .84,-.84,.22).slide(direction).normalized()
+	var along := (ARM_UPPER*ARM_UPPER-ARM_LOWER*ARM_LOWER+reach.length_squared())/(2*reach.length())
+	var bend := direction*along + pole*sqrt(ARM_UPPER*ARM_UPPER-along*along)
+	upper.quaternion = Quaternion(Vector3.DOWN,bend.normalized())
+	part.quaternion = upper.quaternion.inverse()*Quaternion(Vector3.DOWN,(reach-bend).normalized())
+
+func walker_rail() -> void:
+	begin_part("Rifle",RAIL)
+	var center := Vector3(0,RAIL.y,-1.208)
+	box("soot",center - Vector3.UP*.084,Vector3(.32,.099,1.698))
+	box("bronze",RAIL,Vector3(.33,.266,.335))
+	for side: float in [-1.0,1.0]:
+		var out := Vector3.RIGHT * side
+		box("gunmetal",center+out*.115,Vector3(.134,.20,1.67))
+		box("steel",center+out*.114+Vector3.UP*.107,Vector3(.105,.032,1.694))
+		box("team",center+out*.184,Vector3(.024,.119,1.32))
+		for z in [-.65,-1.32,-1.91]:
+			box("brass",Vector3(side*.129,RAIL.y,z),Vector3(.154,.247,.05))
+		# Decorative side sprockets, a double row of links and the spinning silhouette.
+		for z in [-.541,-.803]:
+			gear(Vector3(side*.225,RAIL.y,z),out,.117,11)
+		for h: float in [-.078,.078]:
+			var row := center+out*.219+Vector3.UP*h
+			beam("soot",row+FACE*.613,row-FACE*.653,.027,.029)
+			for i in 22:
+				box("bronze" if i%2 else "steel",row+Vector3.BACK*(.623-.058*i),Vector3(.036,.035,.043))
+		var axle := Vector3(side*.296,RAIL.y,-1.99)
+		beam("bronze",axle-Vector3.UP*.056,axle-out*.204-Vector3.UP*.056,.086,.075)
+		cylinder("brass",axle,.069,.069,.20)
+	for grip in [LEFT_HANDLE, RIGHT_HANDLE]:
+		var handle := Vector3(0,grip.y,grip.z)
+		for side: float in [-1.0,1.0]:
+			var end := handle+Vector3.RIGHT*.144*side
+			rod("steel",end,end+Vector3.DOWN*.15,.025)
+			box("brass",end+Vector3.DOWN*.141,Vector3(.067,.064,.075))
+		rod("steel",handle+Vector3.LEFT*.144,handle+Vector3.RIGHT*.144,.025)
+		# Finger plates wrap the handle, with the wrist joint between them.
+		for i in 4:
+			var knuckle: Vector3 = grip+Vector3.RIGHT*(i-1.5)*.04
+			box("bronze",knuckle+Vector3.UP*.04,Vector3(.035,.057,.129))
+			box("brass",knuckle+FACE*.057,Vector3(.034,.085,.038))
+	finish_part()
+	var rail := part
+	rig_marker(rail,"Muzzle",ROD_TIP-RAIL)
+	rig_marker(rail,"LeftGrip",LEFT_HANDLE-RAIL)
+	rig_marker(rail,"RightGrip",RIGHT_HANDLE-RAIL)
+	rig_marker(rail,"HoseGunInlet",RAIL_PORT-RAIL)
+	for side: float in [-1.0,1.0]:
+		var axle := Vector3(side*.296,RAIL.y,-1.99)
+		begin_part("LeftWheel" if side < 0 else "RightWheel",axle)
+		gear(axle,Vector3.UP,.237,20)
+		cylinder("iron",axle,.212,.212,.094)
+		cylinder("bronze",axle+Vector3.UP*.052,.192,.192,.018)
+		for i in 6:
+			var spoke := Basis(Vector3.UP,TAU*i/6).x
+			cylinder("soot",axle+Vector3.UP*.064+spoke*.133,.04,.04,.012)
+		box("gold",axle+Vector3.UP*.071+FACE*.145,Vector3(.025,.012,.131))
+		finish_part()
+		rig_reparent(part,rail)
+	begin_part("Rebar",ROD_TIP)
+	ribbed_steel(ROD_TIP+Vector3.BACK*1.21,ROD_TIP,.043,14)
+	finish_part()
+	rig_reparent(part,rail)
 
 func archer_legs() -> void:
 	for side in [-1.0, 1.0]:
@@ -653,7 +955,7 @@ func archer_legs() -> void:
 		box("dark", Vector3(x, .035, -.085), Vector3(.34, .07, .46))
 		finish_part()
 
-func build_archer() -> void:
+func build_ranger_base() -> void:
 	begin_model("Rig")
 	archer_legs()
 	begin_part("Body", Vector3(0, 1.22, 0))
@@ -787,7 +1089,7 @@ func archer_rest_arm(shoulder: Node3D, elbow: Node3D, destination: Vector3, side
 	var lower_local := shoulder.basis.inverse() * (reach - upper)
 	elbow.quaternion = Quaternion(Vector3.DOWN, lower_local.normalized())
 
-func archer_hose() -> void:
+func archer_hose(start := Vector3(.31, 1.90, .44), end := Vector3(.29, 1.65, -.24)) -> void:
 	var hose := Node3D.new()
 	hose.name = "Hose"
 	rig.add_child(hose)
@@ -806,7 +1108,7 @@ func archer_hose() -> void:
 	var points: Array[Vector3] = []
 	for i in range(13):
 		var t := float(i) / 12.0
-		points.append(Vector3(.31, 1.90, .44).bezier_interpolate(Vector3(.83, 1.68, .42), Vector3(.80, 1.19, -.14), Vector3(.29, 1.65, -.24), t))
+		points.append(start.bezier_interpolate(Vector3(.83, 1.68, .42), Vector3(.80, 1.19, -.14), end, t))
 	for i in range(12):
 		var segment := MeshInstance3D.new()
 		segment.name = "Segment%d" % i

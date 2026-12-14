@@ -132,6 +132,7 @@ public partial class BakeSelectionPortraits : Node
             RotationDegrees = new Vector3(-40, -35, 0),
             LightColor = new Color("fff0d5"), LightEnergy = 1.6f
         });
+        bool walker = scene.ResourcePath == "res://units/Archer.tscn";
         bool knight = scene.ResourcePath == "res://units/Knight.tscn";
         bool beast = scene.ResourcePath == "res://units/HeroTest.tscn";
         bool golem = scene.ResourcePath == "res://units/HeroGolem.tscn";
@@ -139,11 +140,11 @@ public partial class BakeSelectionPortraits : Node
         var camera = new Camera3D
         {
             Projection = Camera3D.ProjectionType.Orthogonal, Current = true,
-            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : knight ? 4.22f : artillery ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
+            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : walker ? 3.75f : knight ? 4.22f : artillery ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
             Position = building ? new Vector3(7, 6, -10) : artillery ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
         };
         viewport.AddChild(camera);
-        camera.LookAt(knight ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
+        camera.LookAt(walker ? new Vector3(0, 1.47f, -.24f) : knight ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
         _cache.Add(key, viewport);
         return viewport.GetTexture();
     }
