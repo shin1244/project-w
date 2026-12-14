@@ -297,7 +297,7 @@ public partial class BlockLook : Node
     private static Material Matte(Material material)
     {
         if (material is not BaseMaterial3D source || (source.Roughness >= .55f && source.Metallic <= .5f) ||
-            source.ResourceName is "team_cloth" or "banner" or "roof_light" or "roof_mid" or "roof") return material;
+            source.ResourceName is "team_cloth" or "team_enamel" or "banner" or "roof_light" or "roof_mid" or "roof") return material;
         if (!MatteCopies.TryGetValue(source.GetInstanceId(), out Material copy))
         {
             var matte = (BaseMaterial3D)source.Duplicate();

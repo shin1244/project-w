@@ -88,7 +88,7 @@ public partial class TierOneUnitsPreview : Node3D
         Text("01 / SILHOUETTE & SCALE", 1190, 90, 346, 17, "c5aa79", HorizontalAlignment.Right);
 
         string[] names = { "근접 미니언", "스팀돌격병", "공압사수", "원거리 미니언" };
-        string[] roles = { "기존 라인 유닛", "검 · 방패 · 압력 윈치 / 전열", "공압총 · 압축공기통 / 후열", "기존 라인 유닛" };
+        string[] roles = { "기존 라인 유닛", "증기 망치 · 지지팔 / 전열", "공압총 · 압축공기통 / 후열", "기존 라인 유닛" };
         for (int i = 0; i < 4; i++)
         {
             float x = 64 + i * 368;
