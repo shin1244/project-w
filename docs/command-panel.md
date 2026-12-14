@@ -212,28 +212,14 @@ CONSTRUCTION의 마지막 값은 비용 지불자 ID입니다. 클라이언트�
 
 ![화염기계 전면과 측면](images/flame-automaton-dark-preview.png)
 
-증기포격차는 좌우 네 개씩의 삼각 연결 다리로 육중한 차체를 운반합니다. 이동 모드의 무기는 차체 전면의 소형 포탑이며, 실제 공격 중에만 표적을 따라 회전합니다. 공성 전환 시 여덟 다리가 차체 아래로 접히고 선체가 낮아지며, 대형 톱니가 거포를 들어 올립니다. 차체는 하부 배출구가 지면과 떨어진 높이에서 멈추며, 접힌 다리의 발판이 바닥을 받칩니다. 공성 모드의 총구와 반동은 거포에 연결되며 소형 포탑은 정면에 고정됩니다. 전환·복귀 진행률은 서버 `SIEGE_STATE`와 현재 틱을 따르고, 재접속 시에도 받은 상태의 포즈를 즉시 표시합니다. 이 외형 변경은 생산 비용이나 공격 수치를 변경하지 않습니다.
+증기포격차는 믹서 드럼과 유리 조종석을 얹은 8족 보행 기체입니다. 이동 중에는 좌우 네 쌍의 다리가 네 발씩 번갈아 땅을 짚습니다. 공성 전개 때는 네 모서리의 다리가 벌어지고 안쪽 다리가 접히면서 차체가 낮아집니다. 보행 다리와 별개로 차체 네 모서리의 유압 지지대가 바깥으로 뻗어 수평 발판을 내립니다. 앞날도 지면을 짚고 보조포는 아래로 접힙니다. 상판 아래의 원형 톱니판과 굴뚝은 상판과 함께 회전합니다. 조종석 반대편의 큰 톱니바퀴는 주포가 올라가는 각도만큼 돌고 포신이 두 단계로 늘어납니다. 해제하면 이동 자세로 돌아갑니다.
 
-기존 후방 굴뚝에 더해 차체 아래 양옆에 증기 배출구를 세 개씩 배치했습니다. 전개와 복귀 중에는 여섯 배출구에서 옆으로 강한 증기가 퍼지고, 전환이 끝나거나 유닛이 숨겨지거나 죽으면 분출을 중단합니다. 현재 서버 틱으로 증기 위상을 정하므로 재접속 때 지난 전환을 다시 재생하지 않습니다. `--artillery-only --venting --capture`로 전환 중 배출 모습을 촬영할 수 있습니다.
+전환과 복귀 중에는 차체 아래 양옆에서 증기가 나옵니다. 재접속하면 서버가 보낸 틱에 해당하는 자세를 바로 표시합니다. 기존 표적 추적과 발사 처리는 유지합니다.
 
-보행 실루엣은 [테오 얀센의 Strandbeest](https://strandbeest.com/)에서, 거포는 [Great Turkish Bombard](https://royalarmouries.org/fort-nelson/galleries-and-displays/voice-of-the-guns-gallery)와 [Schwerer Gustav 기록](https://film.iwmcollections.org.uk/record/19281)에서 영감을 얻었습니다. 게임용 보행·수납 연출이며 실제 기구의 역학 시뮬레이션은 아닙니다.
-
-`tools/build_workshop_units.gd -- --artillery-only`와 `tools/BakeSelectionPortraits.tscn -- --artillery-only`는 증기포격차 모델과 초상화만 갱신합니다. `previews/WorkshopUnits.tscn -- --artillery-only --capture`는 이동·공성 모드를 나란히 촬영합니다. 미리보기에서 M은 보행, S는 전환, Space는 발사, 1/2는 시점 변경입니다. `--artillery-only --cycle`은 실제 유닛 표시 코드를 사용해 `.godot/artillery-cycle/`에 보행·전환·발사의 연속 프레임을 생성합니다.
+`tools/build_workshop_units.gd -- --artillery-only`와 `tools/BakeSelectionPortraits.tscn -- --artillery-only`는 증기포격차 모델과 초상화만 갱신합니다. `previews/WorkshopUnits.tscn -- --artillery-only --capture`는 이동·공성 모드를 나란히 촬영합니다. 미리보기에서 M은 보행, S는 전환, Space는 발사, 1/2는 시점 변경입니다. `--artillery-only --cycle`은 실제 유닛 표시 코드를 사용해 `.godot/artillery-cycle/`에 보행·전개·복귀의 연속 프레임을 생성합니다.
 
 ![증기포격차 이동·공성 모드](images/steam-artillery-walker-preview.png)
 
-[보행·다리 수납·발사·복귀 애니메이션](images/steam-artillery-walker-cycle.gif)
-
-거포 아래의 수평 톱니판은 포가와 함께 좌우로 회전합니다. 차체에 고정된 작은 구동 기어는 그와 맞물려 반대 방향으로 돌며, 양옆의 수직 기어는 거포의 상하 전개를 나타냅니다. 수평 회전판 위에 별도 받침을 두어 수직 기어와 겹치지 않게 했습니다. 공성 상태의 표적 추적은 포탑 회전 중심을 기준으로 하고, 차체·수납된 다리·소형 포탑은 회전하지 않습니다. 미리보기의 A 키로 좌우 추적을 켜거나, `--artillery-only --traverse --capture`로 회전한 포가를 촬영할 수 있습니다. `--artillery-only --traverse --cycle`은 `.godot/artillery-traverse/`에 연속 프레임을 만듭니다.
-
-[공성 거포 좌우 조준 애니메이션](images/steam-artillery-traverse-cycle.gif)
-
-공성 모드로 포격하면 거포 전체가 반동으로 포신 방향을 따라 `SiegeRecoilDepth`만큼 뒤로 밀렸다가(`SiegeKick`) 잠시 버틴 뒤(`SiegeHold`), 양옆 톱니가 돌며 다시 앞으로 밀어 냅니다(`SiegeRunOut`, `WorkshopMachineVisual.cs`). 톱니 회전량은 포신 이동 거리를 톱니 반지름으로 나눈 값이라 톱니가 포신을 끌고 오는 것처럼 맞물립니다(`SteamArtilleryPose.cs`). 전개할 때 포관을 앞으로 빼지 않고 약실에 붙여 두어 장전이 끝난 상태에서도 포관이 떠 보이지 않습니다. 이동 모드의 소형 포탑 반동은 짧게 유지합니다.
-
-[공성 거포 반동·복귀 애니메이션](images/steam-artillery-recoil.gif)
-
-차체 앞뒤 양쪽에는 접이식 지지대(아우트리거) 네 개가 있습니다. 이동 중에는 차체 끝면에 세워 접어 두고, 공성 전개 때 다리가 다 접힌 뒤 피스톤과 함께 아래로 펴져 넓은 발판으로 땅을 짚습니다. 해제할 때는 지지대가 먼저 접히고 다리가 펴집니다. 포격 반동에는 살짝 눌립니다. 구운 모델 파일은 그대로 두고 `SteamArtilleryPose.BuildOutriggers`가 실행 중에 만듭니다.
-
-[공성 지지대 전개·포격·해제 애니메이션](images/steam-artillery-outriggers.gif)
+[보행·전개·복귀 애니메이션](images/steam-artillery-walker-cycle.gif)
 
 전환 요청은 "SIEGE 1 유닛ID..."(전개) 또는 "SIEGE 0 유닛ID..."(해제)입니다. "SIEGE_STATE 유닛ID MOBILE|DEPLOYING|DEPLOYED|PACKING 시작틱 끝틱"를 받아 모드와 전환 진행률을 표시합니다. 안정된 모드는 틱이 둘 다 0이며, 전환 상태는 서버가 준 구간으로 표현합니다. 전환 중에는 이동·사격할 수 없고 전개 상태에서는 먼저 해제해야 이동할 수 있습니다. 전환 요청만으로 클라이언트가 모드를 예측하지 않으며, 피해·사거리·이동속도는 서버 STATS를 표시합니다. 숨김·제거·새 경기에서는 이전 모드를 재사용하지 않습니다.

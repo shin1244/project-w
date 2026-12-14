@@ -72,10 +72,10 @@ public partial class WorkshopMachineVisual : Node3D
                 belt.Multimesh = instance;
                 _tracks.Add((belt.Multimesh, path.Curve, path.Curve.GetBakedLength()));
             }
-        string ventRoot = Artillery ? "Hull/Chassis" : "Body";
-        for (int side = 0; side < 2; side++)
+        // The artillery carries camera-facing exhaust sprites on its rotating deck.
+        for (int side = 0; !Artillery && side < 2; side++)
         {
-            Node3D vent = _rig.GetNode<Node3D>($"{ventRoot}/Steam{(side == 0 ? "Left" : "Right")}");
+            Node3D vent = _rig.GetNode<Node3D>($"Body/Steam{(side == 0 ? "Left" : "Right")}");
             for (int i = 0; i < 3; i++)
             {
                 var puff = new MeshInstance3D { Mesh = PuffMesh, MaterialOverride = SteamMaterial,
@@ -110,7 +110,7 @@ public partial class WorkshopMachineVisual : Node3D
         _walk = Mathf.Lerp(_walk, Mathf.Clamp(move / 2f, 0, 1), Mathf.Min(1, dt * 10));
         if (Artillery)
         {
-            if (distance < 1 && _unit.Siege?.Mode is null or SiegeMode.Mobile) _gait += distance * 5.2f;
+            if (distance < 1 && _unit.Siege?.Mode is null or SiegeMode.Mobile) _gait = Mathf.PosMod(_gait + distance * Mathf.Tau / (SteamArtilleryPose.Stride * _rig.GlobalBasis.Z.Length()), Mathf.Tau);
             ApplyArtilleryPose(dt);
             _pressureSteam.Update(_unit);
         }

@@ -11,14 +11,6 @@ const FLAME_PALETTE := {
 	"ember": Color("d98434"),
 }
 var flame_palette := false
-const ARTILLERY_PALETTE := {
-	"steel": Color("626d69"), "edge": Color("aaa590"), "iron": Color("343e40"),
-	"dark": Color("192124"), "gold": Color("a58350"), "linen": Color("d2c7aa"),
-	"team": Color("a5aaa2"), "rust": Color("7c533b"), "soot": Color("101619"),
-	"bronze": Color("806749"), "ember": Color("df8a3e"),
-}
-var artillery_palette := false
-
 func _initialize() -> void:
 	if DisplayServer.get_name() == "headless":
 		push_error("Workshop track bake requires a real renderer: omit --headless and use --rendering-method gl_compatibility.")
@@ -46,31 +38,20 @@ func _initialize() -> void:
 			mat.emission = Color("ad3d0b")
 			mat.emission_energy_multiplier = .65
 		materials[key] = mat
-	for key in ["artillery_neutral", "artillery_team"]:
-		var mat := StandardMaterial3D.new()
-		mat.resource_name = "team_cloth" if key == "artillery_team" else key
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.albedo_color = Color("477491") if key == "artillery_team" else Color.WHITE
-		mat.roughness = .78
-		mat.metallic = .24
-		materials[key] = mat
 	var args := OS.get_cmdline_user_args()
 	if "--artillery-only" not in args:
 		flame_palette = true
 		build_flame()
 		flame_palette = false
 	if "--flame-only" not in args:
-		artillery_palette = true
 		build_artillery()
-		artillery_palette = false
 	print("PASS: baked " + ("SteamArtillery only" if "--artillery-only" in args else "FlameAutomaton only" if "--flame-only" in args else "FlameAutomaton and SteamArtillery"))
 	quit()
 
 func surface(key: String) -> SurfaceTool:
-	if not flame_palette and not artillery_palette: return super.surface(key)
+	if not flame_palette and key != "polished": return super.surface(key)
 	var category := "flame_team" if key == "team" else "flame_glow" if key == "ember" else "flame_neutral"
-	if artillery_palette: category = "artillery_team" if key == "team" else "artillery_neutral"
+	if key == "polished": category = key
 	if not surfaces.has(category):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -79,18 +60,18 @@ func surface(key: String) -> SurfaceTool:
 	return surfaces[category]
 
 func triangle(key: String, a: Vector3, b: Vector3, c: Vector3) -> void:
-	if not flame_palette and not artillery_palette:
+	if not flame_palette:
 		super.triangle(key, a, b, c)
 		return
 	var st := surface(key)
 	var normal := (b-a).cross(c-a).normalized()
 	for vertex in [a, c, b]:
 		st.set_normal(normal)
-		st.set_color((ARTILLERY_PALETTE if artillery_palette else FLAME_PALETTE).get(key, Color.WHITE))
+		st.set_color(FLAME_PALETTE.get(key, Color.WHITE))
 		st.add_vertex(vertex-origin)
 
 func primitive(key: String, mesh: Mesh, center: Vector3, basis := Basis.IDENTITY) -> void:
-	if not flame_palette and not artillery_palette:
+	if not flame_palette:
 		super.primitive(key, mesh, center, basis)
 		return
 	var data := mesh.surface_get_arrays(0)
@@ -100,7 +81,7 @@ func primitive(key: String, mesh: Mesh, center: Vector3, basis := Basis.IDENTITY
 	var st := surface(key)
 	for i in indices:
 		st.set_normal((basis * normals[i]).normalized())
-		st.set_color((ARTILLERY_PALETTE if artillery_palette else FLAME_PALETTE).get(key, Color.WHITE))
+		st.set_color(FLAME_PALETTE.get(key, Color.WHITE))
 		st.add_vertex(basis * vertices[i] + center-origin)
 
 func sphere(key: String, center: Vector3, radius: float, scale_y := 1.0) -> void:
@@ -155,6 +136,18 @@ func set_owner_recursive(node: Node) -> void:
 func clear_owner_recursive(node: Node) -> void:
 	node.owner = null
 	for child in node.get_children(): clear_owner_recursive(child)
+
+func plate(key: String, points: Array, front: float, back: float) -> void:
+	var center := Vector2.ZERO
+	for p: Vector2 in points: center += p
+	center /= points.size()
+	for i in range(points.size()):
+		var a: Vector2 = points[i]
+		var b: Vector2 = points[(i + 1) % points.size()]
+		triangle(key, Vector3(center.x, center.y, front), Vector3(b.x, b.y, front), Vector3(a.x, a.y, front))
+		triangle(key, Vector3(center.x, center.y, back), Vector3(a.x, a.y, back), Vector3(b.x, b.y, back))
+		quad(key, Vector3(a.x, a.y, front), Vector3(b.x, b.y, front), Vector3(b.x, b.y, back), Vector3(a.x, a.y, back))
+
 
 func track_armour(x: float, points: Array) -> void:
 	# Narrow side plates follow the triangular running gear, leaving its wheels visible.
@@ -296,273 +289,321 @@ func attach_artillery_part(parent_path: String, position := Vector3.ZERO) -> voi
 		set_owner_recursive(part)
 	part.position = position
 
-func artillery_cog(radius: float, width: float) -> void:
-	# An open annulus, spokes and separate teeth keep the great elevation gears readable.
-	var inner := radius*.70
-	var outer := radius*.93
-	for i in range(24):
-		var a := i*TAU/24
-		var b := (i+1)*TAU/24
-		var ra := Vector3(0, cos(a), sin(a))
-		var rb := Vector3(0, cos(b), sin(b))
-		for side in [-1.0,1.0]:
-			var x := Vector3(side*width*.5,0,0)
-			if side < 0: quad("gold",x+ra*inner,x+rb*inner,x+rb*outer,x+ra*outer)
-			else: quad("gold",x+ra*outer,x+rb*outer,x+rb*inner,x+ra*inner)
-		quad("bronze",Vector3(-width*.5,0,0)+ra*outer,Vector3(width*.5,0,0)+ra*outer,Vector3(width*.5,0,0)+rb*outer,Vector3(-width*.5,0,0)+rb*outer)
-		quad("iron",Vector3(-width*.5,0,0)+ra*inner,Vector3(-width*.5,0,0)+rb*inner,Vector3(width*.5,0,0)+rb*inner,Vector3(width*.5,0,0)+ra*inner)
-		box("gold",ra*radius,Vector3(width+.025,radius*.20,radius*.16),Basis(Vector3.RIGHT,a))
-	cylinder("iron",Vector3.ZERO,radius*.23,radius*.23,width+.09,Basis(Vector3.FORWARD,PI*.5))
-	cylinder("gold",Vector3.ZERO,radius*.12,radius*.12,width+.13,Basis(Vector3.FORWARD,PI*.5))
-	for i in range(8):
-		var a := i*TAU/8
-		var radial := Vector3(0,cos(a),sin(a))
-		beam("bronze",radial*radius*.19,radial*radius*.77,width*.7,radius*.105)
-		for side in [-1.0,1.0]: sphere("edge",Vector3(side*(width*.5+.01),0,0)+radial*radius*.80,.025)
+const LONG := Basis(Vector3.RIGHT, PI / 2)
+const ACROSS := Basis(Vector3.FORWARD, PI / 2)
+const PIVOT := Vector3(0, .67, -.39)
 
-func traverse_cog(pitch_radius: float, inner_radius: float, teeth: int, width: float, phase := 0.0) -> void:
-	# Common tooth spacing for the 40:10 horizontal traverse gear pair. Both
-	# spin about Y; their exposed top faces make the different axis unmistakable.
-	var root_radius := pitch_radius-.05
-	for i in range(teeth):
-		var a: float = i*TAU/teeth+phase
-		var b: float = (i+1)*TAU/teeth+phase
-		var ra := Vector3(cos(a),0,sin(a))
-		var rb := Vector3(cos(b),0,sin(b))
-		var top := Vector3(0,width*.5,0)
-		var bottom := -top
-		quad("gold",top+ra*inner_radius,top+rb*inner_radius,top+rb*root_radius,top+ra*root_radius)
-		quad("bronze",bottom+ra*root_radius,bottom+rb*root_radius,bottom+rb*inner_radius,bottom+ra*inner_radius)
-		quad("bronze",bottom+ra*root_radius,top+ra*root_radius,top+rb*root_radius,bottom+rb*root_radius)
-		quad("iron",bottom+ra*inner_radius,bottom+rb*inner_radius,top+rb*inner_radius,top+ra*inner_radius)
-		box("gold",ra*pitch_radius,Vector3(.10,width+.018,.067),Basis(Vector3.UP,-a))
-	var disk := CylinderMesh.new()
-	disk.top_radius = inner_radius+.015
-	disk.bottom_radius = inner_radius+.015
-	disk.height = width*.72
-	disk.radial_segments = teeth
-	primitive("iron",disk,Vector3.ZERO)
-	for i in range(8 if teeth > 10 else 4):
-		var a: float = i*TAU/(8 if teeth > 10 else 4)
-		var radius: float = (inner_radius+root_radius)*.5
-		sphere("edge",Vector3(cos(a)*radius,width*.5+.012,sin(a)*radius),.024 if teeth > 10 else .014)
+# Use the shared rust mask but keep clean steel reflective. Only broad polished
+# chamfers get the low roughness range, with a rougher fallback in smaller mips.
+func artillery_finish() -> void:
+	vertex_palette = PALETTE.duplicate()
+	vertex_palette.merge({
+		"iron": Color("595853"), "gunmetal": Color("787e80"), "steel": Color("90999b"),
+		"brass": Color("988575"), "bronze": Color("796254"), "dark": Color("262525"),
+		"hazard": Color("ffc43e"), "polished": Color("bec2bf"), "amber": Color("efe0bc")
+	}, true)
+	occlusion_strength = .88
+	var base: StandardMaterial3D = materials["neutral"]
+	var response := base.roughness_texture.get_image()
+	var edge := response.duplicate() as Image
+	for y in response.get_height():
+		for x in response.get_width():
+			var wear := clampf((response.get_pixel(x,y).g * .70 - .45) / .25, 0, 1)
+			var metal := lerpf(.97, .86, wear)
+			response.set_pixel(x,y,Color(1,lerpf(.45,.75,wear),metal))
+			edge.set_pixel(x,y,Color(1,lerpf(.30,.75,wear * wear),metal))
+	response.generate_mipmaps()
+	edge.generate_mipmaps()
+	var bytes := edge.get_data()
+	for i in range(edge.get_mipmap_offset(1)+1, bytes.size(), 3):
+		bytes[i] = maxi(bytes[i], 115)
+	edge.set_data(edge.get_width(),edge.get_height(),true,Image.FORMAT_RGB8,bytes)
+	var common := ImageTexture.create_from_image(response)
+	materials["polished"] = base.duplicate()
+	for key in ["neutral","team","polished"]:
+		var mat: StandardMaterial3D = materials[key]
+		mat.metallic = 1
+		if key == "team": mat.set_meta("enamel_saturation", .74)
+		mat.roughness = 1
+		mat.roughness_texture = ImageTexture.create_from_image(edge) if key == "polished" else common
+		mat.metallic_texture = common
+
+# Keep the bevel and adjoining sections on the same circular profile.
+func cylinder(key: String, center: Vector3, top: float, bottom: float, height: float, basis := Basis.IDENTITY) -> void:
+	if flame_palette or maxf(top,bottom) < .175:
+		super.cylinder(key,center,top,bottom,height,basis)
+		return
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 24
+	primitive(key,mesh,center,basis)
+
+func collar(key: String, center: Vector3, r: float, width: float) -> void:
+	var bevel := minf(width * .3, .035)
+	cylinder(key, center, r, r, width - 2 * bevel, LONG)
+	for side in [-1,1]:
+		var axis := LONG if side > 0 else Basis(Vector3.RIGHT,-PI/2)
+		cylinder("polished", center + axis.y * ((width - bevel)*.5), r - bevel, r, bevel, axis)
+
+func stabilizers() -> void:
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var path := "Hull/Jack" + ("L" if side < 0 else "R") + ("Front" if end < 0 else "Rear")
+			artillery_node(path.get_file(),"Hull",Vector3(side*.61,.23,end*1.68))
+			begin_part("Ram",Vector3.ZERO)
+			cylinder("steel",Vector3.ZERO,.073,.073,1)
+			cylinder("iron",Vector3(0,-.19,0),.119,.119,.62)
+			cylinder("bronze",Vector3(0,.10,0),.131,.131,.10)
+			attach_artillery_part(path)
+			begin_part("Shoe",Vector3.ZERO)
+			chamfered("iron",Vector3(0,.055,0),Vector2(.42,.43),Vector2(.34,.36),.11)
+			cylinder("gunmetal",Vector3(0,.133,0),.105,.15,.085)
+			attach_artillery_part(path,Vector3(side*.24,-.51,end*.18))
 
 func artillery_leg(side: float, index: int) -> void:
-	var prefix := "Left" if side < 0 else "Right"
-	var name_leg := prefix + str(index)
-	var z_positions := [-1.12,-.38,.38,1.12]
-	artillery_node(name_leg,"Legs",Vector3(side*.89,1.30,z_positions[index]))
-	var path := "Legs/"+name_leg
-	# Triangular link frames, not a spider's single bent limb. The animated rig
-	# positions the same six pins and eight rigid rods from a shared gait phase.
+	var label := ("Left" if side < 0 else "Right") + str(index)
+	var path := "Legs/" + label
+	artillery_node(label, "Legs", Vector3(side * .655, 1.25, (index - 1.5) * .84))
 	var pins := {
-		"A":Vector3(0,0,0), "B":Vector3(side*.13,-.30,-.24),
-		"C":Vector3(side*.20,-.15,.28), "D":Vector3(side*.42,-.64,-.06),
-		"E":Vector3(side*.55,-.55,.28), "F":Vector3(side*.70,-1.23,-.03),
+		"A": Vector3.ZERO, "B": Vector3(side * .23, .085, -.14),
+		"C": Vector3(side * .22, -.23, .14), "D": Vector3(side * .56, -.37, -.13),
+		"E": Vector3(side * .39, -.63, .14), "F": Vector3(side * .48, -1.175, 0)
 	}
 	for pair in ["AB","AC","BD","CD","DE","CE","EF","CF"]:
-		begin_part("Link"+pair,Vector3.ZERO)
-		box("bronze" if pair in ["AC","CE","EF"] else "steel",Vector3.ZERO,Vector3(.085,1,.10))
-		box("dark",Vector3(0,0,.052),Vector3(.031,.69,.014))
+		begin_part("Link" + pair, Vector3.ZERO)
+		var outer: bool = pair in ["AB","BD","EF"]
+		var w := .162 if outer else .117
+		box("iron" if outer else "dark", Vector3.ZERO, Vector3(w, 1, w))
+		if outer:
+			box("gunmetal", Vector3.ZERO, Vector3(w + .012, .67, w + .012))
+		if pair in ["BD","EF","CD"]:
+			# Tapered cast web and a recessed central panel on the wide link.
+			chamfered("iron",Vector3.ZERO,Vector2(w*1.12,w),Vector2(w*1.67,w*1.2),.78)
+			chamfered("dark",Vector3.ZERO,Vector2(w*.6,w*1.12),Vector2(w*1.12,w*1.32),.48)
 		attach_artillery_part(path)
+		if not outer: part.get_node("Mesh").set_meta("skip_outline", true)
 		var a: Vector3 = pins[pair[0]]
 		var b: Vector3 = pins[pair[1]]
-		part.position = (a+b)*.5
-		part.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
+		part.position = (a + b) * .5
+		part.basis = Basis(Quaternion(Vector3.UP, (b-a).normalized()))
 		part.scale.y = a.distance_to(b)
-	for pin_name in pins:
-		begin_part("Joint"+pin_name,Vector3.ZERO)
-		cylinder("dark",Vector3.ZERO,.102,.102,.16,Basis(Vector3.FORWARD,PI*.5))
-		cylinder("gold",Vector3.ZERO,.065,.065,.195,Basis(Vector3.FORWARD,PI*.5))
-		cylinder("edge",Vector3.ZERO,.027,.027,.21,Basis(Vector3.FORWARD,PI*.5))
-		attach_artillery_part(path,pins[pin_name])
-	begin_part("Foot",Vector3.ZERO)
-	chamfered("iron",Vector3(0,-.015,0),Vector2(.28,.40),Vector2(.22,.30),.10)
-	box("bronze",Vector3(0,.043,0),Vector3(.17,.04,.22))
-	attach_artillery_part(path,pins["F"])
+	# A solid triangular web follows the three animated pins in barycentric space.
+	begin_part("Web", Vector3.ZERO)
+	var corners := [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]
+	var offset := Vector3.BACK*.052
+	for sign_z in [-1,1]:
+		var a: Vector3 = corners[0] + offset*sign_z
+		var b: Vector3 = corners[1 if sign_z > 0 else 2] + offset*sign_z
+		var c: Vector3 = corners[2 if sign_z > 0 else 1] + offset*sign_z
+		triangle("gunmetal",a,b,c)
+	for i in 3:
+		var a: Vector3 = corners[i]
+		var b: Vector3 = corners[(i+1)%3]
+		quad("iron",a-offset,b-offset,b+offset,a+offset)
+	attach_artillery_part(path,pins.C)
+	var u: Vector3 = pins.D-pins.C
+	var v: Vector3 = pins.E-pins.C
+	part.basis = Basis(u,v,u.cross(v).normalized())
+	part.get_node("Mesh").set_meta("skip_outline",true)
+	for pin in pins:
+		begin_part("Joint" + pin, Vector3.ZERO)
+		cylinder("iron", Vector3.ZERO, .076, .076, .20, ACROSS)
+		cylinder("gunmetal", Vector3.ZERO, .057, .057, .226, ACROSS)
+		cylinder("steel", Vector3.ZERO, .034, .034, .246, ACROSS)
+		attach_artillery_part(path, pins[pin])
+		part.get_node("Mesh").set_meta("skip_outline", true)
+	begin_part("Foot", Vector3.ZERO)
+	cylinder("iron", Vector3(0, -.025, 0), .116, .178, .10)
+	for i in 6:
+		var turn := Basis(Vector3.UP, TAU * i / 6)
+		box("iron", turn.z * .13, Vector3(.089, .08, .125), turn * Basis(Vector3.RIGHT, .54))
+	attach_artillery_part(path, pins["F"])
+
+func chassis() -> void:
+	begin_part("Hull", Vector3.ZERO)
+	chamfered("iron", Vector3(0, .136, 0), Vector2(1.15, 3.12), Vector2(1.48, 3.75), .51)
+	chamfered("gunmetal", Vector3(0, .375, 0), Vector2(1.50, 3.75), Vector2(1.27, 3.30), .28)
+	chamfered("steel", Vector3(0, .52, 0), Vector2(1.325, 3.39), Vector2(1.23, 3.29), .064)
+	for side: float in [-1.0, 1.0]:
+		var x := side * .46
+		for end in [-1,1]:
+			box("team",Vector3(side*.738,.288,end*1.34),Vector3(.051,.195,.27))
+			cylinder("iron",Vector3(side*.61,.23,end*1.68),.158,.158,.247,ACROSS)
+		rod("brass", Vector3(x, .36, -1.69), Vector3(x, .36, -1.91), .096)
+		rod("amber", Vector3(x, .36, -1.91), Vector3(x, .36, -1.93), .062)
+		box("iron", Vector3(side * .678, .288, 0), Vector3(.116, .228, 3.07))
+		cylinder("brass", Vector3(x, .092, -1.72), .10, .10, .21, ACROSS)
+	attach_artillery_part("", Vector3(0, .91, 0))
+
+	artillery_node("PressureVents", "Hull")
+	for side: float in [-1.0, 1.0]:
+		var prefix := "Left" if side < 0 else "Right"
+		for i in 3:
+			var vent := prefix + str(i)
+			marker("Hull/PressureVents", vent, Vector3(side * .688, .018, (i-1)*1.02))
+			rig.get_node("Hull/PressureVents/" + vent).rotation.y = -side * PI * .5
+		begin_part("BladeArm" + prefix, Vector3.ZERO)
+		cylinder("iron", Vector3.ZERO, .065, .065, 1)
+		cylinder("bronze", Vector3(0, -.185, 0), .091, .091, .61)
+		attach_artillery_part("Hull")
+	begin_part("Blade", Vector3.ZERO)
+	for i in 3:
+		var rot := Basis(Vector3.RIGHT, (i - 1) * -.36)
+		box("steel", Vector3(0, .12 + .135*i, -.036 if i != 1 else 0), Vector3(1.65, .155, .079), rot)
+	box("dark",Vector3(0,.424,-.085), Vector3(1.73,.14,.105))
+	for i in 8:
+		box("hazard",Vector3((i-3.5)*.205,.424,-.153),Vector3(.106,.137,.04),Basis(Vector3.BACK,-.51))
+	for i in 6:
+		box("iron", Vector3((i-2.5)*.267,.07,-.119), Vector3(.139,.064,.205), Basis(Vector3.RIGHT,.38))
+	attach_artillery_part("Hull", Vector3(0,-.64,-2.0))
+
+func mixer() -> void:
+	begin_part("MainTurret", Vector3.ZERO)
+	chamfered("iron", Vector3(0,.047,.337), Vector2(1.51,3.26), Vector2(1.54,3.33),.159)
+	chamfered("gunmetal",Vector3(0,.135,.337),Vector2(1.54,3.33),Vector2(1.45,3.24),.05)
+	# Small, straight-sided drum in a cast cradle.
+	for course in [["bronze",-.25,.07,.274,.49],["gunmetal",.07,.16,.49,.53],
+			["steel",.16,1.22,.53,.53],["gunmetal",1.22,1.31,.53,.49],
+			["bronze",1.31,1.46,.49,.34]]:
+		cylinder(course[0],Vector3(0,.712,(course[1]+course[2])*.5),course[4],course[3],course[2]-course[1],LONG)
+	for z in [.19,1.19]:
+		collar("iron",Vector3(0,.712,z),.574,.12)
+		cylinder("team",Vector3(0,.712,z),.58,.58,.078,LONG)
+	collar("bronze",Vector3(0,.712,.7),.559,.109)
+	for i in 10:
+		var rot := Basis(Vector3.BACK, TAU*i/10)
+		box("iron", Vector3(0,.712,.70) + rot.y*.56,Vector3(.105,.061,.116),rot)
+	for side: float in [-1.0,1.0]:
+		var x := side*.576
+		for z in [.19, 1.19]:
+			beam("iron",Vector3(x,.15,z-.179),Vector3(x,.712,z),.098,.107)
+			beam("iron",Vector3(x,.15,z+.179),Vector3(x,.712,z),.098,.107)
+			hub(Vector3(x,.712,z),Vector3.RIGHT*side,.104,.105)
+		for z in [.0,.89,1.86]:
+			box("iron",Vector3(side*.716,.3,z),Vector3(.047,.354,.047))
+		for y in [.26,.452]:
+			box("iron",Vector3(side*.716,y,.92),Vector3(.052,.053,1.91))
+		var top := Vector3(side*.324,1.322,1.646)
+		rod("iron",Vector3(top.x,.16,top.z),top,.132)
+		for y in [.28,.85,1.24]:
+			cylinder("bronze",Vector3(top.x,y,top.z),.152,.152,.072)
+		cylinder("gunmetal",top,.17,.129,.135)
+		cylinder("dark",top+Vector3.UP*.07,.131,.131,.04)
+		var smoke := MeshInstance3D.new()
+		var sprite := QuadMesh.new()
+		sprite.size = Vector2(1.18,1.18)
+		sprite.center_offset = Vector3.UP*.59
+		var mist := ShaderMaterial.new()
+		mist.shader = load("res://visuals/WalkerExhaust.gdshader")
+		sprite.material = mist
+		smoke.mesh = sprite
+		smoke.position = top + Vector3.UP*.07
+		smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.add_child(smoke)
+		smoke.owner = rig
+		box("bronze",Vector3(side*.286,.343,-.39),Vector3(.117,.546,.373))
+	for x in [.22,.526]:
+		box("iron",Vector3(x,-.145,2.01),Vector3(.053,.72,.053))
+	for i in 4:
+		box("gunmetal",Vector3(.373,.095-i*.184,2.01),Vector3(.322,.052,.062))
+	attach_artillery_part("Hull", Vector3(0,.804,0))
+	begin_part("TraverseBearing",Vector3.ZERO)
+	cylinder("dark",Vector3.ZERO,.89,.91,.114)
+	cylinder("steel",Vector3.UP*.034,.914,.914,.042)
+	attach_artillery_part("Hull",Vector3(0,.598,0))
+	begin_part("TraverseRing",Vector3.ZERO)
+	cylinder("bronze",Vector3.ZERO,.914,.914,.135)
+	for i in 16:
+		var rot := Basis(Vector3.UP,TAU*i/16)
+		box("gunmetal",rot.z*.939,Vector3(.193,.123,.156),rot)
+	attach_artillery_part("Hull/MainTurret",Vector3(0,-.092,0))
+	begin_part("TraversePinion",Vector3.ZERO)
+	gear(Vector3.ZERO,Vector3.UP,.152,12)
+	attach_artillery_part("Hull",Vector3(-.68,.71,-.893))
+
+func crane_cab() -> void:
+	begin_part("Cab",Vector3.ZERO)
+	box("gunmetal", Vector3(0,.14,0),Vector3(.477,.28,.555))
+	box("bronze",Vector3(0,.299,0),Vector3(.488,.061,.576))
+	box("iron",Vector3(0,.537,.239),Vector3(.45,.48,.066))
+	box("amber",Vector3(0,.535,.199),Vector3(.316,.323,.033))
+	seat_operator(Vector3(0,.437,.018))
+	box("dark",Vector3(0,.347,0),Vector3(.19,.15,.18))
+	var base := [Vector3(-.218,.32,-.284),Vector3(.218,.32,-.284),Vector3(.218,.32,.232),Vector3(-.218,.32,.232)]
+	var roof := [Vector3(-.218,.724,-.168),Vector3(.218,.724,-.168),Vector3(.218,.724,.232),Vector3(-.218,.724,.232)]
+	for i in 4:
+		var k := (i+1)%4
+		beam("brass",base[i],roof[i],.046,.046)
+		if i != 2: quad("glass",base[i],roof[i],roof[k],base[k])
+	box("team",Vector3(0,.752,.024),Vector3(.506,.081,.533))
+	box("gunmetal",Vector3(0,.814,.024),Vector3(.528,.04,.551))
+	var glass := MeshInstance3D.new()
+	glass.name = "Glass"
+	glass.mesh = surfaces["glass"].commit()
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.add_child(glass)
+	glass.owner = rig
+	surfaces.erase("glass")
+	attach_artillery_part("Hull/MainTurret",Vector3(.56,.16,-.781))
+
+func carriage() -> void:
+	begin_part("LeftGear",Vector3.ZERO)
+	gear(Vector3.ZERO,Vector3.LEFT,.446,20)
+	rod("bronze",Vector3.ZERO,Vector3.RIGHT*.285,.136)
+	cylinder("iron",Vector3.ZERO,.292,.292,.151,ACROSS)
+	for i in 6:
+		var rot := Basis(Vector3.RIGHT,i*TAU/6)
+		box("brass",Vector3.LEFT*.09+rot.y*.18,Vector3(.054,.215,.065),rot)
+	box("bronze",Vector3(-.137,.202,0),Vector3(.052,.19,.081))
+	hub(Vector3.LEFT*.111,Vector3.LEFT,.123,.109)
+	attach_artillery_part("Hull/MainTurret",PIVOT+Vector3.LEFT*.527)
+	begin_part("Barrel",Vector3.ZERO)
+	cylinder("iron",Vector3(0,0,-.30),.289,.278,.794,LONG)
+	for z in [-.08,-.58]:
+		collar("bronze",Vector3(0,0,z),.329,.108)
+	for i in 6:
+		var rot := Basis(Vector3.BACK,i*TAU/6)
+		beam("brass",rot.y*.30+FACE*.09,rot.y*.30+FACE*.565,.052,.057)
+	attach_artillery_part("Hull/MainTurret",PIVOT)
+	begin_part("Sleeve",Vector3.ZERO)
+	cylinder("steel",Vector3.ZERO,.227,.227,.923,LONG)
+	collar("iron",FACE*.41,.26,.105)
+	attach_artillery_part("Hull/MainTurret/Barrel",FACE*.645)
+	begin_part("Tube",Vector3.ZERO)
+	cylinder("gunmetal",Vector3.ZERO,.187,.187,.951,LONG)
+	collar("bronze",FACE*.423,.218,.112)
+	cylinder("dark",FACE*.477,.163,.163,.033,LONG)
+	attach_artillery_part("Hull/MainTurret/Barrel",FACE*.875)
+	marker("Hull/MainTurret/Barrel/Tube","Muzzle",FACE*.502)
+	begin_part("MobileTurret",Vector3.ZERO)
+	beam("bronze",Vector3(.352,-.488,.461),Vector3.ZERO,.118,.122)
+	hub(Vector3.ZERO,Vector3.LEFT,.104,.136)
+	attach_artillery_part("Hull",Vector3(-.813,1.338,-1.35))
+	begin_part("Barrel",Vector3.ZERO)
+	cylinder("bronze",Vector3.ZERO,.127,.127,.404,LONG)
+	cylinder("brass",Vector3(0,.176,-.058),.121,.067,.179)
+	cylinder("dark",Vector3(0,.27,-.058),.09,.09,.032)
+	attach_artillery_part("Hull/MobileTurret")
+	begin_part("Tube",Vector3.ZERO)
+	cylinder("iron",Vector3.ZERO,.078,.078,.416,LONG)
+	cylinder("brass",FACE*.16,.105,.105,.074,LONG)
+	attach_artillery_part("Hull/MobileTurret/Barrel",FACE*.373)
+	marker("Hull/MobileTurret/Barrel/Tube","Muzzle",FACE*.216)
 
 func build_artillery() -> void:
-	begin_model("Rig")
-	artillery_node("Aim", "")
-	begin_part("Hull",Vector3.ZERO)
-	# A low riveted iron citadel, carried high by the linkage legs during travel.
-	chamfered("dark",Vector3(0,.23,0),Vector2(1.76,3.28),Vector2(1.89,3.42),.25)
-	chamfered("iron",Vector3(0,.48,-.02),Vector2(1.91,3.40),Vector2(1.62,3.12),.43)
-	chamfered("steel",Vector3(0,.69,-.06),Vector2(1.77,3.23),Vector2(1.71,3.14),.09)
-	# Broad keel skids remain above the earth, leaving room for the pressure outlets.
-	for z in [-1.22,1.22]:
-		chamfered("dark",Vector3(0,.085,z),Vector2(1.92,.56),Vector2(1.71,.47),.14)
-		box("bronze",Vector3(0,.17,z),Vector3(1.77,.05,.36))
+	var saved := begin_walker("res://visuals/WalkerGlass.gdshader")
+	artillery_finish()
+	artillery_node("Aim","")
+	chassis()
+	stabilizers()
+	mixer()
+	crane_cab()
+	carriage()
+	artillery_node("Legs","")
 	for side in [-1.0,1.0]:
-		for z in [-1.17,-.39,.39,1.17]:
-			box("steel",Vector3(side*.938,.43,z),Vector3(.055,.30,.63))
-			box("dark",Vector3(side*.969,.43,z),Vector3(.013,.22,.47))
-			for edge_z in [-.25,.25]:
-				for y in [.33,.53]: sphere("gold",Vector3(side*.98,y,z+edge_z),.030)
-		beam("bronze",Vector3(side*.78,.75,-1.35),Vector3(side*.78,.75,1.24),.065,.065)
-		for z in [-1.12,-.38,.38,1.12]:
-			cylinder("iron",Vector3(side*.91,.45,z),.16,.16,.20,Basis(Vector3.FORWARD,PI*.5))
-			cylinder("gold",Vector3(side*1.02,.45,z),.065,.065,.05,Basis(Vector3.FORWARD,PI*.5))
-		# Small flank heraldry is subordinate to the gun and exposed machinery.
-		box("team",Vector3(side*.97,.48,.79),Vector3(.02,.19,.33))
-		box("gold",Vector3(side*.989,.48,.79),Vector3(.014,.15,.035))
-	# Heavy front plate, tow hooks and inset lamps.
-	box("steel",Vector3(0,.42,-1.70),Vector3(1.14,.26,.09))
-	for side in [-1.0,1.0]:
-		box("gold",Vector3(side*.68,.49,-1.63),Vector3(.15,.14,.08))
-		box("linen",Vector3(side*.68,.49,-1.68),Vector3(.075,.066,.025))
-		tube("iron",Vector3(side*.43,.19,-1.69),Vector3(side*.43,.32,-1.78),.06)
-	# A squat rear boiler, armored coal hatch and twin soot-dark chimneys.
-	# Keep the rear machinery outside the gun's swept volume as the carriage traverses.
-	cylinder("bronze",Vector3(0,.84,1.63),.24,.24,.98,Basis(Vector3.FORWARD,PI*.5))
-	for x in [-.38,0,.38]:
-		cylinder("iron",Vector3(x,.84,1.63),.26,.26,.075,Basis(Vector3.FORWARD,PI*.5))
-	box("iron",Vector3(0,.85,1.87),Vector3(.62,.30,.09))
-	box("soot",Vector3(0,.85,1.925),Vector3(.49,.20,.025))
-	for x in [-.18,-.06,.06,.18]: box("bronze",Vector3(x,.85,1.947),Vector3(.035,.18,.025))
-	for side in [-1.0,1.0]:
-		tube("iron",Vector3(side*.67,.82,1.50),Vector3(side*.67,1.37,1.50),.105)
-		cylinder("bronze",Vector3(side*.67,1.27,1.50),.13,.13,.08)
-		tube("soot",Vector3(side*.67,1.31,1.50),Vector3(side*.67,1.42,1.50),.115)
-		tube("bronze",Vector3(side*.45,.84,1.41),Vector3(side*.67,.92,1.50),.047)
-		tube("bronze",Vector3(side*.67,.92,1.40),Vector3(side*.73,.92,.42),.047)
-		box("soot",Vector3(side*.68,.74,1.35),Vector3(.14,.025,.45))
-	attach_artillery_part("",Vector3(0,.85,0))
-	artillery_node("Chassis", "Hull")
-	marker("Hull/Chassis","SteamLeft",Vector3(-.67,1.45,1.50))
-	marker("Hull/Chassis","SteamRight",Vector3(.67,1.45,1.50))
-	# Six low outlets are distinct from the chimney smoke. Their markers face
-	# outwards so pressure-release effects can use each nozzle's local -Z axis.
-	begin_part("PressureVentPipes",Vector3.ZERO)
-	for side in [-1.0,1.0]:
-		for z in [-.85,0,.85]:
-			tube("iron",Vector3(side*.63,.22,z),Vector3(side*.63,-.02,z),.085)
-			tube("iron",Vector3(side*.63,-.02,z),Vector3(side*1.02,-.02,z),.10)
-			tube("bronze",Vector3(side*.79,-.02,z),Vector3(side*.88,-.02,z),.12)
-			tube("gold",Vector3(side*.98,-.02,z),Vector3(side*1.065,-.02,z),.135)
-			tube("soot",Vector3(side*1.067,-.02,z),Vector3(side*1.075,-.02,z),.095)
-			tube("dark",Vector3(side*1.077,-.02,z),Vector3(side*1.079,-.02,z),.071)
-	attach_artillery_part("Hull")
-	artillery_node("PressureVents","Hull")
-	for side in [-1.0,1.0]:
-		for i in range(3):
-			var vent_name: String = ("Left" if side < 0 else "Right") + ["Front","Middle","Rear"][i]
-			marker("Hull/PressureVents",vent_name,Vector3(side*1.08,-.02,[-.85,0,.85][i]))
-			rig.get_node("Hull/PressureVents/"+vent_name).rotation.y = -side*PI*.5
-
-	# Compact self-defense turret remains a separate weapon beneath the great gun.
-	begin_part("MobileTurret",Vector3.ZERO)
-	cylinder("dark",Vector3(0,.02,0),.41,.44,.12)
-	cylinder("bronze",Vector3(0,.09,0),.38,.38,.08)
-	chamfered("steel",Vector3(0,.25,.015),Vector2(.78,.69),Vector2(.62,.57),.30)
-	chamfered("iron",Vector3(0,.43,.02),Vector2(.65,.59),Vector2(.49,.45),.10)
-	box("team",Vector3(0,.49,.02),Vector3(.27,.025,.29))
-	for side in [-1.0,1.0]:
-		cylinder("gold",Vector3(side*.36,.29,-.20),.12,.12,.09,Basis(Vector3.FORWARD,PI*.5))
-		for z in [-.12,.09]: sphere("edge",Vector3(side*.359,.23,z),.022)
-	attach_artillery_part("Hull",Vector3(0,.48,-1.05))
-	begin_part("Barrel",Vector3.ZERO)
-	tube("iron",Vector3(0,0,.10),Vector3(0,0,-.47),.14)
-	tube("bronze",Vector3(0,0,-.10),Vector3(0,0,-.23),.16)
-	for side in [-1.0,1.0]: tube("steel",Vector3(side*.14,-.02,.05),Vector3(side*.14,-.02,-.38),.027)
-	attach_artillery_part("Hull/MobileTurret",Vector3(0,.30,-.24))
-	begin_part("Tube",Vector3.ZERO)
-	tube("steel",Vector3.ZERO,Vector3(0,0,-.51),.095)
-	tube("iron",Vector3(0,0,-.41),Vector3(0,0,-.56),.13)
-	tube("soot",Vector3(0,0,-.56),Vector3(0,0,-.568),.083)
-	attach_artillery_part("Hull/MobileTurret/Barrel",Vector3(0,0,-.43))
-	marker("Hull/MobileTurret/Barrel/Tube","Muzzle",Vector3(0,0,-.58))
-
-	# The firing platform evokes an enormous railway-gun cradle with open gearing.
-	# Fixed bearing and drive housing stay on the deck when the upper gun traverses.
-	begin_part("TraverseBearing",Vector3.ZERO)
-	var bearing := CylinderMesh.new()
-	bearing.top_radius = .84
-	bearing.bottom_radius = .86
-	bearing.height = .09
-	bearing.radial_segments = 40
-	primitive("iron",bearing,Vector3.ZERO)
-	var bearing_drum := CylinderMesh.new()
-	bearing_drum.top_radius = .63
-	bearing_drum.bottom_radius = .68
-	bearing_drum.height = .10
-	bearing_drum.radial_segments = 32
-	primitive("iron",bearing_drum,Vector3(0,.055,0))
-	cylinder("bronze",Vector3(0,.10,0),.65,.65,.04)
-	for side in [-1.0,1.0]:
-		for z in [-.51,.51]:
-			box("steel",Vector3(side*.60,-.02,z),Vector3(.20,.08,.20))
-			sphere("edge",Vector3(side*.60,.032,z),.035)
-	box("iron",Vector3(.7955,-.006,-.7955),Vector3(.42,.10,.42))
-	cylinder("dark",Vector3(.7955,.08,-.7955),.18,.20,.20)
-	attach_artillery_part("Hull",Vector3(0,.73,.38))
-	begin_part("TraversePinion",Vector3.ZERO)
-	traverse_cog(.225,.073,10,.12,deg_to_rad(9))
-	cylinder("bronze",Vector3(0,.02,0),.075,.075,.15)
-	cylinder("iron",Vector3(0,.075,0),.085,.085,.04)
-	attach_artillery_part("Hull",Vector3(.7955,.88,-.4155))
-	begin_part("MainTurret",Vector3.ZERO)
-	for side in [-1.0,1.0]:
-		chamfered("iron",Vector3(side*.59,.21,.07),Vector2(.25,1.45),Vector2(.18,1.15),.44)
-		beam("steel",Vector3(side*.60,.08,.69),Vector3(side*.60,.58,-.06),.16,.16)
-		beam("bronze",Vector3(side*.60,.02,-.62),Vector3(side*.60,.38,-.05),.12,.12)
-		box("steel",Vector3(side*.54,.52,.40),Vector3(.11,.08,.62))
-		for z in [-.46,-.14,.23,.54]: sphere("gold",Vector3(side*.727,.17,z),.034)
-	chamfered("iron",Vector3(0,.16,.67),Vector2(1.18,.34),Vector2(1.07,.29),.27)
-	box("bronze",Vector3(0,.31,.69),Vector3(.82,.05,.23))
-	attach_artillery_part("Hull",Vector3(0,1.0,.38))
-	# Lift the upper cradle and its common gun/elevation-gear axis together.
-	# The broad central riser leaves a real gap between the two gear planes.
-	part.get_node("Mesh").position.y = .32
-	begin_part("TraverseRing",Vector3.ZERO)
-	traverse_cog(.90,.59,40,.13)
-	attach_artillery_part("Hull/MainTurret",Vector3(0,-.12,0))
-	begin_part("TraverseRiser",Vector3.ZERO)
-	var riser := CylinderMesh.new()
-	riser.top_radius = .50
-	riser.bottom_radius = .53
-	riser.height = .34
-	riser.radial_segments = 24
-	primitive("iron",riser,Vector3(0,.12,0))
-	cylinder("bronze",Vector3(0,-.025,0),.55,.55,.05)
-	chamfered("steel",Vector3(0,.28,.05),Vector2(1.18,1.28),Vector2(1.12,1.22),.08)
-	for side in [-1.0,1.0]:
-		for z in [-.30,.30]:
-			tube("bronze",Vector3(side*.36,0,z),Vector3(side*.36,.24,z),.035)
-	attach_artillery_part("Hull/MainTurret")
-	for side in [-1.0,1.0]:
-		begin_part("LeftGear" if side < 0 else "RightGear",Vector3.ZERO)
-		artillery_cog(.56,.14)
-		attach_artillery_part("Hull/MainTurret",Vector3(side*.78,.70,-.05))
-
-	begin_part("Barrel",Vector3.ZERO)
-	# Thick bronze breech, iron barrel jacket and longitudinal recoil cylinders.
-	tube("bronze",Vector3(0,0,.70),Vector3(0,0,.19),.365)
-	tube("iron",Vector3(0,0,.58),Vector3(0,0,-1.03),.31)
-	for z in [.56,.15,-.34,-.82]: tube("gold",Vector3(0,0,z+.055),Vector3(0,0,z-.055),.35)
-	tube("dark",Vector3(0,0,.73),Vector3(0,0,.77),.27)
-	tube("bronze",Vector3(0,0,.77),Vector3(0,0,.86),.16)
-	for side in [-1.0,1.0]:
-		tube("iron",Vector3(side*.38,-.18,.55),Vector3(side*.38,-.18,-.84),.09)
-		tube("steel",Vector3(side*.38,-.18,-.30),Vector3(side*.38,-.18,-1.29),.052)
-		box("bronze",Vector3(side*.38,-.18,-1.21),Vector3(.12,.16,.12))
-	for i in range(12):
-		var angle := i*TAU/12
-		sphere("edge",Vector3(sin(angle)*.358,cos(angle)*.358,.59),.026)
-	attach_artillery_part("Hull/MainTurret",Vector3(0,.70,-.05))
-	part.rotation.x = .10
-	begin_part("Tube",Vector3.ZERO)
-	# A wide bored muzzle and strengthening hoops recall a monumental cast bombard.
-	tube("steel",Vector3(0,0,.05),Vector3(0,0,-1.93),.245)
-	for z in [-.18,-.75,-1.35]: tube("bronze",Vector3(0,0,z+.065),Vector3(0,0,z-.065),.277)
-	tube("iron",Vector3(0,0,-1.68),Vector3(0,0,-2.03),.325)
-	tube("gold",Vector3(0,0,-1.93),Vector3(0,0,-2.065),.347)
-	tube("soot",Vector3(0,0,-2.067),Vector3(0,0,-2.079),.253)
-	tube("dark",Vector3(0,0,-2.080),Vector3(0,0,-2.085),.195)
-	for side in [-1.0,1.0]: beam("iron",Vector3(side*.20,-.19,-.06),Vector3(side*.20,-.19,-1.58),.06,.06)
-	attach_artillery_part("Hull/MainTurret/Barrel",Vector3(0,0,-.85))
-	marker("Hull/MainTurret/Barrel/Tube","Muzzle",Vector3(0,0,-2.10))
-	artillery_node("Legs", "")
-	for side in [-1.0,1.0]:
-		for i in range(4): artillery_leg(side,i)
+		for i in 4: artillery_leg(side,i)
 	save_model("res://units/models/SteamArtilleryRig.tscn")
+	materials = saved
+	weathered = false
