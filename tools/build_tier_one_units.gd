@@ -204,7 +204,7 @@ func patina() -> Array[ImageTexture]:
 			var value := clampf(.95 + .18 * grain - .12 * stain - .40 * soot, .48, 1)
 			img.set_pixel(x, y, Color(value, value, value).lerp(Color(.68, .34, .17), rust))
 			var wear := clampf(.27 + .38 * stain + .16 * grain + .47 * rust + .38 * soot, 0, 1)
-			response.set_pixel(x, y, Color(1, lerpf(.35, .55, wear) / .55, lerpf(.90, .75, wear) / .90))
+			response.set_pixel(x, y, Color(1, lerpf(.45, .70, wear) / .70, lerpf(.90, .75, wear) / .90))
 	img.generate_mipmaps()
 	response.generate_mipmaps()
 	return [ImageTexture.create_from_image(img), ImageTexture.create_from_image(response)]
@@ -224,7 +224,8 @@ func begin_walker(canopy: String) -> Dictionary:
 	for key in ["neutral", "team"]:
 		var mat: StandardMaterial3D = saved[key].duplicate()
 		mat.albedo_texture = texture[0]
-		mat.roughness = .55
+		# Rough enough that small metal parts do not throw single-pixel highlights at match zoom.
+		mat.roughness = .70
 		mat.roughness_texture = texture[1]
 		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		mat.metallic = .90
