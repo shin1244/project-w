@@ -716,8 +716,6 @@ func walker_chassis() -> void:
 			box("team", cap + (v + w) * .5, Vector3(.343,.048,.108), rot)
 			for dx in [-.169,.169]:
 				box("brass", cap + (v + w) * .5 + Vector3.RIGHT * dx, Vector3(.031,.062,.118), rot)
-			for dx in [-.125,.125]:
-				box("gold", cap + (v + w) * .56 + Vector3.RIGHT * dx, Vector3.ONE * .022, rot)
 		rod("bronze", cap + out * .161, cap + out * .178, .155)
 		hub(cap + out * .18, out, .11, .043)
 		rod("brass", Vector3(side * .10,1.675,-.327), Vector3(side * .10,1.675,-.498), .053)
@@ -725,13 +723,13 @@ func walker_chassis() -> void:
 	# Riveted reservoir, exhaust and copper drum behind the cabin.
 	var tank := Vector3(.194,1.79,.397)
 	cylinder("bronze", tank, .162,.162,.59)
-	for h: float in [-.29,-.16,.16,.29]:
+	for h: float in [-.25,.25]:
 		cylinder("brass",tank + Vector3.UP * h,.174,.174,.031)
 	cylinder("team",tank,.167,.167,.245)
 	rod("brass", tank - Vector3.UP * .19, TANK_PORT,.049)
 	var drum := Vector3(-.115,2.135,.292)
 	rod("bronze", drum - Vector3.RIGHT * .234, drum + Vector3.RIGHT * .234,.176)
-	for x in [-.22,-.134,.134,.22]:
+	for x in [-.2,.2]:
 		rod("brass",drum + Vector3.RIGHT * (x-.014),drum + Vector3.RIGHT * (x+.014),.19)
 	hub(drum + Vector3.LEFT * .24,Vector3.LEFT,.128,.062)
 	stack(.238,2.57,.066)
@@ -745,14 +743,13 @@ func walker_chassis() -> void:
 			var base := pack + rack * Vector3((i-2)*.083,0,(j-.5)*.089)
 			var length := 1.20 + .045 * ((i * 3 + j) % 4)
 			var tip := base + rack.y * length + rack.x * (i-2)*.023
-			ribbed_steel(base.lerp(tip,.33),tip,.035,8)
+			ribbed_steel(base.lerp(tip,.33),tip,.035,4)
 	for h: float in [.14,.47,.991]:
 		var width := .51 + h * .071
 		var center := pack + rack.y * h
 		for side: float in [-1.0,1.0]:
 			box("brass",center + rack.x * side * width * .5, Vector3(.046,.083,.286),rack)
 			box("bronze",center + rack.z * side * .132, Vector3(width,.083,.041),rack)
-			box("gold",center + rack.z * .156 + rack.x * side * .198,Vector3.ONE * .034,rack)
 	finish_part()
 	rig_marker(part,"HoseTankExit",TANK_PORT - origin)
 	var steam := MeshInstance3D.new()
@@ -908,8 +905,8 @@ func walker_rail() -> void:
 		for h: float in [-.078,.078]:
 			var row := center+out*.219+Vector3.UP*h
 			beam("soot",row+FACE*.613,row-FACE*.653,.027,.029)
-			for i in 22:
-				box("bronze" if i%2 else "steel",row+Vector3.BACK*(.623-.058*i),Vector3(.036,.035,.043))
+			for i in 11:
+				box("bronze" if i%2 else "steel",row+Vector3.BACK*(.594-.116*i),Vector3(.044,.043,.1))
 		var axle := Vector3(side*.296,RAIL.y,-1.99)
 		beam("bronze",axle-Vector3.UP*.056,axle-out*.204-Vector3.UP*.056,.086,.075)
 		cylinder("brass",axle,.069,.069,.20)
@@ -944,7 +941,7 @@ func walker_rail() -> void:
 		finish_part()
 		rig_reparent(part,rail)
 	begin_part("Rebar",ROD_TIP)
-	ribbed_steel(ROD_TIP+Vector3.BACK*1.21,ROD_TIP,.043,14)
+	ribbed_steel(ROD_TIP+Vector3.BACK*1.21,ROD_TIP,.043,7)
 	finish_part()
 	rig_reparent(part,rail)
 
