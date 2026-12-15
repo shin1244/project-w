@@ -14,7 +14,7 @@ albedo_color = Color(0.65, 0.51, 0.3, 1)
 roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="Canvas"]
-albedo_color = Color(0.4, 0.31, 0.21, 1)
+albedo_color = Color(0.6, 0.5, 0.36, 1)
 roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="Rubber"]
@@ -34,9 +34,6 @@ roughness = 0.15
 [sub_resource type="StandardMaterial3D" id="Tag"]
 albedo_color = Color(0.86, 0.82, 0.7, 1)
 roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Ink"]
-albedo_color = Color(0.085, 0.11, 0.15, 1)
 
 [sub_resource type="StandardMaterial3D" id="Grime"]
 albedo_color = Color(0.165, 0.149, 0.133, 1)
@@ -73,197 +70,197 @@ albedo_color = Color(0.8, 0.85, 0.88, 1)
 metallic = 0.6
 roughness = 0.35
 
+[sub_resource type="StandardMaterial3D" id="Lamp"]
+albedo_color = Color(1, 0.86, 0.55, 1)
+emission_enabled = true
+emission = Color(1, 0.74, 0.36, 1)
+emission_energy_multiplier = 2.5
+
 [sub_resource type="BoxMesh" id="Body"]
 material = SubResource("Cloth")
-size = Vector3(0.55, 0.65, 0.38)
+size = Vector3(0.19, 0.29, 0.12)
 
 [sub_resource type="BoxMesh" id="Apron"]
 material = SubResource("Canvas")
-size = Vector3(0.38, 0.44, 0.05)
+size = Vector3(0.13, 0.17, 0.02)
 
 [sub_resource type="BoxMesh" id="Waist"]
 material = SubResource("Canvas")
-size = Vector3(0.58, 0.2, 0.41)
+size = Vector3(0.2, 0.08, 0.13)
 
 [sub_resource type="BoxMesh" id="Suspender"]
 material = SubResource("Leather")
-size = Vector3(0.065, 0.66, 0.405)
+size = Vector3(0.03, 0.3, 0.13)
 
 [sub_resource type="BoxMesh" id="Buckle"]
 material = SubResource("Brass")
-size = Vector3(0.085, 0.06, 0.02)
+size = Vector3(0.036, 0.03, 0.012)
 
 [sub_resource type="BoxMesh" id="TagPlate"]
 material = SubResource("Tag")
-size = Vector3(0.17, 0.11, 0.02)
-
-[sub_resource type="BoxMesh" id="TagDigit"]
-material = SubResource("Ink")
-size = Vector3(0.03, 0.07, 0.01)
+size = Vector3(0.065, 0.045, 0.012)
 
 [sub_resource type="BoxMesh" id="BibGrime"]
 material = SubResource("Grime")
-size = Vector3(0.13, 0.09, 0.012)
+size = Vector3(0.05, 0.04, 0.008)
 
 [sub_resource type="BoxMesh" id="ShoulderAsh"]
 material = SubResource("Ash")
-size = Vector3(0.17, 0.016, 0.3)
+size = Vector3(0.06, 0.012, 0.1)
 
-[sub_resource type="BoxMesh" id="Leg"]
-material = SubResource("Canvas")
-size = Vector3(0.19, 0.55, 0.28)
-
-[sub_resource type="BoxMesh" id="KneeGrime"]
-material = SubResource("Grime")
-size = Vector3(0.14, 0.08, 0.02)
-
-[sub_resource type="BoxMesh" id="Boot"]
-material = SubResource("Leather")
-size = Vector3(0.21, 0.15, 0.33)
-
-[sub_resource type="BoxMesh" id="Glove"]
-material = SubResource("Leather")
-size = Vector3(0.2, 0.13, 0.24)
-
-[sub_resource type="BoxMesh" id="CuffGrime"]
-material = SubResource("Grime")
-size = Vector3(0.195, 0.05, 0.235)
-
-[sub_resource type="BoxMesh" id="Brace"]
-material = SubResource("ScrapIron")
-size = Vector3(0.21, 0.18, 0.25)
-
-[sub_resource type="CylinderMesh" id="BraceRing"]
-material = SubResource("Brass")
-top_radius = 0.135
-bottom_radius = 0.135
-height = 0.035
+[sub_resource type="CylinderMesh" id="Neck"]
+material = SubResource("Skin")
+top_radius = 0.035
+bottom_radius = 0.04
+height = 0.06
 radial_segments = 8
 rings = 1
 
-[sub_resource type="SphereMesh" id="Rivet"]
-material = SubResource("Metal")
-radius = 0.022
-height = 0.044
-radial_segments = 6
-rings = 3
+[sub_resource type="BoxMesh" id="Leg"]
+material = SubResource("Canvas")
+size = Vector3(0.085, 0.46, 0.1)
+
+[sub_resource type="BoxMesh" id="KneeGrime"]
+material = SubResource("Grime")
+size = Vector3(0.06, 0.05, 0.01)
+
+[sub_resource type="BoxMesh" id="Boot"]
+material = SubResource("Leather")
+size = Vector3(0.095, 0.075, 0.16)
+
+[sub_resource type="BoxMesh" id="Glove"]
+material = SubResource("Leather")
+size = Vector3(0.07, 0.06, 0.08)
+
+[sub_resource type="BoxMesh" id="CuffGrime"]
+material = SubResource("Grime")
+size = Vector3(0.068, 0.03, 0.078)
+
+[sub_resource type="BoxMesh" id="Brace"]
+material = SubResource("ScrapIron")
+size = Vector3(0.078, 0.07, 0.088)
+
+[sub_resource type="CylinderMesh" id="BraceRing"]
+material = SubResource("Brass")
+top_radius = 0.046
+bottom_radius = 0.046
+height = 0.03
+radial_segments = 8
+rings = 1
 
 [sub_resource type="BoxMesh" id="Respirator"]
 material = SubResource("Rubber")
-size = Vector3(0.22, 0.13, 0.11)
+size = Vector3(0.085, 0.05, 0.045)
 
 [sub_resource type="CylinderMesh" id="Filter"]
 material = SubResource("Brass")
-top_radius = 0.065
-bottom_radius = 0.055
-height = 0.12
-radial_segments = 10
+top_radius = 0.026
+bottom_radius = 0.022
+height = 0.045
+radial_segments = 8
 rings = 1
 
 [sub_resource type="BoxMesh" id="CheekGrime"]
 material = SubResource("Grime")
-size = Vector3(0.07, 0.08, 0.05)
+size = Vector3(0.03, 0.035, 0.02)
 
 [sub_resource type="CylinderMesh" id="HatBand"]
 material = SubResource("Rubber")
-top_radius = 0.265
-bottom_radius = 0.265
-height = 0.045
+top_radius = 0.089
+bottom_radius = 0.089
+height = 0.03
 radial_segments = 12
 rings = 1
 
-[sub_resource type="CylinderMesh" id="GoggleRim"]
+[sub_resource type="CylinderMesh" id="LampRim"]
 material = SubResource("Brass")
-top_radius = 0.07
-bottom_radius = 0.07
-height = 0.045
+top_radius = 0.042
+bottom_radius = 0.042
+height = 0.035
 radial_segments = 10
 rings = 1
 
-[sub_resource type="CylinderMesh" id="GoggleLens"]
-material = SubResource("Lens")
-top_radius = 0.052
-bottom_radius = 0.052
-height = 0.05
+[sub_resource type="CylinderMesh" id="LampLens"]
+material = SubResource("Lamp")
+top_radius = 0.033
+bottom_radius = 0.033
+height = 0.04
 radial_segments = 10
 rings = 1
 
 [sub_resource type="TorusMesh" id="RopeCoil"]
 material = SubResource("Rope")
-inner_radius = 0.1
-outer_radius = 0.15
-rings = 14
+inner_radius = 0.032
+outer_radius = 0.058
+rings = 12
 ring_segments = 6
-
-[sub_resource type="TorusMesh" id="Carabiner"]
-material = SubResource("Brass")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 8
-ring_segments = 4
 
 [sub_resource type="BoxMesh" id="BagFlap"]
 material = SubResource("Canvas")
-size = Vector3(0.48, 0.16, 0.28)
+size = Vector3(0.165, 0.06, 0.095)
 
 [sub_resource type="BoxMesh" id="Wrench"]
 material = SubResource("ScrapIron")
-size = Vector3(0.05, 0.36, 0.035)
+size = Vector3(0.03, 0.15, 0.03)
 
 [sub_resource type="BoxMesh" id="WrenchJaw"]
 material = SubResource("ScrapIron")
-size = Vector3(0.12, 0.06, 0.035)
+size = Vector3(0.06, 0.03, 0.03)
 
 [sub_resource type="CylinderMesh" id="ToolHandle"]
 material = SubResource("Wood")
-top_radius = 0.025
-bottom_radius = 0.03
-height = 0.34
+top_radius = 0.016
+bottom_radius = 0.018
+height = 0.44
 radial_segments = 6
 rings = 1
 
+[sub_resource type="BoxMesh" id="ShovelBlade"]
+material = SubResource("ScrapIron")
+size = Vector3(0.085, 0.1, 0.03)
+
 [sub_resource type="BoxMesh" id="Arm"]
 material = SubResource("Cloth")
-size = Vector3(0.18, 0.5, 0.22)
+size = Vector3(0.06, 0.29, 0.07)
 
 [sub_resource type="BoxMesh" id="Pack"]
 material = SubResource("Leather")
-size = Vector3(0.46, 0.52, 0.26)
+size = Vector3(0.16, 0.2, 0.09)
 
 [sub_resource type="BoxMesh" id="Handle"]
 material = SubResource("Wood")
-size = Vector3(0.075, 1.05, 0.075)
+size = Vector3(0.032, 0.44, 0.032)
 
 [sub_resource type="BoxMesh" id="AxeSocket"]
 material = SubResource("Metal")
-size = Vector3(0.18, 0.2, 0.16)
+size = Vector3(0.07, 0.08, 0.065)
 
 [sub_resource type="PrismMesh" id="AxeBlade"]
 material = SubResource("Metal")
-size = Vector3(0.42, 0.36, 0.12)
+size = Vector3(0.17, 0.15, 0.05)
 
 [sub_resource type="BoxMesh" id="AxeEdge"]
 material = SubResource("Edge")
-size = Vector3(0.045, 0.42, 0.07)
+size = Vector3(0.03, 0.17, 0.035)
 
 [sub_resource type="SphereMesh" id="Head"]
 material = SubResource("Skin")
-radius = 0.24
-height = 0.48
+radius = 0.08
+height = 0.17
 radial_segments = 12
 rings = 6
 
 [sub_resource type="CylinderMesh" id="Hat"]
 material = SubResource("Cloth")
-top_radius = 0.28
-bottom_radius = 0.255
-height = 0.12
+top_radius = 0.094
+bottom_radius = 0.086
+height = 0.055
 radial_segments = 12
 rings = 1
 
 [sub_resource type="BoxMesh" id="HatBrim"]
 material = SubResource("Rubber")
-size = Vector3(0.34, 0.03, 0.17)
+size = Vector3(0.13, 0.016, 0.07)
 
 [sub_resource type="StandardMaterial3D" id="Bark"]
 albedo_color = Color(0.24, 0.115, 0.05, 1)
@@ -275,22 +272,22 @@ roughness = 0.9
 
 [sub_resource type="CylinderMesh" id="Log"]
 material = SubResource("Bark")
-top_radius = 0.135
-bottom_radius = 0.15
-height = 1.12
+top_radius = 0.05
+bottom_radius = 0.056
+height = 0.42
 radial_segments = 9
 
 [sub_resource type="CylinderMesh" id="LogEnd"]
 material = SubResource("CutWood")
-top_radius = 0.123
-bottom_radius = 0.123
-height = 0.012
+top_radius = 0.046
+bottom_radius = 0.046
+height = 0.008
 radial_segments = 9
 
 [sub_resource type="TorusMesh" id="Binding"]
 material = SubResource("Rope")
-inner_radius = 0.23
-outer_radius = 0.252
+inner_radius = 0.085
+outer_radius = 0.1
 rings = 16
 ring_segments = 6
 
@@ -306,311 +303,287 @@ roughness = 0.55
 
 [sub_resource type="CylinderMesh" id="OilBarrel"]
 material = SubResource("DrumPaint")
-top_radius = 0.27
-bottom_radius = 0.27
-height = 0.62
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.23
 radial_segments = 12
 
 [sub_resource type="CylinderMesh" id="OilBand"]
 material = SubResource("DrumBand")
-top_radius = 0.282
-bottom_radius = 0.282
-height = 0.055
+top_radius = 0.106
+bottom_radius = 0.106
+height = 0.022
 radial_segments = 12
 
 [sub_resource type="CylinderMesh" id="OilLid"]
 material = SubResource("DrumPaint")
-top_radius = 0.26
-bottom_radius = 0.26
-height = 0.016
+top_radius = 0.096
+bottom_radius = 0.096
+height = 0.008
 radial_segments = 12
 
 [sub_resource type="CylinderMesh" id="OilBung"]
 material = SubResource("Brass")
-top_radius = 0.055
-bottom_radius = 0.055
-height = 0.025
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.012
 radial_segments = 8
+
+[sub_resource type="CylinderShape3D" id="Selection"]
+radius = 0.4
+height = 1.15
 
 [node name="Worker" instance=ExtResource("1_base")]
 UnitType = 0
+HealthBarHeight = 1.35
+BodyRadius = 0.4
+
+[node name="CollisionShape3D" parent="SelectionArea" index="0"]
+position = Vector3(0, 0.575, 0)
+shape = SubResource("Selection")
 
 [node name="Torso" type="Node3D" parent="Visual"]
-position = Vector3(0, 0.8, 0)
+position = Vector3(0, 0.5, 0)
 
 [node name="Body" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.11, 0)
+position = Vector3(0, 0.19, 0)
 mesh = SubResource("Body")
 
 [node name="Apron" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.08, -0.205)
+position = Vector3(0, 0.13, -0.065)
 mesh = SubResource("Apron")
 
 [node name="TagPlate" type="MeshInstance3D" parent="Visual/Torso/Apron"]
-position = Vector3(0.06, 0.08, -0.03)
+position = Vector3(0.02, 0.045, -0.012)
 mesh = SubResource("TagPlate")
 
-[node name="DigitA" type="MeshInstance3D" parent="Visual/Torso/Apron/TagPlate"]
-position = Vector3(-0.045, 0, -0.012)
-mesh = SubResource("TagDigit")
-
-[node name="DigitB" type="MeshInstance3D" parent="Visual/Torso/Apron/TagPlate"]
-position = Vector3(0, 0, -0.012)
-mesh = SubResource("TagDigit")
-
-[node name="DigitC" type="MeshInstance3D" parent="Visual/Torso/Apron/TagPlate"]
-position = Vector3(0.045, 0, -0.012)
-mesh = SubResource("TagDigit")
-
 [node name="Grime" type="MeshInstance3D" parent="Visual/Torso/Apron"]
-position = Vector3(-0.1, -0.13, -0.025)
+position = Vector3(-0.035, -0.055, -0.01)
 mesh = SubResource("BibGrime")
 
 [node name="Waist" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, -0.13, 0)
+position = Vector3(0, 0.02, 0)
 mesh = SubResource("Waist")
 
 [node name="LeftSuspender" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(-0.14, 0.14, 0)
+position = Vector3(-0.052, 0.19, 0)
 mesh = SubResource("Suspender")
 
 [node name="Buckle" type="MeshInstance3D" parent="Visual/Torso/LeftSuspender"]
-position = Vector3(0, 0.12, -0.21)
+position = Vector3(0, 0.05, -0.068)
 mesh = SubResource("Buckle")
 
 [node name="RightSuspender" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0.14, 0.14, 0)
+position = Vector3(0.052, 0.19, 0)
 mesh = SubResource("Suspender")
 
 [node name="Buckle" type="MeshInstance3D" parent="Visual/Torso/RightSuspender"]
-position = Vector3(0, 0.12, -0.21)
+position = Vector3(0, 0.05, -0.068)
 mesh = SubResource("Buckle")
 
 [node name="LeftShoulderAsh" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(-0.19, 0.44, 0.02)
+position = Vector3(-0.065, 0.338, 0.01)
 mesh = SubResource("ShoulderAsh")
 
-[node name="RightShoulderAsh" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0.2, 0.44, 0.06)
-scale = Vector3(0.8, 1, 0.6)
-mesh = SubResource("ShoulderAsh")
+[node name="Neck" type="MeshInstance3D" parent="Visual/Torso"]
+position = Vector3(0, 0.355, 0)
+mesh = SubResource("Neck")
 
 [node name="Head" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.66, -0.025)
+position = Vector3(0, 0.43, -0.005)
 mesh = SubResource("Head")
 
 [node name="Respirator" type="MeshInstance3D" parent="Visual/Torso/Head"]
-position = Vector3(0, -0.1, -0.175)
+position = Vector3(0, -0.035, -0.062)
 mesh = SubResource("Respirator")
 
 [node name="Filter" type="MeshInstance3D" parent="Visual/Torso/Head/Respirator"]
-position = Vector3(-0.08, -0.02, -0.08)
+position = Vector3(-0.03, -0.008, -0.03)
 rotation = Vector3(1.25, 0, 0.35)
 mesh = SubResource("Filter")
 
 [node name="CheekGrime" type="MeshInstance3D" parent="Visual/Torso/Head"]
-position = Vector3(0.17, 0.03, -0.14)
+position = Vector3(0.058, 0.01, -0.05)
 mesh = SubResource("CheekGrime")
 
 [node name="Hat" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.865, -0.01)
+position = Vector3(0, 0.505, -0.005)
 rotation = Vector3(-0.08, 0, 0)
 mesh = SubResource("Hat")
 
 [node name="Band" type="MeshInstance3D" parent="Visual/Torso/Hat"]
-position = Vector3(0, -0.045, 0)
+position = Vector3(0, -0.018, 0)
 mesh = SubResource("HatBand")
 
-[node name="LeftGoggle" type="MeshInstance3D" parent="Visual/Torso/Hat"]
-position = Vector3(-0.085, 0.005, -0.25)
-rotation = Vector3(1.3, 0, 0)
-mesh = SubResource("GoggleRim")
+[node name="Lamp" type="MeshInstance3D" parent="Visual/Torso/Hat"]
+position = Vector3(0, 0.012, -0.095)
+rotation = Vector3(1.4, 0, 0)
+mesh = SubResource("LampRim")
 
-[node name="Lens" type="MeshInstance3D" parent="Visual/Torso/Hat/LeftGoggle"]
-mesh = SubResource("GoggleLens")
-
-[node name="RightGoggle" type="MeshInstance3D" parent="Visual/Torso/Hat"]
-position = Vector3(0.085, 0.005, -0.25)
-rotation = Vector3(1.3, 0, 0)
-mesh = SubResource("GoggleRim")
-
-[node name="Lens" type="MeshInstance3D" parent="Visual/Torso/Hat/RightGoggle"]
-mesh = SubResource("GoggleLens")
+[node name="Lens" type="MeshInstance3D" parent="Visual/Torso/Hat/Lamp"]
+position = Vector3(0, 0.006, 0)
+mesh = SubResource("LampLens")
 
 [node name="HatBrim" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.815, -0.28)
+position = Vector3(0, 0.485, -0.105)
 rotation = Vector3(0.18, 0, 0)
 mesh = SubResource("HatBrim")
 
 [node name="LeftLeg" type="MeshInstance3D" parent="Visual"]
-position = Vector3(-0.16, 0.275, 0)
+position = Vector3(-0.052, 0.272, 0)
 mesh = SubResource("Leg")
 
 [node name="Boot" type="MeshInstance3D" parent="Visual/LeftLeg"]
-position = Vector3(0, -0.205, -0.025)
+position = Vector3(0, -0.235, -0.02)
 mesh = SubResource("Boot")
 
 [node name="KneeGrime" type="MeshInstance3D" parent="Visual/LeftLeg"]
-position = Vector3(0.02, 0.03, -0.142)
+position = Vector3(0.008, 0.01, -0.052)
 mesh = SubResource("KneeGrime")
 
 [node name="RightLeg" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0.16, 0.275, 0)
+position = Vector3(0.052, 0.272, 0)
 mesh = SubResource("Leg")
 
 [node name="Boot" type="MeshInstance3D" parent="Visual/RightLeg"]
-position = Vector3(0, -0.205, -0.025)
+position = Vector3(0, -0.235, -0.02)
 mesh = SubResource("Boot")
 
-[node name="KneeGrime" type="MeshInstance3D" parent="Visual/RightLeg"]
-position = Vector3(0.02, 0.0, -0.142)
-scale = Vector3(0.7, 1, 1)
-mesh = SubResource("KneeGrime")
-
 [node name="LeftArm" type="Node3D" parent="Visual/Torso"]
-position = Vector3(-0.36, 0.39, 0)
+position = Vector3(-0.128, 0.31, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Visual/Torso/LeftArm"]
-position = Vector3(0, -0.25, 0)
+position = Vector3(0, -0.135, 0)
 mesh = SubResource("Arm")
 
 [node name="Brace" type="MeshInstance3D" parent="Visual/Torso/LeftArm"]
-position = Vector3(0, -0.37, 0)
+position = Vector3(0, -0.21, 0)
 mesh = SubResource("Brace")
 
-[node name="RivetFront" type="MeshInstance3D" parent="Visual/Torso/LeftArm/Brace"]
-position = Vector3(0, 0.03, -0.128)
-mesh = SubResource("Rivet")
-
-[node name="RivetSide" type="MeshInstance3D" parent="Visual/Torso/LeftArm/Brace"]
-position = Vector3(-0.108, -0.03, 0)
-mesh = SubResource("Rivet")
-
 [node name="Ring" type="MeshInstance3D" parent="Visual/Torso/LeftArm"]
-position = Vector3(0, -0.27, 0)
+position = Vector3(0, -0.16, 0)
 mesh = SubResource("BraceRing")
 
 [node name="Glove" type="MeshInstance3D" parent="Visual/Torso/LeftArm"]
-position = Vector3(0, -0.52, 0)
+position = Vector3(0, -0.3, 0)
 mesh = SubResource("Glove")
 
 [node name="RightArm" type="Node3D" parent="Visual/Torso"]
-position = Vector3(0.36, 0.39, -0.07)
+position = Vector3(0.128, 0.31, -0.02)
 
 [node name="Mesh" type="MeshInstance3D" parent="Visual/Torso/RightArm"]
-position = Vector3(0, -0.25, 0)
+position = Vector3(0, -0.135, 0)
 mesh = SubResource("Arm")
 
 [node name="CuffGrime" type="MeshInstance3D" parent="Visual/Torso/RightArm"]
-position = Vector3(0, -0.43, 0)
+position = Vector3(0, -0.25, 0)
 mesh = SubResource("CuffGrime")
 
 [node name="Glove" type="MeshInstance3D" parent="Visual/Torso/RightArm"]
-position = Vector3(0, -0.52, 0)
+position = Vector3(0, -0.3, 0)
 mesh = SubResource("Glove")
 
 [node name="Backpack" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.17, 0.29)
+position = Vector3(0, 0.2, 0.105)
 mesh = SubResource("Pack")
 
 [node name="Flap" type="MeshInstance3D" parent="Visual/Torso/Backpack"]
-position = Vector3(0, 0.2, 0.01)
+position = Vector3(0, 0.08, 0.004)
 mesh = SubResource("BagFlap")
 
 [node name="RopeCoil" type="MeshInstance3D" parent="Visual/Torso/Backpack"]
-position = Vector3(0, -0.04, 0.155)
+position = Vector3(0, -0.03, 0.052)
 rotation = Vector3(1.5707963, 0, 0)
 mesh = SubResource("RopeCoil")
 
-[node name="Carabiner" type="MeshInstance3D" parent="Visual/Torso/Backpack/RopeCoil"]
-position = Vector3(0, 0, -0.15)
-rotation = Vector3(0, 0, 1.5707963)
-mesh = SubResource("Carabiner")
-
 [node name="Wrench" type="MeshInstance3D" parent="Visual/Torso/Backpack"]
-position = Vector3(0.15, 0.36, 0.02)
+position = Vector3(0.055, 0.13, 0.01)
 rotation = Vector3(0, 0, -0.18)
 mesh = SubResource("Wrench")
 
 [node name="Jaw" type="MeshInstance3D" parent="Visual/Torso/Backpack/Wrench"]
-position = Vector3(0, 0.18, 0)
+position = Vector3(0, 0.075, 0)
 mesh = SubResource("WrenchJaw")
 
 [node name="Shovel" type="MeshInstance3D" parent="Visual/Torso/Backpack"]
-position = Vector3(-0.14, 0.38, -0.02)
-rotation = Vector3(0, 0, 0.22)
+position = Vector3(-0.05, 0.2, 0.02)
+rotation = Vector3(0, 0, 0.14)
 mesh = SubResource("ToolHandle")
 
+[node name="Blade" type="MeshInstance3D" parent="Visual/Torso/Backpack/Shovel"]
+position = Vector3(0, 0.26, 0)
+mesh = SubResource("ShovelBlade")
+
 [node name="Axe" type="Node3D" parent="Visual/Torso/RightArm"]
-position = Vector3(0.09, -0.4, -0.12)
+position = Vector3(0.03, -0.3, -0.04)
 rotation = Vector3(-0.15, 1.5707963, -0.15)
 
 [node name="Handle" type="MeshInstance3D" parent="Visual/Torso/RightArm/Axe"]
 mesh = SubResource("Handle")
 
 [node name="Socket" type="MeshInstance3D" parent="Visual/Torso/RightArm/Axe"]
-position = Vector3(0, 0.4, 0)
+position = Vector3(0, 0.17, 0)
 mesh = SubResource("AxeSocket")
 
 [node name="Blade" type="MeshInstance3D" parent="Visual/Torso/RightArm/Axe"]
-position = Vector3(0.16, 0.4, 0)
+position = Vector3(0.065, 0.17, 0)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("AxeBlade")
 
 [node name="Edge" type="MeshInstance3D" parent="Visual/Torso/RightArm/Axe"]
-position = Vector3(0.34, 0.4, 0)
+position = Vector3(0.14, 0.17, 0)
 mesh = SubResource("AxeEdge")
 
 [node name="CarriedWood" type="Node3D" parent="Visual/Torso"]
 visible = false
-position = Vector3(0, 0.08, -0.53)
+position = Vector3(0, 0.12, -0.2)
 
 [node name="BottomFront" type="MeshInstance3D" parent="Visual/Torso/CarriedWood"]
-position = Vector3(0, -0.07, -0.105)
+position = Vector3(0, -0.028, -0.04)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("Log")
 
 [node name="LeftCut" type="MeshInstance3D" parent="Visual/Torso/CarriedWood/BottomFront"]
-position = Vector3(0, 0.564, 0)
+position = Vector3(0, 0.211, 0)
 mesh = SubResource("LogEnd")
 
 [node name="RightCut" type="MeshInstance3D" parent="Visual/Torso/CarriedWood/BottomFront"]
-position = Vector3(0, -0.564, 0)
+position = Vector3(0, -0.211, 0)
 mesh = SubResource("LogEnd")
 
 [node name="BottomBack" type="MeshInstance3D" parent="Visual/Torso/CarriedWood"]
-position = Vector3(0.04, -0.07, 0.105)
+position = Vector3(0.015, -0.028, 0.04)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("Log")
 
 [node name="LeftCut" type="MeshInstance3D" parent="Visual/Torso/CarriedWood/BottomBack"]
-position = Vector3(0, 0.564, 0)
+position = Vector3(0, 0.211, 0)
 mesh = SubResource("LogEnd")
 
 [node name="RightCut" type="MeshInstance3D" parent="Visual/Torso/CarriedWood/BottomBack"]
-position = Vector3(0, -0.564, 0)
+position = Vector3(0, -0.211, 0)
 mesh = SubResource("LogEnd")
 
 [node name="Top" type="MeshInstance3D" parent="Visual/Torso/CarriedWood"]
-position = Vector3(-0.055, 0.12, 0)
+position = Vector3(-0.02, 0.045, 0)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("Log")
 
 [node name="LeftCut" type="MeshInstance3D" parent="Visual/Torso/CarriedWood/Top"]
-position = Vector3(0, 0.564, 0)
+position = Vector3(0, 0.211, 0)
 mesh = SubResource("LogEnd")
 
 [node name="RightCut" type="MeshInstance3D" parent="Visual/Torso/CarriedWood/Top"]
-position = Vector3(0, -0.564, 0)
+position = Vector3(0, -0.211, 0)
 mesh = SubResource("LogEnd")
 
 [node name="LeftBinding" type="MeshInstance3D" parent="Visual/Torso/CarriedWood"]
-position = Vector3(-0.29, 0, 0)
+position = Vector3(-0.11, 0, 0)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("Binding")
 
 [node name="RightBinding" type="MeshInstance3D" parent="Visual/Torso/CarriedWood"]
-position = Vector3(0.29, 0, 0)
+position = Vector3(0.11, 0, 0)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("Binding")
 
@@ -619,26 +592,26 @@ libraries = { &"": ExtResource("3_clips") }
 
 [node name="CarriedOil" type="Node3D" parent="Visual/Torso"]
 visible = false
-position = Vector3(0, 0.08, -0.53)
+position = Vector3(0, 0.12, -0.2)
 rotation = Vector3(-0.1, 0, 0)
 
 [node name="Barrel" type="MeshInstance3D" parent="Visual/Torso/CarriedOil"]
 mesh = SubResource("OilBarrel")
 
 [node name="LowerBand" type="MeshInstance3D" parent="Visual/Torso/CarriedOil"]
-position = Vector3(0, -0.23, 0)
+position = Vector3(0, -0.085, 0)
 mesh = SubResource("OilBand")
 
 [node name="UpperBand" type="MeshInstance3D" parent="Visual/Torso/CarriedOil"]
-position = Vector3(0, 0.23, 0)
+position = Vector3(0, 0.085, 0)
 mesh = SubResource("OilBand")
 
 [node name="Lid" type="MeshInstance3D" parent="Visual/Torso/CarriedOil"]
-position = Vector3(0, 0.315, 0)
+position = Vector3(0, 0.117, 0)
 mesh = SubResource("OilLid")
 
 [node name="Bung" type="MeshInstance3D" parent="Visual/Torso/CarriedOil"]
-position = Vector3(0.1, 0.332, -0.07)
+position = Vector3(0.04, 0.123, -0.025)
 mesh = SubResource("OilBung")
 
 [node name="WorkerAnimation" type="Node" parent="."]
