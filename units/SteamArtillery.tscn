@@ -11,7 +11,7 @@ height = 3.5
 [node name="SteamArtillery" instance=ExtResource("1_base")]
 UnitType = 5
 HealthBarHeight = 3.85
-BodyRadius = 0.7
+BodyRadius = 1
 AimNodePath = NodePath("Visual/Rig/Aim")
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]

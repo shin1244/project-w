@@ -7,13 +7,13 @@
 [ext_resource type="Script" path="res://units/QuackDoctorRig.cs" id="5_control"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
-radius = 0.55
+radius = 0.75
 height = 2.45
 
 [node name="Medic" instance=ExtResource("1_base")]
 UnitType = 3
 HealthBarHeight = 2.85
-BodyRadius = 0.6
+BodyRadius = 0.75
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_rig")]
 transform = Transform3D(1.08, 0, 0, 0, 1.08, 0, 0, 0, 1.08, 0, 0, 0)
