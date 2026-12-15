@@ -22,9 +22,10 @@ public partial class CommandPanel : PanelContainer
     public event Action<bool> ProductionViewChanged;
     public event Action<ZoneKind> ZoneRequested;
     public bool IsBuildMenuOpen => _buildTier != 0;
-    // 생산 패널(TAB): 지휘관의 노동자·병력 생산(가장 한가한 건물로), 건설·쉬는 노동자 채집·작업 취소, 업그레이드, 구역.
-    // 유닛이나 건물을 고르면(클릭·끌기·부대 호출, 이미 고른 것을 다시 골라도) 명령 패널로, 선택을 모두 풀면 생산 패널로
-    // 바뀝니다. TAB은 언제든 오갑니다.
+    // 한 패널(2026-12-14 사용자 결정으로 생산·명령 패널 나누기를 취소): 유닛이나 건물을 고르면 그 명령을, 아무것도 고르지
+    // 않았거나 F1~F4를 누르면 지휘관의 쪽(노동자·병력 생산, 건물, 업그레이드, 구역)을 보여 줍니다. 쪽을 보는 중에 무엇이든
+    // 고르면(클릭·끌기·부대 호출, 이미 고른 것을 다시 골라도) 바로 그 명령으로 돌아옵니다. ProductionView는 쪽을 보는 중이라는 뜻입니다.
+    // TAB은 이 패널이 아니라 미니언 배치(MinionPanel)를 엽니다.
     public bool ProductionView { get; private set; }
     private bool _wasCommander;
     // 생산 패널의 네 쪽: F1 유닛 생산, F2 건물, F3 업그레이드, F4 구역(2026-12-14 사용자 결정). 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
@@ -111,9 +112,9 @@ public partial class CommandPanel : PanelContainer
     private void BuildPageTabs()
     {
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-        _pageTabs.AddThemeConstantOverride("separation", 3);
+        _pageTabs.AddThemeConstantOverride("separation", 2);
         _pageTabs.SetAnchorsPreset(LayoutPreset.BottomRight);
-        _pageTabs.OffsetLeft = -300; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
+        _pageTabs.OffsetLeft = -252; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
         (ProductionPage Page, string Key, string Name)[] pages =
@@ -129,7 +130,8 @@ public partial class CommandPanel : PanelContainer
                 Name = $"Page{(int)page}", Text = $"{pages[i].Key} {pages[i].Name}", FocusMode = FocusModeEnum.None,
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme
             };
-            button.AddThemeFontSizeOverride("font_size", 12);
+            // 네 탭이 명령 칸 폭(252) 안에 들어가게 글자를 줄입니다(넘치면 화면 밖·선택 정보 위로 삐져나옴).
+            button.AddThemeFontSizeOverride("font_size", 11);
             button.Pressed += () => SetProductionPage(page);
             _pageTabs.AddChild(button);
             _pageButtons[i] = button;
@@ -216,14 +218,6 @@ public partial class CommandPanel : PanelContainer
     // 역할을 새로 받으면(재접속 포함) 다음 갱신 때 아무것도 고르지 않은 지휘관은 생산 패널부터 다시 시작합니다.
     public void RestartProductionView() => _wasCommander = false;
 
-    // TAB 키: 누르고 있을 때의 반복 입력은 먹기만 하고 한 번만 바꿉니다.
-    public bool TryToggleProductionView(InputEventKey key)
-    {
-        if (!CanProduce || key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        if (!key.Echo && ToggleProductionView()) Sfx.Alert("panel-switch");
-        return true;
-    }
-
     // 노동자 패널: 건설 메뉴(Z·X)·쉬는 노동자 채집·작업 취소. 생산 패널은 쪽마다 나눠 둡니다.
     private static bool BoardPanel(DisplayMode mode) => mode is DisplayMode.Workers;
 
@@ -282,7 +276,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionZones, 10) => (ZoneName(BuildingPlacement.EraseZones), "R", Icon("zone-erase")),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
-                (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "F", Icon("command-gather-idle")),
+                (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
                 (DisplayMode.Workers or DisplayMode.ProductionBuild, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo or DisplayMode.ProductionBuild, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
@@ -897,7 +891,13 @@ public partial class CommandPanel : PanelContainer
         // 건물 선택 직후 키 반복으로 A 공격이나 메뉴가 다시 실행되지 않도록 합니다.
         if (_heldMenuKeys.Contains(code)) return true;
         if (key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        // F1 생산 · F2 건물 · F3 업그레이드 · F4 구역: 명령 패널을 보고 있어도 생산 패널의 그 쪽을 엽니다.
+        // ` 키: 지휘관의 쉬는 노동자를 모두 채집·벌목으로 보냅니다(어느 패널을 보든).
+        if (code == Key.Quoteleft && CanProduce)
+        {
+            if (!key.Echo) GatherIdleRequested?.Invoke();
+            return true;
+        }
+        // F1 생산 · F2 건물 · F3 업그레이드 · F4 구역: 고른 것이 있어도 그 쪽을 엽니다.
         if (code is Key.F1 or Key.F2 or Key.F3 or Key.F4 && CanProduce)
         {
             if (!key.Echo) SetProductionPage((ProductionPage)((int)(code - Key.F1) + 1));

@@ -30,6 +30,8 @@ public partial class FirstMatchGuide : PanelContainer
 
     // Main이 역할에 맞게 단계 i(0부터)가 끝났는지 알려 준다. 한 번 끝난 단계는 다시 지우지 않는다.
     public Func<int, bool> StepDone { get; set; }
+    // 지휘관 안내는 이 판(자원 패널 아래 생산 현황)이 보이면 그 아래로 내려갑니다.
+    public Control Above { get; set; }
 
     private PlayerRole _role;
     private Step[] _steps = Array.Empty<Step>();
@@ -113,6 +115,8 @@ public partial class FirstMatchGuide : PanelContainer
     public override void _Process(double delta)
     {
         if (!Visible) return;
+        if (_role == PlayerRole.Commander)
+            OffsetTop = GodotObject.IsInstanceValid(Above) && Above.Visible ? Mathf.Max(CommanderTop, Above.GetRect().End.Y + 6) : CommanderTop;
         if (_finishedFor >= 0)
         {
             _finishedFor += delta;

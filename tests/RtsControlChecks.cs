@@ -90,6 +90,19 @@ public partial class RtsControlChecks : Main
             await Flush();
             Expect(101, 102);
             Check(Units.Camera.GlobalPosition.IsEqualApprox(beforeRecall), "One group press selects without moving the camera");
+            ClickUnit(103);
+            KeyPress(Key.Kp1);
+            await Flush();
+            Expect(101, 102);
+            Check(Units.Camera.GlobalPosition.IsEqualApprox(beforeRecall), "Numpad 1 recalls group 1 like the number row");
+            if (Units.CommanderControl && Groups != null)
+            {
+                Groups.Refresh();
+                Button cell = Groups.GetNode<Button>("Group1");
+                Check(cell.Visible && cell.GetNode<Label>("Count").Text == "2" && !Groups.GetNode<Button>("Group2").Visible,
+                    "The control group bar shows group 1 with its two units and hides empty groups");
+                Check(Groups.Shown.Contains('*'), "The bar marks the group that is selected now");
+            }
             KeyPress(Key.Key1, echo: true);
             await Flush();
             Check(Units.Camera.GlobalPosition.IsEqualApprox(beforeRecall), "Key repeat cannot masquerade as a second tap");
