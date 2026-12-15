@@ -35,7 +35,10 @@ public partial class SkyBackdrop : Node3D
         Canvas = new(.76f, .7f, .58f), Banner = new(.6f, .2f, .18f);
 
     private MeshInstance3D _clouds;
-    private ShaderMaterial _cloudMaterial, _silhouette;
+    private ShaderMaterial _cloudMaterial;
+    // Share static tint/depth pairs so the skyline does not exhaust the
+    // instance uniform buffer needed by units in a busy match.
+    private readonly System.Collections.Generic.Dictionary<(Color, float), ShaderMaterial> _silhouettes = new();
     private readonly System.Collections.Generic.List<(Node3D Ship, float Direction)> _ships = new();
     private float _slant = .69f; // ground distance per unit of depth along the view ray
 
@@ -54,7 +57,6 @@ public partial class SkyBackdrop : Node3D
             Position = new Vector3(0, -CloudDepth, 0)
         };
         AddChild(_clouds);
-        _silhouette = new ShaderMaterial { Shader = GD.Load<Shader>("res://visuals/SkySilhouette.gdshader") };
         foreach (var island in Islands) AddChild(Island(island.Shows, island.Depth, island.Radius, island.Seed));
         foreach (var lane in Airships)
         {
@@ -145,13 +147,18 @@ public partial class SkyBackdrop : Node3D
 
     private void Part(Node3D root, Mesh mesh, Vector3 position, Color colour, float haze, Vector3? scale = null, float yaw = 0)
     {
+        if (!_silhouettes.TryGetValue((colour, haze), out var material))
+        {
+            material = new ShaderMaterial { Shader = GD.Load<Shader>("res://visuals/SkySilhouette.gdshader") };
+            material.SetShaderParameter("body_color", colour);
+            material.SetShaderParameter("haze", haze);
+            _silhouettes.Add((colour, haze), material);
+        }
         var part = new MeshInstance3D
         {
-            Mesh = mesh, MaterialOverride = _silhouette, Position = position, Scale = scale ?? Vector3.One,
+            Mesh = mesh, MaterialOverride = material, Position = position, Scale = scale ?? Vector3.One,
             RotationDegrees = new Vector3(0, yaw, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
         };
-        part.SetInstanceShaderParameter("body_color", colour);
-        part.SetInstanceShaderParameter("haze", haze);
         root.AddChild(part);
     }
 }
