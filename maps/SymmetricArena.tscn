@@ -4,6 +4,7 @@
 [ext_resource type="Shape3D" path="res://maps/resources/TerrainCollision.res" id="2_bl1xj"]
 [ext_resource type="ArrayMesh" path="res://maps/resources/OuterCliffs.res" id="3_c2cab"]
 [ext_resource type="ArrayMesh" path="res://maps/resources/OuterWalls.res" id="4_tfbba"]
+[ext_resource type="ArrayMesh" path="res://maps/resources/SkyRampart.res" id="7_skywall"]
 [ext_resource type="Shape3D" path="res://maps/resources/WallCollision.res" id="5_68mwa"]
 [ext_resource type="PackedScene" path="res://maps/Oilfield.tscn" id="6_75wv2"]
 
@@ -41,6 +42,9 @@ mesh = ExtResource("3_c2cab")
 
 [node name="OuterWalls" type="MeshInstance3D" parent="." unique_id=1622661264]
 mesh = ExtResource("4_tfbba")
+
+[node name="SkyRampart" type="MeshInstance3D" parent="."]
+mesh = ExtResource("7_skywall")
 
 [node name="WallCollision" type="StaticBody3D" parent="." unique_id=137889816]
 
