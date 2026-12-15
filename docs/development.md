@@ -30,9 +30,22 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 `-ServerRepo`는 서버 소스 경로이며 모델은 AI 저장소에서 읽습니다.
 관전용 `Project W.exe`·서버 바이너리와 모델 데이터는 Git 소스와 별도로 준비해야 합니다.
 
-## README 교전 GIF
+## README 그림
 
-README의 교전 GIF는 서버 없이 `previews/BattleStage.tscn`에서 연출한 장면입니다. 실제 지도·건물·유닛 장면 위에 양 팀 병력을 세 곳(상단 라인, 중앙 광장, 하단 요새 공성)에 배치하고, 간단한 전투 시뮬레이션이 서버와 같은 메시지(UNIT·POS·STATE·HP·SKILL·SIEGE_STATE·DEATH)를 클라이언트에 넣습니다. 게임 규칙은 쓰지 않으며 카메라는 장면마다 정한 줌 인·아웃 동선을 따릅니다. 화면 UI는 숨겨서 글자 없이 찍습니다. 좌표는 지금 지도(170×130칸) 기준입니다. 지도를 다시 만들면 장면 좌표와 장면 4의 나무 ID도 손으로 맞춥니다.
+`docs/images/store/`와 `docs/images/guide/`의 README 그림은 세 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-15).
+
+- **교전·설명 GIF**: 아래의 서버 없는 연출 장면(`previews/BattleStage.tscn`, `previews/DeathEffects.tscn`).
+- **대표 그림·건물 그림**(`header.png`, `commander-buildings.png`. 용병은 리메이크 예정이라 2026-12-15에 뺌): `tools/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
+- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 7분쯤 인력 사무소를 고른 장면, 용병 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 용병 화면에서 잘라 냅니다.
+
+```text
+Godot --path . res://tools/BakeReadmeArt.tscn -- --out=<컷 폴더>
+python tools/compose-readme-art.py <컷 폴더> docs/images/store
+```
+
+### 교전 GIF
+
+README의 교전 GIF는 서버 없이 `previews/BattleStage.tscn`에서 연출한 장면입니다. 실제 지도·건물·유닛 장면 위에 양 팀 병력을 세 곳(상단 라인, 중앙 광장, 하단 요새 공성)에 배치하고, 간단한 전투 시뮬레이션이 서버와 같은 메시지(UNIT·POS·STATE·HP·SKILL·SIEGE_STATE·DEATH)를 클라이언트에 넣습니다. 게임 규칙은 쓰지 않으며 카메라는 장면마다 정한 줌 인·아웃 동선을 따릅니다. 화면 UI는 숨겨서 글자 없이 찍습니다. 좌표는 지금 지도(170×150칸) 기준입니다. 지도를 다시 만들면 장면 좌표와 장면 4의 나무 ID도 손으로 맞춥니다.
 
 - **작은 병력:** 한 편에 예닐곱 기만 두고 줄 간격을 넓혀, 근접 유닛이 한 덩어리로 엉키지 않게 합니다. 유닛은 먼저 같은 부류(영웅↔영웅, 미니언↔미니언, 병력·기계↔병력·기계)의 적을 고르므로 전선이 여러 개의 작은 싸움으로 나뉩니다. 장면 1·2의 영웅은 한쪽 가장자리에서 따로 맞붙습니다(`heroShift`).
 - **증기포격차:** 교전 장면의 포격차는 병력 뒤에 고정해 서버의 전환 시간(`artilleryTransitionSeconds`) 동안 공성 모드로 펼친 뒤 포격합니다(`Gun`). 사거리 안에서 적이 가장 많이 모인 곳을 노리고, 포탄은 클라이언트의 포탄 비행 시간 뒤에 떨어져 서버와 같은 폭발 반경(`artilleryBlastRadius`) 안의 적 모두에게 피해를 줍니다. 한 화면에 포와 착탄이 함께 담기도록 사거리·피해는 서버보다 크게 둡니다.
@@ -51,7 +64,7 @@ python tools/pack-battle-gif.py <프레임 폴더> docs/images/store
 
 일부 장면만 다시 찍으려면 `--capture=` 뒤에 `--scenes=4,5,6`처럼 장면 번호를 붙입니다. 묶음 도구는 프레임 폴더에 있는 장면만 묶습니다.
 
-F6으로 열면 여섯 장면을 반복 재생합니다. 유닛 움직임은 실행마다 같고, 탑 연기 같은 입자만 조금씩 다릅니다. `tools/pack-battle-gif.py`(Pillow·NumPy 필요)는 프레임을 한 장씩 건너뛰어(약 7.5fps) 512×320으로 줄이고, 디더링 없이 127색 공용 팔레트로 바뀐 픽셀만 담은 GIF로 묶어 `docs/images/store/`에 장면 1~3은 `battle-1.gif`~`battle-3.gif`, 4~6은 `teamwork.gif`·`magic-stone.gif`·`hq-siege.gif`, 7~8은 `death-fall.gif`·`death-blast.gif`로 둡니다. 앞 프레임과 똑같은 프레임은 GIF가 앞 프레임에 합치므로 도구도 합쳐서 길이를 늘립니다. 팔레트는 옥트리 방식으로 뽑습니다. 중간 절단 방식은 팀 색이 바래고 파일도 더 큽니다. 카메라가 움직이는 교전 GIF는 한 개가 4MB 안팎이며(640×400에 디더링을 넣으면 7MB 가까이 됩니다), 카메라를 고정한 설명 GIF는 0.5MB 안쪽입니다. GIF는 Git 기록에 계속 남으므로 다시 찍을 때도 이 크기를 지킵니다. 레인저는 모델 오류로 아직 연출에 넣지 않았습니다.
+F6으로 열면 여섯 장면을 반복 재생합니다. 유닛 움직임은 실행마다 같고, 탑 연기 같은 입자만 조금씩 다릅니다. `tools/pack-battle-gif.py`(Pillow·NumPy 필요, Pillow 13에서는 자체 검증이 실패하므로 Pillow 11로 실행)는 프레임을 한 장씩 건너뛰어(약 7.5fps) 512×320으로 줄이고, 디더링 없이 127색 공용 팔레트로 바뀐 픽셀만 담은 GIF로 묶어 `docs/images/store/`에 장면 1~3은 `battle-1.gif`~`battle-3.gif`, 4~6은 `teamwork.gif`·`magic-stone.gif`·`hq-siege.gif`, 7~8은 `death-fall.gif`·`death-blast.gif`로 둡니다. 앞 프레임과 똑같은 프레임은 GIF가 앞 프레임에 합치므로 도구도 합쳐서 길이를 늘립니다. 팔레트는 옥트리 방식으로 뽑습니다. 중간 절단 방식은 팀 색이 바래고 파일도 더 큽니다. 카메라가 움직이는 교전 GIF는 한 개가 4MB 안팎이며(640×400에 디더링을 넣으면 7MB 가까이 됩니다), 카메라를 고정한 설명 GIF는 1.5MB 안쪽입니다(2026-12-15 하늘섬 바닥 무늬가 들어간 뒤 0.3~1.4MB). GIF는 Git 기록에 계속 남으므로 다시 찍을 때도 이 크기를 지킵니다. 레인저는 모델 오류로 아직 연출에 넣지 않았습니다.
 
 ## 폴더
 
