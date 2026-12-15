@@ -9,6 +9,8 @@ func _initialize() -> void:
 		["TerrainSurface", "mesh", "TerrainSurface.res"],
 		["TerrainCollision/SurfaceShape", "shape", "TerrainCollision.res"],
 		["OuterCliffs", "mesh", "OuterCliffs.res"],
+		["Underside", "mesh", "Underside.res"],
+		["SkyRampart", "mesh", "SkyRampart.res"],
 		["OuterWalls", "mesh", "OuterWalls.res"],
 		["WallCollision/WallShape", "shape", "WallCollision.res"],
 	]:

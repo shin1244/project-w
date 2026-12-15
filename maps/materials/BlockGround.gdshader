@@ -6,6 +6,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D tiles : source_color, filter_nearest, repeat_disable;
 uniform vec2 map_origin;
+uniform vec2 map_size;
+uniform sampler2D felled_mask : hint_default_black, filter_linear, repeat_disable;
 uniform float tile_size = 0.25;
 uniform float seam = 0.07;
 
@@ -23,6 +25,7 @@ void fragment() {
 	float footprint = max(fwidth(cell.x), fwidth(cell.y));
 	float line = 1.0 - smoothstep(0.0, max(footprint, 0.05), edge);
 	color *= 1.0 - seam * line * (1.0 - smoothstep(0.12, 0.35, footprint));
-	ALBEDO = color;
+	float cut = texture(felled_mask, (floor(cell) + 0.5) * tile_size / map_size).r;
+	ALBEDO = mix(color, vec3(0.28, 0.224, 0.16) * (0.72 + color.g), smoothstep(0.06, 0.6, cut));
 	ROUGHNESS = 0.95;
 }

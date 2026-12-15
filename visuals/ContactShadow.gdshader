@@ -3,6 +3,7 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
+uniform bool round_base = false;
 uniform vec2 half_size = vec2(1.0);
 uniform float spread = 0.75;
 uniform float strength : hint_range(0.0, 1.0) = 0.72;
@@ -20,5 +21,6 @@ void fragment() {
 	float outside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - corner;
 	float shade = 1.0 - smoothstep(-0.1, spread, outside);
 	ALBEDO = shadow_color.rgb;
-	ALPHA = shade * shade * strength;
+	// Units use a normalized radius and fade before reaching the next unit's feet.
+	ALPHA = strength * (round_base ? 1.0 - smoothstep(0.12, 1.0, length(local)) : shade * shade);
 }

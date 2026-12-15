@@ -469,7 +469,7 @@ public partial class RtsControlChecks : Main
         await Flush();
         Check(_commands.Count == before, "AOS waits for its own hero before sending orders");
 
-        Receive("UNIT 200 501 8 8 -8 2");
+        Receive("UNIT 200 501 8 5 -5 2"); // Open plaza, clear of the arcade tree line.
         Receive("UNIT 200 502 9 -8 -8 1");
         Receive("UNIT 0 503 7 -12 -15 1");
         Receive("BUILDING 0 201 1 -20 -20 0");

@@ -52,7 +52,7 @@ public partial class ForestPreview : Main
         {
             var camera = GetNode<Camera3D>("Camera3D");
             camera.Size = 36;
-            CameraNavigation.FocusGround(camera, new Vector3(-35, 0, -39));
+            CameraNavigation.FocusGround(camera, new Vector3(-35, 0, -47));
         }
         if (wall)
         {

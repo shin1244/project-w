@@ -19,7 +19,10 @@ public partial class MapWorld : Node3D
     private MapFile _map;
     private bool _accepted;
     private bool[] _visionBlocked;
-    private bool[] _paved; // Cells workers trimmed (ROAD); fast like map R cells, but buildable.
+    private Image _felled;
+    private ImageTexture _felledTexture;
+    private bool _felledPending;
+    private bool[] _paved; // Cells workers trimmed (ROAD); still buildable.
     public uint OcclusionVersion { get; private set; }
     public Vector2 GridOrigin => new(_map.OriginX, _map.OriginZ);
     public float CellSize => _map.CellSize;
@@ -220,6 +223,10 @@ public partial class MapWorld : Node3D
         Node3D terrain = generated.As<Node3D>();
         AddChild(terrain);
         _paved = new bool[map.Rows.Length * map.Rows[0].Length];
+        _felled = Image.CreateEmpty(GridSize.X, GridSize.Y, false, Image.Format.R8);
+        _felledTexture = ImageTexture.CreateFromImage(_felled);
+        var floor = terrain.GetNode<MeshInstance3D>("TerrainSurface");
+        ((ShaderMaterial)floor.Mesh.SurfaceGetMaterial(0)).SetShaderParameter("felled_mask", _felledTexture);
         CreateOverlays(terrain);
         foreach (var area in map.ActivityAreas.Where(a=>a.Kind=="spawn"))
         {
@@ -249,6 +256,8 @@ public partial class MapWorld : Node3D
 
     private void ResetTrees()
     {
+        _felled.Fill(Colors.Black);
+        _felledTexture.Update(_felled);
         _visionBlocked = new bool[_map.Rows.Length * _map.Rows[0].Length];
         for (int z = 0; z < _map.Rows.Length; z++)
             for (int x = 0; x < _map.Rows[z].Length; x++)
@@ -303,6 +312,12 @@ public partial class MapWorld : Node3D
         if (amount == 0)
         {
             Resources.Remove(id);
+            _felled.FillRect(new Rect2I(index % GridSize.X, index / GridSize.X, _map.TreeSize, _map.TreeSize), Colors.White);
+            if (!_felledPending)
+            {
+                _felledPending = true;
+                Callable.From(FlushFelled).CallDeferred();
+            }
             SetTreeObstacle(index % _map.Rows[0].Length, index / _map.Rows[0].Length, false);
             OcclusionVersion++;
         }
@@ -311,6 +326,13 @@ public partial class MapWorld : Node3D
         else
             return Fail(Lang.T("제거된 나무의 자원량 변경"));
         return true;
+    }
+
+    // Collapse simultaneous harvests and reconnect tombstones into one upload.
+    private void FlushFelled()
+    {
+        _felledPending = false;
+        _felledTexture.Update(_felled);
     }
 
     // ROAD cx cz cells: a worker trimmed cells x cells from (cx, cz). Trimmed ground never goes away yet (0 is kept for that).

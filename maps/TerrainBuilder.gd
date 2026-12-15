@@ -6,53 +6,80 @@ const BASE_X := 66.0
 const LANE_WIDTH := 14.0
 const OUTER_BUILD_WIDTH := 3.0
 const WALL_THICKNESS := 2
+# Occupied plinths are real W cells on both peers. Their decoration is
+# enabled by map metadata, never added to fixtures or to harvested land.
+const WORKS := [
+	{"kind":"glasshouse", "center":[-20,-59], "size":[10,4]},
+	{"kind":"boiler", "center":[14,-52], "size":[6,4]},
+]
 # Keep the east/west tips while opening broad grass shoulders above and below
 # each town hall. The lanes remain reserved, so these bays cannot block traffic.
 const BASE_MEADOW_RADII := Vector2(18.0, 24.0)
 const TOP_LANE := [
-	Vector2(-66, 0), Vector2(-59, -16), Vector2(-48, -26),
-	Vector2(-21, -31), Vector2(0, -32), Vector2(21, -31),
-	Vector2(48, -26), Vector2(59, -16), Vector2(66, 0),
+	Vector2(-66, 0), Vector2(-58, -20), Vector2(-48, -32),
+	Vector2(-21, -40), Vector2(0, -39), Vector2(21, -40),
+	Vector2(48, -32), Vector2(58, -20), Vector2(66, 0),
 ]
 
+# Mirrored on both axes: the plaza-to-oilfield road.
 const TRAIL_SEGMENTS := [
 	Vector4(0, 0, 16, 0), Vector4(16, 0, 29, 0),
-	Vector4(29, 0, 29, 15), Vector4(29, 15, 33, 29), Vector4(0, 0, 0, 31),
 ]
+# Northern half only; the southern half is the half-turn. The plaza no longer sends a
+# straight spoke north. A crooked brook runs diagonally from the plaza to the top lane
+# west of centre (its turn reaches the bottom lane east of centre), so the jungle reads
+# as two diagonal pairs instead of four mirrored blocks. Only the eastern oilfield spur
+# continues to the top lane; the western spur stops in the terrace.
+const BROOK := [Vector2(0, 0), Vector2(-6, -11), Vector2(-14, -23), Vector2(-17, -38)]
+# Both spurs leave the oilfield road at a slant, so the oilfield edge has no
+# straight north-south cut.
+const OIL_TO_LANE := [Vector2(28, 0), Vector2(29.5, -9), Vector2(34, -27), Vector2(35, -36)]
+const OIL_TO_TERRACE := [Vector2(-30, 0), Vector2(-27, -13)]
 const TRAIL_WIDTH := 6.0
 const EVENT_RADIUS := 9.0
-const JUNGLE_CENTER := Vector2(16, 14)
+# In the northern half the western terrace opens onto the brook and the oilfield spur,
+# the eastern arcade turns toward the lane. Rotate the pair, never reflect it.
+const TERRACE := Vector2(-27, -17)
+const TERRACE_BROOK := Vector2(-11, -18)
+const ARCADE := Vector2(12, -17)
+const ARCADE_BEND := Vector2(18, -24)
+# Road edges bulge by up to this many cells, so clearings and trails do not read as
+# drawn with a ruler. Only widens; it never narrows a gap the tests rely on.
+const EDGE_WOBBLE := 1.6
 const JUNGLE_RADII := Vector2(7, 6)
 const JUNGLE_ENTRANCE_WIDTH := 4.0
-const MAP_ORIGIN := Vector2(-85, -65)
-const MAP_SIZE := Vector2i(170, 130)
+const MAP_ORIGIN := Vector2(-85, -75)
+const MAP_SIZE := Vector2i(170, 150)
 const EXPANSION_PAD_X := -35.0
 # The perimeter swells gently toward each expansion instead of adding a separate bastion.
-# Raised-cosine profile: zero slope where it meets the original rim; 428 extra cells per side.
-const EXPANSION_SWELL_HEIGHT := 10.0
+# Raised-cosine profile: zero slope where it meets the original rim.
+const EXPANSION_SWELL_HEIGHT := 14.0
 const EXPANSION_SWELL_HALF_WIDTH := 41.5
 # A dome-shaped grass bay standing on the lane's road edge: its whole base opens onto
 # the lane for easy access and harassment, and its top curves smoothly into the forest.
 const EXPANSION_BAY_SHIFT := 0.5 # Along the lane, toward the map center.
 const EXPANSION_BAY_HALF_WIDTH := 9.5
-const EXPANSION_BAY_HEIGHT := 7.5
+const EXPANSION_BAY_HEIGHT := 10.0
 const EXPANSION_BAY_ROUNDNESS := 2.5 # 2 is a half-ellipse; larger values square the shoulders.
-const EXPANSION_BAY_Z := 40.0 # Site marker inside the bay; a store fits around it.
+const EXPANSION_BAY_Z := 47.0 # Site marker inside the bay; a store fits around it.
 const EXPANSION_BUILD_SIZE := 4.0
 # Wild ground beyond the top lane's north edge and the bottom lane's south edge: the rim swells out
 # around a forest clearing at the map's centre line, a place jungle monsters could live
 # (2026-12-15 user request). Only terrain for now; no monster spawns there (no activity area).
-const OUTER_WILD_SWELL_HEIGHT := 10.0
+const OUTER_WILD_SWELL_HEIGHT := 14.0
 const OUTER_WILD_SWELL_HALF_WIDTH := 30.0
-const OUTER_WILD_CENTER := Vector2(0, -46)
-const OUTER_WILD_RADII := Vector2(7, 4)
+const OUTER_WILD_CENTER := Vector2(0, -55)
+const OUTER_WILD_RADII := Vector2(7, 5)
 const OUTER_WILD_ENTRANCE_WIDTH := 4.0
 const OIL_CLEARING_CENTER := Vector2(37.0, 0.0)
 const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
 const OIL_ENTRANCE_X := 29.0
 const OIL_ENTRANCE_Z := 9.0
 const OIL_CONNECTION_WIDTH := 5.0
-# Older, soot-blackened brick stretches held with iron straps break up the rim. Chosen per
+# The central clearings lean with the brook instead of standing upright. A half turn
+# keeps the lean, so both teams get the same shape. Authoring only; metadata keeps radii.
+const OIL_CLEARING_TILT := 0.5
+# Older, soot-stained stone stretches held with iron straps break up the rim. Chosen per
 # arc around the map centre and repeated by the 180-degree rotation.
 const LANE_CURVE_STEPS := 4 # Ground.gdshader's lane_points holds 8 * 4 + 1 of them
 const OLD_WALL_ARCS := 56
@@ -85,6 +112,7 @@ func generate(data: Dictionary) -> Node3D:
 	arena.set_meta("note", "R: walkable stone road, no construction. .: buildable grass. T: harvestable forest.")
 	build_terrain()
 	build_walls()
+	load("res://maps/SkyRampart.gd").new().build(self)
 	build_underside()
 	build_oilfields()
 	load("res://maps/LaneProps.gd").new().build(self, arena)
@@ -112,17 +140,40 @@ func trail_distance(p: Vector2) -> float:
 	var distance := INF
 	for edge: Vector4 in TRAIL_SEGMENTS:
 		distance = minf(distance, segment_distance(q, Vector2(edge.x, edge.y), Vector2(edge.z, edge.w)))
+	var north := p if p.y < 0 else -p
+	distance = minf(distance, polyline_distance(north, OIL_TO_LANE))
+	distance = minf(distance, polyline_distance(north, OIL_TO_TERRACE))
+	return minf(distance, segment_distance(north, ARCADE_BEND, Vector2(ARCADE_BEND.x, -39)))
+
+func brook_distance(p: Vector2) -> float:
+	return polyline_distance(p if p.y < 0 else -p, BROOK)
+
+func polyline_distance(p: Vector2, points: Array) -> float:
+	var distance := INF
+	for i in range(points.size() - 1):
+		distance = minf(distance, segment_distance(p, points[i], points[i + 1]))
 	return distance
+
+# Smooth 0..1 noise in northern-half coordinates, so both teams get the same bulges.
+func edge_noise(p: Vector2) -> float:
+	var q := p if p.y < 0 else -p
+	var n := 0.5 * sin(q.x * 0.41 + q.y * 0.23) + 0.3 * sin(q.x * 0.17 - q.y * 0.47 + 1.7) \
+		+ 0.2 * sin(q.x * 0.73 + q.y * 0.61 + 4.1)
+	return clampf(n * 0.5 + 0.5, 0.0, 1.0)
 
 func activity_areas() -> Array:
 	var areas: Array = [{"id": "center_event", "kind": "event", "center": [0.0, 0.0],
 		"radii": [EVENT_RADIUS, EVENT_RADIUS], "entrances": [], "entranceWidth": 0.0}]
 	for side in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var center: Vector2 = JUNGLE_CENTER * side
+		var terrace: bool = side.x == side.y
+		var direction: float = -side.y
+		var center: Vector2 = (TERRACE if terrace else ARCADE) * direction
+		var inner: Vector2 = (TERRACE_BROOK if terrace else ARCADE_BEND) * direction
+		var outer: Vector2 = (Vector2(-29, -15) if terrace else Vector2(29, ARCADE.y)) * direction
 		var label := ("n" if side.y < 0 else "s") + ("w" if side.x < 0 else "e")
 		areas.append({"id": "jungle_" + label, "kind": "jungle", "center": [center.x, center.y],
 			"radii": [JUNGLE_RADII.x, JUNGLE_RADII.y],
-			"entrances": [[7.0 * side.x, 6.0 * side.y], [29.0 * side.x, 14.0 * side.y]],
+			"entrances": [[inner.x, inner.y], [outer.x, outer.y]],
 			"entranceWidth": JUNGLE_ENTRANCE_WIDTH})
 	return areas
 
@@ -155,10 +206,10 @@ func oil_fields() -> Array:
 			"clearingRadii": [OIL_CLEARING_RADII.x, OIL_CLEARING_RADII.y], "supplySite": [35.0, -6.0],
 			"entrances": [[OIL_ENTRANCE_X, OIL_ENTRANCE_Z], [OIL_ENTRANCE_X, -OIL_ENTRANCE_Z]],
 			"entranceWidth": OIL_CONNECTION_WIDTH},
-		{"id": "northwest_oilfield", "center": [-35.0, -45.0], "radii": [3.6, 2.2],
-			"clearingCenter": [-35.0, -45.0], "clearingRadii": [4.6, 3.0], "supplySite": [-35.0, -40.0]},
-		{"id": "southeast_oilfield", "center": [35.0, 45.0], "radii": [3.6, 2.2],
-			"clearingCenter": [35.0, 45.0], "clearingRadii": [4.6, 3.0], "supplySite": [35.0, 40.0]},
+		{"id": "northwest_oilfield", "center": [-35.0, -52.0], "radii": [3.6, 2.2],
+			"clearingCenter": [-35.0, -52.0], "clearingRadii": [4.6, 3.0], "supplySite": [-35.0, -47.0]},
+		{"id": "southeast_oilfield", "center": [35.0, 52.0], "radii": [3.6, 2.2],
+			"clearingCenter": [35.0, 52.0], "clearingRadii": [4.6, 3.0], "supplySite": [35.0, 47.0]},
 	]
 
 func is_oilfield_clearing(p: Vector2) -> bool:
@@ -166,7 +217,8 @@ func is_oilfield_clearing(p: Vector2) -> bool:
 	for field in oil_fields():
 		var center := Vector2(field["clearingCenter"][0], field["clearingCenter"][1])
 		var radii := Vector2(field["clearingRadii"][0], field["clearingRadii"][1])
-		if ((p - center) / radii).length_squared() <= 1.0:
+		var local := (p - center).rotated(-OIL_CLEARING_TILT) if field.has("entrances") else p - center
+		if (local / radii).length_squared() <= 1.0:
 			return true
 		for entrance in field.get("entrances", []):
 			if segment_distance(p, center, Vector2(entrance[0], entrance[1])) <= float(field["entranceWidth"]) * 0.5:
@@ -189,6 +241,8 @@ func is_expansion_clearing(p: Vector2) -> bool:
 	if not outside_lanes(p) or height < 0.0:
 		return false
 	var q := expansion_local(p)
+	if absf(q.x) <= 8.0 and q.y <= EXPANSION_BAY_Z + 2.0:
+		return true
 	return pow(absf(q.x - EXPANSION_BAY_SHIFT) / EXPANSION_BAY_HALF_WIDTH, EXPANSION_BAY_ROUNDNESS) \
 		+ pow(height / EXPANSION_BAY_HEIGHT, EXPANSION_BAY_ROUNDNESS) <= 1.0
 
@@ -200,7 +254,9 @@ func expansion_swell(p: Vector2) -> float:
 	var q := expansion_local(p)
 	if absf(q.x) >= EXPANSION_SWELL_HALF_WIDTH:
 		return 0.0
-	return EXPANSION_SWELL_HEIGHT * 0.5 * (1.0 + cos(PI * q.x / EXPANSION_SWELL_HALF_WIDTH))
+	# Keep a continuous strip of woodland behind the lane between the two courts.
+	var edge := maxf(0.0, absf(q.x) - 12.0) / (EXPANSION_SWELL_HALF_WIDTH - 12.0)
+	return EXPANSION_SWELL_HEIGHT * 0.5 * (1.0 + cos(PI * edge))
 
 # Extra rim depth around the outer wild clearing, mirrored onto the bottom lane by |z|.
 func outer_wild_swell(p: Vector2) -> float:
@@ -213,7 +269,7 @@ func is_outer_wild_clearing(p: Vector2) -> bool:
 	if ((q - OUTER_WILD_CENTER) / OUTER_WILD_RADII).length_squared() <= 1.0:
 		return true
 	# One path from the lane's outer edge into the clearing.
-	return segment_distance(q, OUTER_WILD_CENTER, Vector2(OUTER_WILD_CENTER.x, OUTER_WILD_CENTER.y + 8.0)) <= OUTER_WILD_ENTRANCE_WIDTH * 0.5
+	return segment_distance(q, OUTER_WILD_CENTER, Vector2(OUTER_WILD_CENTER.x, OUTER_WILD_CENTER.y + 12.0)) <= OUTER_WILD_ENTRANCE_WIDTH * 0.5
 
 func outside_lanes(p: Vector2) -> bool:
 	return not Geometry2D.is_point_in_polygon(Vector2(p.x, -absf(p.y)), PackedVector2Array(TOP_LANE))
@@ -226,7 +282,7 @@ func is_expansion_land(p: Vector2) -> bool:
 # Outside the lane loop everything up to the wall is forest, except the town-hall
 # meadows and the expansion bays. Lane and wall cells are excluded by their tiles.
 func is_outer_forest(p: Vector2) -> bool:
-	return outside_lanes(p) and not is_base_meadow(p) and not is_expansion_clearing(p)
+	return outside_lanes(p) and not is_base_meadow(p) and not is_expansion_clearing(p) and not is_windbreak_approach(p)
 
 # Used only when authoring the map. Gameplay and rendering read its saved R cells.
 func is_road(p: Vector2) -> bool:
@@ -235,13 +291,20 @@ func is_road(p: Vector2) -> bool:
 	for field in oil_fields():
 		if oil_contains(field, p):
 			return true
+	var wobble := EDGE_WOBBLE * edge_noise(p)
 	for area in activity_areas():
 		if area_contains(area, p):
 			return true
+		if area["kind"] == "jungle":
+			var radii := Vector2(area["radii"][0], area["radii"][1])
+			var center := Vector2(area["center"][0], area["center"][1])
+			if ((p - center) / (radii + Vector2.ONE * wobble)).length_squared() <= 1.0:
+				return true
 	if outside_lanes(p) and is_outer_wild_clearing(p):
 		return true
 	return lane_distance(p) <= LANE_WIDTH * 0.5 \
 		or trail_distance(p) <= TRAIL_WIDTH * 0.5 \
+		or brook_distance(p) <= TRAIL_WIDTH * 0.5 + wobble \
 		or p.abs().distance_to(Vector2(BASE_X, 0)) <= 11.0 \
 		or p.length() <= 5.0
 
@@ -250,6 +313,19 @@ func is_initial_forest(p: Vector2) -> bool:
 	# Mirroring into the upper half lets the lane polyline enclose the full interior.
 	# The planting tool excludes every road/wall cell in each complete 2x2 footprint.
 	return not outside_lanes(p) or is_outer_forest(p)
+
+func industrial_sites() -> Array:
+	var sites := []
+	for site in WORKS:
+		for direction in [-1, 1]:
+			sites.append({"kind":site.kind, "size":site.size,
+				"center":[site.center[0] * direction, site.center[1] * direction]})
+	return sites
+
+# Two grass approaches stop at the windbreak, leaving the middle harvestable.
+func is_windbreak_approach(p: Vector2) -> bool:
+	var q := p if p.y < 0 else -p
+	return absf(q.y + 52) < 2.5 and q.x > -31 and q.x < 0 and absf(q.x + 18) > 4
 
 func is_arena_land(p: Vector2) -> bool:
 	# Follow the lanes closely: retain a narrow forest strip before the wall.
@@ -389,7 +465,7 @@ func road_surface(p: Vector2) -> Color:
 	var base := p.abs().distance_to(Vector2(BASE_X, 0)) <= 11.5
 	var yard := base
 	var coal := base
-	var plaza := false
+	var plaza := is_outer_wild_clearing(p)
 	for area in map_data.get("activityAreas", []):
 		if not area_contains(area, p):
 			continue
@@ -398,7 +474,7 @@ func road_surface(p: Vector2) -> Color:
 				yard = true
 				coal = true
 			"jungle":
-				yard = true
+				plaza = true
 			"event":
 				plaza = true
 	var lane := not yard and not plaza and lane_distance(p) <= LANE_WIDTH * 0.5 + 1.5
@@ -508,7 +584,7 @@ func build_walls() -> void:
 			var center := p + Vector2.ONE * cell_size * 0.5
 			var aged := is_old_wall(center)
 			var target := old if aged else st
-			# Brick body under a riveted steel cap; no merlons on a company rampart.
+			# Keep both courses inside the original wall collider.
 			wall_box(target, Vector3(p.x, 0, p.y), Vector3(cell_size, 2.4, cell_size))
 			wall_box(target, Vector3(p.x, 2.4, p.y), Vector3(cell_size, 0.2, cell_size))
 			wall_fittings(iron, gold, x, z, p, aged)
@@ -522,11 +598,11 @@ func build_walls() -> void:
 	st.set_material(material)
 	var old_material := ShaderMaterial.new()
 	old_material.shader = material.shader
-	old_material.set_shader_parameter("brick_dark", Color(0.3, 0.18, 0.15))
-	old_material.set_shader_parameter("brick_light", Color(0.42, 0.25, 0.2))
+	old_material.set_shader_parameter("brick_dark", Color(0.52, 0.51, 0.48))
+	old_material.set_shader_parameter("brick_light", Color(0.75, 0.73, 0.66))
 	old_material.set_shader_parameter("mortar_color", Color(0.4, 0.38, 0.35))
-	old_material.set_shader_parameter("cap_color", Color(0.33, 0.33, 0.33))
-	old_material.set_shader_parameter("soot_strength", 0.6)
+	old_material.set_shader_parameter("cap_color", Color(0.58, 0.57, 0.52))
+	old_material.set_shader_parameter("soot_strength", 0.32)
 	old_material.set_shader_parameter("colour_fade", 0.3)
 	old.set_material(old_material)
 	var iron_material := StandardMaterial3D.new()
@@ -537,7 +613,7 @@ func build_walls() -> void:
 	var gold_material := StandardMaterial3D.new()
 	gold_material.albedo_color = Color("d9ae45")
 	gold_material.metallic = 0.85
-	gold_material.roughness = 0.3
+	gold_material.roughness = 0.5
 	gold.set_material(gold_material)
 	var wall := MeshInstance3D.new()
 	wall.name = "OuterWalls"

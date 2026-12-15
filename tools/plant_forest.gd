@@ -1,7 +1,7 @@
 extends SceneTree
 ## Author the forests, clearings, lanes, town-hall meadows, and two expansion bays.
 ## Run: Godot --headless --path . --script tools/plant_forest.gd
-const TREE_SIZE := 2
+const SPACING := 2
 
 func _initialize() -> void:
 	var path := "res://maps/test.json"
@@ -23,6 +23,7 @@ func _initialize() -> void:
 			var p := origin + (Vector2(x, z) + Vector2.ONE * 0.5) * cell_size
 			row += "." if layout.is_arena_land(p) else "#"
 		outline.append(row)
+	data["industrialSites"] = layout.industrial_sites()
 	var roads := 0
 	var walls := 0
 	for z in range(rows.size()):
@@ -39,6 +40,11 @@ func _initialize() -> void:
 					var cz := z + dz
 					if cx < 0 or cz < 0 or cz >= outline.size() or cx >= row.length() or outline[cz][cx] == "#":
 						perimeter = true
+			for site in data["industrialSites"]:
+				var offset := (p - Vector2(site.center[0], site.center[1])).abs()
+				if offset.x < site.size[0] * 0.5 and offset.y < site.size[1] * 0.5:
+					assert(not layout.is_road(p))
+					perimeter = true
 			var road: bool = layout.is_road(p)
 			for area in data.get("activityAreas", []):
 				if area.get("kind", "") == "spawn" and layout.area_contains(area, p):
@@ -49,6 +55,7 @@ func _initialize() -> void:
 			elif row[x] == "W":
 				walls += 1
 		rows[z] = row
+	var footprints: Array[Vector2i] = []
 	var trees := 0
 	var occupied := {}
 	var width: int = rows[0].length()
@@ -56,8 +63,8 @@ func _initialize() -> void:
 	var cell_center := func(x: int, z: int) -> Vector2:
 		return origin + (Vector2(x, z) + Vector2.ONE * 0.5) * cell_size
 	var fits := func(x: int, z: int, outer: bool) -> bool:
-		for dz in range(TREE_SIZE):
-			for dx in range(TREE_SIZE):
+		for dz in range(SPACING):
+			for dx in range(SPACING):
 				var p: Vector2 = cell_center.call(x + dx, z + dz)
 				if rows[z + dz][x + dx] != "." or occupied.has(Vector2i(x + dx, z + dz)) \
 					or layout.is_oilfield_clearing(p) \
@@ -65,15 +72,13 @@ func _initialize() -> void:
 					return false
 		return true
 	var plant := func(x: int, z: int) -> void:
-		var row: String = rows[z]
-		row[x] = "T"
-		rows[z] = row
-		for dz in range(TREE_SIZE):
-			for dx in range(TREE_SIZE):
+		footprints.append(Vector2i(x, z))
+		for dz in range(SPACING):
+			for dx in range(SPACING):
 				occupied[Vector2i(x + dx, z + dz)] = true
-	# The interior keeps its even-grid anchors, so existing interior tree IDs stay stable.
-	for z in range(0, height - TREE_SIZE + 1, TREE_SIZE):
-		for x in range(0, width - TREE_SIZE + 1, TREE_SIZE):
+	# Reserve space for one single-cell tree in each two-cell planting pitch.
+	for z in range(0, height - SPACING + 1, SPACING):
+		for x in range(0, width - SPACING + 1, SPACING):
 			if fits.call(x, z, false):
 				plant.call(x, z)
 				trees += 1
@@ -98,21 +103,21 @@ func _initialize() -> void:
 			wall_distance[next] = wall_distance[cell] + 1
 			queue.append(next)
 	var candidates: Array[Vector3i] = []
-	for z in range(height - TREE_SIZE + 1):
-		for x in range(width - TREE_SIZE + 1):
+	for z in range(height - SPACING + 1):
+		for x in range(width - SPACING + 1):
 			if fits.call(x, z, true):
 				var nearest := 1 << 20
-				for dz in range(TREE_SIZE):
-					for dx in range(TREE_SIZE):
+				for dz in range(SPACING):
+					for dx in range(SPACING):
 						nearest = mini(nearest, wall_distance.get(Vector2i(x + dx, z + dz), 1 << 20))
 				candidates.append(Vector3i(nearest, z, x))
 	candidates.sort()
 	for candidate in candidates:
 		var x := candidate.z
 		var z := candidate.y
-		var mx := width - TREE_SIZE - x
-		var mz := height - TREE_SIZE - z
-		if absi(mx - x) < TREE_SIZE and absi(mz - z) < TREE_SIZE:
+		var mx := width - SPACING - x
+		var mz := height - SPACING - z
+		if absi(mx - x) < SPACING and absi(mz - z) < SPACING:
 			continue # A footprint overlapping its own half-turn cannot be paired.
 		if fits.call(x, z, true) and fits.call(mx, mz, true):
 			plant.call(x, z)
@@ -128,7 +133,30 @@ func _initialize() -> void:
 			assert((rows[z][x] == "R") == (rows[mz][mx] == "R"))
 			assert((rows[z][x] == "W") == (rows[mz][mx] == "W"))
 			assert(occupied.has(Vector2i(x, z)) == occupied.has(Vector2i(mx, mz)))
+	# Deterministic single-cell trunks. Rotate the actual occupied cell as
+	# well as its planting pitch. The one-cell alleys let workers move.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 170150
+	for cell in footprints:
+		var mirror := Vector2i(width, height) - Vector2i.ONE * SPACING - cell
+		if cell > mirror:
+			continue
+		var trunk := cell + Vector2i(rng.randi_range(0, 1), rng.randi_range(0, 1))
+		# One aligned row closes the diagonal zigzag through the terrace hedge.
+		var pitch: Vector2 = cell_center.call(cell.x, cell.y) + Vector2(0.5, 0.5)
+		if pitch.y == -28 and pitch.x >= -26 and pitch.x <= -4:
+			trunk = cell
+		for pos: Vector2i in [trunk, Vector2i(width - 1, height - 1) - trunk]:
+			assert(rows[pos.y][pos.x] == ".")
+			rows[pos.y][pos.x] = "T"
 	data["rows"] = rows
+	# Pass outside each fortress on its outward shoulder.
+	for lane in data["lanes"]:
+		var sign_z := -1 if lane["name"] == "top" else 1
+		lane["points"] = []
+		for point: Vector2 in [Vector2(-61,7), Vector2(-55,23), Vector2(-49,36),
+				Vector2(-25,44), Vector2(0,40), Vector2(25,44), Vector2(49,36), Vector2(55,23), Vector2(61,7)]:
+			lane["points"].append([point.x, point.y * sign_z])
 	# Preserve authored spawn/supply areas; the layout owns only event and jungle areas.
 	var areas: Array = layout.activity_areas()
 	for area in data.get("activityAreas", []):
@@ -137,7 +165,7 @@ func _initialize() -> void:
 	data["activityAreas"] = areas
 	data["expansionSites"] = layout.expansion_sites()
 	data["oilFields"] = layout.oil_fields()
-	data["treeSize"] = TREE_SIZE
+	data["treeSize"] = 1
 	data["treeAmount"] = int(data["treeAmount"])
 	for tower in data.get("towers", []):
 		tower["side"] = int(tower["side"])

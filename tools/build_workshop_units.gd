@@ -322,8 +322,7 @@ func artillery_finish() -> void:
 	materials["polished"] = base.duplicate()
 	for key in ["neutral","team","polished"]:
 		var mat: StandardMaterial3D = materials[key]
-		mat.metallic = 1
-		if key == "team": mat.set_meta("enamel_saturation", .74)
+		if key != "team": mat.metallic = 1
 		mat.roughness = 1
 		mat.roughness_texture = ImageTexture.create_from_image(edge) if key == "polished" else common
 		mat.metallic_texture = common
@@ -750,8 +749,8 @@ func crane_cab() -> void:
 		var k := (i+1)%4
 		beam("brass",base[i],roof[i],.046,.046)
 		if i != 2: quad("glass",base[i],roof[i],roof[k],base[k])
-	box("team",Vector3(0,.752,.024),Vector3(.506,.081,.533))
-	box("gunmetal",Vector3(0,.814,.024),Vector3(.528,.04,.551))
+	box("iron",Vector3(0,.752,.024),Vector3(.506,.081,.533))
+	box("team",Vector3(0,.814,.024),Vector3(.528,.04,.551))
 	var glass := MeshInstance3D.new()
 	glass.name = "Glass"
 	glass.mesh = surfaces["glass"].commit()
@@ -773,7 +772,7 @@ func carriage() -> void:
 	hub(Vector3.LEFT*.111,Vector3.LEFT,.123,.109)
 	attach_artillery_part("Hull/MainTurret",PIVOT+Vector3.LEFT*.527)
 	begin_part("Barrel",Vector3.ZERO)
-	cylinder("iron",Vector3(0,0,-.30),.289,.278,.794,LONG)
+	cylinder("team",Vector3(0,0,-.30),.289,.278,.794,LONG)
 	for z in [-.08,-.58]:
 		collar("bronze",Vector3(0,0,z),.329,.108)
 	for i in 6:
