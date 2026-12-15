@@ -78,11 +78,11 @@ emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxMesh" id="Body"]
 material = SubResource("Cloth")
-size = Vector3(0.19, 0.29, 0.12)
+size = Vector3(0.19, 0.25, 0.12)
 
 [sub_resource type="BoxMesh" id="Apron"]
 material = SubResource("Canvas")
-size = Vector3(0.13, 0.17, 0.02)
+size = Vector3(0.13, 0.15, 0.02)
 
 [sub_resource type="BoxMesh" id="Waist"]
 material = SubResource("Canvas")
@@ -90,7 +90,7 @@ size = Vector3(0.2, 0.08, 0.13)
 
 [sub_resource type="BoxMesh" id="Suspender"]
 material = SubResource("Leather")
-size = Vector3(0.03, 0.3, 0.13)
+size = Vector3(0.03, 0.26, 0.13)
 
 [sub_resource type="BoxMesh" id="Buckle"]
 material = SubResource("Brass")
@@ -331,26 +331,26 @@ radial_segments = 8
 
 [sub_resource type="CylinderShape3D" id="Selection"]
 radius = 0.4
-height = 1.0
+height = 0.95
 
 [node name="Worker" instance=ExtResource("1_base")]
 UnitType = 0
-HealthBarHeight = 1.2
+HealthBarHeight = 1.15
 BodyRadius = 0.4
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
-position = Vector3(0, 0.5, 0)
+position = Vector3(0, 0.475, 0)
 shape = SubResource("Selection")
 
 [node name="Torso" type="Node3D" parent="Visual"]
 position = Vector3(0, 0.36, 0)
 
 [node name="Body" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.19, 0)
+position = Vector3(0, 0.17, 0)
 mesh = SubResource("Body")
 
 [node name="Apron" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.13, -0.065)
+position = Vector3(0, 0.12, -0.065)
 mesh = SubResource("Apron")
 
 [node name="TagPlate" type="MeshInstance3D" parent="Visual/Torso/Apron"]
@@ -366,7 +366,7 @@ position = Vector3(0, 0.02, 0)
 mesh = SubResource("Waist")
 
 [node name="LeftSuspender" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(-0.052, 0.19, 0)
+position = Vector3(-0.052, 0.17, 0)
 mesh = SubResource("Suspender")
 
 [node name="Buckle" type="MeshInstance3D" parent="Visual/Torso/LeftSuspender"]
@@ -374,7 +374,7 @@ position = Vector3(0, 0.05, -0.068)
 mesh = SubResource("Buckle")
 
 [node name="RightSuspender" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0.052, 0.19, 0)
+position = Vector3(0.052, 0.17, 0)
 mesh = SubResource("Suspender")
 
 [node name="Buckle" type="MeshInstance3D" parent="Visual/Torso/RightSuspender"]
@@ -382,15 +382,15 @@ position = Vector3(0, 0.05, -0.068)
 mesh = SubResource("Buckle")
 
 [node name="LeftShoulderAsh" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(-0.065, 0.338, 0.01)
+position = Vector3(-0.065, 0.298, 0.01)
 mesh = SubResource("ShoulderAsh")
 
 [node name="Neck" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.355, 0)
+position = Vector3(0, 0.315, 0)
 mesh = SubResource("Neck")
 
 [node name="Head" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.43, -0.005)
+position = Vector3(0, 0.39, -0.005)
 mesh = SubResource("Head")
 
 [node name="Respirator" type="MeshInstance3D" parent="Visual/Torso/Head"]
@@ -407,7 +407,7 @@ position = Vector3(0.058, 0.01, -0.05)
 mesh = SubResource("CheekGrime")
 
 [node name="Hat" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.505, -0.005)
+position = Vector3(0, 0.465, -0.005)
 rotation = Vector3(-0.08, 0, 0)
 mesh = SubResource("Hat")
 
@@ -425,7 +425,7 @@ position = Vector3(0, 0.006, 0)
 mesh = SubResource("LampLens")
 
 [node name="HatBrim" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.485, -0.105)
+position = Vector3(0, 0.445, -0.105)
 rotation = Vector3(0.18, 0, 0)
 mesh = SubResource("HatBrim")
 
@@ -450,7 +450,7 @@ position = Vector3(0, -0.163, -0.02)
 mesh = SubResource("Boot")
 
 [node name="LeftArm" type="Node3D" parent="Visual/Torso"]
-position = Vector3(-0.128, 0.31, 0)
+position = Vector3(-0.128, 0.27, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Visual/Torso/LeftArm"]
 position = Vector3(0, -0.135, 0)
@@ -469,7 +469,7 @@ position = Vector3(0, -0.3, 0)
 mesh = SubResource("Glove")
 
 [node name="RightArm" type="Node3D" parent="Visual/Torso"]
-position = Vector3(0.128, 0.31, -0.02)
+position = Vector3(0.128, 0.27, -0.02)
 
 [node name="Mesh" type="MeshInstance3D" parent="Visual/Torso/RightArm"]
 position = Vector3(0, -0.135, 0)
@@ -484,7 +484,7 @@ position = Vector3(0, -0.3, 0)
 mesh = SubResource("Glove")
 
 [node name="Backpack" type="MeshInstance3D" parent="Visual/Torso"]
-position = Vector3(0, 0.2, 0.105)
+position = Vector3(0, 0.17, 0.105)
 mesh = SubResource("Pack")
 
 [node name="Flap" type="MeshInstance3D" parent="Visual/Torso/Backpack"]
@@ -536,7 +536,7 @@ mesh = SubResource("AxeEdge")
 
 [node name="CarriedWood" type="Node3D" parent="Visual/Torso"]
 visible = false
-position = Vector3(0, 0.12, -0.2)
+position = Vector3(0, 0.1, -0.2)
 
 [node name="BottomFront" type="MeshInstance3D" parent="Visual/Torso/CarriedWood"]
 position = Vector3(0, -0.028, -0.04)
@@ -592,7 +592,7 @@ libraries = { &"": ExtResource("3_clips") }
 
 [node name="CarriedOil" type="Node3D" parent="Visual/Torso"]
 visible = false
-position = Vector3(0, 0.12, -0.2)
+position = Vector3(0, 0.1, -0.2)
 rotation = Vector3(-0.1, 0, 0)
 
 [node name="Barrel" type="MeshInstance3D" parent="Visual/Torso/CarriedOil"]
