@@ -773,7 +773,7 @@ public partial class RtsControlChecks : Main
         Check(Skills.GetNode<Button>("Content/Slots/QSlot/Q").TooltipText.Contains("150%") &&
             !Skills.GetNode<Button>("Content/Slots/QSlot/Q").TooltipText.Contains("35%") &&
             Skills.GetNode<Button>("Content/Slots/WSlot/W").TooltipText.Contains("40%") &&
-            Skills.GetNode<Button>("Content/Slots/ESlot/E").TooltipText.StartsWith(Lang.T("E · 강화 바위 돌진") + "\n" +
+            Skills.GetNode<Button>("Content/Slots/ESlot/E").TooltipText.StartsWith(Lang.T("E · 강화 증기 돌진") + "\n" +
                 Lang.F("적에게 돌진해 공격력 {0:0}% 피해와 {1}초 기절.\n사거리 7m · 장애물에 막힘 · 재사용 12초", 100, 1)),
             "Ready tooltips show empowered Q without its old slow, W shield and E stun");
         foreach (string invalid in new[] { "GOLEM 970 2", "GOLEM 0 0", "GOLEM 970 0 extra", "GOLEM 970", "GOLEM 971 1", "GOLEM 9999 1" }) Receive(invalid);
@@ -901,13 +901,14 @@ public partial class RtsControlChecks : Main
             Receive($"WELCOME 7 {team} COMMANDER");
             Receive($"UNIT 0 1000 7 0 -8 {team}");
             Units.SelectSingle(Unit(1000));
+            float beforeSpace = camera.Size;
             CameraNavigation.FocusGround(camera, Vector3.Zero);
             KeyPress(Key.Space);
             await Flush();
             Check(Map.TryGetBasePosition(team, out Vector3 home) && GroundCenter().DistanceTo(home) < .02f,
                 "Commander Space focuses its own base even before building snapshots arrive");
             Expect(1000);
-            Check(Mathf.IsEqualApprox(camera.Size, 60), "Space preserves camera zoom");
+            Check(Mathf.IsEqualApprox(camera.Size, beforeSpace), "Space preserves camera zoom");
         }
         foreach (uint type in new uint[] { UnitCatalog.HeroTest, UnitCatalog.HeroGolem })
         {
@@ -935,26 +936,26 @@ public partial class RtsControlChecks : Main
         }
         Check(_commands.Count == commandsBefore, "Camera navigation sends no unit orders");
 
-        // Zooming out stops short of the whole map, a little later for the commander.
+        // All roles share a zoom cap. Wheel zoom eases toward the requested size.
         float ZoomedOut(string welcome)
         {
             BeginSession();
             Receive(welcome);
             using var wheel = new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = true };
             for (int i = 0; i < 40; i++) camera.Call("_unhandled_input", wheel);
-            return camera.Size;
+            return camera.Get("target_size").AsSingle();
         }
         float whole = camera.Get("home_size").AsSingle();
         float hero = ZoomedOut("WELCOME 7 1 HERO 200");
         float commander = ZoomedOut("WELCOME 7 1 COMMANDER");
-        Check(hero < commander && commander < whole, $"Zoom-out limits: hero {hero}, commander {commander}, whole map {whole}");
+        Check(Mathf.IsEqualApprox(hero, commander) && Mathf.IsEqualApprox(commander, CameraMaxSize) && commander < whole, $"Zoom-out limits: hero {hero}, commander {commander}, whole map {whole}");
         using (var home = new InputEventKey { Keycode = Key.Home, Pressed = true })
             camera.Call("_unhandled_input", home);
         Check(Mathf.IsEqualApprox(camera.Size, commander), "Home cannot open the whole map past the limit");
         Receive("WELCOME 7 1 HERO 200");
-        Check(Mathf.IsEqualApprox(camera.Size, hero), "Becoming a hero pulls a wider commander view in to the hero limit");
-        Check(Mathf.IsEqualApprox(ZoomedOut("WELCOME 7 0 SPECTATOR"), camera.Get("maximum_size").AsSingle()),
-            "Spectators can still zoom out to the whole map");
+        Check(Mathf.IsEqualApprox(camera.Size, hero), "Changing roles preserves the shared zoom limit");
+        Check(Mathf.IsEqualApprox(ZoomedOut("WELCOME 7 0 SPECTATOR"), CameraMaxSize),
+            "Spectators use the same zoom cap");
     }
 
     private async Task CheckBattleClarity()
@@ -962,7 +963,7 @@ public partial class RtsControlChecks : Main
         BeginSession();
         Check(Stock.Visible, "Commanders see the economy HUD");
         InvokeMain("FrameStartingView");
-        Check(Units.Camera.Size == 52 && Map.TryGetBasePosition(1, out Vector3 home) && GroundCenter().DistanceTo(home) < .02f,
+        Check(Units.Camera.Size == CameraStartSize && Map.TryGetBasePosition(1, out Vector3 home) && GroundCenter().DistanceTo(home) < .02f,
             "Commander begins with a readable view of its own base");
         Receive("WELCOME 7 1 HERO 201");
         Check(!Stock.Visible && GetNode<BattleGuide>("SelectionUI/BattleGuide").Visible,
@@ -970,7 +971,7 @@ public partial class RtsControlChecks : Main
         Receive("UNIT 201 1200 7 -12 -8 1");
         Receive("HP 1200 420 420");
         InvokeMain("FrameStartingView");
-        Check(Units.Camera.Size == 38 && GroundCenter().DistanceTo(Unit(1200).GlobalPosition) < .02f,
+        Check(Units.Camera.Size == CameraStartSize && GroundCenter().DistanceTo(Unit(1200).GlobalPosition) < .02f,
             "Hero begins centered at a readable zoom");
         Check(!Skills.GetNode<Control>("Content/Vitals/Mana").Visible,
             "Missing mana is hidden instead of displaying unknown values");

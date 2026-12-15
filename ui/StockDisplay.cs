@@ -28,8 +28,8 @@ public partial class StockDisplay : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         // Same plate as the match clock beside it, hanging from the top edge.
-        var frame = Hud.Frame(3, bandOnTop: false);
-        frame.ContentMarginLeft = frame.ContentMarginRight = 9;
+        var frame = Hud.Casting(6);
+        frame.ContentMarginLeft = frame.ContentMarginRight = 17;
         AddThemeStyleboxOverride("panel", frame);
         _woodIcon = GD.Load<Texture2D>("res://ui/icons/wood.svg");
         _oilIcon = GD.Load<Texture2D>("res://ui/icons/oil.svg");

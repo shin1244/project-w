@@ -7,6 +7,7 @@ using System;
 public partial class ControlGroupBar : HBoxContainer
 {
     public UnitManager Units;
+    public Control AttachedPanel { get; set; }
     // 번호, 카메라 이동 여부. Main이 숫자 키와 같은 처리(HandleControlGroup)로 받습니다.
     public event Action<int, bool> GroupRequested;
     private const double PollSeconds = .2, DoubleClickMs = 350;
@@ -25,8 +26,8 @@ public partial class ControlGroupBar : HBoxContainer
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeConstantOverride("separation", 3);
         SetAnchorsPreset(LayoutPreset.CenterBottom);
-        // 선택 정보 패널(Main.tscn SelectionDetails: 가운데 ±240, 위 -172) 왼쪽 위
-        OffsetLeft = -236; OffsetRight = -236 + 9 * 47; OffsetTop = -208; OffsetBottom = -174;
+        OffsetLeft = -228; OffsetRight = -228 + 9 * 47;
+        AlignToPanel();
         GrowVertical = GrowDirection.Begin;
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);
@@ -62,8 +63,19 @@ public partial class ControlGroupBar : HBoxContainer
 
     private bool Available => GodotObject.IsInstanceValid(Units) && Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating;
 
+    // Selection details may grow for paging. The minion editor has its own height.
+    private void AlignToPanel()
+    {
+        if (!GodotObject.IsInstanceValid(AttachedPanel)) return;
+        float edge = AttachedPanel.OffsetTop;
+        if (Mathf.IsEqualApprox(OffsetBottom, edge)) return;
+        OffsetTop = edge - 34;
+        OffsetBottom = edge;
+    }
+
     public override void _Process(double delta)
     {
+        AlignToPanel();
         _poll -= delta;
         if (_poll > 0) return;
         _poll = PollSeconds;

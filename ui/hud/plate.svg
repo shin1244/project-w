@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="96" viewBox="0 0 120 96">
+ <defs>
+  <linearGradient id="rail" x2="0.35" y2="1">
+   <stop stop-color="#726654"/><stop offset=".12" stop-color="#413b31"/><stop offset=".52" stop-color="#242322"/><stop offset=".87" stop-color="#483d31"/><stop offset="1" stop-color="#211f1c"/>
+  </linearGradient>
+  <linearGradient id="iron" x2=".22" y2="1">
+   <stop stop-color="#161715"/><stop offset=".16" stop-color="#2e2e29"/><stop offset=".72" stop-color="#242422"/><stop offset="1" stop-color="#151617"/>
+  </linearGradient>
+  <linearGradient id="gusset" x2=".55" y2="1">
+   <stop stop-color="#8a7c68"/><stop offset=".14" stop-color="#514b40"/><stop offset=".75" stop-color="#373128"/><stop offset="1" stop-color="#625340"/>
+  </linearGradient>
+  <radialGradient id="pin" cx=".32" cy=".25" r=".7">
+   <stop stop-color="#e4c999"/><stop offset=".36" stop-color="#897456"/><stop offset=".77" stop-color="#4b4134"/><stop offset="1" stop-color="#141312"/>
+  </radialGradient>
+ </defs>
+ <rect x="1" y="1" width="118" height="94" rx="6" fill="url(#rail)" stroke="#0b0b0a" stroke-width="2"/>
+ <rect x="2.5" y="2.5" width="115" height="91" rx="4" stroke="#9a8b71" stroke-opacity=".65" fill="none"/>
+ <rect x="6" y="6" width="108" height="84" rx="3" fill="url(#iron)" stroke="#100f0e" stroke-width="3"/>
+ <rect x="7.5" y="7.5" width="105" height="81" rx="3" stroke="#766451" stroke-opacity=".6" fill="none"/>
+ <path d="M1 20V6Q1 1 6 1H21V6L7 20Z M99 1H114Q119 1 119 6V20H113L99 6Z M1 76H7L21 90V95H6Q1 95 1 90Z M119 76V90Q119 95 114 95H99V90L113 76Z" fill="url(#gusset)" stroke="#0e0d0c" stroke-width="1.5"/>
+ <path d="M2 17V6Q2 2 6 2H20M100 2H114Q118 2 118 6V17M2 77H7L20 90M100 90L113 77H118" fill="none" stroke="#b2a38b" stroke-opacity=".62"/>
+ <g fill="url(#pin)" stroke="#0d0c0a">
+  <circle cx="7" cy="7" r="3.3"/><circle cx="113" cy="7" r="3.3"/>
+  <circle cx="7" cy="89" r="3.3"/><circle cx="113" cy="89" r="3.3"/>
+ </g>
+</svg>

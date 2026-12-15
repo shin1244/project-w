@@ -27,7 +27,8 @@ public partial class Minimap : Control
     private ImageTexture _terrain;
     private MapWorld _terrainMap;
     private uint _terrainVersion;
-    private HudFrame _frame;
+    private StyleBoxTexture _frame;
+    private Texture2D _compass;
     private bool _dragging;
     private Transform3D _cameraTransform;
     private float _cameraSize;
@@ -36,11 +37,11 @@ public partial class Minimap : Control
 
     // 나침반 모양: 네모 철판 위 둥근 황동 테 안의 유리에 지도가 보입니다(docs/hud-style.md#미니맵).
     // 지도는 유리 원의 지름에 맞추고, 원 밖으로 나가는 네 귀퉁이(하늘)는 그리지 않습니다.
-    private const float BezelWidth = 15, PlateInset = 7, CrownHeight = 12, GridOverscan = 1.12f;
+    private const float BezelWidth = 20, PlateInset = 4, GridOverscan = 1.12f;
     // Dark blue-black glass; the map's own sky around the island is cut away so the glass shows there.
-    private static readonly Color Glass = new("131c24");
-    public Vector2 DialCenter => new(Size.X * .5f, CrownHeight + (Size.Y - CrownHeight) * .5f);
-    public float DialRadius => Mathf.Max(0, Mathf.Min(Size.X, Size.Y - CrownHeight) * .5f - PlateInset);
+    private static readonly Color Glass = new("192633");
+    public Vector2 DialCenter => new(Size.X * .5f, Size.Y * .5f);
+    public float DialRadius => Mathf.Max(0, Mathf.Min(Size.X, Size.Y) * .5f - PlateInset);
     public float GlassRadius => Mathf.Max(0, DialRadius - BezelWidth);
 
     // 맵의 실제 비율을 유지해 가로/세로 크기가 달라도 원과 사각형이 왜곡되지 않습니다.
@@ -62,9 +63,10 @@ public partial class Minimap : Control
     {
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
-        TextureFilter = TextureFilterEnum.Nearest;
+        TextureFilter = TextureFilterEnum.Linear;
         ClipContents = false;
-        _frame = Hud.Frame(0);
+        _frame = Hud.Casting(0);
+        _compass = GD.Load<Texture2D>("res://ui/hud/compass.svg");
         Resized += Invalidate;
         GetWindow().FocusExited += CancelDrag;
         Invalidate();
@@ -135,7 +137,9 @@ public partial class Minimap : Control
     public override void _Draw()
     {
         if (_frame == null) return;
-        DrawStyleBox(_frame, new Rect2(0, CrownHeight, Size.X, Size.Y - CrownHeight));
+        // Keep the glass at full size. The rim projects past the plate on the two field-facing edges.
+        float inset = Mathf.Round(DialRadius * .12f);
+        DrawStyleBox(_frame, new Rect2(0, inset, Size.X - inset, Size.Y - inset));
         DrawDial();
         Rect2 mapRect = MapRect;
         if (mapRect.Size == Vector2.Zero) { DrawBezel(); return; }
@@ -147,7 +151,7 @@ public partial class Minimap : Control
         {
             Vector2[] outline = CameraOutline(cameraRect);
             DrawPolyline(outline, new Color("101b1acc"), 3, true);
-            DrawPolyline(outline, new Color("e4ede4"), 1, true);
+            DrawPolyline(outline, new Color("ffe082"), 2, true);
         }
         DrawBezel();
         if ((Team == 0 && Units?.Spectating != true) || !Map.IsSynchronized) return;
@@ -271,45 +275,24 @@ public partial class Minimap : Control
     // The pocket-watch bezel: brass rims around a dark band with the four bearings, and the crown on top.
     private void DrawBezel()
     {
+        // The 256 x 300 drawing includes the watch bow above the 244-wide dial.
+        // The crown extends beyond the panel without intercepting clicks on the map.
+        float scale = DialRadius / 122f;
+        if (scale <= 0) return;
         Vector2 c = DialCenter;
-        float r = DialRadius, glass = GlassRadius;
-        if (r <= 0) return;
-        Color rim = Hud.WornBrass, lit = Hud.AccentBrass, dark = Hud.WornBrass.Darkened(.5f);
-        // Crown: a knurled stem and the bow ring, above the bezel.
-        var stem = new Rect2(c.X - 6, c.Y - r - 9, 12, 10);
-        DrawRect(stem.Grow(1), new Color("0b0c0c"));
-        DrawRect(stem, rim);
-        for (float x = stem.Position.X + 2; x < stem.End.X - 1; x += 3) DrawRect(new Rect2(x, stem.Position.Y + 1, 1, stem.Size.Y - 2), dark);
-        DrawArc(new Vector2(c.X, c.Y - r - 12), 7, Mathf.Pi * 1.05f, Mathf.Pi * 1.95f, 16, new Color("0b0c0c"), 5, true);
-        DrawArc(new Vector2(c.X, c.Y - r - 12), 7, Mathf.Pi * 1.05f, Mathf.Pi * 1.95f, 16, lit, 3, true);
-        // Bezel band between two brass rims.
-        float band = (r + glass) * .5f, width = r - glass;
-        DrawArc(c, band, 0, Mathf.Tau, 96, new Color("1e201f"), width, true);
-        DrawArc(c, r - 1.5f, 0, Mathf.Tau, 96, rim, 3, true);
-        DrawArc(c, r - 1.5f, Mathf.Pi * 1.05f, Mathf.Pi * 1.7f, 32, lit, 2, true);
-        DrawArc(c, glass + 1, 0, Mathf.Tau, 96, rim, 2, true);
-        DrawArc(c, r + .5f, 0, Mathf.Tau, 96, new Color("0b0c0c"), 1, true);
-        // Ticks every fifteen degrees, the bearings at the quarters.
-        for (int i = 0; i < 24; i++)
-        {
-            if (i % 6 == 0) continue;
-            float angle = Mathf.Tau * i / 24 - Mathf.Pi / 2;
-            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            float length = i % 3 == 0 ? 4 : 2.5f;
-            DrawLine(c + dir * (band - length * .5f), c + dir * (band + length * .5f), rim, 1.2f, true);
-        }
+        DrawTextureRect(_compass, new Rect2(c - new Vector2(128, 172) * scale,
+            new Vector2(256, 300) * scale), false);
         Font font = GetThemeDefaultFont();
-        const int fontSize = 12;
-        foreach (var (letter, angle) in new[] { ("N", -Mathf.Pi / 2), ("E", 0f), ("S", Mathf.Pi / 2), ("W", Mathf.Pi) })
+        int size = Mathf.Max(9, Mathf.RoundToInt(14 * scale));
+        foreach (var (letter, direction) in new[] { ("N", Vector2.Up), ("E", Vector2.Right),
+                     ("S", Vector2.Down), ("W", Vector2.Left) })
         {
-            Vector2 at = c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * band;
-            Vector2 size = font.GetStringSize(letter, HorizontalAlignment.Left, -1, fontSize);
-            Vector2 origin = at + new Vector2(-size.X * .5f, font.GetAscent(fontSize) * .5f - 1);
-            DrawStringOutline(font, origin, letter, HorizontalAlignment.Left, -1, fontSize, 3, new Color("0b0c0c"));
-            DrawString(font, origin, letter, HorizontalAlignment.Left, -1, fontSize, letter == "N" ? Hud.ActiveGlow : Hud.Text);
+            Vector2 pos = c + direction * (114 * scale);
+            pos.X -= font.GetStringSize(letter, fontSize: size).X * .5f;
+            pos.Y += (font.GetAscent(size) - font.GetDescent(size)) * .5f;
+            DrawString(font, pos.Round() + Vector2.Down, letter, HorizontalAlignment.Left, -1, size, new Color("d6b982"));
+            DrawString(font, pos.Round(), letter, HorizontalAlignment.Left, -1, size, new Color("181510"));
         }
-        // A soft shine across the upper glass.
-        DrawArc(c, glass - 5, Mathf.Pi * 1.15f, Mathf.Pi * 1.55f, 24, new Color(1, 1, 1, .1f), 3, true);
     }
 
     private void DrawSignals(Rect2 mapRect)

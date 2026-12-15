@@ -47,8 +47,8 @@ public partial class FirstMatchGuide : PanelContainer
         Visible = false;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         OffsetLeft = -312; OffsetRight = -12; OffsetTop = 46;
-        var frame = Hud.Frame(10);
-        frame.ContentMarginLeft = 12;
+        var frame = Hud.Casting(14);
+        frame.ContentMarginLeft = 16;
         AddThemeStyleboxOverride("panel", frame);
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", 6);

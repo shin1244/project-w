@@ -18,7 +18,7 @@ public partial class BattleGuide : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        OffsetLeft = -184; OffsetRight = 184; OffsetTop = 6; OffsetBottom = 62;
+        OffsetLeft = -184; OffsetRight = 184; OffsetTop = 9; OffsetBottom = 58;
         // Three plates joined by brass pipes (two level plaques around the clock), drawn by _content
         // itself so the labels stay direct children of the row.
         var margins = new StyleBoxEmpty { ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 6, ContentMarginBottom = 5 };
@@ -32,7 +32,7 @@ public partial class BattleGuide : PanelContainer
         {
             var panel = new VBoxContainer
             {
-                Name = $"Team{i + 1}", CustomMinimumSize = new Vector2(92, 0),
+                Name = $"Team{i + 1}", CustomMinimumSize = new Vector2(80, 0),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore
             };
             panel.AddThemeConstantOverride("separation", GaugeGap);
@@ -49,13 +49,15 @@ public partial class BattleGuide : PanelContainer
             panel.AddChild(bar);
             _experienceBars[i] = bar;
         }
-        _heading = Line(_content, "Heading", 24, Hud.ActiveGlow);
-        _heading.CustomMinimumSize = new Vector2(96, 0);
+        _heading = Line(_content, "Heading", 28, new Color("e1bf86"));
+        _heading.CustomMinimumSize = new Vector2(112, 0);
         _heading.VerticalAlignment = VerticalAlignment.Center;
+        var digits = new FontVariation { BaseFont = _heading.GetThemeFont("font"), SpacingGlyph = 3 };
+        _heading.AddThemeFontOverride("font", digits);
         Refresh();
     }
 
-    private const int PipeGap = 26, GaugeGap = 1, GaugeHeight = 14;
+    private const int PipeGap = 26, GaugeGap = 1, GaugeHeight = 10;
 
     private void DrawPlates()
     {
@@ -74,28 +76,41 @@ public partial class BattleGuide : PanelContainer
             Color team = _experienceFills[i];
             Rect2 plaque = panel.GetRect().Grow(5);
             plaque.Position -= new Vector2(5, 0); plaque.Size += new Vector2(10, 0);
-            _content.DrawStyleBox(Plate(Hud.CastIron.Lerp(team, .22f).Darkened(.25f), Hud.WornBrass, 2, 9), plaque);
-            _content.DrawStyleBox(Plate(Colors.Transparent, team with { A = .25f }, 1, 7), plaque.Grow(-3));
+            _content.DrawStyleBox(Plate(Hud.CastIron.Lerp(team, .28f).Darkened(.22f), new Color("181513"), 3, 6), plaque);
+            _content.DrawStyleBox(Plate(Colors.Transparent, new Color("8a7759"), 1, 4), plaque.Grow(-3));
             foreach (float x in new[] { plaque.Position.X + 6, plaque.End.X - 6 })
                 Rivet(new Vector2(x, plaque.GetCenter().Y));
             // A gauge whose value we do not know (the opponent's) still sits there, empty.
             if (!_experienceBars[i].Visible)
             {
                 Rect2 label = _experienceLabels[i].GetRect();
-                GaugeCylinder.Draw(_content, new Rect2(panel.Position.X, panel.Position.Y + label.End.Y + GaugeGap,
+                GaugeCylinder.DrawGauge(_content, new Rect2(panel.Position.X, panel.Position.Y + label.End.Y + GaugeGap,
                     panel.Size.X, GaugeHeight), 0, null);
             }
         }
 
-        // The clock: a cast plate around a dark window.
-        Rect2 plate = clock.Grow(4);
-        plate.Position -= new Vector2(4, 0); plate.Size += new Vector2(8, 0);
-        _content.DrawStyleBox(Plate(Hud.MetalPanel, Hud.WornBrass, 2, 3), plate);
-        _content.DrawStyleBox(Plate(new Color("0b0c0c"), Hud.WornBrass.Darkened(.35f), 1, 2), plate.Grow(-5));
-        foreach (Vector2 corner in new[] { plate.Position + new Vector2(3, 3), plate.Position + new Vector2(plate.Size.X - 3, 3),
-            plate.Position + new Vector2(3, plate.Size.Y - 3), plate.End - new Vector2(3, 3) })
-            Rivet(corner, 1.2f);
+        // Separate recessed windows for minutes and seconds. Keep the time as one accessible label.
+        Rect2 plate = clock.GrowIndividual(10, 10, 10, 10);
+        Vector2 hub = new(plate.GetCenter().X, plate.End.Y - 4);
+        for (int i = 0; i < 11; i++)
+        {
+            Vector2 d = Vector2.FromAngle(i * Mathf.Pi / 10);
+            _content.DrawLine(hub + d * 14, hub + d * 21, Hud.Outline, 6, true);
+            _content.DrawLine(hub + d * 14, hub + d * 20, Hud.WornBrass, 3, true);
+        }
+        _content.DrawArc(hub, 15, 0, Mathf.Pi, 40, Hud.Outline, 7, true);
+        _content.DrawArc(hub, 15, 0, Mathf.Pi, 40, Hud.WornBrass, 3, true);
+        _content.DrawStyleBox(_clockFrame, plate);
+        foreach (float x in new[] { plate.Position.X + 10, plate.GetCenter().X + 4 })
+        {
+            Rect2 window = new(x, plate.Position.Y + 9, plate.Size.X / 2 - 14, plate.Size.Y - 18);
+            _content.DrawStyleBox(Plate(new Color("131310"), new Color("6c5940"), 1, 3), window);
+            _content.DrawLine(window.Position + new Vector2(2, 2), new Vector2(window.End.X - 2, window.Position.Y + 2),
+                new Color("070707"), 2);
+        }
     }
+
+    private readonly StyleBoxTexture _clockFrame = Hud.Casting(0);
 
     private void DrawPipe(Rect2 rect, bool horizontal)
     {
@@ -181,7 +196,7 @@ public partial class BattleGuide : PanelContainer
             Color color = _role == PlayerRole.Spectator
                 ? new Color(i == 0 ? "80bce7" : "efae77")
                 : i + 1 == _team ? Minimap.AllyColor : Minimap.EnemyColor;
-            label.AddThemeColorOverride("font_color", color);
+            label.AddThemeColorOverride("font_color", color.Lightened(.32f));
             _experienceFills[i] = color;
             bar.Liquid = color;
             label.Text = _levels[i] is { } level ? $"Lv.{level}" : "Lv.—";

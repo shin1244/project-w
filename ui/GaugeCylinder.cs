@@ -16,10 +16,10 @@ public partial class GaugeCylinder : ProgressBar
     }
 
     public override void _Draw() =>
-        Draw(this, new Rect2(Vector2.Zero, Size), MaxValue > 0 ? (float)(Value / MaxValue) : 0, Liquid);
+        DrawGauge(this, new Rect2(Vector2.Zero, Size), MaxValue > 0 ? (float)(Value / MaxValue) : 0, Liquid);
 
     // Also used to draw an empty gauge where the value is unknown (an opponent's experience).
-    public static void Draw(CanvasItem canvas, Rect2 rect, float ratio, Color? liquid)
+    public static void DrawGauge(CanvasItem canvas, Rect2 rect, float ratio, Color? liquid)
     {
         const float cap = 5;
         float h = rect.Size.Y;

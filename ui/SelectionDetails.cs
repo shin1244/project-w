@@ -44,7 +44,9 @@ public partial class SelectionDetails : PanelContainer
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         ClipContents = true;
-        AddThemeStyleboxOverride("panel", Hud.Frame(10));
+        var frame = Hud.Casting(13);
+        frame.ContentMarginTop = frame.ContentMarginBottom = 10;
+        AddThemeStyleboxOverride("panel", frame);
         _cardNormal = Keep(Hud.CellNormal(0));
         _cardHover = Keep(Hud.CellHover(0));
         _cardPressed = Keep(Hud.CellPressed(0));
@@ -55,7 +57,7 @@ public partial class SelectionDetails : PanelContainer
         content.AddThemeConstantOverride("separation", 6);
         AddChild(content);
         // The title sits beside the portrait (docs/hud-style.md#선택-정보); the panel holds only what a glance needs.
-        _title = Text("", Hud.TitleSize + 2, Hud.Text);
+        _title = Text("", Hud.TitleSize + 3, Hud.Brass);
         _title.Name = "Title";
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
@@ -81,7 +83,7 @@ public partial class SelectionDetails : PanelContainer
         var portraitColumn = new VBoxContainer { Name = "PortraitColumn", MouseFilter = MouseFilterEnum.Ignore };
         portraitColumn.AddThemeConstantOverride("separation", 3);
         _single.AddChild(portraitColumn);
-        var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(108, 104), MouseFilter = MouseFilterEnum.Ignore };
+        var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(110, 103), MouseFilter = MouseFilterEnum.Ignore };
         var portraitStyle = Keep(Hud.Cell(Hud.IronDeep, Hud.WornBrass, 3));
         portraitStyle.BorderWidthLeft = portraitStyle.BorderWidthTop = portraitStyle.BorderWidthRight = portraitStyle.BorderWidthBottom = 2;
         portraitFrame.AddThemeStyleboxOverride("panel", portraitStyle);
@@ -101,7 +103,7 @@ public partial class SelectionDetails : PanelContainer
         portraitColumn.AddChild(_healthText);
 
         var information = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        information.AddThemeConstantOverride("separation", 5);
+        information.AddThemeConstantOverride("separation", 4);
         _single.AddChild(information);
         var titleRow = new HBoxContainer { Name = "TitleRow", MouseFilter = MouseFilterEnum.Ignore };
         titleRow.AddThemeConstantOverride("separation", 8);
@@ -125,7 +127,7 @@ public partial class SelectionDetails : PanelContainer
             StatIcon.StatKind.Sight, StatIcon.StatKind.Speed, StatIcon.StatKind.Armor })
         {
             var icon = new StatIcon { Name = kind + "Stat", ValueName = kind.ToString(), Kind = kind,
-                ValueSize = Hud.BodySize + 2, MinWidth = 58, Ink = Hud.AccentBrass };
+                ValueSize = Hud.BodySize + 2, MinWidth = kind == StatIcon.StatKind.Interval ? 60 : 50, Ink = Hud.AccentBrass };
             _statsRow.AddChild(icon);
             icon.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             _statIcons[kind] = icon;
@@ -170,6 +172,7 @@ public partial class SelectionDetails : PanelContainer
         fill.ExpandMarginLeft = fill.ExpandMarginRight = fill.ExpandMarginTop = fill.ExpandMarginBottom = -1;
         _productionProgress.AddThemeStyleboxOverride("fill", fill);
         _production.AddChild(_productionProgress);
+        _productionProgress.Draw += DrawProductionTicks;
         _productionQueue = new HBoxContainer { Name = "Queue", MouseFilter = MouseFilterEnum.Ignore };
         _productionQueue.AddThemeConstantOverride("separation", 4);
         _production.AddChild(_productionQueue);
@@ -372,6 +375,14 @@ public partial class SelectionDetails : PanelContainer
         SetText(_productionPercent, $"{percent:0}%");
     }
 
+    private void DrawProductionTicks()
+    {
+        Vector2 size = _productionProgress.Size;
+        for (float x = 10; x < size.X - 3; x += 10)
+            _productionProgress.DrawLine(new Vector2(x, 2), new Vector2(x, size.Y - 2), new Color("130e0877"));
+        _productionProgress.DrawLine(new Vector2(2, 3), new Vector2(size.X - 2, 3), new Color("ffdfa933"));
+    }
+
     // Stats the server sent, as glyphs; ones that do not apply are hidden rather than dashed.
     private void ShowStats(StatsSnapshot? snapshot, bool mobile)
     {
@@ -379,6 +390,10 @@ public partial class SelectionDetails : PanelContainer
         if (snapshot is not StatsSnapshot s) return;
         string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         bool attacks = s.Interval > 0;
+        // Six values on mobile units must fit beside the portrait. Buildings have at most four.
+        int gap = mobile && attacks ? 4 : 18;
+        if (_statsRow.GetThemeConstant("separation") != gap)
+            _statsRow.AddThemeConstantOverride("separation", gap);
         void Show(StatIcon.StatKind kind, bool visible, string value, string name)
         {
             StatIcon icon = _statIcons[kind];

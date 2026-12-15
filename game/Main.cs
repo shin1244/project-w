@@ -145,7 +145,7 @@ public partial class Main : Node3D
             JobList.FocusRequested += FocusJob;
             ProductionQueue = new ProductionStatus { Units = Units, Buildings = Buildings };
             ui.AddChild(ProductionQueue);
-            Groups = new ControlGroupBar { Units = Units };
+            Groups = new ControlGroupBar { Units = Units, AttachedPanel = Details };
             ui.AddChild(Groups);
             Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
             if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
@@ -274,6 +274,7 @@ public partial class Main : Node3D
     // 미니언 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
     private void OnMinionViewChanged(bool showMinions)
     {
+        if (Groups != null) Groups.AttachedPanel = showMinions ? Minions : Details;
         if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showMinions;
         _playerInput?.ResetInteraction();
         Placement?.Cancel();

@@ -27,7 +27,7 @@ public partial class StatIcon : Control
             VerticalAlignment = VerticalAlignment.Center,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
         };
-        Hud.Paint(_value, ValueSize, Hud.Text);
+        Hud.Paint(_value, ValueSize, Ink ?? Hud.Text);
         AddChild(_value);
         _value.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _value.OffsetLeft = 23;
