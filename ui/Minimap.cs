@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 // 지형은 변경될 때만 다시 만들고, 표식은 서버가 알려준 현재 목록에서 그립니다.
 public partial class Minimap : Control
@@ -33,17 +34,27 @@ public partial class Minimap : Control
     private Rect2 _screenRect;
     private Camera3D Camera => GodotObject.IsInstanceValid(Units) ? Units.Camera : null;
 
+    // 나침반 모양: 네모 철판 위 둥근 황동 테 안의 유리에 지도가 보입니다(docs/hud-style.md#미니맵).
+    // 지도는 유리 원의 지름에 맞추고, 원 밖으로 나가는 네 귀퉁이(하늘)는 그리지 않습니다.
+    private const float BezelWidth = 15, PlateInset = 7, CrownHeight = 12, GridOverscan = 1.12f;
+    // Dark blue-black glass; the map's own sky around the island is cut away so the glass shows there.
+    private static readonly Color Glass = new("131c24");
+    public Vector2 DialCenter => new(Size.X * .5f, CrownHeight + (Size.Y - CrownHeight) * .5f);
+    public float DialRadius => Mathf.Max(0, Mathf.Min(Size.X, Size.Y - CrownHeight) * .5f - PlateInset);
+    public float GlassRadius => Mathf.Max(0, DialRadius - BezelWidth);
+
     // 맵의 실제 비율을 유지해 가로/세로 크기가 달라도 원과 사각형이 왜곡되지 않습니다.
     public Rect2 MapRect
     {
         get
         {
             if (!GodotObject.IsInstanceValid(Map) || !Map.HasMap) return default;
-            Vector2 available = Size - Vector2.One * Padding * 2;
-            if (available.X <= 0 || available.Y <= 0) return default;
+            float glass = GlassRadius - Padding * .5f;
+            if (glass <= 0) return default;
             Vector2 grid = new(Map.GridSize.X, Map.GridSize.Y);
-            Vector2 fitted = grid * Mathf.Min(available.X / grid.X, available.Y / grid.Y);
-            return new Rect2(Vector2.One * Padding + (available - fitted) * .5f, fitted);
+            // The island is an oval inside the grid with sky around it, so the grid may run a little past the glass.
+            Vector2 fitted = grid * (glass * 2 * GridOverscan / grid.X);
+            return new Rect2(DialCenter - fitted * .5f, fitted);
         }
     }
 
@@ -52,7 +63,7 @@ public partial class Minimap : Control
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         TextureFilter = TextureFilterEnum.Nearest;
-        ClipContents = true;
+        ClipContents = false;
         _frame = Hud.Frame(0);
         Resized += Invalidate;
         GetWindow().FocusExited += CancelDrag;
@@ -124,19 +135,21 @@ public partial class Minimap : Control
     public override void _Draw()
     {
         if (_frame == null) return;
-        DrawStyleBox(_frame, new Rect2(Vector2.Zero, Size));
+        DrawStyleBox(_frame, new Rect2(0, CrownHeight, Size.X, Size.Y - CrownHeight));
+        DrawDial();
         Rect2 mapRect = MapRect;
-        if (mapRect.Size == Vector2.Zero) return;
+        if (mapRect.Size == Vector2.Zero) { DrawBezel(); return; }
         RefreshTerrain();
-        if (_terrain == null) return;
-        DrawTextureRect(_terrain, mapRect, false);
-        DrawRect(mapRect.Grow(1), Hud.IronDeep, false, 1);
+        if (_terrain == null) { DrawBezel(); return; }
+        DrawGlassTerrain(mapRect);
         Rect2 cameraRect = CameraRect;
         if (cameraRect.HasArea())
         {
-            DrawRect(cameraRect, new Color("101b1acc"), false, 3);
-            DrawRect(cameraRect, new Color("e4ede4"), false, 1);
+            Vector2[] outline = CameraOutline(cameraRect);
+            DrawPolyline(outline, new Color("101b1acc"), 3, true);
+            DrawPolyline(outline, new Color("e4ede4"), 1, true);
         }
+        DrawBezel();
         if ((Team == 0 && Units?.Spectating != true) || !Map.IsSynchronized) return;
 
         // 건물 잔상은 작고 흐린 점으로, 실제 건물보다 먼저 그려 겹치면 실제 건물이 이깁니다.
@@ -209,6 +222,96 @@ public partial class Minimap : Control
         DrawSignals(mapRect);
     }
 
+    // The dark glass behind the map, inside the bezel.
+    private void DrawDial()
+    {
+        Vector2 c = DialCenter;
+        float r = DialRadius;
+        if (r <= 0) return;
+        DrawCircle(c + new Vector2(0, 2), r + 2, new Color(0, 0, 0, .35f), antialiased: true);
+        DrawCircle(c, GlassRadius, Glass, antialiased: true);
+    }
+
+    // The terrain shows only where the grid and the round glass overlap.
+    private void DrawGlassTerrain(Rect2 mapRect)
+    {
+        Vector2 c = DialCenter;
+        float r = GlassRadius;
+        const int steps = 96;
+        var points = new Vector2[steps];
+        var uvs = new Vector2[steps];
+        for (int i = 0; i < steps; i++)
+        {
+            float angle = Mathf.Tau * i / steps;
+            Vector2 point = (c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r).Clamp(mapRect.Position, mapRect.End);
+            points[i] = point;
+            uvs[i] = (point - mapRect.Position) / mapRect.Size;
+        }
+        DrawPolygon(points, new[] { Colors.White }, uvs, _terrain);
+    }
+
+    // The camera's box, pulled inside the glass so it never crosses the bezel.
+    private Vector2[] CameraOutline(Rect2 rect)
+    {
+        var outline = new List<Vector2>();
+        Vector2[] corners = { rect.Position, new(rect.End.X, rect.Position.Y), rect.End, new(rect.Position.X, rect.End.Y), rect.Position };
+        for (int i = 0; i < 4; i++)
+            for (int step = 0; step <= 8; step++)
+                outline.Add(KeepInsideGlass(corners[i].Lerp(corners[i + 1], step / 8f), 1));
+        return outline.ToArray();
+    }
+
+    private Vector2 KeepInsideGlass(Vector2 point, float margin)
+    {
+        Vector2 offset = point - DialCenter;
+        float limit = Mathf.Max(0, GlassRadius - margin);
+        return offset.Length() > limit ? DialCenter + offset.Normalized() * limit : point;
+    }
+
+    // The pocket-watch bezel: brass rims around a dark band with the four bearings, and the crown on top.
+    private void DrawBezel()
+    {
+        Vector2 c = DialCenter;
+        float r = DialRadius, glass = GlassRadius;
+        if (r <= 0) return;
+        Color rim = Hud.WornBrass, lit = Hud.AccentBrass, dark = Hud.WornBrass.Darkened(.5f);
+        // Crown: a knurled stem and the bow ring, above the bezel.
+        var stem = new Rect2(c.X - 6, c.Y - r - 9, 12, 10);
+        DrawRect(stem.Grow(1), new Color("0b0c0c"));
+        DrawRect(stem, rim);
+        for (float x = stem.Position.X + 2; x < stem.End.X - 1; x += 3) DrawRect(new Rect2(x, stem.Position.Y + 1, 1, stem.Size.Y - 2), dark);
+        DrawArc(new Vector2(c.X, c.Y - r - 12), 7, Mathf.Pi * 1.05f, Mathf.Pi * 1.95f, 16, new Color("0b0c0c"), 5, true);
+        DrawArc(new Vector2(c.X, c.Y - r - 12), 7, Mathf.Pi * 1.05f, Mathf.Pi * 1.95f, 16, lit, 3, true);
+        // Bezel band between two brass rims.
+        float band = (r + glass) * .5f, width = r - glass;
+        DrawArc(c, band, 0, Mathf.Tau, 96, new Color("1e201f"), width, true);
+        DrawArc(c, r - 1.5f, 0, Mathf.Tau, 96, rim, 3, true);
+        DrawArc(c, r - 1.5f, Mathf.Pi * 1.05f, Mathf.Pi * 1.7f, 32, lit, 2, true);
+        DrawArc(c, glass + 1, 0, Mathf.Tau, 96, rim, 2, true);
+        DrawArc(c, r + .5f, 0, Mathf.Tau, 96, new Color("0b0c0c"), 1, true);
+        // Ticks every fifteen degrees, the bearings at the quarters.
+        for (int i = 0; i < 24; i++)
+        {
+            if (i % 6 == 0) continue;
+            float angle = Mathf.Tau * i / 24 - Mathf.Pi / 2;
+            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            float length = i % 3 == 0 ? 4 : 2.5f;
+            DrawLine(c + dir * (band - length * .5f), c + dir * (band + length * .5f), rim, 1.2f, true);
+        }
+        Font font = GetThemeDefaultFont();
+        const int fontSize = 12;
+        foreach (var (letter, angle) in new[] { ("N", -Mathf.Pi / 2), ("E", 0f), ("S", Mathf.Pi / 2), ("W", Mathf.Pi) })
+        {
+            Vector2 at = c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * band;
+            Vector2 size = font.GetStringSize(letter, HorizontalAlignment.Left, -1, fontSize);
+            Vector2 origin = at + new Vector2(-size.X * .5f, font.GetAscent(fontSize) * .5f - 1);
+            DrawStringOutline(font, origin, letter, HorizontalAlignment.Left, -1, fontSize, 3, new Color("0b0c0c"));
+            DrawString(font, origin, letter, HorizontalAlignment.Left, -1, fontSize, letter == "N" ? Hud.ActiveGlow : Hud.Text);
+        }
+        // A soft shine across the upper glass.
+        DrawArc(c, glass - 5, Mathf.Pi * 1.15f, Mathf.Pi * 1.55f, 24, new Color(1, 1, 1, .1f), 3, true);
+    }
+
     private void DrawSignals(Rect2 mapRect)
     {
         if (!GodotObject.IsInstanceValid(Signals)) return;
@@ -272,14 +375,15 @@ public partial class Minimap : Control
         }
     }
 
-    private static Vector2 KeepMarkerInside(Vector2 point, float radius, Rect2 rect)
-        => point.Clamp(rect.Position + Vector2.One * radius, rect.End - Vector2.One * radius);
+    private Vector2 KeepMarkerInside(Vector2 point, float radius, Rect2 rect)
+        => KeepInsideGlass(point.Clamp(rect.Position + Vector2.One * radius, rect.End - Vector2.One * radius), radius + 1);
 
     private void RefreshTerrain()
     {
         if (_terrain != null && _terrainMap == Map && _terrainVersion == Map.OcclusionVersion) return;
         using Image image = Map.CreateMinimapTerrainImage();
         if (image == null) return;
+        ClearSky(image);
         if (_terrain != null && _terrain.GetWidth() == image.GetWidth() && _terrain.GetHeight() == image.GetHeight())
             _terrain.Update(image);
         else
@@ -289,6 +393,17 @@ public partial class Minimap : Control
         }
         _terrainMap = Map;
         _terrainVersion = Map.OcclusionVersion;
+    }
+
+    // Pixels of the map's edge colour (the sky beyond the island) become transparent.
+    private static void ClearSky(Image image)
+    {
+        if (image.GetWidth() == 0 || image.GetHeight() == 0) return;
+        if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
+        Color sky = image.GetPixel(0, 0);
+        for (int y = 0; y < image.GetHeight(); y++)
+            for (int x = 0; x < image.GetWidth(); x++)
+                if (image.GetPixel(x, y).IsEqualApprox(sky)) image.SetPixel(x, y, Colors.Transparent);
     }
 
     public override void _ExitTree()
