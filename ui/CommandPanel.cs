@@ -281,8 +281,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionUpgrades, 6) => (Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), "D", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.ProductionZones, 7) => (ZoneName(ZoneKind.Store), "Q", Icon("zone-store")),
                 (DisplayMode.ProductionZones, 8) => (ZoneName(ZoneKind.Gather), "W", Icon("zone-gather")),
-                (DisplayMode.ProductionZones, 9) => (ZoneName(ZoneKind.Clear), "E", Icon("zone-clear")),
-                (DisplayMode.ProductionZones, 10) => (ZoneName(BuildingPlacement.EraseZones), "R", Icon("zone-erase")),
+                (DisplayMode.ProductionZones, 9) => (ZoneName(BuildingPlacement.EraseZones), "E", Icon("zone-erase")),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
                 (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
@@ -332,14 +331,14 @@ public partial class CommandPanel : PanelContainer
             if (next != DisplayMode.ProductionUnits)
                 Slot(12).Detail = Lang.T("아직 세우지 않은 부지나 다듬지 않은 땅을 눌러 취소 · 비용 전액 환불");
             if (next != DisplayMode.ProductionBuild)
-                Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 채집·벌목 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
+                Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 채집 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
         }
         RefreshProduction();
     }
 
-    // 생산 패널 F4: Q 저장 · W 채집 · E 벌목 · R 구역 지우기. 누르면 그 구역 도구를 쥐고(Main → BuildingPlacement.BeginZone),
+    // 생산 패널 F4: Q 저장 · W 채집 · E 구역 지우기. 누르면 그 구역 도구를 쥐고(Main → BuildingPlacement.BeginZone),
     // 쥔 도구의 칸에는 '사용 중'을 띄웁니다. 같은 키를 다시 누르면 내려놓습니다.
-    private static readonly ZoneKind[] ZoneTools = { ZoneKind.Store, ZoneKind.Gather, ZoneKind.Clear, BuildingPlacement.EraseZones };
+    private static readonly ZoneKind[] ZoneTools = { ZoneKind.Store, ZoneKind.Gather, BuildingPlacement.EraseZones };
     private static int ZoneSlot(ZoneKind kind) => 7 + Array.IndexOf(ZoneTools, kind);
     // 지금 쥔 구역 도구(없으면 null). Main이 배치 도구를 넣어 줍니다.
     public Func<ZoneKind?> HeldZone;
@@ -348,16 +347,14 @@ public partial class CommandPanel : PanelContainer
     {
         ZoneKind.Store => Lang.T("저장 구역"),
         ZoneKind.Gather => Lang.T("채집 구역"),
-        ZoneKind.Clear => Lang.T("벌목 구역"),
         _ => Lang.T("구역 지우기"),
     };
 
     private static string ZoneDetail(ZoneKind kind) => kind switch
     {
-        ZoneKind.Store => Lang.T("노동자가 자원 더미를 놓는 땅 · 나무·그루터기 칸만 빼고 어디든 칠함 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        ZoneKind.Gather => Lang.T("쉬는 노동자가 구역 안 나무를 스스로 베고 그루터기는 다시 자람 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        ZoneKind.Clear => Lang.T("쉬는 노동자가 나무를 베고 그루터기까지 뽑아 공터로 만듦 · 구역 안 나무는 적갈색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        _ => Lang.T("끌어서 그 안의 저장·채집·벌목 구역을 모두 해제"),
+        ZoneKind.Store => Lang.T("노동자가 자원 더미를 놓는 땅 · 나무 칸만 빼고 어디든 칠함 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        ZoneKind.Gather => Lang.T("쉬는 노동자가 구역 안 나무를 스스로 캠 · 다 캔 나무는 사라짐 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
+        _ => Lang.T("끌어서 그 안의 저장·채집 구역을 모두 해제"),
     };
 
     private ZoneKind? _shownZone;
@@ -384,7 +381,7 @@ public partial class CommandPanel : PanelContainer
         slot.Heading = "";
         slot.Points = road is RoadDefinition d
             ? new[] { Lang.F("{0}×{0}칸 조각을 끌어서 선으로", d.PieceCells),
-                Lang.T("조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 그루터기도 없어지고 건물은 지을 수 있음") }
+                Lang.T("조각마다 맡길 때 비용 지불 · 시작 전 취소하면 전액 환불 · 다듬은 땅에도 건물을 지을 수 있음") }
             : System.Array.Empty<string>();
         slot.Warning = road == null ? Lang.T("다듬기 정보 수신 대기") : "";
     }
@@ -901,7 +898,7 @@ public partial class CommandPanel : PanelContainer
         // 건물 선택 직후 키 반복으로 A 공격이나 메뉴가 다시 실행되지 않도록 합니다.
         if (_heldMenuKeys.Contains(code)) return true;
         if (key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        // ` 키: 지휘관의 쉬는 노동자를 모두 채집·벌목으로 보냅니다(어느 패널을 보든).
+        // ` 키: 지휘관의 쉬는 노동자를 모두 채집으로 보냅니다(어느 패널을 보든).
         if (code == Key.Quoteleft && CanProduce)
         {
             if (!key.Echo) GatherIdleRequested?.Invoke();

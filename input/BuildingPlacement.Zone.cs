@@ -1,7 +1,7 @@
 using Godot;
 
-// 구역 도구: 생산 패널 F4 쪽의 Q 저장 · W 채집 · E 벌목 · R 구역 지우기 중 하나를 집은 뒤
-// 땅을 눌러 끌고 놓으면 그 칸 사각형을 STORE_ZONE(저장)·LOG_ZONE(채집)·CLEAR_ZONE(벌목)으로 보냅니다.
+// 구역 도구: 생산 패널 F4 쪽의 Q 저장 · W 채집 · E 구역 지우기 중 하나를 집은 뒤
+// 땅을 눌러 끌고 놓으면 그 칸 사각형을 STORE_ZONE(저장)·LOG_ZONE(채집)으로 보냅니다.
 // 같은 종류의 구역 칸에서 끌기 시작하면 빼고, 아니면 더합니다(다른 종류 칸은 덮어씁니다).
 // 구역 지우기는 사각형 안의 모든 종류 구역을 뺍니다(있는 종류마다 해제 명령 하나). 도구는 우클릭·Esc나
 // 같은 키를 다시 누를 때까지 계속 쥐고 있습니다. 구역은 서버가 정합니다.
@@ -18,7 +18,7 @@ public partial class BuildingPlacement
     private ZoneKind _zoneKind = ZoneKind.Gather;
     private Vector2I? _zoneAnchor;
     private Rect2I _zoneRect;
-    private static readonly ZoneKind[] ZoneKinds = { ZoneKind.Gather, ZoneKind.Clear, ZoneKind.Store };
+    private static readonly ZoneKind[] ZoneKinds = { ZoneKind.Gather, ZoneKind.Store };
 
     // 그 종류의 구역 도구(EraseZones면 구역 지우기)를 집습니다. 같은 키로 내려놓는 것은 Main이 정합니다.
     public bool BeginZone(ZoneKind kind)
@@ -74,10 +74,9 @@ public partial class BuildingPlacement
         string action = _zoneAnchor == null
             ? _zoneKind switch
             {
-                ZoneKind.Clear => Lang.T("벌목 구역(그루터기까지 뽑음) · 끌어서 지정, 구역 안에서 시작하면 해제"),
-                ZoneKind.Store => Lang.T("저장 구역(자원 더미를 놓음, 나무·그루터기 칸 제외) · 끌어서 지정, 구역 안에서 시작하면 해제"),
-                EraseZones => Lang.T("구역 지우기 · 끌어서 그 안의 저장·채집·벌목 구역을 모두 해제"),
-                _ => Lang.T("채집 구역(그루터기는 다시 자람) · 끌어서 지정, 구역 안에서 시작하면 해제"),
+                ZoneKind.Store => Lang.T("저장 구역(자원 더미를 놓음, 나무 칸 제외) · 끌어서 지정, 구역 안에서 시작하면 해제"),
+                EraseZones => Lang.T("구역 지우기 · 끌어서 그 안의 저장·채집 구역을 모두 해제"),
+                _ => Lang.T("채집 구역(다 캔 나무는 사라짐) · 끌어서 지정, 구역 안에서 시작하면 해제"),
             }
             : removes ? Lang.F("구역 해제 {0}×{1}칸 · 놓으면 적용", _zoneRect.Size.X, _zoneRect.Size.Y)
                       : Lang.F("구역 지정 {0}×{1}칸 · 놓으면 적용", _zoneRect.Size.X, _zoneRect.Size.Y);

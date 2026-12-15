@@ -2,35 +2,27 @@ using Godot;
 using System.Collections.Generic;
 using System.Globalization;
 
-// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·벌목·저장 구역(LoggingZones 세 장)과
-// 그 구역에 걸친 나무의 테두리, 다 벤 나무의 그루터기(FelledTree), 저장 구역의 자원 더미(ResourcePiles).
+// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·저장 구역(LoggingZones 두 장)과
+// 채집 구역에 걸친 나무의 테두리, 저장 구역의 자원 더미(ResourcePiles).
 // 모두 서버 메시지를 그대로 그리며 판정은 서버가 합니다.
 public partial class MapWorld
 {
-    private static readonly PackedScene FelledTreeScene = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn");
-
     private BuiltRoads _builtRoads;
-    private LoggingZones _loggingZones, _clearingZones, _storageZones;
+    private LoggingZones _loggingZones, _storageZones;
     private ResourcePiles _piles;
-    private Node3D _stumpRoot;
     private ZoneKind[] _zone;
-    private readonly Dictionary<uint, Node3D> _stumps = new();
 
-    // 벌목 구역은 채집 구역(황동)과 헷갈리지 않게 녹슨 적갈색으로 칠합니다.
-    private static readonly Color ClearingZoneColor = new(0.78f, 0.42f, 0.28f);
     // 저장 구역은 더미가 놓이는 바닥이라 눈에 덜 띄게, 잿빛이 도는 청회색으로 칠합니다.
     private static readonly Color StorageZoneColor = new(0.56f, 0.64f, 0.68f);
     // 채집 구역 색(LoggingZone.gdshader의 zone_color 기본값과 같은 황동)
     private static readonly Color GatheringZoneColor = new(0.85f, 0.68f, 0.27f);
     // 구역 안 나무 테두리 두께(화면 픽셀). 구역 도구를 쥐었거나 노동자를 골랐을 때는 더 굵게 그립니다.
     private const float ZoneTreeOutline = 1.6f, ZoneTreeOutlineEmphasized = 2.8f;
-    private static ShaderMaterial _gatherTreeOutline, _clearTreeOutline;
+    private static ShaderMaterial _gatherTreeOutline;
     public static ShaderMaterial GatherTreeOutline => _gatherTreeOutline ??= TreeOutline(GatheringZoneColor);
-    public static ShaderMaterial ClearTreeOutline => _clearTreeOutline ??= TreeOutline(ClearingZoneColor);
     // 구역 종류의 바닥 색(구역 막대 버튼 그림도 같은 색)
     public static Color ZoneColor(ZoneKind kind) => kind switch
     {
-        ZoneKind.Clear => ClearingZoneColor,
         ZoneKind.Store => StorageZoneColor,
         _ => GatheringZoneColor,
     };
@@ -40,7 +32,6 @@ public partial class MapWorld
     public LoggingZones ZoneLayer(ZoneKind kind) => kind switch
     {
         ZoneKind.Gather => _loggingZones,
-        ZoneKind.Clear => _clearingZones,
         ZoneKind.Store => _storageZones,
         _ => null,
     };
@@ -50,36 +41,29 @@ public partial class MapWorld
     {
         _builtRoads = new BuiltRoads { Name = "BuiltRoads" };
         _loggingZones = new LoggingZones { Name = "LoggingZones" };
-        _clearingZones = new LoggingZones { Name = "ClearingZones", Lift = 0.014f };
         _storageZones = new LoggingZones { Name = "StorageZones", Lift = 0.016f };
-        _stumpRoot = new Node3D { Name = "Stumps" };
         _piles = new ResourcePiles { Name = "ResourcePiles" };
         AddChild(_builtRoads);
         AddChild(_loggingZones);
-        AddChild(_clearingZones);
         AddChild(_storageZones);
-        AddChild(_stumpRoot);
         AddChild(_piles);
         _builtRoads.Configure(GridOrigin, CellSize, GridSize);
         _loggingZones.Configure(GridOrigin, CellSize, GridSize);
-        _clearingZones.Configure(GridOrigin, CellSize, GridSize);
-        _clearingZones.SetZoneColor(ClearingZoneColor);
         _storageZones.Configure(GridOrigin, CellSize, GridSize);
         _storageZones.SetZoneColor(StorageZoneColor);
         _piles.Configure(GridOrigin, CellSize, GridSize);
         _zone = new ZoneKind[GridSize.X * GridSize.Y];
-        _stumps.Clear();
     }
 
-    // ── 채집·벌목·저장 구역 ──
+    // ── 채집·저장 구역 ──
 
     public ZoneKind ZoneAt(int x, int z) =>
         _zone != null && x >= 0 && z >= 0 && x < GridSize.X && z < GridSize.Y ? _zone[z * GridSize.X + x] : ZoneKind.None;
 
-    // 나무를 베는 구역(채집·벌목)인지
-    public bool IsLoggingZone(int x, int z) => ZoneAt(x, z) is ZoneKind.Gather or ZoneKind.Clear;
+    // 나무를 캐는 채집 구역인지
+    public bool IsLoggingZone(int x, int z) => ZoneAt(x, z) == ZoneKind.Gather;
 
-    // 나무가 차지한 칸 중 하나라도 우리 채집·벌목 구역이면 벨 수 있습니다(서버와 같은 기준).
+    // 나무가 차지한 칸 중 하나라도 우리 채집 구역이면 벨 수 있습니다(서버와 같은 기준).
     public bool TreeInLoggingZone(uint treeId)
     {
         if (!TryTreeCell(treeId, out int x, out int z)) return false;
@@ -89,11 +73,11 @@ public partial class MapWorld
         return false;
     }
 
-    // LOG_ZONE_ROW(채집)·CLEAR_ZONE_ROW(벌목)·STORE_ZONE_ROW(저장) z [x 칸수 …]: 그 줄에서 그 종류 구역 전부.
+    // LOG_ZONE_ROW(채집)·STORE_ZONE_ROW(저장) z [x 칸수 …]: 그 줄에서 그 종류 구역 전부.
     // 묶음이 없으면 그 줄에 그 구역이 없습니다.
     public bool ApplyZoneRow(string[] parts, ZoneKind kind)
     {
-        string name = kind switch { ZoneKind.Clear => "CLEAR_ZONE_ROW", ZoneKind.Store => "STORE_ZONE_ROW", _ => "LOG_ZONE_ROW" };
+        string name = kind == ZoneKind.Store ? "STORE_ZONE_ROW" : "LOG_ZONE_ROW";
         if (!_accepted || kind == ZoneKind.None || parts.Length < 2 || parts.Length % 2 != 0 || !Cell(parts[1], out int z) || z >= GridSize.Y)
             return Fail(Lang.F("잘못된 {0} 메시지", name));
         var row = new bool[GridSize.X];
@@ -125,7 +109,6 @@ public partial class MapWorld
         if (_zone == null) return;
         System.Array.Clear(_zone);
         _loggingZones?.Clear();
-        _clearingZones?.Clear();
         _storageZones?.Clear();
         _piles?.Clear();
         for (int z = 0; z < GridSize.Y; z++) RefreshTreeOutlinesOnRow(z);
@@ -133,8 +116,7 @@ public partial class MapWorld
     }
 
     // ── 구역 안 나무 테두리 ──
-    // 바닥 빗금은 나무 수관에 가려 위에서 잘 안 보이므로, 우리 채집·벌목 구역에 걸친 나무에는 그 구역 색(채집 황동,
-    // 벌목 녹슨 적갈색) 테두리를 씌웁니다. 두 구역에 함께 걸치면 그루터기까지 뽑는 벌목 색이 앞섭니다(서버 stump_pull.go와 같은 기준).
+    // 바닥 빗금은 나무 수관에 가려 위에서 잘 안 보이므로, 우리 채집 구역에 걸친 나무에는 채집 구역 색(황동) 테두리를 씌웁니다.
 
     private static ShaderMaterial TreeOutline(Color color)
     {
@@ -148,33 +130,22 @@ public partial class MapWorld
     {
         float width = emphasized ? ZoneTreeOutlineEmphasized : ZoneTreeOutline;
         GatherTreeOutline.SetShaderParameter("width_pixels", width);
-        ClearTreeOutline.SetShaderParameter("width_pixels", width);
     }
 
-    // 그 나무(맵의 T 칸 x, z)가 걸친 구역 중 테두리 색을 정하는 종류: 벌목 > 채집 > 없음
+    // 그 나무(맵의 T 칸 x, z)가 채집 구역에 걸쳤으면 Gather, 아니면 None
     public ZoneKind TreeZone(int x, int z)
     {
         if (_map == null) return ZoneKind.None;
-        ZoneKind kind = ZoneKind.None;
         for (int dz = 0; dz < _map.TreeSize; dz++)
             for (int dx = 0; dx < _map.TreeSize; dx++)
-            {
-                ZoneKind here = ZoneAt(x + dx, z + dz);
-                if (here == ZoneKind.Clear) return ZoneKind.Clear;
-                if (here == ZoneKind.Gather) kind = ZoneKind.Gather;
-            }
-        return kind;
+                if (ZoneAt(x + dx, z + dz) == ZoneKind.Gather) return ZoneKind.Gather;
+        return ZoneKind.None;
     }
 
     private void RefreshTreeOutline(int x, int z)
     {
         if (Resources == null || !Resources.TryGetResource(TreeId(x, z), out ResourceNode tree)) return;
-        tree.SetZoneOutline(TreeZone(x, z) switch
-        {
-            ZoneKind.Clear => ClearTreeOutline,
-            ZoneKind.Gather => GatherTreeOutline,
-            _ => null,
-        });
+        tree.SetZoneOutline(TreeZone(x, z) == ZoneKind.Gather ? GatherTreeOutline : null);
     }
 
     // z 줄의 칸을 덮는 나무만 다시 봅니다. 나무는 T 칸에서 TreeSize×TreeSize 칸을 덮습니다.
@@ -215,50 +186,6 @@ public partial class MapWorld
         if (_piles == null || !point.IsFinite() || CellSize <= 0) return 0;
         var cell = new Vector2I(Mathf.FloorToInt((point.X - GridOrigin.X) / CellSize), Mathf.FloorToInt((point.Z - GridOrigin.Y) / CellSize));
         return _piles.EnemyAt(cell, localTeam);
-    }
-
-    // ── 그루터기 ──
-
-    public bool HasStump(uint treeId) => _stumps.ContainsKey(treeId);
-    public int StumpCount => _stumps.Count;
-
-    // STUMP 나무ID 남은초 재생초: 그루터기가 있고 남은초 뒤 다시 자랍니다. -1이면 그루터기가 없어졌습니다.
-    public bool ApplyStump(string[] parts)
-    {
-        if (!_accepted || parts.Length != 4 || !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) ||
-            !int.TryParse(parts[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int left) || left < -1 ||
-            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int total) || total < 1 ||
-            !TryTreeCell(id, out int x, out int z))
-            return Fail(Lang.T("잘못된 STUMP 메시지"));
-        if (left < 0) RemoveStump(id);
-        else if (!_stumps.ContainsKey(id)) AddStump(id, x, z);
-        return true;
-    }
-
-    private void AddStump(uint id, int x, int z)
-    {
-        if (_stumpRoot == null) return;
-        var holder = new Node3D { Name = $"Stump_{id}", Position = TreeCenter(x, z) };
-        var visual = new Node3D { Name = "Visual" };
-        ResourceManager.ApplyVariation(visual, id);
-        holder.AddChild(visual);
-        Node3D stump = FelledTreeScene.Instantiate<Node3D>();
-        stump.Set("species", (int)TreeVariant(x, z));
-        visual.AddChild(stump);
-        _stumpRoot.AddChild(holder);
-        _stumps[id] = holder;
-    }
-
-    private void RemoveStump(uint id)
-    {
-        if (!_stumps.Remove(id, out Node3D holder)) return;
-        holder.GetParent()?.RemoveChild(holder);
-        holder.QueueFree();
-    }
-
-    private void ClearStumps()
-    {
-        foreach (uint id in new List<uint>(_stumps.Keys)) RemoveStump(id);
     }
 
     // 나무 ID → 맵의 T 칸. 맵에 없는 나무면 false

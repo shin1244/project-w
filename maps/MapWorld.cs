@@ -259,17 +259,16 @@ public partial class MapWorld : Node3D
             for (int x = 0; x < _map.Rows[z].Length; x++)
                 if (_map.Rows[z][x] == 'T')
                     SpawnTree(x, z);
-        ClearStumps();
     }
 
-    // 맵 처음 양의 나무를 (x, z) 칸에 세웁니다. 시작할 때와 그루터기에서 다시 자랄 때 씁니다.
+    // 맵 처음 양의 나무를 (x, z) 칸에 세웁니다. 맵을 받을 때(재접속 포함) 씁니다.
     private void SpawnTree(int x, int z)
     {
         SetTreeObstacle(x, z, true);
         var tree = Resources.SpawnOrUpdate(TreeId(x, z), TreeVariant(x, z), TreeCenter(x, z));
         if (tree == null) throw new InvalidOperationException(Lang.T("나무 씬이 지정되지 않았습니다."));
         tree.SetAmount(_map.TreeAmount);
-        RefreshTreeOutline(x, z); // 구역 안에서 다시 자란 나무도 테두리를 받습니다.
+        RefreshTreeOutline(x, z);
     }
 
     private uint TreeId(int x, int z) => checked((uint)(z * _map.Rows[0].Length + x + 1));
@@ -309,13 +308,6 @@ public partial class MapWorld : Node3D
         }
         else if (Resources.TryGetResource(id, out ResourceNode tree))
             tree.SetAmount(amount);
-        else if (amount == _map.TreeAmount)
-        {
-            // 그루터기에서 다시 자랐습니다(STUMP -1 다음에 옵니다).
-            RemoveStump(id);
-            SpawnTree(index % _map.Rows[0].Length, index / _map.Rows[0].Length);
-            OcclusionVersion++;
-        }
         else
             return Fail(Lang.T("제거된 나무의 자원량 변경"));
         return true;
