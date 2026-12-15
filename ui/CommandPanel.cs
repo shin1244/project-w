@@ -60,16 +60,17 @@ public partial class CommandPanel : PanelContainer
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         Theme = GD.Load<Theme>("res://ui/HudTheme.tres"); // The HUD theme also frames the tooltips
-        AddThemeStyleboxOverride("panel", Hud.Frame(6));
+        AddThemeStyleboxOverride("panel", Hud.Casting(11));
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);
 
-        var empty = Keep(Hud.CellDisabled(0));
-        var normal = Keep(Hud.CellNormal(0));
-        var hover = Keep(Hud.CellHover(0));
-        var pressed = Keep(Hud.CellPressed(0));
+        // Cast metal cells with a worn brass edge; an empty cell sinks flat into the plate.
+        var empty = HudCell.Make(Hud.IronDeep, Hud.EdgeFaint, raised: false, margin: 0);
+        var normal = HudCell.Make(Hud.MetalPanel, Hud.WornBrass, margin: 0);
+        var hover = HudCell.Make(Hud.IronHover, Hud.AccentBrass, margin: 0);
+        var pressed = HudCell.Make(new Color("352e21"), Hud.ActiveGlow, margin: 0);
         _grid = new GridContainer { Name = "Slots", Columns = 4 };
-        _grid.AddThemeConstantOverride("h_separation", 6);
+        _grid.AddThemeConstantOverride("h_separation", 4);
         _grid.AddThemeConstantOverride("v_separation", 6);
         AddChild(_grid);
         for (int i = 0; i < SlotNumbers.Length; i++)
@@ -108,13 +109,14 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널 위의 쪽 탭(F1~F4). 패널과 같은 부모에 두고 생산 패널을 볼 때만 보입니다.
+    // 지휘관은 선택 중에도 F1~F4로 생산 쪽을 열 수 있습니다.
     private void BuildPageTabs()
     {
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
         _pageTabs.AddThemeConstantOverride("separation", 2);
         _pageTabs.SetAnchorsPreset(LayoutPreset.BottomRight);
-        _pageTabs.OffsetLeft = -252; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
+        _pageTabs.OffsetLeft = OffsetLeft + 5;
+        _pageTabs.OffsetRight = OffsetRight - 5;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
         (ProductionPage Page, string Key, string Name)[] pages =
@@ -127,11 +129,14 @@ public partial class CommandPanel : PanelContainer
             ProductionPage page = pages[i].Page;
             var button = new Button
             {
-                Name = $"Page{(int)page}", Text = $"{pages[i].Key} {pages[i].Name}", FocusMode = FocusModeEnum.None,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme
+                Name = $"Page{(int)page}", Text = pages[i].Name, FocusMode = FocusModeEnum.None,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme, Alignment = HorizontalAlignment.Center
             };
-            // 네 탭이 명령 칸 폭(252) 안에 들어가게 글자를 줄입니다(넘치면 화면 밖·선택 정보 위로 삐져나옴).
+            // 네 탭을 명령 칸에 맞춥니다. 키(F1~F4)는 이름 위 작은 글씨입니다.
             button.AddThemeFontSizeOverride("font_size", 11);
+            var key = new Label { Name = "Key", Text = pages[i].Key, MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(4, -1) };
+            Hud.Paint(key, 10, Hud.Brass, outline: true);
+            button.AddChild(key);
             button.Pressed += () => SetProductionPage(page);
             _pageTabs.AddChild(button);
             _pageButtons[i] = button;
@@ -142,16 +147,20 @@ public partial class CommandPanel : PanelContainer
     private void AttachPageTabs()
     {
         if (GetParent() is Node parent && _pageTabs.GetParent() == null) parent.AddChild(_pageTabs);
+        VisibilityChanged += RefreshPageTabs;
         RefreshPageTabs();
+        // Set the height after applying the compact page styles.
+        _pageTabs.OffsetTop = OffsetTop - 32;
+        _pageTabs.OffsetBottom = OffsetTop + 1;
     }
 
     private void RefreshPageTabs()
     {
-        if (_pageTabs == null) return;
-        _pageTabs.Visible = ProductionView && CanProduce && Visible;
+        if (!GodotObject.IsInstanceValid(_pageTabs)) return;
+        _pageTabs.Visible = CanProduce && Visible;
         for (int i = 0; i < _pageButtons.Length; i++)
         {
-            Hud.ApplyTab(_pageButtons[i], (int)Page == i + 1);
+            Hud.ApplyTab(_pageButtons[i], ProductionView && (int)Page == i + 1, page: true);
         }
     }
 
@@ -419,6 +428,7 @@ public partial class CommandPanel : PanelContainer
     {
         if (CanProduce != _wasCommander)
         {
+            RefreshPageTabs();
             _wasCommander = CanProduce; // 지휘관이 되면 아무것도 고르지 않았을 때 생산 패널로 시작합니다.
             bool want = _wasCommander && NothingSelected;
             if (ProductionView != want)

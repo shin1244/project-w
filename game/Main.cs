@@ -106,6 +106,10 @@ public partial class Main : Node3D
         {
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
             ui.AddChild(_battleGuide);
+            // Pipes and gears between the bottom panels, under every panel.
+            var trim = new HudTrim { Name = "HudTrim", Panels = new Control[] { Minimap, Details, Commands, Minions, Skills, UnitInfo } };
+            ui.AddChild(trim);
+            ui.MoveChild(trim, 0);
             // Signal markers sort under the HUD panels by their own z index (TeamSignals); the feed and wheel stay on top.
             Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
             ui.AddChild(Signals);
@@ -141,7 +145,7 @@ public partial class Main : Node3D
             JobList.FocusRequested += FocusJob;
             ProductionQueue = new ProductionStatus { Units = Units, Buildings = Buildings };
             ui.AddChild(ProductionQueue);
-            Groups = new ControlGroupBar { Units = Units };
+            Groups = new ControlGroupBar { Units = Units, AttachedPanel = Details };
             ui.AddChild(Groups);
             Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
             if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
@@ -270,6 +274,7 @@ public partial class Main : Node3D
     // 미니언 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
     private void OnMinionViewChanged(bool showMinions)
     {
+        if (Groups != null) Groups.AttachedPanel = showMinions ? Minions : Details;
         if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showMinions;
         _playerInput?.ResetInteraction();
         Placement?.Cancel();

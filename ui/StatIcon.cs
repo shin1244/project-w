@@ -3,17 +3,21 @@ using Godot;
 // Compact, font-independent stat glyphs. The whole cell is the tooltip target.
 public partial class StatIcon : Control
 {
-    public enum StatKind { Damage, AttackSpeed, Range, Sight, Speed, Armor }
+    public enum StatKind { Damage, AttackSpeed, Range, Sight, Speed, Armor, Interval }
 
     public StatKind Kind { get; set; }
     public string ValueName { get; set; } = "Value";
+    // The selection panel shows bigger numbers in brass-lit glyphs (docs/hud-style.md#선택-정보).
+    public int ValueSize { get; set; } = Hud.CaptionSize;
+    public float MinWidth { get; set; } = 56;
+    public Color? Ink { get; set; }
     private Label _value;
     private string _text = "—";
     private bool _hovered;
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(56, 22);
+        CustomMinimumSize = new Vector2(MinWidth, 22);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
@@ -23,7 +27,7 @@ public partial class StatIcon : Control
             VerticalAlignment = VerticalAlignment.Center,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
         };
-        Hud.Paint(_value, Hud.CaptionSize, Hud.Text);
+        Hud.Paint(_value, ValueSize, Ink ?? Hud.Text);
         AddChild(_value);
         _value.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _value.OffsetLeft = 23;
@@ -46,7 +50,7 @@ public partial class StatIcon : Control
 
     public override void _Draw()
     {
-        Color ink = _hovered ? Hud.BrassLight : Hud.Muted.Lightened(.2f);
+        Color ink = _hovered ? Hud.BrassLight : Ink ?? Hud.Muted.Lightened(.2f);
         const float width = 1.6f;
         void Line(float x1, float y1, float x2, float y2) => DrawLine(new(x1, y1), new(x2, y2), ink, width, true);
         void Shape(params Vector2[] points) => DrawPolyline(points, ink, width, true);
@@ -73,6 +77,10 @@ public partial class StatIcon : Control
             case StatKind.Speed:
                 Shape(new(9, 3), new(15, 3), new(14, 11), new(19, 14), new(20, 18), new(5, 18), new(5, 15), new(8, 12), new(9, 3));
                 Line(2, 6, 6, 6); Line(1, 10, 5, 10); Line(13, 11, 16, 11);
+                break;
+            case StatKind.Interval:
+                DrawCircle(new(11, 12), 8, ink, false, width, true);
+                Line(11, 12, 11, 7); Line(11, 12, 15, 14); Line(9, 2, 13, 2);
                 break;
             case StatKind.Armor:
                 Shape(new(11, 2), new(18, 4), new(18, 11), new(15, 16), new(11, 20), new(7, 16), new(4, 11), new(4, 4), new(11, 2));

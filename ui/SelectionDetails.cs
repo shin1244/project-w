@@ -13,20 +13,22 @@ public partial class SelectionDetails : PanelContainer
     private readonly List<Unit> _selection = new();
     private readonly List<SelectionUnitCard> _cards = new();
     private SelectionPortraits _portraits;
-    private Label _title, _healthText, _activity, _extra, _pageText, _stats, _productionText;
+    private Label _title, _healthText, _activity, _extra, _pageText, _productionText, _productionPercent, _carry;
+    private HBoxContainer _statsRow, _activityRow, _carryRow;
+    private ActivityGlyph _activityGlyph;
+    private TextureRect _carryIcon;
+    private readonly Dictionary<StatIcon.StatKind, StatIcon> _statIcons = new();
     private Control _empty;
     private HBoxContainer _single, _navigation;
     private GridContainer _grid;
     private TextureRect _portrait;
-    private ProgressBar _health;
-    private ColorRect _shieldFill;
-    private HBoxContainer _production;
+    private VBoxContainer _production;
     private ProgressBar _productionProgress;
     private HBoxContainer _productionQueue;
     private readonly List<TextureRect> _queuePortraits = new();
     private readonly List<PanelContainer> _queueFrames = new();
     private StyleBoxFlat _queueActive;
-    private StyleBoxFlat _healthFill, _cardNormal, _cardHover, _cardPressed;
+    private StyleBoxFlat _cardNormal, _cardHover, _cardPressed;
     private Button _previous, _next;
     private Building _building;
     private ResourceNode _tree;
@@ -42,7 +44,9 @@ public partial class SelectionDetails : PanelContainer
         MouseFilter = MouseFilterEnum.Stop;
         MouseForcePassScrollEvents = false;
         ClipContents = true;
-        AddThemeStyleboxOverride("panel", Hud.Frame(10));
+        var frame = Hud.Casting(13);
+        frame.ContentMarginTop = frame.ContentMarginBottom = 10;
+        AddThemeStyleboxOverride("panel", frame);
         _cardNormal = Keep(Hud.CellNormal(0));
         _cardHover = Keep(Hud.CellHover(0));
         _cardPressed = Keep(Hud.CellPressed(0));
@@ -52,9 +56,10 @@ public partial class SelectionDetails : PanelContainer
         var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
         content.AddThemeConstantOverride("separation", 6);
         AddChild(content);
-        _title = Text("", Hud.TitleSize + 1, Hud.BrassLight);
+        // The title sits beside the portrait (docs/hud-style.md#선택-정보); the panel holds only what a glance needs.
+        _title = Text("", Hud.TitleSize + 3, Hud.Brass);
+        _title.Name = "Title";
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        content.AddChild(_title);
 
         var body = new Control
         {
@@ -71,13 +76,18 @@ public partial class SelectionDetails : PanelContainer
         _empty = empty;
 
         _single = new HBoxContainer { Name = "Single", MouseFilter = MouseFilterEnum.Ignore };
-        _single.AddThemeConstantOverride("separation", 16);
+        _single.AddThemeConstantOverride("separation", 14);
         body.AddChild(_single);
         _single.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(104, 112), MouseFilter = MouseFilterEnum.Ignore };
-        var portraitStyle = Keep(Hud.Cell(Hud.IronDeep, Hud.BrassDim, 3));
+        // The portrait, and the HP number under it in place of a bar.
+        var portraitColumn = new VBoxContainer { Name = "PortraitColumn", MouseFilter = MouseFilterEnum.Ignore };
+        portraitColumn.AddThemeConstantOverride("separation", 3);
+        _single.AddChild(portraitColumn);
+        var portraitFrame = new PanelContainer { CustomMinimumSize = new Vector2(110, 103), MouseFilter = MouseFilterEnum.Ignore };
+        var portraitStyle = Keep(Hud.Cell(Hud.IronDeep, Hud.WornBrass, 3));
+        portraitStyle.BorderWidthLeft = portraitStyle.BorderWidthTop = portraitStyle.BorderWidthRight = portraitStyle.BorderWidthBottom = 2;
         portraitFrame.AddThemeStyleboxOverride("panel", portraitStyle);
-        _single.AddChild(portraitFrame);
+        portraitColumn.AddChild(portraitFrame);
         _portraitFrame = portraitFrame;
         _portrait = new TextureRect
         {
@@ -85,61 +95,91 @@ public partial class SelectionDetails : PanelContainer
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
         };
         portraitFrame.AddChild(_portrait);
-        // The low bottom panel (docs/hud-style.md#배치) has room for about six rows, so the HP number
-        // shares a row with its bar and production shares one with its queue; a producing HQ or a
-        // researching lab then fits without its last rows running off the screen.
-        var information = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        information.AddThemeConstantOverride("separation", 2);
-        _single.AddChild(information);
-        var healthRow = new HBoxContainer { Name = "HealthRow", MouseFilter = MouseFilterEnum.Ignore };
-        healthRow.AddThemeConstantOverride("separation", 10);
-        information.AddChild(healthRow);
-        _healthText = Text("", Hud.TitleSize, Hud.Text);
+        _healthText = Text("", Hud.BodySize + 1, Hud.Health);
         _healthText.Name = "HealthText";
+        _healthText.HorizontalAlignment = HorizontalAlignment.Center;
         _healthText.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
-        healthRow.AddChild(_healthText);
-        _health = new ProgressBar
-        {
-            Name = "Health", CustomMinimumSize = new Vector2(0, 10), ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter
-        };
-        _health.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
-        _healthFill = Keep(Hud.Fill(Hud.Health));
-        _health.AddThemeStyleboxOverride("fill", _healthFill);
-        healthRow.AddChild(_health);
-        _shieldFill = HealthDisplay.CreateShieldFill(_health);
-        _activity = Text("", Hud.BodySize, Hud.Text);
+        _healthText.AddThemeStyleboxOverride("normal", Keep(Hud.Cell(Hud.IronDeep, Hud.EdgeFaint, 1)));
+        portraitColumn.AddChild(_healthText);
+
+        var information = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        information.AddThemeConstantOverride("separation", 4);
+        _single.AddChild(information);
+        var titleRow = new HBoxContainer { Name = "TitleRow", MouseFilter = MouseFilterEnum.Ignore };
+        titleRow.AddThemeConstantOverride("separation", 8);
+        information.AddChild(titleRow);
+        titleRow.AddChild(_title);
+        // What it is doing: a glyph and one word.
+        _activityRow = new HBoxContainer { Name = "ActivityRow", MouseFilter = MouseFilterEnum.Stop };
+        _activityRow.AddThemeConstantOverride("separation", 3);
+        titleRow.AddChild(_activityRow);
+        _activityGlyph = new ActivityGlyph { Name = "ActivityGlyph", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _activityRow.AddChild(_activityGlyph);
+        _activity = Text("", Hud.BodySize, Hud.Muted);
         _activity.Name = "Activity";
-        information.AddChild(_activity);
-        _extra = Text("", Hud.BodySize, Hud.Muted);
-        _extra.Name = "Extra";
-        _extra.MouseFilter = MouseFilterEnum.Stop;
-        information.AddChild(_extra);
-        _stats = Text("", Hud.BodySize, Hud.Muted);
-        _stats.Name = "Stats";
-        information.AddChild(_stats);
-        _production = new HBoxContainer { Name = "Production", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        _production.AddThemeConstantOverride("separation", 8);
+        _activity.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        _activityRow.AddChild(_activity);
+        // Combat numbers as glyphs; each glyph's tooltip names it.
+        _statsRow = new HBoxContainer { Name = "Stats", MouseFilter = MouseFilterEnum.Ignore };
+        _statsRow.AddThemeConstantOverride("separation", 10);
+        information.AddChild(_statsRow);
+        foreach (StatIcon.StatKind kind in new[] { StatIcon.StatKind.Damage, StatIcon.StatKind.Range, StatIcon.StatKind.Interval,
+            StatIcon.StatKind.Sight, StatIcon.StatKind.Speed, StatIcon.StatKind.Armor })
+        {
+            var icon = new StatIcon { Name = kind + "Stat", ValueName = kind.ToString(), Kind = kind,
+                ValueSize = Hud.BodySize + 2, MinWidth = kind == StatIcon.StatKind.Interval ? 60 : 50, Ink = Hud.AccentBrass };
+            _statsRow.AddChild(icon);
+            icon.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+            _statIcons[kind] = icon;
+        }
+        // A worker's load: the resource's picture and the amount.
+        _carryRow = new HBoxContainer { Name = "CarryRow", MouseFilter = MouseFilterEnum.Stop };
+        _carryRow.AddThemeConstantOverride("separation", 4);
+        information.AddChild(_carryRow);
+        _carryIcon = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(20, 20), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
+        };
+        _carryRow.AddChild(_carryIcon);
+        _carry = Text("", Hud.BodySize + 2, Hud.Text);
+        _carry.Name = "Carry";
+        _carryRow.AddChild(_carry);
+        _production = new VBoxContainer { Name = "Production", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        _production.AddThemeConstantOverride("separation", 3);
         information.AddChild(_production);
-        _productionText = Text("", Hud.BodySize, Hud.Progress);
-        _productionText.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        var productionHeader = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        _production.AddChild(productionHeader);
+        _productionText = Text("", Hud.BodySize, Hud.Text);
+        _productionText.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _productionText.VerticalAlignment = VerticalAlignment.Center;
-        _production.AddChild(_productionText);
+        productionHeader.AddChild(_productionText);
+        _productionPercent = Text("", Hud.BodySize, Hud.AccentBrass);
+        _productionPercent.Name = "ProductionPercent";
+        _productionPercent.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        productionHeader.AddChild(_productionPercent);
         _productionProgress = new ProgressBar
         {
             Name = "ProductionProgress", CustomMinimumSize = new Vector2(60, 12),
             ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter
+            SizeFlagsHorizontal = SizeFlags.ExpandFill
         };
-        _productionProgress.AddThemeStyleboxOverride("background", Keep(Hud.Track()));
-        _productionProgress.AddThemeStyleboxOverride("fill", Keep(Hud.Fill(Hud.Progress)));
+        var track = Keep(Hud.Cell(Hud.IronDeep, Hud.WornBrass, 0));
+        _productionProgress.AddThemeStyleboxOverride("background", track);
+        var fill = Keep(Hud.Fill(Hud.Progress));
+        fill.BorderColor = Hud.ActiveGlow;
+        fill.BorderWidthTop = 2;
+        fill.ExpandMarginLeft = fill.ExpandMarginRight = fill.ExpandMarginTop = fill.ExpandMarginBottom = -1;
+        _productionProgress.AddThemeStyleboxOverride("fill", fill);
         _production.AddChild(_productionProgress);
+        _productionProgress.Draw += DrawProductionTicks;
         _productionQueue = new HBoxContainer { Name = "Queue", MouseFilter = MouseFilterEnum.Ignore };
+        _productionQueue.AddThemeConstantOverride("separation", 4);
         _production.AddChild(_productionQueue);
         _queueActive = Keep(Hud.CellActive(0));
         for (int i = 0; i < ProductionSnapshot.MaxQueue; i++)
         {
-            var frameSlot = new PanelContainer { CustomMinimumSize = new Vector2(26, 26), MouseFilter = MouseFilterEnum.Stop };
+            var frameSlot = new PanelContainer { CustomMinimumSize = new Vector2(28, 28), MouseFilter = MouseFilterEnum.Stop };
             frameSlot.AddThemeStyleboxOverride("panel", i == 0 ? _queueActive : _cardNormal);
             var queuePortrait = new TextureRect
             {
@@ -161,6 +201,10 @@ public partial class SelectionDetails : PanelContainer
             _queueFrames.Add(frameSlot);
             _queuePortraits.Add(queuePortrait);
         }
+        _extra = Text("", Hud.CaptionSize + 1, Hud.Muted);
+        _extra.Name = "Extra";
+        _extra.MouseFilter = MouseFilterEnum.Stop;
+        information.AddChild(_extra);
 
         _grid = new GridContainer { Name = "UnitGrid", MouseFilter = MouseFilterEnum.Ignore };
         _grid.AddThemeConstantOverride("h_separation", 6);
@@ -214,7 +258,6 @@ public partial class SelectionDetails : PanelContainer
         _empty.Visible = _selection.Count == 0 && _building == null && _tree == null;
         _portraitFrame.Visible = _tree == null;
         _single.Visible = !multiple && !_empty.Visible;
-        _title.Visible = _single.Visible;
         _grid.Visible = multiple;
         _navigation.Visible = multiple && PageCount > 1;
         if (multiple)
@@ -267,24 +310,26 @@ public partial class SelectionDetails : PanelContainer
         if (Available(single))
         {
             health = single.HealthBar;
-            SetText(_activity, single.UnitType == UnitCatalog.SiegeRam ? Lang.F("상태   {0}", Lang.T("자동 행군")) :
-                single.HasServerState ? ActivityText(single.State, true) : "");
-            _activity.TooltipText = UnitCatalog.Description(single.UnitType);
-            SetText(_extra, single.UnitType == 0 ? single.HasServerState
-                ? single.State.CarryType == ResourceType.Oil ? Lang.F("운반 중인 기름   {0}", single.State.Carrying)
-                    : Lang.F("운반 중인 목재   {0}", single.State.Carrying)
-                : Lang.T("운반 중인 자원   —") : single.UnitType == UnitCatalog.SteamArtillery ? SiegeText(single) :
+            _activityGlyph.Activity = single.HasServerState ? single.State.Activity : null;
+            SetText(_activity, single.UnitType == UnitCatalog.SiegeRam ? Lang.T("자동 행군") :
+                single.HasServerState ? ActivityName(single.State, true) : "");
+            _activityRow.TooltipText = UnitCatalog.Description(single.UnitType);
+            ShowCarry(single);
+            SetText(_extra, single.UnitType == UnitCatalog.SteamArtillery ? SiegeText(single) :
                 single.UnitType == UnitCatalog.Knight ? KnightChargeText(single) : "");
             _extra.TooltipText = single.UnitType == UnitCatalog.Knight && Buildings?.KnightResearch(single.Team) is KnightResearchSnapshot research
                 ? CommandPanel.KnightResearchDescription(research) : "";
-            SetText(_stats, StatsText(single.Stats, true));
+            ShowStats(single.Stats, true);
         }
         else if (Available(_building))
         {
             health = _building.HealthBar;
-            _activity.TooltipText = "";
+            _activityRow.TooltipText = "";
+            _carryRow.Visible = false;
+            _activityGlyph.Activity = _building.IsUnderConstruction ? UnitActivity.Build
+                : _building.IsDefense && _building.HasServerState ? _building.State.Activity : null;
             SetText(_activity, _building.IsUnderConstruction ? Lang.F("공사 중   {0}%", _building.ConstructionPercent) :
-                _building.IsDefense && _building.HasServerState ? ActivityText(_building.State, true) : "");
+                _building.IsDefense && _building.HasServerState ? ActivityName(_building.State, true) : "");
             SetText(_extra, _building.IsUnderConstruction && _building.SideId == Units.LocalTeam
                 ? Lang.T("노동자를 선택하고 우클릭하여 이어 짓기") :
                 _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) + "\n" + ItemResearchText(_building.SideId) +
@@ -303,7 +348,7 @@ public partial class SelectionDetails : PanelContainer
                 " · " + (r.ResourceId != 0 ? Lang.T("랠리: 자동 채집") : Lang.T("랠리: 이동")) : "";
             string tierText = _building.IsDefense ? " · " + Lang.F("{0}티어", Buildings.TeamTier(_building.SideId).Tier) : "";
             SetText(_title, BuildingCatalog.Name(_building.BuildingType) + tierText + rallyText);
-            SetText(_stats, StatsText(_building.Stats, false));
+            ShowStats(_building.Stats, false);
             RefreshProduction();
             // Research and tier upgrades hide the queue; its empty row would still keep the gap beside the bar.
             _productionQueue.Visible = _queueFrames[0].Visible;
@@ -312,18 +357,67 @@ public partial class SelectionDetails : PanelContainer
         {
             // A tree shows only what is left to gather; the server's TREE line keeps it current.
             SetText(_healthText, Lang.F("남은 채집량   {0}", _tree.Amount));
-            _health.Visible = _activity.Visible = _extra.Visible = _stats.Visible = false;
+            _healthText.AddThemeColorOverride("font_color", Hud.Text);
+            _activityRow.Visible = _extra.Visible = _statsRow.Visible = _carryRow.Visible = false;
             return;
         }
         else return;
-        _health.Visible = true;
-        _stats.Visible = _stats.Text.Length > 0;
-        _activity.Visible = _activity.Text.Length > 0;
+        _activityRow.Visible = _activity.Text.Length > 0;
         _extra.Visible = _extra.Text.Length > 0;
         SetText(_healthText, HealthText(health));
-        HealthDisplay.Apply(_health, _shieldFill, health.CurrentHP, health.MaxHP, health.Shield);
-        Color color = HealthColor(health.Ratio);
-        if (_healthFill.BgColor != color) _healthFill.BgColor = _healthFill.BorderColor = color;
+        // No bar: the number itself turns from green to amber to red.
+        _healthText.AddThemeColorOverride("font_color", health.MaxHP > 0 ? HealthColor(health.Ratio) : Hud.Text);
+    }
+
+    private void SetProgress(double percent)
+    {
+        _productionProgress.Value = percent;
+        SetText(_productionPercent, $"{percent:0}%");
+    }
+
+    private void DrawProductionTicks()
+    {
+        Vector2 size = _productionProgress.Size;
+        for (float x = 10; x < size.X - 3; x += 10)
+            _productionProgress.DrawLine(new Vector2(x, 2), new Vector2(x, size.Y - 2), new Color("130e0877"));
+        _productionProgress.DrawLine(new Vector2(2, 3), new Vector2(size.X - 2, 3), new Color("ffdfa933"));
+    }
+
+    // Stats the server sent, as glyphs; ones that do not apply are hidden rather than dashed.
+    private void ShowStats(StatsSnapshot? snapshot, bool mobile)
+    {
+        _statsRow.Visible = snapshot.HasValue;
+        if (snapshot is not StatsSnapshot s) return;
+        string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+        bool attacks = s.Interval > 0;
+        // Six values on mobile units must fit beside the portrait. Buildings have at most four.
+        int gap = mobile && attacks ? 4 : 18;
+        if (_statsRow.GetThemeConstant("separation") != gap)
+            _statsRow.AddThemeConstantOverride("separation", gap);
+        void Show(StatIcon.StatKind kind, bool visible, string value, string name)
+        {
+            StatIcon icon = _statIcons[kind];
+            icon.Visible = visible;
+            if (visible) icon.SetValue(value, name + " " + value);
+        }
+        Show(StatIcon.StatKind.Damage, attacks, HealthDisplay.Whole(s.Damage).ToString(CultureInfo.InvariantCulture), Lang.T("공격력"));
+        Show(StatIcon.StatKind.Range, attacks, F(s.Range), Lang.T("사거리"));
+        Show(StatIcon.StatKind.Interval, attacks, F(s.Interval) + "s", Lang.T("공격 간격"));
+        Show(StatIcon.StatKind.Sight, true, F(s.Sight), Lang.T("시야"));
+        Show(StatIcon.StatKind.Speed, mobile, F(s.Speed), Lang.T("이동 속도"));
+        Show(StatIcon.StatKind.Armor, mobile, F(s.Armor), Lang.T("방어력"));
+    }
+
+    // A worker shows its load as the resource's picture and the amount.
+    private void ShowCarry(Unit unit)
+    {
+        _carryRow.Visible = unit.UnitType == 0;
+        if (!_carryRow.Visible) return;
+        bool oil = unit.HasServerState && unit.State.CarryType == ResourceType.Oil;
+        _carryIcon.Texture = GD.Load<Texture2D>(oil ? "res://ui/icons/oil.svg" : "res://ui/icons/wood.svg");
+        SetText(_carry, unit.HasServerState ? unit.State.Carrying.ToString(CultureInfo.InvariantCulture) : "—");
+        _carryRow.TooltipText = !unit.HasServerState ? Lang.T("운반 중인 자원   —")
+            : oil ? Lang.F("운반 중인 기름   {0}", unit.State.Carrying) : Lang.F("운반 중인 목재   {0}", unit.State.Carrying);
     }
 
     // The server's TUNNEL_LINK decides the pair; this only reads it.
@@ -338,7 +432,7 @@ public partial class SelectionDetails : PanelContainer
         {
             _production.Visible = true;
             SetText(_productionText, Lang.F("{0} 강화 연구 · {1:0}초 남음", UnitCatalog.Name(UnitCatalog.Knight), plate.Remaining));
-            _productionProgress.Value = plate.Percent;
+            SetProgress(plate.Percent);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -347,7 +441,7 @@ public partial class SelectionDetails : PanelContainer
         {
             _production.Visible = true;
             SetText(_productionText, Lang.F("와이어 돌진 연구 · {0:0}초 남음", research.Remaining));
-            _productionProgress.Value = research.Percent;
+            SetProgress(research.Percent);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -356,7 +450,7 @@ public partial class SelectionDetails : PanelContainer
         {
             _production.Visible = true;
             SetText(_productionText, Lang.F("아이템 할인 연구 · {0:0}초 남음", discount.Remaining));
-            _productionProgress.Value = discount.Progress;
+            SetProgress(discount.Progress);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -365,7 +459,7 @@ public partial class SelectionDetails : PanelContainer
         {
             _production.Visible = true;
             SetText(_productionText, Lang.F("{0} 가속 연구 · {1:0}초 남음", UnitCatalog.Name(UnitCatalog.FlameAutomaton), flame.Remaining));
-            _productionProgress.Value = flame.Progress;
+            SetProgress(flame.Progress);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -374,7 +468,7 @@ public partial class SelectionDetails : PanelContainer
             var state = Buildings.TeamTier(_building.SideId);
             _production.Visible = true;
             SetText(_productionText, Lang.F("{0} → {1}티어 업그레이드 · {2:0}초 남음", state.Tier, state.TargetTier, state.Remaining));
-            _productionProgress.Value = state.Percent;
+            SetProgress(state.Percent);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -386,7 +480,7 @@ public partial class SelectionDetails : PanelContainer
         string phase = !FrontInside(_building) ? Lang.T("노동자 오는 중") : _building.ProductionPercent == 100 ? Lang.T("출구 대기") :
             InstantUnit(_building.ProductionQueue[0]) ? (_building.ProductionPercent > 0 ? Lang.T("건물 재정비") : Lang.T("자원 오는 중")) : Lang.T("생산 중");
         SetText(_productionText, $"{name} · {phase}   {count} / {ProductionSnapshot.MaxQueue}");
-        _productionProgress.Value = _building.ProductionPercent;
+        SetProgress(_building.ProductionPercent);
         for (int i = 0; i < _queuePortraits.Count; i++)
         {
             bool occupied = i < count;
@@ -407,17 +501,6 @@ public partial class SelectionDetails : PanelContainer
     // Army units have no production time (TRAIN_DEF seconds 0): once inside, the bar is the building's rest
     // after the last unit, or empty while the cost loads are still on their way.
     private bool InstantUnit(uint type) => GodotObject.IsInstanceValid(Buildings) && Buildings.TrainingTerms(type) is TrainingDefinition d && d.Seconds <= 0;
-
-    public static string StatsText(StatsSnapshot? snapshot, bool mobile)
-    {
-        // Unknown stats leave the line out rather than print a row of dashes.
-        if (snapshot is not StatsSnapshot s) return "";
-        string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-        string attack = s.Interval > 0
-            ? Lang.F("공격력 {0}   사거리 {1}   공격 간격 {2}초", HealthDisplay.Whole(s.Damage), F(s.Range), F(s.Interval)) : Lang.T("공격 불가");
-        return mobile ? attack + "\n" + Lang.F("이동 속도 {0}   시야 {1}", F(s.Speed), F(s.Sight)) + "   " + Lang.F("방어력 {0}", F(s.Armor))
-            : attack + (s.Interval > 0 ? "\n" : "   ") + Lang.F("시야 {0}", F(s.Sight));
-    }
 
     private void RefreshColumns()
     {

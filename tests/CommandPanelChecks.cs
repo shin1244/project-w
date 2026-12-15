@@ -345,6 +345,11 @@ public partial class CommandPanelChecks : Main
         Check(Commands.ProductionView && JobList.Shown, "With nothing selected the panel shows the commander pages and the job list");
         SelectUnit(101);
         Check(!Commands.ProductionView, "Selecting a unit shows its commands");
+        var tabs = GetNode<HBoxContainer>("SelectionUI/ProductionPages");
+        Check(tabs.IsVisibleInTree() && tabs.GetChildCount() == 4, "All production tabs remain visible during selection");
+        tabs.GetNode<Button>("Page2").EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build, "Clicking F2 opens buildings from a selection");
+        Commands.ShowSelectionCommands();
         Check(Press(Key.F1) && Commands.ProductionView, "F1 shows the production page with the unit still selected");
         SelectUnit(101);
         Check(!Commands.ProductionView, "Selecting the same unit again switches back to its commands");
