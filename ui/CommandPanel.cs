@@ -64,10 +64,11 @@ public partial class CommandPanel : PanelContainer
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);
 
-        var empty = Keep(Hud.CellDisabled(0));
-        var normal = Keep(Hud.CellNormal(0));
-        var hover = Keep(Hud.CellHover(0));
-        var pressed = Keep(Hud.CellPressed(0));
+        // Cast metal cells with a worn brass edge; an empty cell sinks flat into the plate.
+        var empty = HudCell.Make(Hud.IronDeep, Hud.EdgeFaint, raised: false, margin: 0);
+        var normal = HudCell.Make(Hud.MetalPanel, Hud.WornBrass, margin: 0);
+        var hover = HudCell.Make(Hud.IronHover, Hud.AccentBrass, margin: 0);
+        var pressed = HudCell.Make(new Color("352e21"), Hud.ActiveGlow, margin: 0);
         _grid = new GridContainer { Name = "Slots", Columns = 4 };
         _grid.AddThemeConstantOverride("h_separation", 6);
         _grid.AddThemeConstantOverride("v_separation", 6);
@@ -114,7 +115,7 @@ public partial class CommandPanel : PanelContainer
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
         _pageTabs.AddThemeConstantOverride("separation", 2);
         _pageTabs.SetAnchorsPreset(LayoutPreset.BottomRight);
-        _pageTabs.OffsetLeft = -252; _pageTabs.OffsetRight = 0; _pageTabs.OffsetTop = -216; _pageTabs.OffsetBottom = -192;
+        _pageTabs.OffsetLeft = -248; _pageTabs.OffsetRight = -4; _pageTabs.OffsetTop = -232; _pageTabs.OffsetBottom = -198;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
         (ProductionPage Page, string Key, string Name)[] pages =
@@ -127,11 +128,15 @@ public partial class CommandPanel : PanelContainer
             ProductionPage page = pages[i].Page;
             var button = new Button
             {
-                Name = $"Page{(int)page}", Text = $"{pages[i].Key} {pages[i].Name}", FocusMode = FocusModeEnum.None,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme
+                Name = $"Page{(int)page}", Text = pages[i].Name, FocusMode = FocusModeEnum.None,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme, Alignment = HorizontalAlignment.Left,
+                VerticalIconAlignment = VerticalAlignment.Bottom
             };
-            // 네 탭이 명령 칸 폭(252) 안에 들어가게 글자를 줄입니다(넘치면 화면 밖·선택 정보 위로 삐져나옴).
+            // 네 탭이 명령 칸 폭(244) 안에 들어가게 글자를 줄입니다. 키(F1~F4)는 이름 위 작은 글씨입니다.
             button.AddThemeFontSizeOverride("font_size", 11);
+            var key = new Label { Name = "Key", Text = pages[i].Key, MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(5, 0) };
+            Hud.Paint(key, 9, Hud.Muted);
+            button.AddChild(key);
             button.Pressed += () => SetProductionPage(page);
             _pageTabs.AddChild(button);
             _pageButtons[i] = button;
@@ -151,7 +156,7 @@ public partial class CommandPanel : PanelContainer
         _pageTabs.Visible = ProductionView && CanProduce && Visible;
         for (int i = 0; i < _pageButtons.Length; i++)
         {
-            Hud.ApplyTab(_pageButtons[i], (int)Page == i + 1);
+            Hud.ApplyTab(_pageButtons[i], (int)Page == i + 1, topMargin: 11);
         }
     }
 

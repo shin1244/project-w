@@ -55,21 +55,21 @@ public static class Hud
     // one design language for all of them. The open tab is warm iron with a thick brass underline
     // where it meets the panel; closed tabs sink into deep iron with muted text.
     // A caller may keep its own ink (the zone tools' ground colors); it is muted while closed.
-    public static void ApplyTab(Button button, bool active, Color? ink = null)
+    public static void ApplyTab(Button button, bool active, Color? ink = null, int topMargin = 2)
     {
         Color text = ink ?? (active ? BrassLight : Muted);
         if (ink is Color own && !active) text = own.Darkened(.35f);
-        button.AddThemeStyleboxOverride("normal", TabStyle(active));
-        button.AddThemeStyleboxOverride("hover", TabStyle(active, hover: true));
-        button.AddThemeStyleboxOverride("pressed", TabStyle(true));
-        button.AddThemeStyleboxOverride("focus", TabStyle(active));
+        button.AddThemeStyleboxOverride("normal", TabStyle(active, topMargin: topMargin));
+        button.AddThemeStyleboxOverride("hover", TabStyle(active, hover: true, topMargin: topMargin));
+        button.AddThemeStyleboxOverride("pressed", TabStyle(true, topMargin: topMargin));
+        button.AddThemeStyleboxOverride("focus", TabStyle(active, topMargin: topMargin));
         button.AddThemeColorOverride("font_color", text);
         button.AddThemeColorOverride("font_hover_color", ink is Color hoverInk ? hoverInk.Lightened(.2f) : BrassLight);
         button.AddThemeColorOverride("font_pressed_color", ink is Color pressedInk ? pressedInk.Lightened(.25f) : BrassLight);
         button.AddThemeColorOverride("font_focus_color", text);
     }
 
-    private static StyleBoxFlat TabStyle(bool active, bool hover = false)
+    private static StyleBoxFlat TabStyle(bool active, bool hover = false, int topMargin = 2)
     {
         var style = new StyleBoxFlat
         {
@@ -81,7 +81,7 @@ public static class Hud
             CornerRadiusBottomLeft = 0, CornerRadiusBottomRight = 0
         };
         style.ContentMarginLeft = style.ContentMarginRight = 6;
-        style.ContentMarginTop = 2;
+        style.ContentMarginTop = topMargin;
         style.ContentMarginBottom = active ? 1 : 2;
         return style;
     }
@@ -209,5 +209,38 @@ public partial class HudFrame : StyleBox
         float y = sign.Y > 0 ? corner.Y : corner.Y - length + 1;
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(x, corner.Y, length, 1), color);
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(corner.X, y, 1, length), color);
+    }
+}
+
+// A cast metal cell for command buttons and small frames: a dark outline, a rim lit from above,
+// and a brass edge inside it. Flat cells (empty slots) skip the rim.
+public partial class HudCell : StyleBox
+{
+    public Color Fill { get; set; } = Hud.MetalPanel;
+    public Color Border { get; set; } = Hud.WornBrass;
+    public bool Raised { get; set; } = true;
+
+    public static HudCell Make(Color fill, Color border, bool raised = true, int margin = 4)
+    {
+        var cell = new HudCell { Fill = fill, Border = border, Raised = raised };
+        cell.ContentMarginLeft = cell.ContentMarginTop = cell.ContentMarginRight = cell.ContentMarginBottom = margin;
+        return cell;
+    }
+
+    public override void _Draw(Rid canvasItem, Rect2 rect)
+    {
+        RenderingServer.CanvasItemAddRect(canvasItem, rect, Hud.Outline);
+        Rect2 inner = rect.Grow(-1);
+        RenderingServer.CanvasItemAddRect(canvasItem, inner, Fill);
+        if (Raised) HudFrame.Bevel(canvasItem, inner, 1);
+        Rect2 edge = inner.Grow(Raised ? -1 : 0);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(edge.Position, new Vector2(edge.Size.X, 1)), Border);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(edge.Position.X, edge.End.Y - 1, edge.Size.X, 1), Border);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(edge.Position, new Vector2(1, edge.Size.Y)), Border);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(edge.End.X - 1, edge.Position.Y, 1, edge.Size.Y), Border);
+        // A soft sheen across the upper half of a raised plate.
+        if (Raised)
+            RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(edge.Position.X + 1, edge.Position.Y + 1, edge.Size.X - 2, edge.Size.Y * .4f),
+                new Color(1, 1, 1, .035f));
     }
 }
