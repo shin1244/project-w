@@ -3,16 +3,16 @@ extends RefCounted
 
 const SUBDIVISIONS := 2
 const BASE_X := 66.0
-const LANE_WIDTH := 12.0
+const LANE_WIDTH := 14.0
 const OUTER_BUILD_WIDTH := 3.0
 const WALL_THICKNESS := 2
 # Keep the east/west tips while opening broad grass shoulders above and below
 # each town hall. The lanes remain reserved, so these bays cannot block traffic.
 const BASE_MEADOW_RADII := Vector2(18.0, 24.0)
 const TOP_LANE := [
-	Vector2(-66, 0), Vector2(-59, -15), Vector2(-48, -25),
-	Vector2(-21, -30), Vector2(0, -31), Vector2(21, -30),
-	Vector2(48, -25), Vector2(59, -15), Vector2(66, 0),
+	Vector2(-66, 0), Vector2(-59, -16), Vector2(-48, -26),
+	Vector2(-21, -31), Vector2(0, -32), Vector2(21, -31),
+	Vector2(48, -26), Vector2(59, -16), Vector2(66, 0),
 ]
 
 const TRAIL_SEGMENTS := [
@@ -37,8 +37,16 @@ const EXPANSION_BAY_SHIFT := 0.5 # Along the lane, toward the map center.
 const EXPANSION_BAY_HALF_WIDTH := 9.5
 const EXPANSION_BAY_HEIGHT := 7.5
 const EXPANSION_BAY_ROUNDNESS := 2.5 # 2 is a half-ellipse; larger values square the shoulders.
-const EXPANSION_BAY_Z := 38.0 # Site marker inside the bay; a store fits around it.
+const EXPANSION_BAY_Z := 40.0 # Site marker inside the bay; a store fits around it.
 const EXPANSION_BUILD_SIZE := 4.0
+# Wild ground beyond the top lane's north edge and the bottom lane's south edge: the rim swells out
+# around a forest clearing at the map's centre line, a place jungle monsters could live
+# (2026-12-15 user request). Only terrain for now; no monster spawns there (no activity area).
+const OUTER_WILD_SWELL_HEIGHT := 10.0
+const OUTER_WILD_SWELL_HALF_WIDTH := 30.0
+const OUTER_WILD_CENTER := Vector2(0, -46)
+const OUTER_WILD_RADII := Vector2(7, 4)
+const OUTER_WILD_ENTRANCE_WIDTH := 4.0
 const OIL_CLEARING_CENTER := Vector2(37.0, 0.0)
 const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
 const OIL_ENTRANCE_X := 29.0
@@ -147,10 +155,10 @@ func oil_fields() -> Array:
 			"clearingRadii": [OIL_CLEARING_RADII.x, OIL_CLEARING_RADII.y], "supplySite": [35.0, -6.0],
 			"entrances": [[OIL_ENTRANCE_X, OIL_ENTRANCE_Z], [OIL_ENTRANCE_X, -OIL_ENTRANCE_Z]],
 			"entranceWidth": OIL_CONNECTION_WIDTH},
-		{"id": "northwest_oilfield", "center": [-35.0, -43.0], "radii": [3.6, 2.2],
-			"clearingCenter": [-35.0, -43.0], "clearingRadii": [4.6, 3.0], "supplySite": [-35.0, -38.0]},
-		{"id": "southeast_oilfield", "center": [35.0, 43.0], "radii": [3.6, 2.2],
-			"clearingCenter": [35.0, 43.0], "clearingRadii": [4.6, 3.0], "supplySite": [35.0, 38.0]},
+		{"id": "northwest_oilfield", "center": [-35.0, -45.0], "radii": [3.6, 2.2],
+			"clearingCenter": [-35.0, -45.0], "clearingRadii": [4.6, 3.0], "supplySite": [-35.0, -40.0]},
+		{"id": "southeast_oilfield", "center": [35.0, 45.0], "radii": [3.6, 2.2],
+			"clearingCenter": [35.0, 45.0], "clearingRadii": [4.6, 3.0], "supplySite": [35.0, 40.0]},
 	]
 
 func is_oilfield_clearing(p: Vector2) -> bool:
@@ -194,13 +202,26 @@ func expansion_swell(p: Vector2) -> float:
 		return 0.0
 	return EXPANSION_SWELL_HEIGHT * 0.5 * (1.0 + cos(PI * q.x / EXPANSION_SWELL_HALF_WIDTH))
 
+# Extra rim depth around the outer wild clearing, mirrored onto the bottom lane by |z|.
+func outer_wild_swell(p: Vector2) -> float:
+	if absf(p.x) >= OUTER_WILD_SWELL_HALF_WIDTH:
+		return 0.0
+	return OUTER_WILD_SWELL_HEIGHT * 0.5 * (1.0 + cos(PI * p.x / OUTER_WILD_SWELL_HALF_WIDTH))
+
+func is_outer_wild_clearing(p: Vector2) -> bool:
+	var q := Vector2(p.x, -absf(p.y))
+	if ((q - OUTER_WILD_CENTER) / OUTER_WILD_RADII).length_squared() <= 1.0:
+		return true
+	# One path from the lane's outer edge into the clearing.
+	return segment_distance(q, OUTER_WILD_CENTER, Vector2(OUTER_WILD_CENTER.x, OUTER_WILD_CENTER.y + 8.0)) <= OUTER_WILD_ENTRANCE_WIDTH * 0.5
+
 func outside_lanes(p: Vector2) -> bool:
 	return not Geometry2D.is_point_in_polygon(Vector2(p.x, -absf(p.y)), PackedVector2Array(TOP_LANE))
 
 func is_expansion_land(p: Vector2) -> bool:
 	# Widen the lane-side rim band itself, so the wall keeps one continuous curve.
 	return outside_lanes(p) and lane_distance(p) <= \
-		LANE_WIDTH * 0.5 + OUTER_BUILD_WIDTH + WALL_THICKNESS + expansion_swell(p)
+		LANE_WIDTH * 0.5 + OUTER_BUILD_WIDTH + WALL_THICKNESS + maxf(expansion_swell(p), outer_wild_swell(p))
 
 # Outside the lane loop everything up to the wall is forest, except the town-hall
 # meadows and the expansion bays. Lane and wall cells are excluded by their tiles.
@@ -217,6 +238,8 @@ func is_road(p: Vector2) -> bool:
 	for area in activity_areas():
 		if area_contains(area, p):
 			return true
+	if outside_lanes(p) and is_outer_wild_clearing(p):
+		return true
 	return lane_distance(p) <= LANE_WIDTH * 0.5 \
 		or trail_distance(p) <= TRAIL_WIDTH * 0.5 \
 		or p.abs().distance_to(Vector2(BASE_X, 0)) <= 11.0 \

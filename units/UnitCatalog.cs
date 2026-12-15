@@ -41,15 +41,20 @@ public static class UnitCatalog
     // 화면 모델 크기(docs/art-direction.md#크기와-겹침). 모델이 서버 몸(반지름)의 두 배쯤이라 무리가 한 덩어리로
     // 겹쳐 보였으므로, 수가 많은 노동자·병력·미니언은 몸에 가깝게 줄인다. 영웅·공성추·정글 몬스터는 그대로
     // 두어 크기만으로도 중요한 유닛이 먼저 보인다. 보이는 모습만 바뀌고 선택 범위·충돌·사거리는 같다.
+    // 기체(오토마타)는 멀리서도 육중해 보이게 1.2배(포격차는 원래 커서 1.1배)로 키우고 무게감 연출을 붙인다
+    // (2026-12-15 사용자 결정, MachineWeight). 미니언도 잘 보이게 살짝 키웠다.
     public static float ModelScale(uint type) => type switch
     {
         // 크루(노동자)는 장면 자체를 작고 길쭉하게(키 약 1, 원통 반지름 0.4) 만들어 줄이지 않는다(2026-12-15).
-        Medic => .85f,
+        Knight or Archer or Medic => 1.2f,
         FlameAutomaton => .9f,
-        SteamArtillery => 1f, // 중장비답게 크게(2026-12-14 사용자 요청). 서버 몸 반지름은 그대로.
-        _ when IsMinion(type) => .88f,
+        SteamArtillery => 1.1f,
+        _ when IsMinion(type) => .95f,
         _ => 1f
     };
+
+    // 무게감 연출(접지 그림자·걸음 먼지·굵은 테두리)을 받는 기체.
+    public static bool IsHeavyMachine(uint type) => type is Knight or Archer or Medic or SteamArtillery;
 
     // 영웅은 다른 AOS처럼 진영색을 입지 않고 영웅마다 고유색을 쓴다(진영은 체력바 색으로 구분).
     // 진영색(파랑·빨강)과 헷갈리지 않는 색만 고른다.
