@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // 지휘관 생산 패널의 작업 목록: 우리 팀 작업판(JOB)을 명령 패널 바로 위에 짧게 보여 줍니다.
-// 건설은 한 줄씩(누르면 그 자리로 카메라, ✕는 JOB_CANCEL), 다듬기 조각·그루터기 뽑기·운반·줍기는 종류마다 한 줄로 모읍니다.
+// 건설은 한 줄씩(누르면 그 자리로 카메라, ✕는 JOB_CANCEL), 다듬기 조각·운반·줍기는 종류마다 한 줄로 모읍니다.
 // 상태: 공격받는 중 · 노동자 없음 · 자재 기다림 · 대기 · 노동자 가는 중 · 짓는 중. 운반 짐은 따로 취소하지 않습니다(그 일을 취소).
 public partial class JobListPanel : PanelContainer
 {
@@ -95,9 +95,6 @@ public partial class JobListPanel : PanelContainer
 
         List<WorkJob> roads = jobs.Where(job => job.IsRoad).ToList();
         if (roads.Count > 0) AddGroup(roads, Lang.F("다듬기 조각 {0}개", roads.Count), Lang.T("다듬는 중"), noWorkers, RoadPoint(roads[0]));
-        List<WorkJob> stumps = jobs.Where(job => job.IsStump).ToList();
-        if (stumps.Count > 0)
-            AddGroup(stumps, Lang.F("그루터기 뽑기 {0}개", stumps.Count), Lang.T("뽑는 중"), noWorkers, new Vector3(stumps[0].X, 0, stumps[0].Z));
         List<WorkJob> hauls = jobs.Where(job => job.IsHaul).ToList();
         if (hauls.Count > 0)
             AddGroup(hauls, Lang.F("자재 운반 {0}짐", hauls.Count), Lang.T("나르는 중"), noWorkers, new Vector3(hauls[0].X, 0, hauls[0].Z));

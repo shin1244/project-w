@@ -342,7 +342,7 @@ public partial class BuildingPlacementChecks : Main
         Placement.Cancel();
     }
 
-    // 우리 채집·벌목 구역에 한 칸이라도 걸친 나무는 그 구역 색 테두리를 씁니다. 벌목이 채집보다 앞서고, 구역이 빠지면 테두리도 빠집니다.
+    // 우리 채집 구역에 한 칸이라도 걸친 나무는 황동 테두리를 씁니다. 구역이 빠지면 테두리도 빠집니다.
     // 시험 맵의 나무는 (20, 14)에서 2×2칸을 덮습니다.
     private void CheckZoneTrees()
     {
@@ -355,18 +355,11 @@ public partial class BuildingPlacementChecks : Main
             "A tree with one cell in the gathering zone wears the brass outline");
         Check(tree.GetNode("Visual").FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>()
             .All(mesh => mesh.MaterialOverlay == MapWorld.GatherTreeOutline), "Every part of the tree model gets the outline");
-        Receive($"CLEAR_ZONE_ROW {z} {x} 1");
-        Check(tree.ZoneOutline == MapWorld.ClearTreeOutline, "Clearing zone over gathering zone: the clearing outline wins");
-        Receive($"CLEAR_ZONE_ROW {z}");
-        Check(tree.ZoneOutline == MapWorld.GatherTreeOutline, "Leaving the clearing zone falls back to the gathering outline");
         Receive($"STORE_ZONE_ROW {z + 1} {x + 1} 1");
         Check(tree.ZoneOutline == null, "A storage zone puts no outline on the tree");
         Receive($"LOG_ZONE_ROW {z + 1} {x} 1");
         Receive("TREE " + id + " 0");
-        Check(!Map.Resources.TryGetResource(id, out _), "The felled tree is gone");
-        Receive("TREE " + id + " 5");
-        Check(Map.Resources.TryGetResource(id, out ResourceNode regrown) && regrown.ZoneOutline == MapWorld.GatherTreeOutline,
-            "A tree that grows back inside the zone gets its outline again");
+        Check(!Map.Resources.TryGetResource(id, out _), "A used-up tree is gone");
         BeginSession();
         Check(Map.Resources.TryGetResource(id, out ResourceNode fresh) && fresh.ZoneOutline == null,
             "A new map synchronization starts without zone outlines");
@@ -399,17 +392,6 @@ public partial class BuildingPlacementChecks : Main
 
         Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
         Check(Placement.BeginZone(ZoneKind.Gather) && Placement.ZoneTool == ZoneKind.Gather, "F2 picks up the gathering zone tool");
-        Check(Placement.BeginZone(ZoneKind.Clear) && Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "F3 switches straight to the clearing zone tool");
-        before = _commands.Count;
-        Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
-        Check(!Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
-            _commands[^1] == $"CLEAR_ZONE 1 {a.X} {a.Y} {a.X} {a.Y}", $"A clearing stroke over a gathering cell adds the clearing zone: {_commands[^1]}");
-        Receive($"LOG_ZONE_ROW {a.Y}");
-        Receive($"CLEAR_ZONE_ROW {a.Y} {a.X} 1");
-        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Clear && Map.ZoneLayer(ZoneKind.Clear).IsZone(a) && !Map.ZoneLayer(ZoneKind.Gather).IsZone(a) &&
-            Map.IsLoggingZone(a.X, a.Y), "CLEAR_ZONE_ROW repaints the cell as clearing zone, where trees are still felled");
-        Receive($"LOG_ZONE_ROW {a.Y} {a.X} 1");
-        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Gather && !Map.ZoneLayer(ZoneKind.Clear).IsZone(a), "A cell holds one zone kind");
         Check(Placement.BeginZone(ZoneKind.Store) && Placement.ZoneTool == ZoneKind.Store, "F1 picks up the storage zone tool");
         before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
@@ -417,8 +399,8 @@ public partial class BuildingPlacementChecks : Main
             _commands[^1] == $"STORE_ZONE 1 {a.X} {a.Y} {a.X} {a.Y}", $"A storage stroke sends STORE_ZONE: {_commands[^1]}");
         Receive($"LOG_ZONE_ROW {a.Y}");
         Receive($"STORE_ZONE_ROW {a.Y} {a.X} 1");
-        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Store && Map.ZoneLayer(ZoneKind.Store).IsZone(a) && !Map.IsLoggingZone(a.X, a.Y),
-            "STORE_ZONE_ROW paints storage, where no trees are felled");
+        Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Store && Map.ZoneLayer(ZoneKind.Store).IsZone(a) && !Map.IsLoggingZone(a.X, a.Y) &&
+            !Map.ZoneLayer(ZoneKind.Gather).IsZone(a), "STORE_ZONE_ROW repaints the cell as storage: a cell holds one zone kind");
         Placement.Cancel();
         CheckZoneEraser(a);
 

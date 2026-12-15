@@ -414,7 +414,7 @@ public partial class CommandPanelChecks : Main
             Check(_commands.Count == sent, "A locked research sends nothing");
         }
         Check(Press(Key.F4) && Commands.Page == CommandPanel.ProductionPage.Zones, "F4 opens the zone page");
-        Expect("F4 lists the storage, gathering and clearing zones and the eraser", ZoneBoard);
+        Expect("F4 lists the storage and gathering zones and the eraser", ZoneBoard);
         Check(Press(Key.F1) && Commands.Page == CommandPanel.ProductionPage.Units, "F1 opens the units page");
         Commands.ToggleProductionView();
         Check(!Commands.ProductionView && Press(Key.F3) && Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Upgrades,
@@ -463,12 +463,6 @@ public partial class CommandPanelChecks : Main
         Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("공격받는 중"),
             "A job whose worker fled shows danger");
         Check(JobList.RowTexts[2].StartsWith(Lang.F("다듬기 조각 {0}개", 1)), "Trimming pieces are summed in one row");
-        Receive("JOB 953 3 4321 -10.5 4.5 0 0 0 0");
-        Receive("JOB 954 3 4322 -12 4 101 0 0 0");
-        Check(JobList.RowTexts.Count == 4 && JobList.RowTexts[3] == Lang.F("그루터기 뽑기 {0}개", 2) + " · " + Lang.F("대기 {0}", 1),
-            $"Stump pulls from the clearing zone are summed in one row: {string.Join(" | ", JobList.RowTexts)}");
-        Receive("JOB 953 0");
-        Receive("JOB 954 0");
         Receive($"JOB 955 1 {BuildingCatalog.Barracks} 6 10 0 0 0 150");
         Receive("JOB 956 4 0 -20 12 101 0 0 100");
         Receive("JOB 957 4 0 -20 12 0 0 0 50");
@@ -515,7 +509,7 @@ public partial class CommandPanelChecks : Main
     // F4: Q 저장 · W 채집 · E 벌목 · R 구역 지우기
     private static (int Slot, string Text)[] ZoneBoard => new[]
     {
-        (7, Cap("저장 구역", "Q")), (8, Cap("채집 구역", "W")), (9, Cap("벌목 구역", "E")), (10, Cap("구역 지우기", "R"))
+        (7, Cap("저장 구역", "Q")), (8, Cap("채집 구역", "W")), (9, Cap("구역 지우기", "E"))
     };
 
     private (int Slot, string Text)[] PageEntries(CommandPanel.ProductionPage page) => page switch
@@ -1029,24 +1023,25 @@ public partial class CommandPanelChecks : Main
     private static InputEventKey KeyEvent(Key key, bool pressed, bool echo = false) =>
         new() { Keycode = key, PhysicalKeycode = key, Pressed = pressed, Echo = echo };
 
-    // 생산 패널 F4 구역 쪽: 고른 노동자가 있어도 F4가 생산 패널의 구역 쪽을 열고, Q 저장 · W 채집 · E 벌목 · R 지우기
+    // 생산 패널 F4 구역 쪽: 고른 노동자가 있어도 F4가 생산 패널의 구역 쪽을 열고, Q 저장 · W 채집 · E 지우기
     // 도구를 집습니다. 쥔 도구 칸에는 '사용 중'이 뜨고, 같은 키를 다시 누르면 내려놓습니다. 끝나면 명령 패널로 돌아갑니다.
     private void CheckZonePage(PlayerInput input)
     {
         KeyStroke(input, Key.F4);
         Check(Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Zones, "F4 opens the zone page over the worker panel");
-        (Key Key, ZoneKind Kind)[] tools = { (Key.Q, ZoneKind.Store), (Key.W, ZoneKind.Gather), (Key.E, ZoneKind.Clear), (Key.R, BuildingPlacement.EraseZones) };
+        (Key Key, ZoneKind Kind)[] tools = { (Key.Q, ZoneKind.Store), (Key.W, ZoneKind.Gather), (Key.E, BuildingPlacement.EraseZones) };
         foreach ((Key key, ZoneKind kind) in tools)
         {
             KeyStroke(input, key);
             Check(Placement.PlacingZone && Placement.ZoneTool == kind, $"{key} on the zone page picks up the {kind} zone tool");
         }
         Commands._Process(0);
-        Check(((CommandSlot)_slots[10]).Status == Lang.T("사용 중") && ((CommandSlot)_slots[7]).Status == "", "The held tool's cell says it is in use");
-        KeyStroke(input, Key.R);
+        Check(((CommandSlot)_slots[9]).Status == Lang.T("사용 중") && ((CommandSlot)_slots[7]).Status == "", "The held tool's cell says it is in use");
+        KeyStroke(input, Key.E);
         Check(!Placement.Active, "Pressing the held tool's key again puts it down");
-        _slots[9].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Clear, "The E cell picks up the clearing zone tool");
+        Check(((CommandSlot)_slots[10]).CommandName == "", "The zone page has no fourth tool now that the clearing zone is gone");
+        _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Placement.PlacingZone && Placement.ZoneTool == ZoneKind.Gather, "The W cell picks up the gathering zone tool");
         Placement.Cancel();
         Check(!Commands.TryHandleShortcut(new InputEventKey { Pressed = true, Keycode = Key.F1, PhysicalKeycode = Key.F1, CtrlPressed = true }),
             "Modified F keys do not switch pages");

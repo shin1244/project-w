@@ -19,7 +19,7 @@ public partial class ResourceNode : Node3D
 
     private Material _zoneOutline;
 
-    // 우리 채집·벌목 구역에 걸친 나무는 그 구역 색 테두리를 씁니다(MapWorld.Overlays.cs). null이면 테두리 없음.
+    // 우리 채집 구역에 걸친 나무는 그 구역 색 테두리를 씁니다(MapWorld.Overlays.cs). null이면 테두리 없음.
     // 블록 그래픽은 메시만 바꾸므로 덮개 재질은 그대로 남습니다.
     public void SetZoneOutline(Material outline)
     {
