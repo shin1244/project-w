@@ -20,9 +20,9 @@ script = ExtResource("1")
 position = Vector3(0, -0.015, 0)
 mesh = SubResource("Floor")
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(1.4, 3.6, -10)
+position = Vector3(0.7, 1.9, -6)
 projection = 1
-size = 6.8
+size = 2.9
 current = true
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.95, -0.6, 0)
@@ -32,20 +32,20 @@ shadow_enabled = true
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment")
 [node name="IdleLabel" type="Label3D" parent="."]
-position = Vector3(2.4, 2.5, 0)
+position = Vector3(1.1, 1.45, 0)
 billboard = 1
 text = "IDLE"
 font_size = 48
-pixel_size = 0.004
+pixel_size = 0.002
 [node name="SwingLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.5, 0)
+position = Vector3(0, 1.45, 0)
 billboard = 1
 text = "SWING"
 font_size = 48
-pixel_size = 0.004
+pixel_size = 0.002
 [node name="CarryLabel" type="Label3D" parent="."]
-position = Vector3(-2.4, 2.5, 0)
+position = Vector3(-1.1, 1.45, 0)
 billboard = 1
 text = "CARRY"
 font_size = 48
-pixel_size = 0.004
+pixel_size = 0.002

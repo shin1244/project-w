@@ -84,7 +84,12 @@ public partial class Unit : Node3D
     {
         SetProcess(false);
         PlacementRadius = BodyRadius > 0 ? BodyRadius :
-            ((CapsuleShape3D)GetNode<CollisionShape3D>("SelectionArea/CollisionShape3D").Shape).Radius;
+            GetNode<CollisionShape3D>("SelectionArea/CollisionShape3D").Shape switch
+            {
+                CapsuleShape3D capsule => capsule.Radius,
+                CylinderShape3D cylinder => cylinder.Radius,
+                _ => .6f
+            };
         // 크기와 겹침(docs/art-direction.md#크기와-겹침): 모델만 줄이고 체력바 높이를 따라 내린다.
         var visual = GetNode<Node3D>("Visual");
         float scale = UnitCatalog.ModelScale(UnitType);
