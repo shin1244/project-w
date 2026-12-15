@@ -21,17 +21,31 @@ const TOP_LANE := [
 	Vector2(48, -32), Vector2(58, -20), Vector2(66, 0),
 ]
 
+# Mirrored on both axes: the plaza-to-oilfield road.
 const TRAIL_SEGMENTS := [
 	Vector4(0, 0, 16, 0), Vector4(16, 0, 29, 0),
-	Vector4(29, 0, 29, 15), Vector4(29, 15, 35, 36), Vector4(0, 0, 0, 39),
 ]
+# Northern half only; the southern half is the half-turn. The plaza no longer sends a
+# straight spoke north. A crooked brook runs diagonally from the plaza to the top lane
+# west of centre (its turn reaches the bottom lane east of centre), so the jungle reads
+# as two diagonal pairs instead of four mirrored blocks. Only the eastern oilfield spur
+# continues to the top lane; the western spur stops in the terrace.
+const BROOK := [Vector2(0, 0), Vector2(-6, -11), Vector2(-14, -23), Vector2(-17, -38)]
+# Both spurs leave the oilfield road at a slant, so the oilfield edge has no
+# straight north-south cut.
+const OIL_TO_LANE := [Vector2(28, 0), Vector2(29.5, -9), Vector2(34, -27), Vector2(35, -36)]
+const OIL_TO_TERRACE := [Vector2(-30, 0), Vector2(-27, -13)]
 const TRAIL_WIDTH := 6.0
 const EVENT_RADIUS := 9.0
-# In the northern half the western court opens to the plaza, the eastern
-# court turns toward the lane. Rotate the pair, never reflect it.
-const TERRACE := Vector2(-17, -19)
-const ARCADE := Vector2(16, -14)
-const ARCADE_BEND := Vector2(23, -22)
+# In the northern half the western terrace opens onto the brook and the oilfield spur,
+# the eastern arcade turns toward the lane. Rotate the pair, never reflect it.
+const TERRACE := Vector2(-27, -17)
+const TERRACE_BROOK := Vector2(-11, -18)
+const ARCADE := Vector2(12, -17)
+const ARCADE_BEND := Vector2(18, -24)
+# Road edges bulge by up to this many cells, so clearings and trails do not read as
+# drawn with a ruler. Only widens; it never narrows a gap the tests rely on.
+const EDGE_WOBBLE := 1.6
 const JUNGLE_RADII := Vector2(7, 6)
 const JUNGLE_ENTRANCE_WIDTH := 4.0
 const MAP_ORIGIN := Vector2(-85, -75)
@@ -62,6 +76,9 @@ const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
 const OIL_ENTRANCE_X := 29.0
 const OIL_ENTRANCE_Z := 9.0
 const OIL_CONNECTION_WIDTH := 5.0
+# The central clearings lean with the brook instead of standing upright. A half turn
+# keeps the lean, so both teams get the same shape. Authoring only; metadata keeps radii.
+const OIL_CLEARING_TILT := 0.5
 # Older, soot-stained stone stretches held with iron straps break up the rim. Chosen per
 # arc around the map centre and repeated by the 180-degree rotation.
 const LANE_CURVE_STEPS := 4 # Ground.gdshader's lane_points holds 8 * 4 + 1 of them
@@ -124,7 +141,25 @@ func trail_distance(p: Vector2) -> float:
 	for edge: Vector4 in TRAIL_SEGMENTS:
 		distance = minf(distance, segment_distance(q, Vector2(edge.x, edge.y), Vector2(edge.z, edge.w)))
 	var north := p if p.y < 0 else -p
-	return minf(distance, segment_distance(north, ARCADE_BEND, Vector2(23, -39)))
+	distance = minf(distance, polyline_distance(north, OIL_TO_LANE))
+	distance = minf(distance, polyline_distance(north, OIL_TO_TERRACE))
+	return minf(distance, segment_distance(north, ARCADE_BEND, Vector2(ARCADE_BEND.x, -39)))
+
+func brook_distance(p: Vector2) -> float:
+	return polyline_distance(p if p.y < 0 else -p, BROOK)
+
+func polyline_distance(p: Vector2, points: Array) -> float:
+	var distance := INF
+	for i in range(points.size() - 1):
+		distance = minf(distance, segment_distance(p, points[i], points[i + 1]))
+	return distance
+
+# Smooth 0..1 noise in northern-half coordinates, so both teams get the same bulges.
+func edge_noise(p: Vector2) -> float:
+	var q := p if p.y < 0 else -p
+	var n := 0.5 * sin(q.x * 0.41 + q.y * 0.23) + 0.3 * sin(q.x * 0.17 - q.y * 0.47 + 1.7) \
+		+ 0.2 * sin(q.x * 0.73 + q.y * 0.61 + 4.1)
+	return clampf(n * 0.5 + 0.5, 0.0, 1.0)
 
 func activity_areas() -> Array:
 	var areas: Array = [{"id": "center_event", "kind": "event", "center": [0.0, 0.0],
@@ -133,11 +168,12 @@ func activity_areas() -> Array:
 		var terrace: bool = side.x == side.y
 		var direction: float = -side.y
 		var center: Vector2 = (TERRACE if terrace else ARCADE) * direction
-		var inner: Vector2 = (Vector2(-5, -5) if terrace else ARCADE_BEND) * direction
+		var inner: Vector2 = (TERRACE_BROOK if terrace else ARCADE_BEND) * direction
+		var outer: Vector2 = (Vector2(-29, -15) if terrace else Vector2(29, ARCADE.y)) * direction
 		var label := ("n" if side.y < 0 else "s") + ("w" if side.x < 0 else "e")
 		areas.append({"id": "jungle_" + label, "kind": "jungle", "center": [center.x, center.y],
 			"radii": [JUNGLE_RADII.x, JUNGLE_RADII.y],
-			"entrances": [[inner.x, inner.y], [29.0 * side.x, center.y]],
+			"entrances": [[inner.x, inner.y], [outer.x, outer.y]],
 			"entranceWidth": JUNGLE_ENTRANCE_WIDTH})
 	return areas
 
@@ -181,7 +217,8 @@ func is_oilfield_clearing(p: Vector2) -> bool:
 	for field in oil_fields():
 		var center := Vector2(field["clearingCenter"][0], field["clearingCenter"][1])
 		var radii := Vector2(field["clearingRadii"][0], field["clearingRadii"][1])
-		if ((p - center) / radii).length_squared() <= 1.0:
+		var local := (p - center).rotated(-OIL_CLEARING_TILT) if field.has("entrances") else p - center
+		if (local / radii).length_squared() <= 1.0:
 			return true
 		for entrance in field.get("entrances", []):
 			if segment_distance(p, center, Vector2(entrance[0], entrance[1])) <= float(field["entranceWidth"]) * 0.5:
@@ -254,13 +291,20 @@ func is_road(p: Vector2) -> bool:
 	for field in oil_fields():
 		if oil_contains(field, p):
 			return true
+	var wobble := EDGE_WOBBLE * edge_noise(p)
 	for area in activity_areas():
 		if area_contains(area, p):
 			return true
+		if area["kind"] == "jungle":
+			var radii := Vector2(area["radii"][0], area["radii"][1])
+			var center := Vector2(area["center"][0], area["center"][1])
+			if ((p - center) / (radii + Vector2.ONE * wobble)).length_squared() <= 1.0:
+				return true
 	if outside_lanes(p) and is_outer_wild_clearing(p):
 		return true
 	return lane_distance(p) <= LANE_WIDTH * 0.5 \
 		or trail_distance(p) <= TRAIL_WIDTH * 0.5 \
+		or brook_distance(p) <= TRAIL_WIDTH * 0.5 + wobble \
 		or p.abs().distance_to(Vector2(BASE_X, 0)) <= 11.0 \
 		or p.length() <= 5.0
 
