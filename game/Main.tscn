@@ -143,10 +143,10 @@ shadow_enabled = true
 directional_shadow_max_distance = 230.0
 
 [node name="UnitRimLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.981194, 0.150942, -0.120307, 0.000000, 0.623283, 0.781997, 0.193022, 0.767291, -0.611561, 0, 0, 0)
-light_color = Color(1, 0.86, 0.62, 1)
-light_energy = 1.1
-light_specular = 0.6
+transform = Transform3D(-0.981194, 0.088790, -0.171387, 0.000000, 0.887919, 0.460000, 0.193022, 0.451349, -0.871220, 0, 0, 0)
+light_color = Color(1, 0.92, 0.8, 1)
+light_energy = 1.25
+light_specular = 0.32
 light_cull_mask = 2
 
 [node name="SkyBackdrop" type="Node3D" parent="."]

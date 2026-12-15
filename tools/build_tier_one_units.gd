@@ -246,7 +246,11 @@ func begin_walker(canopy: String) -> Dictionary:
 		mat.metallic = .90
 		mat.metallic_texture = texture[1]
 		mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-		if key == "team": mat.resource_name = "team_enamel"
+		if key == "team":
+			# Painted plates retain the patina, but reflect less sky than bare metal.
+			mat.resource_name = "team_enamel"
+			mat.set_meta("enamel_saturation", 1.42)
+			mat.metallic = .52
 		materials[key] = mat
 	materials["interior"] = saved["neutral"].duplicate()
 	var light: StandardMaterial3D = saved["neutral"].duplicate()
@@ -317,9 +321,9 @@ func boiler() -> void:
 	cylinder("soot", Vector3(0, 1.08, 0), .29, .23, .25)
 	course("bronze", 1.08, .28, 1.23, .415)
 	course("gunmetal", 1.23, .415, 1.54, .53)
-	course("team", 1.54, .53, 1.88, .535)
-	course("gunmetal", 1.88, .535, 2.09, .455)
-	course("bronze", 2.09, .455, 2.21, .27)
+	course("gunmetal", 1.54, .53, 1.88, .535)
+	course("team", 1.88, .535, 2.09, .455)
+	course("team", 2.09, .455, 2.21, .27)
 	course("soot", 2.21, .27, 2.235, 0)
 	for band in [Vector2(1.12, .333), Vector2(1.54, .544), Vector2(1.89, .54), Vector2(2.10, .46)]:
 		course("gold", band.x - .03, band.y, band.x + .03, band.y)
@@ -583,7 +587,7 @@ func steam_hammer(elbow: Vector3) -> void:
 	rod("steel", elbow, block, .073)
 	for band in [.14, .434]:
 		cylinder("brass", elbow + axis * band, .143, .143, .055, frame)
-	cylinder("team", elbow + axis * .29, .131, .146, .29, frame)
+	cylinder("gunmetal", elbow + axis * .29, .131, .146, .29, frame)
 	cylinder("gold", elbow + axis * .34, .145, .145, .033, frame)
 	piston(elbow + Vector3(.135, -.046, -.02), block + Vector3(.14, .12, 0), .06)
 	hose([elbow + Vector3(-.092, -.24, 0), elbow + Vector3(-.19, -.52, 0),
@@ -598,7 +602,7 @@ func hammer_head(block: Vector3, mount: Transform3D) -> void:
 	var cross_section := Basis.looking_at(line, Vector3.UP) * Basis(Vector3.RIGHT, -PI / 2)
 	cylinder("soot", block, .223, .223, 1.02, cross_section)
 	cylinder("bronze", block, .263, .263, .39, cross_section)
-	cylinder("team", block, .27, .27, .35, cross_section)
+	cylinder("team", block, .27, .27, .18, cross_section)
 	for side in [-1.0, 1.0]:
 		var end: Vector3 = block + line * side * .399
 		hammer_face(end, .282, .315, cross_section)
@@ -773,7 +777,7 @@ func walker_chassis() -> void:
 		var center := pack + rack.y * h
 		for side: float in [-1.0,1.0]:
 			box("brass",center + rack.x * side * width * .5, Vector3(.046,.083,.286),rack)
-			box("bronze",center + rack.z * side * .132, Vector3(width,.083,.041),rack)
+			box("team" if h > .9 else "bronze",center + rack.z * side * .132, Vector3(width,.235 if h > .9 else .083,.041),rack)
 	finish_part()
 	rig_marker(part,"HoseTankExit",TANK_PORT - origin)
 	var steam := MeshInstance3D.new()
@@ -830,7 +834,9 @@ func walker_cab() -> void:
 		if i != 2:
 			quad("glass",bottom[i],belt[i],belt[k],bottom[k])
 			quad("glass",belt[i],roof[i],roof[k],belt[k])
-	quad("glass",roof[0],roof[3],roof[2],roof[1])
+	# Rear roof plate leaves the forward skylight open above the pilot.
+	box("team",Vector3(0,2.382,-.237),Vector3(.425,.035,.235))
+	quad("glass",roof[0],roof[0].lerp(roof[3],.45),roof[1].lerp(roof[2],.45),roof[1])
 	var glazing := MeshInstance3D.new()
 	glazing.name = "Glass"
 	glazing.mesh = surfaces["glass"].commit()
@@ -848,7 +854,7 @@ func walker_leg(side: float) -> void:
 	begin_part("LeftLeg" if side < 0 else "RightLeg",hip)
 	hub(hip,out,.135,.22)
 	beam("iron",hip,knee,.173,.165)
-	beam("team",hip.lerp(knee,.19)+FACE*.061,hip.lerp(knee,.81)+FACE*.061,.216,.126)
+	beam("gunmetal",hip.lerp(knee,.19)+FACE*.061,hip.lerp(knee,.81)+FACE*.061,.216,.126)
 	for t in [.2,.78]:
 		beam("brass",hip.lerp(knee,t)+FACE*.063,hip.lerp(knee,t+.06)+FACE*.063,.224,.135)
 	piston(hip+Vector3.BACK*.076,knee+Vector3.BACK*.095,.06)
@@ -919,8 +925,8 @@ func walker_rail() -> void:
 	for side: float in [-1.0,1.0]:
 		var out := Vector3.RIGHT * side
 		box("gunmetal",center+out*.115,Vector3(.134,.20,1.67))
-		box("steel",center+out*.114+Vector3.UP*.107,Vector3(.105,.032,1.694))
-		box("team",center+out*.184,Vector3(.04,.119,1.32))
+		box("team",center+out*.114+Vector3.UP*.107,Vector3(.105,.032,1.694))
+		box("steel",center+out*.184,Vector3(.04,.119,1.32))
 		for z in [-.65,-1.32,-1.91]:
 			box("brass",Vector3(side*.129,RAIL.y,z),Vector3(.154,.247,.05))
 		# Decorative side sprockets, a double row of links and the spinning silhouette.

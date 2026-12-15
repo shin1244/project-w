@@ -52,7 +52,7 @@ const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
 const OIL_ENTRANCE_X := 29.0
 const OIL_ENTRANCE_Z := 9.0
 const OIL_CONNECTION_WIDTH := 5.0
-# Older, soot-blackened brick stretches held with iron straps break up the rim. Chosen per
+# Older, soot-stained stone stretches held with iron straps break up the rim. Chosen per
 # arc around the map centre and repeated by the 180-degree rotation.
 const LANE_CURVE_STEPS := 4 # Ground.gdshader's lane_points holds 8 * 4 + 1 of them
 const OLD_WALL_ARCS := 56
@@ -85,6 +85,7 @@ func generate(data: Dictionary) -> Node3D:
 	arena.set_meta("note", "R: walkable stone road, no construction. .: buildable grass. T: harvestable forest.")
 	build_terrain()
 	build_walls()
+	load("res://maps/SkyRampart.gd").new().build(self)
 	build_underside()
 	build_oilfields()
 	load("res://maps/LaneProps.gd").new().build(self, arena)
@@ -508,7 +509,7 @@ func build_walls() -> void:
 			var center := p + Vector2.ONE * cell_size * 0.5
 			var aged := is_old_wall(center)
 			var target := old if aged else st
-			# Brick body under a riveted steel cap; no merlons on a company rampart.
+			# Keep both courses inside the original wall collider.
 			wall_box(target, Vector3(p.x, 0, p.y), Vector3(cell_size, 2.4, cell_size))
 			wall_box(target, Vector3(p.x, 2.4, p.y), Vector3(cell_size, 0.2, cell_size))
 			wall_fittings(iron, gold, x, z, p, aged)
@@ -522,11 +523,11 @@ func build_walls() -> void:
 	st.set_material(material)
 	var old_material := ShaderMaterial.new()
 	old_material.shader = material.shader
-	old_material.set_shader_parameter("brick_dark", Color(0.3, 0.18, 0.15))
-	old_material.set_shader_parameter("brick_light", Color(0.42, 0.25, 0.2))
+	old_material.set_shader_parameter("brick_dark", Color(0.52, 0.51, 0.48))
+	old_material.set_shader_parameter("brick_light", Color(0.75, 0.73, 0.66))
 	old_material.set_shader_parameter("mortar_color", Color(0.4, 0.38, 0.35))
-	old_material.set_shader_parameter("cap_color", Color(0.33, 0.33, 0.33))
-	old_material.set_shader_parameter("soot_strength", 0.6)
+	old_material.set_shader_parameter("cap_color", Color(0.58, 0.57, 0.52))
+	old_material.set_shader_parameter("soot_strength", 0.32)
 	old_material.set_shader_parameter("colour_fade", 0.3)
 	old.set_material(old_material)
 	var iron_material := StandardMaterial3D.new()
@@ -537,7 +538,7 @@ func build_walls() -> void:
 	var gold_material := StandardMaterial3D.new()
 	gold_material.albedo_color = Color("d9ae45")
 	gold_material.metallic = 0.85
-	gold_material.roughness = 0.3
+	gold_material.roughness = 0.5
 	gold.set_material(gold_material)
 	var wall := MeshInstance3D.new()
 	wall.name = "OuterWalls"
