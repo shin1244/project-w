@@ -24,9 +24,9 @@ public partial class ControlGroupBar : HBoxContainer
         Name = "ControlGroupBar";
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeConstantOverride("separation", 3);
-        SetAnchorsPreset(LayoutPreset.BottomLeft);
-        // 선택 정보 패널(Main.tscn SelectionDetails: 왼쪽 264, 위 -176) 바로 위
-        OffsetLeft = 268; OffsetRight = 268 + 9 * 47; OffsetTop = -214; OffsetBottom = -180;
+        SetAnchorsPreset(LayoutPreset.CenterBottom);
+        // 선택 정보 패널(Main.tscn SelectionDetails: 가운데 ±240, 위 -172) 왼쪽 위
+        OffsetLeft = -236; OffsetRight = -236 + 9 * 47; OffsetTop = -208; OffsetBottom = -174;
         GrowVertical = GrowDirection.Begin;
         _portraits = new SelectionPortraits { Name = "Portraits" };
         AddChild(_portraits);

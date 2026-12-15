@@ -106,6 +106,10 @@ public partial class Main : Node3D
         {
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
             ui.AddChild(_battleGuide);
+            // Pipes and gears between the bottom panels, under every panel.
+            var trim = new HudTrim { Name = "HudTrim", Panels = new Control[] { Minimap, Details, Commands, Minions, Skills, UnitInfo } };
+            ui.AddChild(trim);
+            ui.MoveChild(trim, 0);
             // Signal markers sort under the HUD panels by their own z index (TeamSignals); the feed and wheel stay on top.
             Signals = new TeamSignals { Camera = Units?.Camera, Minimap = Minimap };
             ui.AddChild(Signals);
