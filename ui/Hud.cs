@@ -5,17 +5,21 @@ using Godot;
 // Readability colors (health, mana, team) stay as they are; everything else comes from here.
 public static class Hud
 {
+    // The cast-iron and brass palette (docs/hud-style.md): cast-iron backing, metal panels raised from it,
+    // worn brass for frames and bands, bright brass for headings, and a warm glow for whatever is switched on.
+    public static readonly Color CastIron = new("191b1b"), MetalPanel = new("292b29"), WornBrass = new("806746"),
+        AccentBrass = new("d1aa68"), ActiveGlow = new("e6bc70"), BodyText = new("d6d1c4"), SecondaryText = new("99978f");
     // Iron: panel plates from deepest (tracks, empty cells) to raised (buttons).
-    public static readonly Color Iron = new("15181bf0"), IronDeep = new("0e1012"), IronRaised = new("23272b"),
-        IronHover = new("2d3136"), Edge = new("3a3f44"), EdgeFaint = new("26292d");
-    public static readonly Color Brass = new("c9a04a"), BrassLight = new("e0ba62"), BrassDim = new("6e5a32");
+    public static readonly Color Iron = CastIron with { A = .95f }, IronDeep = new("101111"), IronRaised = MetalPanel,
+        IronHover = new("353733"), Edge = new("41403a"), EdgeFaint = new("262826");
+    public static readonly Color Brass = AccentBrass, BrassLight = ActiveGlow, BrassDim = WornBrass;
     public static readonly Color Ember = new("ea7b3c");
     // Text: body, secondary and disabled. Outline keeps labels readable over the map.
-    public static readonly Color Text = new("e4dfd3"), Muted = new("8d8a82"), Faint = new("6b6964"),
-        Outline = new("0c0d0e");
+    public static readonly Color Text = BodyText, Muted = SecondaryText, Faint = new("6c6a64"),
+        Outline = new("0c0d0d");
     public static readonly Color Good = new("8fc97a"), Warning = new("f0a35e"), Bad = new("e96860");
     public static readonly Color Health = new("64cf79"), HealthLow = new("edbf55"), HealthCritical = new("e96860");
-    public static readonly Color Mana = new("539fe0"), Experience = new("b08f4a"), Progress = new("d4b45f");
+    public static readonly Color Mana = new("539fe0"), Experience = WornBrass.Lightened(.15f), Progress = AccentBrass;
 
     // Three text sizes so panels read the same: headings, body, captions.
     public const int TitleSize = 15, BodySize = 13, CaptionSize = 11;
@@ -25,7 +29,7 @@ public static class Hud
     // A panel plate. The brass band sits on top unless the plate hangs from the top of the screen.
     public static HudFrame Frame(int margin = 8, bool bandOnTop = true) => new()
     {
-        Fill = Iron, Border = Edge, Band = BandColor, BandOnTop = bandOnTop, Margin = margin
+        Fill = Iron, Border = Outline, Band = BandColor, BandOnTop = bandOnTop, Margin = margin
     };
 
     // Buttons and cells inside a panel. Square corners: riveted plates, not soft cards.
@@ -43,7 +47,7 @@ public static class Hud
 
     public static StyleBoxFlat CellNormal(int margin = 4) => Cell(IronRaised, Edge, margin);
     public static StyleBoxFlat CellHover(int margin = 4) => Cell(IronHover, BrassDim, margin);
-    public static StyleBoxFlat CellPressed(int margin = 4) => Cell(new Color("332d22"), Brass, margin);
+    public static StyleBoxFlat CellPressed(int margin = 4) => Cell(new Color("352e21"), Brass, margin);
     public static StyleBoxFlat CellDisabled(int margin = 4) => Cell(IronDeep, EdgeFaint, margin);
     public static StyleBoxFlat CellActive(int margin = 4) => Cell(new Color("2b2820"), BrassLight, margin);
 
@@ -69,7 +73,7 @@ public static class Hud
     {
         var style = new StyleBoxFlat
         {
-            BgColor = active ? new Color("2e2a20") : hover ? IronHover : new Color("101315e6"),
+            BgColor = active ? new Color("2f2b21") : hover ? IronHover : new Color("141515e6"),
             BorderColor = active ? BrassLight : hover ? BrassDim : EdgeFaint,
             BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1,
             BorderWidthBottom = active ? 2 : 1,
@@ -107,7 +111,7 @@ public static class Hud
         return label;
     }
 
-    private static readonly Color BandColor = new("a7843e");
+    private static readonly Color BandColor = WornBrass;
 }
 
 // Iron plate with a brass band on one long edge. Large plates carry Art Deco trim in the spirit of
@@ -136,6 +140,9 @@ public partial class HudFrame : StyleBox
     public override void _Draw(Rid canvasItem, Rect2 rect)
     {
         RenderingServer.CanvasItemAddRect(canvasItem, rect, Fill);
+        bool deco = rect.Size.X >= DecoMinSize.X && rect.Size.Y >= DecoMinSize.Y;
+        // Large plates sit in a cast metal rim, lit from above, between the outline and the brass rule.
+        if (deco) Bevel(canvasItem, rect.Grow(-1), 2);
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position, new Vector2(rect.Size.X, 1)), Border);
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position + new Vector2(0, rect.Size.Y - 1), new Vector2(rect.Size.X, 1)), Border);
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position, new Vector2(1, rect.Size.Y)), Border);
@@ -143,7 +150,7 @@ public partial class HudFrame : StyleBox
         float bandY = BandOnTop ? rect.Position.Y : rect.End.Y - 2;
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position.X, bandY, rect.Size.X, 2), Band);
         if (rect.Size.X < 24 || rect.Size.Y < 24) return;
-        if (rect.Size.X >= DecoMinSize.X && rect.Size.Y >= DecoMinSize.Y)
+        if (deco)
         {
             DrawDeco(canvasItem, rect);
             return;
@@ -165,7 +172,7 @@ public partial class HudFrame : StyleBox
     private void DrawDeco(Rid canvasItem, Rect2 rect)
     {
         Rect2 inner = rect.Grow(-DecoInset);
-        var rule = new Color(Band, .3f);
+        var rule = new Color(Band, .8f);
         Color bright = Band.Lightened(.22f);
         var step = new Color(Band, .8f);
         RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(inner.Position, new Vector2(inner.Size.X, 1)), rule);
@@ -183,6 +190,16 @@ public partial class HudFrame : StyleBox
                 new[] { centre + new Vector2(0, -1.6f), centre + new Vector2(1.6f, 0), centre + new Vector2(0, 1.6f), centre + new Vector2(-1.6f, 0) },
                 new[] { bright });
         }
+    }
+
+    // A rim of the given width: light along the top and left, shadowed along the bottom and right.
+    public static void Bevel(Rid canvasItem, Rect2 rect, float width)
+    {
+        Color lit = Hud.MetalPanel.Lightened(.14f), shade = Hud.MetalPanel.Darkened(.3f);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position, new Vector2(rect.Size.X, width)), lit);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position, new Vector2(width, rect.Size.Y)), lit);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.Position.X, rect.End.Y - width, rect.Size.X, width), shade);
+        RenderingServer.CanvasItemAddRect(canvasItem, new Rect2(rect.End.X - width, rect.Position.Y + width, width, rect.Size.Y - width), shade);
     }
 
     // An L of 1px lines from a corner pixel, running length pixels along each edge into the plate.
