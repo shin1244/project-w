@@ -100,8 +100,29 @@ vec3 brick(vec2 id, float edge, vec2 local, vec2 size, float visibility, float g
 	return color;
 }
 
+// A distant dirigible crosses the plaza every 128 seconds. Project onto
+// the floor alone so units, fog and selection indicators stay legible.
+varying vec2 flight_position;
+
+float airship_shadow(vec2 q) {
+	if (abs(q.x) > 16.0 || abs(q.y) > 6.0) {
+		return 0.0;
+	}
+	vec2 hull = q / vec2(13.0, 3.65);
+	float envelope = 1.0 - smoothstep(0.63, 1.35, dot(hull, hull));
+	// Swept tail fins and the narrower pair of engine pods.
+	vec2 tail = vec2(q.x + 10.4 + abs(q.y) * 0.52, q.y);
+	float fins = 1.0 - smoothstep(-0.65, 0.9, max(abs(tail.x) - 1.65, abs(tail.y) - 4.65));
+	vec2 pod = vec2(q.x + 3.0, abs(q.y) - 3.65) / vec2(2.2, 0.9);
+	float engines = 1.0 - smoothstep(0.15, 2.1, dot(pod, pod));
+	return max(envelope, max(fins, engines) * 0.85);
+}
+
 void vertex() {
 	map_position = VERTEX.xz;
+	vec2 heading = vec2(0.96, 0.28);
+	flight_position = vec2(dot(map_position, heading), dot(map_position, vec2(-heading.y, heading.x)));
+	flight_position.x -= (mod(TIME, 128.0) - 64.0) * 2.3;
 }
 
 void fragment() {
@@ -224,6 +245,7 @@ void fragment() {
 	float det = dot(dx, r1);
 	vec3 gradient = (r1 * dFdx(height) + r2 * dFdy(height)) * sign(det) / max(abs(det), 0.000001);
 	NORMAL = normalize(n - gradient * bump_strength);
+	color *= vec3(1.0) - vec3(0.13, 0.105, 0.075) * airship_shadow(flight_position);
 	ALBEDO = color;
 	// Cool skylight fill on the floor only, including patches shaded by trees.
 	EMISSION = color * vec3(0.018, 0.036, 0.06);
