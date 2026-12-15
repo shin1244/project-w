@@ -118,7 +118,7 @@ rings = 1
 
 [sub_resource type="BoxMesh" id="Leg"]
 material = SubResource("Canvas")
-size = Vector3(0.085, 0.46, 0.1)
+size = Vector3(0.085, 0.32, 0.1)
 
 [sub_resource type="BoxMesh" id="KneeGrime"]
 material = SubResource("Grime")
@@ -331,19 +331,19 @@ radial_segments = 8
 
 [sub_resource type="CylinderShape3D" id="Selection"]
 radius = 0.4
-height = 1.15
+height = 1.0
 
 [node name="Worker" instance=ExtResource("1_base")]
 UnitType = 0
-HealthBarHeight = 1.35
+HealthBarHeight = 1.2
 BodyRadius = 0.4
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
-position = Vector3(0, 0.575, 0)
+position = Vector3(0, 0.5, 0)
 shape = SubResource("Selection")
 
 [node name="Torso" type="Node3D" parent="Visual"]
-position = Vector3(0, 0.5, 0)
+position = Vector3(0, 0.36, 0)
 
 [node name="Body" type="MeshInstance3D" parent="Visual/Torso"]
 position = Vector3(0, 0.19, 0)
@@ -430,11 +430,11 @@ rotation = Vector3(0.18, 0, 0)
 mesh = SubResource("HatBrim")
 
 [node name="LeftLeg" type="MeshInstance3D" parent="Visual"]
-position = Vector3(-0.052, 0.272, 0)
+position = Vector3(-0.052, 0.2, 0)
 mesh = SubResource("Leg")
 
 [node name="Boot" type="MeshInstance3D" parent="Visual/LeftLeg"]
-position = Vector3(0, -0.235, -0.02)
+position = Vector3(0, -0.163, -0.02)
 mesh = SubResource("Boot")
 
 [node name="KneeGrime" type="MeshInstance3D" parent="Visual/LeftLeg"]
@@ -442,11 +442,11 @@ position = Vector3(0.008, 0.01, -0.052)
 mesh = SubResource("KneeGrime")
 
 [node name="RightLeg" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0.052, 0.272, 0)
+position = Vector3(0.052, 0.2, 0)
 mesh = SubResource("Leg")
 
 [node name="Boot" type="MeshInstance3D" parent="Visual/RightLeg"]
-position = Vector3(0, -0.235, -0.02)
+position = Vector3(0, -0.163, -0.02)
 mesh = SubResource("Boot")
 
 [node name="LeftArm" type="Node3D" parent="Visual/Torso"]
