@@ -2554,3 +2554,14 @@ msgstr "{0} Overdrive · waiting for data"
 
 msgid "{0} 가속 연구 · {1:0}초 남음"
 msgstr "{0} Overdrive research · {1:0}s left"
+
+# ---------------------------------------------------------------- cast-iron HUD
+
+msgid "+{0}/분"
+msgstr "+{0}/m"
+
+msgid "사거리"
+msgstr "Range"
+
+msgid "공격 간격"
+msgstr "Attack interval"
