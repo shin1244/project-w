@@ -45,7 +45,7 @@ public static class UnitCatalog
     // (2026-12-15 사용자 결정, MachineWeight). 미니언도 잘 보이게 살짝 키웠다.
     public static float ModelScale(uint type) => type switch
     {
-        Worker => .85f,
+        // 크루(노동자)는 장면 자체를 작고 길쭉하게(키 약 1, 원통 반지름 0.4) 만들어 줄이지 않는다(2026-12-15).
         Knight or Archer or Medic => 1.2f,
         FlameAutomaton => .9f,
         SteamArtillery => 1.1f,
