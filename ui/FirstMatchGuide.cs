@@ -26,7 +26,7 @@ public partial class FirstMatchGuide : PanelContainer
         _ => Array.Empty<Step>(),
     };
     private const float PollSeconds = .5f, FinishedSeconds = 6f;
-    private const float CommanderTop = 64, HeroTop = 176;
+    private const float CommanderTop = 76, HeroTop = 176;
 
     // Main이 역할에 맞게 단계 i(0부터)가 끝났는지 알려 준다. 한 번 끝난 단계는 다시 지우지 않는다.
     public Func<int, bool> StepDone { get; set; }
@@ -141,7 +141,7 @@ public partial class FirstMatchGuide : PanelContainer
     private void Refresh()
     {
         if (_heading == null) return;
-        _heading.Text = Lang.T("첫 판 안내");
+        _heading.Text = "◆ " + Lang.T("첫 판 안내");
         _steps = StepsFor(_role); // The language may have changed.
         _close.Text = "×";
         _close.TooltipText = Lang.T("안내 닫기 (다음 경기부터 나오지 않습니다)");
@@ -150,7 +150,7 @@ public partial class FirstMatchGuide : PanelContainer
             bool shown = i < _steps.Length;
             _titles[i].GetParent<Control>().Visible = shown;
             if (!shown) continue;
-            _titles[i].Text = (_done[i] ? "✓ " : "○ ") + _steps[i].Title;
+            _titles[i].Text = (_done[i] ? "✓ " : "• ") + _steps[i].Title;
             _titles[i].AddThemeColorOverride("font_color", _done[i] ? Hud.Good : Hud.Text);
             _hints[i].Text = _steps[i].Hint;
             _hints[i].Visible = !_done[i];

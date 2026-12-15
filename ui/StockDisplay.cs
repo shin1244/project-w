@@ -11,9 +11,15 @@ public partial class StockDisplay : PanelContainer
     private HBoxContainer _resources;
     private readonly Dictionary<uint, HBoxContainer> _rows = new();
     private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _genericIcon;
-    private static readonly Vector2 IconSize = new(22, 22);
-    private const int AmountSize = 16;
+    private static readonly Vector2 IconSize = new(26, 26);
+    private const int AmountSize = 18, RateSize = 10;
     private bool _woodSeen;
+    // Income under the amount: what came in over the last minute, from the STOCK totals themselves
+    // (rises only; spending is not income). Mana stone comes in lumps, so it shows no rate.
+    private const ulong RateWindowMs = 60_000;
+    private readonly Dictionary<uint, Queue<(ulong At, long Gain)>> _gains = new();
+    private readonly HashSet<uint> _received = new();
+    private double _rateClock;
 
     // 첫 판 안내(FirstMatchGuide)의 "나무 캐기": 받은 목재가 앞서 받은 값보다 늘었는지.
     public bool WoodGained { get; private set; }
@@ -48,6 +54,12 @@ public partial class StockDisplay : PanelContainer
             if (_woodSeen && _amounts.TryGetValue(0, out long before) && amount > before) WoodGained = true;
             _woodSeen = true;
         }
+        if (_received.Contains(type) && _amounts.TryGetValue(type, out long previous) && amount > previous && HasRate(type))
+        {
+            if (!_gains.TryGetValue(type, out var gains)) _gains[type] = gains = new();
+            gains.Enqueue((Time.GetTicksMsec(), amount - previous));
+        }
+        _received.Add(type);
         _amounts[type] = amount;
         Refresh();
     }
@@ -55,6 +67,8 @@ public partial class StockDisplay : PanelContainer
     public void Clear()
     {
         _amounts.Clear();
+        _gains.Clear();
+        _received.Clear();
         _woodSeen = WoodGained = false;
         // 서버의 전체 목록에서 생략된 자원은 0입니다.
         foreach (uint type in ResourceNames.Keys) _amounts[type] = 0;
@@ -83,12 +97,49 @@ public partial class StockDisplay : PanelContainer
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Pass,
                     TooltipText = ResourceNames.TryGetValue(type, out string resourceName) ? Lang.T(resourceName) : Lang.F("자원 {0}", type) });
                 if (type is not (0 or 2 or 3)) row.AddChild(AmountLabel("Type", type.ToString(CultureInfo.InvariantCulture), 13));
-                row.AddChild(AmountLabel("Amount", "", AmountSize));
+                Label amountLabel = AmountLabel("Amount", "", AmountSize);
+                row.AddChild(amountLabel);
+                if (HasRate(type))
+                {
+                    amountLabel.VerticalAlignment = VerticalAlignment.Top;
+                    amountLabel.CustomMinimumSize = new Vector2(44, 34);
+                    Label rate = AmountLabel("Rate", "", RateSize);
+                    rate.AddThemeColorOverride("font_color", Hud.Muted);
+                    rate.Position = new Vector2(1, 21);
+                    amountLabel.AddChild(rate);
+                }
                 _resources.AddChild(row);
                 _rows.Add(type, row);
             }
             _resources.MoveChild(row, index++);
             row.GetNode<Label>("Amount").Text = amount.ToString("N0", CultureInfo.InvariantCulture);
+        }
+        RefreshRates();
+    }
+
+    private static bool HasRate(uint type) => type is 0 or 2;
+
+    public override void _Process(double delta)
+    {
+        _rateClock += delta;
+        if (_rateClock < 1) return;
+        _rateClock = 0;
+        RefreshRates();
+    }
+
+    private void RefreshRates()
+    {
+        ulong now = Time.GetTicksMsec();
+        foreach (var (type, row) in _rows)
+        {
+            if (row.GetNodeOrNull<Label>("Amount/Rate") is not Label rate) continue;
+            long sum = 0;
+            if (_gains.TryGetValue(type, out var gains))
+            {
+                while (gains.Count > 0 && now - gains.Peek().At > RateWindowMs) gains.Dequeue();
+                foreach (var gain in gains) sum += gain.Gain;
+            }
+            rate.Text = Lang.F("+{0}/분", sum.ToString("N0", CultureInfo.InvariantCulture));
         }
     }
 

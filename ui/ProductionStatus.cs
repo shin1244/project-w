@@ -34,7 +34,7 @@ public partial class ProductionStatus : PanelContainer
         Visible = false;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         // 자원 패널(Main.tscn Stock: 오른쪽 위 8~42) 아래, 오른쪽 끝을 맞춥니다.
-        OffsetLeft = -12 - MinWidth; OffsetRight = -12; OffsetTop = 46;
+        OffsetLeft = -12 - MinWidth; OffsetRight = -12; OffsetTop = 58;
         GrowHorizontal = GrowDirection.Begin;
         var frame = Hud.Frame(6);
         frame.ContentMarginLeft = frame.ContentMarginRight = 8;
