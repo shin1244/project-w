@@ -18,7 +18,7 @@ public readonly record struct CommandTerms(long Wood, long Oil, double Seconds, 
 // list instead of a paragraph (Heading and Points), then other notes (Detail) and why it is locked (Warning).
 public partial class CommandSlot : Button
 {
-    private static readonly Color DisabledTint = new(1, 1, 1, .35f);
+    private static readonly Color DisabledTint = new(1, 1, 1, .56f);
     private static readonly Color TipText = Hud.Text, TipMuted = Hud.Muted, TipWarning = Hud.Warning;
     private readonly TextureRect _icon;
     private readonly Label _key, _status;

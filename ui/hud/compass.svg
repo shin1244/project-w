@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="600" viewBox="-128 -172 256 300">
+ <defs>
+  <linearGradient id="edge" x1=".15" y1="0" x2=".8" y2="1">
+   <stop stop-color="#f5d89e"/><stop offset=".15" stop-color="#896943"/><stop offset=".38" stop-color="#be9c67"/><stop offset=".64" stop-color="#534331"/><stop offset=".88" stop-color="#8e714b"/><stop offset="1" stop-color="#3c3026"/>
+  </linearGradient>
+  <linearGradient id="ring" x2=".3" y2="1">
+   <stop stop-color="#695641"/><stop offset=".26" stop-color="#342c22"/><stop offset=".67" stop-color="#201e1a"/><stop offset="1" stop-color="#554433"/>
+  </linearGradient>
+  <radialGradient id="shade">
+   <stop offset=".66" stop-color="#071018" stop-opacity="0"/><stop offset=".94" stop-color="#050810" stop-opacity=".28"/><stop offset="1" stop-color="#030407" stop-opacity=".92"/>
+  </radialGradient>
+  <radialGradient id="pin" cx=".28" cy=".25" r=".75">
+   <stop stop-color="#e4c999"/><stop offset=".4" stop-color="#807056"/><stop offset="1" stop-color="#241d19"/>
+  </radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2=".65" y2=".65">
+   <stop stop-color="#feffff" stop-opacity=".65"/><stop offset=".56" stop-color="#b9def2" stop-opacity=".13"/><stop offset="1" stop-color="#b9def2" stop-opacity="0"/>
+  </linearGradient>
+ </defs>
+ <g fill="url(#pin)" stroke="#110f0d" stroke-width="2">
+  <circle cx="-93" cy="-93" r="8"/><circle cx="93" cy="-93" r="8"/><circle cx="-93" cy="93" r="8"/><circle cx="93" cy="93" r="8"/>
+ </g>
+ <path d="M-96-90l6-6m180 0l6 6M-96 90l6 6m180 0l6-6" stroke="#201c19" stroke-width="2"/>
+ <g fill="none">
+  <circle cy="-147" r="17" stroke="#110e0c" stroke-width="9"/>
+  <circle cy="-147" r="17" stroke="url(#edge)" stroke-width="5"/>
+  <circle cy="-147" r="19" stroke="#f0d291" stroke-opacity=".65"/>
+ </g>
+ <g stroke="#110e0b" fill="url(#edge)" stroke-width="2">
+  <rect x="-9" y="-141" width="18" height="17" rx="3"/>
+  <rect x="-28" y="-130" width="56" height="10" rx="3"/>
+ </g>
+ <path d="M-6-139v9m4-9v9m4-9v9m4-9v9m-25 1v6m4-6v6m30-6v6m4-6v6" stroke="#453627" stroke-width="2"/>
+ <circle r="105" fill="url(#shade)"/>
+ <path d="M-96-33A102 102 0 0 1 12-101Q-33-87-58-62Z" fill="url(#glass)"/>
+ <path d="M-85-52A100 100 0 0 1 -34-94" stroke="#f4fdff" stroke-opacity=".27" stroke-width="2" fill="none"/>
+ <g fill="none">
+  <circle r="113" stroke="#0d0d0c" stroke-width="22"/>
+  <circle r="113" stroke="url(#edge)" stroke-width="18"/>
+  <circle r="113" stroke="#1f1c18" stroke-width="14"/>
+  <circle r="113" stroke="url(#ring)" stroke-width="12"/>
+  <circle r="113" stroke="#c6a36c" stroke-width="4" stroke-dasharray="1 8.861"/>
+  <circle r="113" stroke="#e9c88e" stroke-width="9" stroke-dasharray="1.5 57.667"/>
+  <circle r="105" stroke="#ffedbb" stroke-opacity=".35"/>
+ </g>
+ <path d="M-12-125H12V-103H-12Z M-12 103H12V125H-12Z M-125-12H-103V12H-125Z M103-12H125V12H103Z" fill="url(#edge)" stroke="#171510" stroke-width="2"/>
+ <path d="M-10-123H10M-10 105H10M-123-10H-105M105-10H123" stroke="#ecdcb6" stroke-opacity=".75"/>
+</svg>

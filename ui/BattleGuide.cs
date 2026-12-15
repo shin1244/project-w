@@ -1,14 +1,14 @@
 using Godot;
 
-// 서버가 공개한 양 팀 레벨과 경기 시간을 간결하게 표시한다.
+// 서버가 공개한 양 팀 레벨과 경기 시간을 간결하게 표시한다. 레벨 아래 유리 실린더가 다음 레벨까지 차오른다.
 public partial class BattleGuide : PanelContainer
 {
     private Label _heading;
     private HBoxContainer _content;
     private readonly VBoxContainer[] _teamPanels = new VBoxContainer[2];
     private readonly Label[] _experienceLabels = new Label[2];
-    private readonly ProgressBar[] _experienceBars = new ProgressBar[2];
-    private readonly StyleBoxFlat[] _experienceFills = new StyleBoxFlat[2];
+    private readonly GaugeCylinder[] _experienceBars = new GaugeCylinder[2];
+    private readonly Color[] _experienceFills = new Color[2];
     private readonly TeamExperienceSnapshot?[] _experience = new TeamExperienceSnapshot?[2];
     private readonly int?[] _levels = new int?[2];
     private PlayerRole _role;
@@ -18,42 +18,129 @@ public partial class BattleGuide : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        OffsetLeft = -166; OffsetRight = 166; OffsetTop = 12; OffsetBottom = 58;
-        // Hangs from the top edge, so its brass band runs along the bottom.
-        var frame = Hud.Frame(6, bandOnTop: false);
-        frame.ContentMarginLeft = frame.ContentMarginRight = 12;
-        frame.ContentMarginTop = 5;
-        AddThemeStyleboxOverride("panel", frame);
+        OffsetLeft = -184; OffsetRight = 184; OffsetTop = 9; OffsetBottom = 58;
+        // Three plates joined by brass pipes (two level plaques around the clock), drawn by _content
+        // itself so the labels stay direct children of the row.
+        var margins = new StyleBoxEmpty { ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 6, ContentMarginBottom = 5 };
+        AddThemeStyleboxOverride("panel", margins);
         _content = new HBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
-        _content.AddThemeConstantOverride("separation", 16);
+        _content.AddThemeConstantOverride("separation", PipeGap);
+        _content.Draw += DrawPlates;
+        _content.SortChildren += _content.QueueRedraw;
         AddChild(_content);
         for (int i = 0; i < _teamPanels.Length; i++)
         {
             var panel = new VBoxContainer
             {
-                Name = $"Team{i + 1}", CustomMinimumSize = new Vector2(88, 34),
+                Name = $"Team{i + 1}", CustomMinimumSize = new Vector2(80, 0),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore
             };
-            panel.AddThemeConstantOverride("separation", 3);
+            panel.AddThemeConstantOverride("separation", GaugeGap);
             _content.AddChild(panel);
             _teamPanels[i] = panel;
-            _experienceLabels[i] = Line(panel, $"Team{i + 1}Experience", 20, Hud.Text);
+            _experienceLabels[i] = Line(panel, $"Team{i + 1}Experience", 19, Hud.Text);
             _experienceLabels[i].MouseFilter = MouseFilterEnum.Pass;
-            var bar = new ProgressBar
+            // The level gauge: fills toward the next level.
+            var bar = new GaugeCylinder
             {
                 Name = $"Team{i + 1}ExperienceProgress", MouseFilter = MouseFilterEnum.Pass,
-                CustomMinimumSize = new Vector2(0, 3), MaxValue = 1, Step = .001, ShowPercentage = false
+                CustomMinimumSize = new Vector2(0, GaugeHeight), MaxValue = 1, Step = .001
             };
-            _experienceFills[i] = new StyleBoxFlat { BgColor = Colors.White };
-            bar.AddThemeStyleboxOverride("fill", _experienceFills[i]);
-            bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = Hud.IronDeep });
             panel.AddChild(bar);
             _experienceBars[i] = bar;
         }
-        _heading = Line(_content, "Heading", 19, Hud.BrassLight);
-        _heading.CustomMinimumSize = new Vector2(80, 0);
+        _heading = Line(_content, "Heading", 28, new Color("e1bf86"));
+        _heading.CustomMinimumSize = new Vector2(112, 0);
         _heading.VerticalAlignment = VerticalAlignment.Center;
+        var digits = new FontVariation { BaseFont = _heading.GetThemeFont("font"), SpacingGlyph = 3 };
+        _heading.AddThemeFontOverride("font", digits);
         Refresh();
+    }
+
+    private const int PipeGap = 26, GaugeGap = 1, GaugeHeight = 10;
+
+    private void DrawPlates()
+    {
+        Rect2 clock = _heading.GetRect();
+        // Pipes first so the plates cover their ends: one across each gap, two climbing to the screen edge.
+        float pipeY = clock.GetCenter().Y - 3;
+        DrawPipe(new Rect2(clock.Position.X - PipeGap - 12, pipeY, PipeGap + 24, 6), horizontal: true);
+        DrawPipe(new Rect2(clock.End.X - 12, pipeY, PipeGap + 24, 6), horizontal: true);
+        float top = -GetRect().Position.Y - _content.Position.Y;
+        foreach (float x in new[] { clock.Position.X + 10, clock.End.X - 16 })
+            DrawPipe(new Rect2(x, top, 6, clock.Position.Y - top), horizontal: false);
+
+        for (int i = 0; i < _teamPanels.Length; i++)
+        {
+            VBoxContainer panel = _teamPanels[i];
+            Color team = _experienceFills[i];
+            Rect2 plaque = panel.GetRect().Grow(5);
+            plaque.Position -= new Vector2(5, 0); plaque.Size += new Vector2(10, 0);
+            _content.DrawStyleBox(Plate(Hud.CastIron.Lerp(team, .28f).Darkened(.22f), new Color("181513"), 3, 6), plaque);
+            _content.DrawStyleBox(Plate(Colors.Transparent, new Color("8a7759"), 1, 4), plaque.Grow(-3));
+            foreach (float x in new[] { plaque.Position.X + 6, plaque.End.X - 6 })
+                Rivet(new Vector2(x, plaque.GetCenter().Y));
+            // A gauge whose value we do not know (the opponent's) still sits there, empty.
+            if (!_experienceBars[i].Visible)
+            {
+                Rect2 label = _experienceLabels[i].GetRect();
+                GaugeCylinder.DrawGauge(_content, new Rect2(panel.Position.X, panel.Position.Y + label.End.Y + GaugeGap,
+                    panel.Size.X, GaugeHeight), 0, null);
+            }
+        }
+
+        // Separate recessed windows for minutes and seconds. Keep the time as one accessible label.
+        Rect2 plate = clock.GrowIndividual(10, 10, 10, 10);
+        Vector2 hub = new(plate.GetCenter().X, plate.End.Y - 4);
+        for (int i = 0; i < 11; i++)
+        {
+            Vector2 d = Vector2.FromAngle(i * Mathf.Pi / 10);
+            _content.DrawLine(hub + d * 14, hub + d * 21, Hud.Outline, 6, true);
+            _content.DrawLine(hub + d * 14, hub + d * 20, Hud.WornBrass, 3, true);
+        }
+        _content.DrawArc(hub, 15, 0, Mathf.Pi, 40, Hud.Outline, 7, true);
+        _content.DrawArc(hub, 15, 0, Mathf.Pi, 40, Hud.WornBrass, 3, true);
+        _content.DrawStyleBox(_clockFrame, plate);
+        foreach (float x in new[] { plate.Position.X + 10, plate.GetCenter().X + 4 })
+        {
+            Rect2 window = new(x, plate.Position.Y + 9, plate.Size.X / 2 - 14, plate.Size.Y - 18);
+            _content.DrawStyleBox(Plate(new Color("131310"), new Color("6c5940"), 1, 3), window);
+            _content.DrawLine(window.Position + new Vector2(2, 2), new Vector2(window.End.X - 2, window.Position.Y + 2),
+                new Color("070707"), 2);
+        }
+    }
+
+    private readonly StyleBoxTexture _clockFrame = Hud.Casting(0);
+
+    private void DrawPipe(Rect2 rect, bool horizontal)
+    {
+        _content.DrawRect(rect.Grow(1), new Color("0b0c0c"));
+        _content.DrawRect(rect, Hud.WornBrass.Darkened(.15f));
+        Rect2 shine = horizontal ? new Rect2(rect.Position.X, rect.Position.Y + 1, rect.Size.X, 2)
+            : new Rect2(rect.Position.X + 1, rect.Position.Y, 2, rect.Size.Y);
+        _content.DrawRect(shine, Hud.AccentBrass with { A = .6f });
+        // Collars where the pipe meets a plate.
+        if (horizontal)
+            foreach (float x in new[] { rect.Position.X + 12, rect.End.X - 15 })
+                _content.DrawRect(new Rect2(x, rect.Position.Y - 2, 3, rect.Size.Y + 4), Hud.WornBrass);
+    }
+
+    private void Rivet(Vector2 at, float radius = 1.6f)
+    {
+        _content.DrawCircle(at, radius + .6f, new Color("0b0c0c"));
+        _content.DrawCircle(at, radius, Hud.AccentBrass.Darkened(.1f));
+    }
+
+    private static StyleBoxFlat Plate(Color fill, Color border, int width, int radius)
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = fill, BorderColor = border, AntiAliasing = true, DrawCenter = fill.A > 0,
+            BorderWidthLeft = width, BorderWidthTop = width, BorderWidthRight = width, BorderWidthBottom = width,
+            ShadowColor = new Color(0, 0, 0, fill.A > 0 ? .35f : 0), ShadowSize = fill.A > 0 ? 3 : 0
+        };
+        style.SetCornerRadiusAll(radius);
+        return style;
     }
 
     public void SetRole(PlayerRole role, uint team)
@@ -105,12 +192,13 @@ public partial class BattleGuide : PanelContainer
         for (int i = 0; i < _experienceLabels.Length; i++)
         {
             Label label = _experienceLabels[i];
-            ProgressBar bar = _experienceBars[i];
+            GaugeCylinder bar = _experienceBars[i];
             Color color = _role == PlayerRole.Spectator
                 ? new Color(i == 0 ? "80bce7" : "efae77")
                 : i + 1 == _team ? Minimap.AllyColor : Minimap.EnemyColor;
-            label.AddThemeColorOverride("font_color", color);
-            _experienceFills[i].BgColor = color;
+            label.AddThemeColorOverride("font_color", color.Lightened(.32f));
+            _experienceFills[i] = color;
+            bar.Liquid = color;
             label.Text = _levels[i] is { } level ? $"Lv.{level}" : "Lv.—";
             label.TooltipText = _role == PlayerRole.Spectator ? Lang.F("{0}팀", i + 1)
                 : (i + 1 == _team ? Lang.T("우리 팀") : Lang.T("상대 팀")) + " · " + Lang.F("{0}팀", i + 1);
@@ -129,6 +217,7 @@ public partial class BattleGuide : PanelContainer
         }
         uint seconds = _tick / InterpolationClock.TickRate;
         _heading.Text = $"{seconds / 60:00}:{seconds % 60:00}";
+        _content.QueueRedraw();
     }
 
     private static Label Line(Node parent, string name, int size, Color color)

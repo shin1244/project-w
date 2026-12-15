@@ -58,22 +58,21 @@ public partial class SelectionDetailsChecks : Main
             Receive("STATE 101 GATHER 7 0 1");
             await Layout();
             Check(Labels().Any(label => label.Text == Health("33 / 50")) &&
-                Labels().Any(label => label.Text == Lang.F("운반 중인 목재   {0}", 7)) &&
+                Detail("Carry").Text == "7" && CarryTip() == Lang.F("운반 중인 목재   {0}", 7) &&
                 Labels().Any(label => label.Text == Activity("채집 중")), "HP, activity and carrying update without reselection");
             Receive("STATE 101 IDLE 9 0 1 2");
             await Layout();
-            Check(Labels().Any(label => label.Text == Lang.F("운반 중인 기름   {0}", 9)) &&
-                !Labels().Any(label => label.IsVisibleInTree() && label.Text.StartsWith(Lang.F("운반 중인 목재   {0}", ""))),
-                "Carried oil replaces the wood label without reselection");
+            Check(Detail("Carry").Text == "9" && CarryTip() == Lang.F("운반 중인 기름   {0}", 9),
+                "Carried oil replaces the wood load without reselection");
             Receive("STATE 101 IDLE 0 0 1");
             await Layout();
-            Check(Labels().Any(label => label.Text == Lang.F("운반 중인 목재   {0}", 0)), "Legacy state clears the previous oil carry type");
+            Check(Detail("Carry").Text == "0" && CarryTip() == Lang.F("운반 중인 목재   {0}", 0), "Legacy state clears the previous oil carry type");
             await CheckInspection();
             foreach (uint id in new uint[] { 102, 103 })
             {
                 InvokeMain("SelectUnit", Unit(id));
                 await Layout();
-                Check(!Labels().Any(label => label.IsVisibleInTree() && label.Text.StartsWith(Lang.F("운반 중인 목재   {0}", ""))), "Combat units do not retain worker-only details");
+                Check(!Detail("Carry").IsVisibleInTree(), "Combat units do not retain worker-only details");
             }
 
             SelectAll();
@@ -452,14 +451,13 @@ public partial class SelectionDetailsChecks : Main
     {
         Receive("STATS 101 5 0.5 1 5 8 2");
         await Layout();
-        Check(Labels().Any(label => label.Text.Contains(Attack("5", "0.5", "1")) && label.Text.Contains(Lang.F("이동 속도 {0}   시야 {1}", "5", "8")) &&
-                label.Text.Contains(Lang.F("방어력 {0}", "2"))),
+        Check(Attack("5", "0.5", "1") && Detail("Speed").Text == "5" && Detail("Sight").Text == "8" && Detail("Armor").Text == "2",
             "Info panel uses server damage, range, attack interval, speed, sight and armor");
         foreach (string invalid in new[] { "STATS 101 NaN 1 1 1 1 0", "STATS 101 -1 1 1 1 1 0", "STATS 0 1 1 1 1 1 0", "STATS 101 1 1 1 1 1", "STATS 101 1 1 1 Infinity 1 0", "STATS 101 1 1 1 1 1 -1" }) Receive(invalid);
         Check(Unit(101).Stats?.Damage == 5, "Malformed stats do not overwrite the last known server values");
         Receive("STATS 101 7 0.75 1.2 6 9 0");
         await Layout();
-        Check(Labels().Any(label => label.Text.Contains(Attack("7", "0.75", "1.2"))), "Stats update without reselection");
+        Check(Attack("7", "0.75", "1.2"), "Stats update without reselection");
         Receive("HP 999 61 100");
         Receive("STATS 999 12 0.5 1 5 8 0");
         Receive("STATE 999 GUARD 0 0 0");
@@ -490,7 +488,7 @@ public partial class SelectionDetailsChecks : Main
                 Check(Single.FindChildren("Portrait", "TextureRect", true, false).OfType<TextureRect>().Single().Texture.ResourcePath == "res://ui/portraits/minion-knight-enemy.png",
                     "Inspected minions retain their own model portrait");
                 Check(Labels().Any(label => label.Text == Lang.T("근접 미니언")) &&
-                    Labels().Any(label => label.Text.Contains(Attack("4", "0.4", "1.4")) && label.Text.Contains(Lang.F("이동 속도 {0}   시야 {1}", "4", "6"))),
+                    Attack("4", "0.4", "1.4") && Detail("Speed").Text == "4" && Detail("Sight").Text == "6",
                     "Minion inspection shows its independent name and combat stats");
             }
         }
@@ -511,7 +509,7 @@ public partial class SelectionDetailsChecks : Main
         Receive("STATS 202 15 7 1.5 0 11 0");
         InvokeMain("SelectBuilding", enemy);
         await Layout();
-        Check(Single.Visible && Labels().Any(label => label.Text.Contains(Attack("15", "7", "1.5"))), "Visible enemy buildings show combat stats");
+        Check(Single.Visible && Attack("15", "7", "1.5") && !Detail("Speed").IsVisibleInTree(), "Visible enemy buildings show combat stats");
         Receive("BUILDING_VISION 202 0");
         await Layout();
         Check(Buildings.SelectedBuilding == null && !Single.Visible, "Losing building vision closes its current-status panel");
@@ -565,9 +563,12 @@ public partial class SelectionDetailsChecks : Main
 
     // Detail lines as the panel prints them in the current language.
     private static string Health(string value) => value;
-    private static string Activity(string activity) => Lang.F("상태   {0}", Lang.T(activity));
-    private static string Attack(string damage, string range, string interval) =>
-        Lang.F("공격력 {0}   사거리 {1}   공격 간격 {2}초", damage, range, interval);
+    // The panel shows the activity as a glyph and one word, and the stats as glyphs with numbers.
+    private static string Activity(string activity) => Lang.T(activity);
+    private Label Detail(string name) => (Label)_details.FindChild(name, true, false);
+    private string CarryTip() => ((Control)_details.FindChild("CarryRow", true, false)).TooltipText;
+    private bool Attack(string damage, string range, string interval) =>
+        Detail("Damage").IsVisibleInTree() && Detail("Damage").Text == damage && Detail("Range").Text == range && Detail("Interval").Text == interval + "s";
     private Unit Unit(uint id) => Units.LiveUnits.Single(unit => unit.UnitId == id);
     private void SelectAll() => InvokeMain("SelectBox", GetViewport().GetVisibleRect());
     private void Receive(string message) => InvokeMain("OnMessage", message);

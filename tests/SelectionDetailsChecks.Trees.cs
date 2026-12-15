@@ -18,8 +18,8 @@ public partial class SelectionDetailsChecks
             Labels().Any(label => label.Visible && label.Text == Lang.T("나무")) &&
             Labels().Any(label => label.Visible && label.Text == Lang.F("남은 채집량   {0}", 37)),
             "The tree panel shows its name and the server's remaining amount");
-        Check(!Labels().Any(label => label.Visible && (label.Text.StartsWith(Lang.T("체력")) || label.Text.StartsWith(Lang.T("공격력")))) &&
-            !Single.FindChildren("Health", "ProgressBar", true, false).OfType<Control>().Single().Visible,
+        Check(!Labels().Any(label => label.Visible && label.Text.StartsWith(Lang.T("체력"))) &&
+            !((Control)Single.FindChild("Stats", true, false)).IsVisibleInTree(),
             "The tree panel shows nothing but its name and remaining amount");
 
         // Main.ConnectInput, which this scene skips, also drops the tree; the panel prefers the building anyway.

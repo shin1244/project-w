@@ -35,7 +35,7 @@ public partial class JobListPanel : PanelContainer
         MouseFilter = MouseFilterEnum.Stop;
         SetAnchorsPreset(LayoutPreset.BottomRight);
         // 명령 패널(252×192)과 생산 쪽 탭 위에서 위로 자랍니다.
-        OffsetLeft = -252; OffsetRight = 0; OffsetTop = -226; OffsetBottom = -226;
+        OffsetLeft = -248; OffsetRight = -4; OffsetTop = -236; OffsetBottom = -236;
         GrowHorizontal = GrowDirection.Begin;
         GrowVertical = GrowDirection.Begin;
         var frame = Hud.Frame(6, bandOnTop: true);

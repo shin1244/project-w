@@ -78,7 +78,7 @@ public partial class MinionPanel : Control
 
         _body = new PanelContainer { Name = "Body", MouseFilter = MouseFilterEnum.Stop,
             MouseForcePassScrollEvents = false, Visible = false };
-        var bodyFrame = Hud.Frame(8);
+        var bodyFrame = Hud.Casting(10);
         bodyFrame.ContentMarginLeft = bodyFrame.ContentMarginRight = 10;
         _body.AddThemeStyleboxOverride("panel", bodyFrame);
         AddChild(_body);
