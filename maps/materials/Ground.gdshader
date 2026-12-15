@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // Visual detail only: the authoritative R-cell mask still defines roads/building space.
 // Cool paving under a warm sun. The palette is tuned against the graded match view.
 // Keep the same rail, dust and cobble patterns for both paving types.
+uniform sampler2D felled_mask : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D road_mask : filter_linear, repeat_disable;
 // TerrainBuilder.road_surface: R lane brick, G works-yard earth, B plaza rings, A coal dust.
 uniform sampler2D surface_mask : filter_linear, repeat_disable;
@@ -228,6 +229,13 @@ void fragment() {
 	float plazaed = smoothstep(0.45, 0.55, surface.b);
 	surface_color = mix(surface_color, plaza, plazaed);
 	surface_height = mix(surface_height, plaza_height, plazaed);
+	// Hairline fractures, faint axle tracks and oil left on the former palace courts.
+	float fracture = abs(noise(p * 0.52 + 7.4) + 0.19 * grain - 0.59);
+	float crack = (1.0 - smoothstep(0.004, 0.022 + fwidth(fracture), fracture)) * smoothstep(0.49, 0.78, macro);
+	float wheel = abs(abs(lane.x - 3.6 - 0.26 * sin(lane.y * 0.31)) - 0.66);
+	float rut = (1.0 - smoothstep(0.055, 0.17, wheel)) * smoothstep(0.31, 0.58, patches);
+	float oil = smoothstep(0.65, 0.81, drift * 0.8 + patches * 0.2);
+	surface_color *= 1.0 - 0.23 * crack * plazaed - 0.16 * rut * laned - 0.34 * oil;
 	// Soot gathers at the kerb where the road meets the grass.
 	float kerb = road * (1.0 - smoothstep(0.56, 0.72, mask));
 	surface_color *= 1.0 - kerb * 0.18;
@@ -235,6 +243,13 @@ void fragment() {
 	float surface_luma = dot(surface_color, vec3(0.299, 0.587, 0.114));
 	surface_color = mix(vec3(surface_luma), surface_color, surface_saturation) * surface_brightness;
 	surface_color = mix(surface_color, surface_haze_color.rgb, surface_haze);
+	// The block-mode albedo bake uses a separate layer. Its live mask is applied
+	// to the finished blocks, so a reconnect can also clear previously cut areas.
+	bool tile_bake = CAMERA_VISIBLE_LAYERS == (1u << 19u);
+	float cut = tile_bake ? 0.0 : texture(felled_mask, uv).r;
+	vec3 soil = vec3(0.28, 0.224, 0.16) * (0.68 + grain * 0.5 + 0.22 * fine);
+	soil += vec3(0.115, 0.095, 0.05) * smoothstep(0.62, 0.84, fine);
+	grass = mix(grass, soil, smoothstep(0.025, 0.58, cut + 0.05 * (grain - 0.5)));
 	vec3 color = mix(grass, surface_color, road);
 	height = mix(grass_height, surface_height, road);
 	vec3 n = normalize(NORMAL);
@@ -245,7 +260,7 @@ void fragment() {
 	float det = dot(dx, r1);
 	vec3 gradient = (r1 * dFdx(height) + r2 * dFdy(height)) * sign(det) / max(abs(det), 0.000001);
 	NORMAL = normalize(n - gradient * bump_strength);
-	color *= vec3(1.0) - vec3(0.13, 0.105, 0.075) * airship_shadow(flight_position);
+	if (!tile_bake) color *= vec3(1.0) - vec3(0.13, 0.105, 0.075) * airship_shadow(flight_position);
 	ALBEDO = color;
 	// Cool skylight fill on the floor only, including patches shaded by trees.
 	EMISSION = color * vec3(0.018, 0.036, 0.06);

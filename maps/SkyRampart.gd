@@ -51,6 +51,12 @@ func build(builder) -> void:
 			count += 1
 		var start := Vector3(key.x, 0, key.y) * step + Vector3(builder.map_origin.x, 0, builder.map_origin.y)
 		balcony(start, along, count * step)
+	for site in builder.map_data.get("industrialSites", []):
+		var base := Vector3(site.center[0], 2.6, site.center[1])
+		if site.kind == "glasshouse":
+			glasshouse(base)
+		elif site.kind == "boiler":
+			boiler(base)
 	mesh.index()
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
@@ -165,3 +171,38 @@ func victory(base: Vector3, right: Vector3, front: Vector3) -> void:
 		segment(wheel + d * 0.57, wheel + e * 0.57, 0.105, 0.105, GOLD, 6)
 		if i % 2 == 0:
 			segment(wheel, wheel + d * 0.67, 0.065, 0.085, GOLD, 6)
+
+# The iron ribs have lost their glazing. Two pipe mains run through the former beds.
+func glasshouse(base: Vector3) -> void:
+	for z in [-1.55, 1.55]:
+		var foot := base + Vector3(0, 0.17, z)
+		segment(foot - Vector3.RIGHT * 4.8, foot + Vector3.RIGHT * 4.8, 0.19, 0.19, COPPER)
+	for i in range(7):
+		var axis := base + Vector3((i - 3) * 1.55, 0, 0)
+		var prev := axis + Vector3(0, 0, 1.75)
+		for j in range(11):
+			var t := PI * j / 10.0
+			var point := axis + Vector3(0, 0.9 + sin(t) * 1.85, cos(t) * 1.75)
+			segment(prev, point, 0.12, 0.12, BRONZE if i % 3 == 0 else IRON, 6)
+			prev = point
+		segment(prev, axis - Vector3.BACK * 1.75, 0.12, 0.12, IRON, 6)
+	for j: int in [0, 3, 5, 7, 10]:
+		var t := PI * j / 10.0
+		var beam := base + Vector3(0, 0.9 + sin(t) * 1.85, cos(t) * 1.75)
+		segment(beam - Vector3.RIGHT * 4.75, beam + Vector3.RIGHT * 4.75, 0.09, 0.09, IRON, 6)
+	boiler(base - Vector3.RIGHT * 1.25)
+
+func boiler(base: Vector3) -> void:
+	var axis := base + UP * 1.0
+	segment(axis - Vector3.RIGHT * 2.3, axis + Vector3.RIGHT * 2.3, 0.98, 0.98, IRON, 12, 1.0, true)
+	for x: float in [-2.15, -1.1, 1.1, 2.15]:
+		var band := axis + Vector3.RIGHT * x
+		segment(band - Vector3.RIGHT * 0.1, band + Vector3.RIGHT * 0.1, 1.04, 1.04, BRONZE, 12)
+	for side: int in [-1, 1]:
+		var flue := axis + Vector3(1.6 * side, 0, 0)
+		var top := flue + UP * (2.55 + 0.4 * side)
+		segment(flue, top, 0.41, 0.32, COPPER)
+		segment(top, top + UP * 0.2, 0.42, 0.47, IRON)
+		segment(top, top + UP * 0.21, 0.3, 0.33, Color("1b2024"))
+		var offset := Vector3(0, -0.45, side * 1.42)
+		segment(axis + offset - Vector3.RIGHT * 2.7, axis + offset + Vector3.RIGHT * 2.7, 0.23, 0.23, COPPER)

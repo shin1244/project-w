@@ -16,18 +16,18 @@
     },
     {
       "center": [
-        -16.0,
-        -14.0
+        -17.0,
+        -19.0
       ],
       "entranceWidth": 4.0,
       "entrances": [
         [
-          -7.0,
-          -6.0
+          -5.0,
+          -5.0
         ],
         [
           -29.0,
-          -14.0
+          -19.0
         ]
       ],
       "id": "jungle_nw",
@@ -45,8 +45,8 @@
       "entranceWidth": 4.0,
       "entrances": [
         [
-          7.0,
-          -6.0
+          23.0,
+          -22.0
         ],
         [
           29.0,
@@ -68,8 +68,8 @@
       "entranceWidth": 4.0,
       "entrances": [
         [
-          -7.0,
-          6.0
+          -23.0,
+          22.0
         ],
         [
           -29.0,
@@ -85,18 +85,18 @@
     },
     {
       "center": [
-        16.0,
-        14.0
+        17.0,
+        19.0
       ],
       "entranceWidth": 4.0,
       "entrances": [
         [
-          7.0,
-          6.0
+          5.0,
+          5.0
         ],
         [
           29.0,
-          14.0
+          19.0
         ]
       ],
       "id": "jungle_se",
@@ -154,7 +154,7 @@
       ],
       "center": [
         -35.0,
-        -40.0
+        -47.0
       ],
       "id": "team1_expansion"
     },
@@ -165,9 +165,55 @@
       ],
       "center": [
         35.0,
-        40.0
+        47.0
       ],
       "id": "team2_expansion"
+    }
+  ],
+  "industrialSites": [
+    {
+      "center": [
+        20,
+        59
+      ],
+      "kind": "glasshouse",
+      "size": [
+        10,
+        4
+      ]
+    },
+    {
+      "center": [
+        -20,
+        -59
+      ],
+      "kind": "glasshouse",
+      "size": [
+        10,
+        4
+      ]
+    },
+    {
+      "center": [
+        -14,
+        52
+      ],
+      "kind": "boiler",
+      "size": [
+        6,
+        4
+      ]
+    },
+    {
+      "center": [
+        14,
+        -52
+      ],
+      "kind": "boiler",
+      "size": [
+        6,
+        4
+      ]
     }
   ],
   "lanes": [
@@ -179,32 +225,32 @@
           -7.0
         ],
         [
-          -56.0,
-          -19.0
+          -55.0,
+          -23.0
         ],
         [
-          -45.0,
-          -29.0
+          -49.0,
+          -36.0
         ],
         [
           -25.0,
-          -35.0
+          -44.0
         ],
         [
           0.0,
-          -33.0
+          -40.0
         ],
         [
           25.0,
-          -35.0
+          -44.0
         ],
         [
-          45.0,
-          -29.0
+          49.0,
+          -36.0
         ],
         [
-          56.0,
-          -19.0
+          55.0,
+          -23.0
         ],
         [
           61.0,
@@ -220,32 +266,32 @@
           7.0
         ],
         [
-          -56.0,
-          19.0
+          -55.0,
+          23.0
         ],
         [
-          -45.0,
-          29.0
+          -49.0,
+          36.0
         ],
         [
           -25.0,
-          35.0
+          44.0
         ],
         [
           0.0,
-          33.0
+          40.0
         ],
         [
           25.0,
-          35.0
+          44.0
         ],
         [
-          45.0,
-          29.0
+          49.0,
+          36.0
         ],
         [
-          56.0,
-          19.0
+          55.0,
+          23.0
         ],
         [
           61.0,
@@ -327,11 +373,11 @@
     {
       "center": [
         -35.0,
-        -45.0
+        -52.0
       ],
       "clearingCenter": [
         -35.0,
-        -45.0
+        -52.0
       ],
       "clearingRadii": [
         4.6,
@@ -344,17 +390,17 @@
       ],
       "supplySite": [
         -35.0,
-        -40.0
+        -47.0
       ]
     },
     {
       "center": [
         35.0,
-        45.0
+        52.0
       ],
       "clearingCenter": [
         35.0,
-        45.0
+        52.0
       ],
       "clearingRadii": [
         4.6,
@@ -367,12 +413,12 @@
       ],
       "supplySite": [
         35.0,
-        40.0
+        47.0
       ]
     }
   ],
   "originX": -85.0,
-  "originZ": -65.0,
+  "originZ": -75.0,
   "rows": [
     "##########################################################################################################################################################################",
     "##########################################################################################################################################################################",
@@ -383,118 +429,138 @@
     "##########################################################################################################################################################################",
     "##########################################################################################################################################################################",
     "##########################################################################################################################################################################",
-    "##########################################################################################################################################################################",
-    "##########################################################################################################################################################################",
-    "#################################################################################WWWWWWWW#################################################################################",
-    "##############################################################################WWWWWWWWWWWWWW##############################################################################",
-    "############################################################################WWWWWWW....WWWWWWW############################################################################",
-    "#################################################WWWWWWWWWWWWWWW##########WWWWWWT..T.T....WWWWWW##########################################################################",
-    "#############################################WWWWWWWWWWWWWWWWWWWWWW#####WWWWWW....RRRRRRT...WWWWWW########################################################################",
-    "##########################################WWWWWWWWW.......T.T.WWWWWWWWWWWWWWT.T.RRRRRRRRRRT..TWWWWWW######################################################################",
-    "########################################WWWWWWW.......T.T....T.T.WWWWWWWWWT....RRRRRRRRRRRR.....WWWWW#####################################################################",
-    "######################################WWWWWW...RRRRRR............T...........TRRRRRRRRRRRRRR..T...WWWWW###################################################################",
-    "####################################WWWWWW.T..RRRRRRRR..TT..TT..T..T.T.T......RRRRRRRRRRRRRRT....T.WWWWWW#################################################################",
-    "##################################WWWWWWT.....RRRRRRRR............T....T.T..T..RRRRRRRRRRRRT...TT....WWWWWW###############################################################",
-    "################################WWWWWW.T....T..RRRRRR...T..T...T...T.T....T..T..RRRRRRRRRR...T....T.T..WWWWWW#############################################################",
-    "###############################WWWWW.T....T................T.T....T...........TT..RRRRRR..T.T..T......T..WWWWWWW##########################################################",
-    "##############################WWWWT....T.T.........................T..T.T..T.......RRRR......T.....T....T..WWWWWWWW#######################################################",
-    "#############################WWWW..........T.................T.T....T...T.TT...T.T.RRRR.T......T.....TT.......WWWWWWWWWWW#################################################",
-    "############################WWWW.TT.T...T.....................TT.T....T.......T....RRRR..T..T......T.T....T..T...WWWWWWWWWWWWW############################################",
-    "###########################WWWW........T.T................................RRRRRRRRRRRRRRRRRRRRRR........T.....T....T.T.WWWWWWWWWWWW#######################################",
-    "##########################WWWW.T..T.T........................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T......T..T.WWWWWWWWWWWW##################################",
-    "#########################WWWW....T.....T...............RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......T.......WWWWWWWWWW###############################",
-    "#########################WWW.TT......TT...........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....T.T.T..T.WWWWWW##############################",
-    "########################WWW.....T..TT.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....T.....WWWW#############################",
-    "#######################WWWW.TT.T.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T...WWWWW###########################",
-    "#######################WWW........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRT..WWWWW##########################",
-    "######################WWWT.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR....WWWW#########################",
-    "#####################WWWW...TT..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..WWWW########################",
-    "####################WWWWT.T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.WWWW#######################",
-    "###################WWWW......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW######################",
-    "###################WWW.T....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.WWWW#####################",
-    "##################WWW...T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW####################",
-    "#################WWWW...T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.WWWW###################",
-    "################WWWW.T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T...TRRRRRRT...T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW##################",
-    "###############WWWW.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.................T..RRRRRR..T.................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWWWW###############",
-    "#############WWWWW.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..T.TT.......T........TRRRRRRT........T.......TT.T..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWWWWW#############",
-    "###########WWWWWW.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..........TT..T..T..TT...RRRRRR...TT..T..T..TT..........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....WWWWWW###########",
-    "##########WWWWW......RRRRRRRRRRRRRRRRRRRRRRRRR.....RRRRRRR.TT...............T.....RRRRRR.....T...............TT.RRRRRRR.T...RRRRRRRRRRRRRRRRRRRRRRRRR......WWWWW##########",
-    "#########WWWW.......RRRRRRRRRRRRRRRRRRRR......T..T..RRRRRR....T.T.RRRRRR.TT....TT.RRRRRR.TT....TT.RRRRRR.T.T....RRRRRR.....T......RRRRRRRRRRRRRRRRRRRR.......WWWW#########",
-    "########WWWW.......RRRRRRRRRRRRRRRRRRRR...T....T...TRRRRRR......RRRRRRRRRR....T...RRRRRR...T....RRRRRRRRRR......RRRRRR....T......T.RRRRRRRRRRRRRRRRRRRR.......WWWW########",
-    "#######WWWW........RRRRRRRRRRRRRRRRRRR..T....T..T...RRRRRRT..T.RRRRRRRRRRRR.T....TRRRRRRT....T.RRRRRRRRRRRR.T..TRRRRRR.T.T...TT.....RRRRRRRRRRRRRRRRRRR........WWWW#######",
-    "######WWWW.........RRRRRRRRRRRRRRRRRR.T...T...T...T.RRRRRRR....RRRRRRRRRRRR..T...TRRRRRRT...T..RRRRRRRRRRRR....RRRRRRRT...........T..RRRRRRRRRRRRRRRRRR.........WWWW######",
-    "#####WWWW.........RRRRRRRRRRRRRRRRRR.....T...T...T...RRRRRRRRRRRRRRRRRRRRRRR...T..RRRRRR..T...RRRRRRRRRRRRRRRRRRRRRRR....TT.T.T..T....RRRRRRRRRRRRRRRRRR.........WWWW#####",
-    "#####WWW..........RRRRRRRRRRRRRRRRR......T........T..RRRRRRRRRRRRRRRRRRRRRRR.T.T.TRRRRRRT.T.T.RRRRRRRRRRRRRRRRRRRRRRR.T...T.....T......RRRRRRRRRRRRRRRRR..........WWW#####",
-    "####WWW..........RRRRRRRRRRRRRRRRR...T.T...T.TT..T...RRRRRRRRRRRRRRRRRRRRRRR......RRRRRR......RRRRRRRRRRRRRRRRRRRRRRR....T...T.T...T.T..RRRRRRRRRRRRRRRRR..........WWW####",
-    "####WWW..........RRRRRRRRRRRRRRRR...T.T......T.T.....RRRRRRRRRRRRRRRRRRRRRRR...T..RRRRRR..T...RRRRRRRRRRRRRRRRRRRRRRR.........T.T..T.T...RRRRRRRRRRRRRRRR..........WWW####",
-    "###WWW..........RRRRRRRRRRRRRRRR..T......T.T.....TT..RRRRRR....RRRRRRRRRRRR..T..T.RRRRRR.T..T..RRRRRRRRRRRR....RRRRRR.T.T.T..T........T...RRRRRRRRRRRRRRRR..........WWW###",
-    "###WWW..........RRRRRRRRRRRRRRR..T...T...T..T........RRRRRR....RRRRRRRRRRRRR..T.T.RRRRRR.T.T..RRRRRRRRRRRRR....RRRRRR..T....T.T....T...T...RRRRRRRRRRRRRRR..........WWW###",
-    "##WWW........RRRRRRRRRRRRRRRRRR....T...T..T........T.RRRRRR.T...RRRRRRRRRRRRR.....RRRRRR.....RRRRRRRRRRRRR...T.RRRRRR...........T...T...T..RRRRRRRRRRRRRRRRRR........WWW##",
-    "##WWW.......RRRRRRRRRRRRRRRRRR.T..T......T.T.........RRRRRR..T...TRRRRRRRRRRRR....RRRRRR....RRRRRRRRRRRRT...T..RRRRRR.........T.T..T.T.T....RRRRRRRRRRRRRRRRRR.......WWW##",
-    "##WW.......RRRRRRRRRRRRRRRRRRR...T...TT..............RRRRRR....T.........RRRRRR.RRRRRRRRRR.RRRRRR.........T....RRRRRR....................TT.RRRRRRRRRRRRRRRRRRR.......WW##",
-    "##WW......RRRRRRRRRRRRRRRRRRR....T.....TT............RRRRRR........T......RRRRRRRRRRRRRRRRRRRRRR......T........RRRRRR............TT.T......T.RRRRRRRRRRRRRRRRRRR......WW##",
-    "#WWW.....RRRRRRRRRRRRRRRRRRRR.T...T.T................RRRRRR.T.T.T....T.TT...RRRRRRRRRRRRRRRRRR...TT.T....T.T.T.RRRRRR..................TT....RRRRRRRRRRRRRRRRRRRR.....WWW#",
-    "#WWW..RRRRRRRRRRRRRRRRRRRRRRR......T.T...............RRRRRR..TT.T............RRRRRRRRRRRRRRRR............T.TT..RRRRRR...........T..TT..T.TT..RRRRRRRRRRRRRRRRRRRRRRR..WWW#",
-    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRR.T..T.....TT...RR.......RRRRRR.......T..TT.T..T.RRRRRRRRRRRRRRRR.T..T.TT..T.......RRRRRR.......RR...............RRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
-    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRRR.......T.....RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR..T......T...RRRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
-    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRRT.T.T....TT..RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR....TT..T..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
-    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.T..T..T..RRRRRR.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....RRRRRRT......T....RRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
-    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRR....T......TRRRRRR.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....RRRRRR..T..T..T.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
-    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..T..TT....RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR..TT....T.T.TRRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
-    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRRR...T......T..RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR.....T.......RRRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
-    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRR...............RR.......RRRRRR.......T..TT.T..T.RRRRRRRRRRRRRRRR.T..T.TT..T.......RRRRRR.......RR...TT.....T..T.RRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
-    "#WWW..RRRRRRRRRRRRRRRRRRRRRRR..TT.T..TT..T...........RRRRRR..TT.T............RRRRRRRRRRRRRRRR............T.TT..RRRRRR...............T.T......RRRRRRRRRRRRRRRRRRRRRRR..WWW#",
-    "#WWW.....RRRRRRRRRRRRRRRRRRRR....TT..................RRRRRR.T.T.T....T.TT...RRRRRRRRRRRRRRRRRR...TT.T....T.T.T.RRRRRR................T.T...T.RRRRRRRRRRRRRRRRRRRR.....WWW#",
-    "##WW......RRRRRRRRRRRRRRRRRRR.T......T.TT............RRRRRR........T......RRRRRRRRRRRRRRRRRRRRRR......T........RRRRRR............TT.....T....RRRRRRRRRRRRRRRRRRR......WW##",
-    "##WW.......RRRRRRRRRRRRRRRRRRR.TT....................RRRRRR....T.........RRRRRR.RRRRRRRRRR.RRRRRR.........T....RRRRRR..............TT...T...RRRRRRRRRRRRRRRRRRR.......WW##",
-    "##WWW.......RRRRRRRRRRRRRRRRRR....T.T.T..T.T.........RRRRRR..T...TRRRRRRRRRRRR....RRRRRR....RRRRRRRRRRRRT...T..RRRRRR.........T.T......T..T.RRRRRRRRRRRRRRRRRR.......WWW##",
-    "##WWW........RRRRRRRRRRRRRRRRRR..T...T...T...........RRRRRR.T...RRRRRRRRRRRRR.....RRRRRR.....RRRRRRRRRRRRR...T.RRRRRR.T........T..T...T....RRRRRRRRRRRRRRRRRR........WWW##",
-    "###WWW..........RRRRRRRRRRRRRRR...T...T....T.T....T..RRRRRR....RRRRRRRRRRRRR..T.T.RRRRRR.T.T..RRRRRRRRRRRRR....RRRRRR........T..T...T...T..RRRRRRRRRRRRRRR..........WWW###",
-    "###WWW..........RRRRRRRRRRRRRRRR...T........T..T.T.T.RRRRRR....RRRRRRRRRRRR..T..T.RRRRRR.T..T..RRRRRRRRRRRR....RRRRRR..TT.....T.T......T..RRRRRRRRRRRRRRRR..........WWW###",
-    "####WWW..........RRRRRRRRRRRRRRRR...T.T..T.T.........RRRRRRRRRRRRRRRRRRRRRRR...T..RRRRRR..T...RRRRRRRRRRRRRRRRRRRRRRR.....T.T......T.T...RRRRRRRRRRRRRRRR..........WWW####",
-    "####WWW..........RRRRRRRRRRRRRRRRR..T.T...T.T...T....RRRRRRRRRRRRRRRRRRRRRRR......RRRRRR......RRRRRRRRRRRRRRRRRRRRRRR...T..TT.T...T.T...RRRRRRRRRRRRRRRRR..........WWW####",
-    "#####WWW..........RRRRRRRRRRRRRRRRR......T.....T...T.RRRRRRRRRRRRRRRRRRRRRRR.T.T.TRRRRRRT.T.T.RRRRRRRRRRRRRRRRRRRRRRR..T........T......RRRRRRRRRRRRRRRRR..........WWW#####",
-    "#####WWWW.........RRRRRRRRRRRRRRRRRR....T..T.T.TT....RRRRRRRRRRRRRRRRRRRRRRR...T..RRRRRR..T...RRRRRRRRRRRRRRRRRRRRRRR...T...T...T.....RRRRRRRRRRRRRRRRRR.........WWWW#####",
-    "######WWWW.........RRRRRRRRRRRRRRRRRR..T...........TRRRRRRR....RRRRRRRRRRRR..T...TRRRRRRT...T..RRRRRRRRRRRR....RRRRRRR.T...T...T...T.RRRRRRRRRRRRRRRRRR.........WWWW######",
-    "#######WWWW........RRRRRRRRRRRRRRRRRRR.....TT...T.T.RRRRRRT..T.RRRRRRRRRRRR.T....TRRRRRRT....T.RRRRRRRRRRRR.T..TRRRRRR...T..T....T..RRRRRRRRRRRRRRRRRRR........WWWW#######",
-    "########WWWW.......RRRRRRRRRRRRRRRRRRRR.T......T....RRRRRR......RRRRRRRRRR....T...RRRRRR...T....RRRRRRRRRR......RRRRRRT...T....T...RRRRRRRRRRRRRRRRRRRR.......WWWW########",
-    "#########WWWW.......RRRRRRRRRRRRRRRRRRRR......T.....RRRRRR....T.T.RRRRRR.TT....TT.RRRRRR.TT....TT.RRRRRR.T.T....RRRRRR..T..T......RRRRRRRRRRRRRRRRRRRR.......WWWW#########",
-    "##########WWWWW......RRRRRRRRRRRRRRRRRRRRRRRRR...T.RRRRRRR.TT...............T.....RRRRRR.....T...............TT.RRRRRRR.....RRRRRRRRRRRRRRRRRRRRRRRRR......WWWWW##########",
-    "###########WWWWWW.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..........TT..T..T..TT...RRRRRR...TT..T..T..TT..........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....WWWWWW###########",
-    "#############WWWWWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..T.TT.......T........TRRRRRRT........T.......TT.T..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....WWWWW#############",
-    "###############WWWWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.................T..RRRRRR..T.................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....WWWW###############",
-    "##################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T...TRRRRRRT...T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.WWWW################",
-    "###################WWWW.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T...WWWW#################",
-    "####################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T...WWW##################",
-    "#####################WWWW.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR....T.WWW###################",
-    "######################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......WWWW###################",
-    "#######################WWWW.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.TWWWW####################",
-    "########################WWWW..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..TT...WWWW#####################",
-    "#########################WWWW....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......TWWW######################",
-    "##########################WWWWW..TRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........WWW#######################",
-    "###########################WWWWW...T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......T.TT.WWWW#######################",
-    "#############################WWWW.....T.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......TT..T.....WWW########################",
-    "##############################WWWWWW.T..T.T.T.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...........TT......TT.WWW#########################",
-    "###############################WWWWWWWWWW.......T......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............T.....T....WWWW#########################",
-    "##################################WWWWWWWWWWWW.T..T......T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........................T.T..T.WWWW##########################",
-    "#######################################WWWWWWWWWWWW.T.T....T.....T........RRRRRRRRRRRRRRRRRRRRRR................................T.T........WWWW###########################",
-    "############################################WWWWWWWWWWWWW...T..T....T.T......T..T..RRRR....T.......T....T.TT.....................T...T.TT.WWWW############################",
-    "#################################################WWWWWWWWWWW.......TT.....T......T.RRRR.T.T...TT.T...T....T.T.................T..........WWWW#############################",
-    "#######################################################WWWWWWWW..T....T.....T......RRRR.......T..T.T..T.........................T.T....TWWWW##############################",
-    "##########################################################WWWWWWW..T......T..T.T..RRRRRR..TT...........T....T.T................T....T.WWWWW###############################",
-    "#############################################################WWWWWW..T.T....T...RRRRRRRRRR..T..T....T.T...T...T..T...RRRRRR..T....T.WWWWWW################################",
-    "###############################################################WWWWWW....TT...TRRRRRRRRRRRR..T..T.T....T............RRRRRRRR.....TWWWWWW##################################",
-    "#################################################################WWWWWW.T....TRRRRRRRRRRRRRR......T.T.T..T..TT..TT..RRRRRRRR..T.WWWWWW####################################",
-    "###################################################################WWWWW...T..RRRRRRRRRRRRRRT...........T............RRRRRR...WWWWWW######################################",
-    "#####################################################################WWWWW.....RRRRRRRRRRRR....TWWWWWWWWW.T.T....T.T.......WWWWWWW########################################",
-    "######################################################################WWWWWWT..TRRRRRRRRRR.T.TWWWWWWWWWWWWWW.T.T.......WWWWWWWWW##########################################",
-    "########################################################################WWWWWW...TRRRRRR....WWWWWW#####WWWWWWWWWWWWWWWWWWWWWW#############################################",
-    "##########################################################################WWWWWW....T.T..TWWWWWW##########WWWWWWWWWWWWWWW#################################################",
-    "############################################################################WWWWWWW....WWWWWWW############################################################################",
-    "##############################################################################WWWWWWWWWWWWWW##############################################################################",
-    "#################################################################################WWWWWWWW#################################################################################",
-    "##########################################################################################################################################################################",
-    "##########################################################################################################################################################################",
+    "###########################################################WWWWWW#########################################################################################################",
+    "#######################################################WWWWWWWWWWWWW#############WWWWWWWW#################################################################################",
+    "####################################################WWWWWWWWWT.WWWWWWW########WWWWWWWWWWWWWW##############################################################################",
+    "################################################WWWWWWWWW..T......WWWWW#####WWWWWWW....WWWWWWW############################################################################",
+    "#############################################WWWWWWWWW...T.....T....WWWWW#WWWWWWT...T.T...WWWWWW##########################################################################",
+    "##########################################WWWWWWWW....T..T..WWWWWWWWWWWWWWWWWW.........T..T.WWWWW#########################################################################",
+    "######################################WWWWWWWWWT...T.T....T.WWWWWWWWWW.WWWWW..T...RRRRRR......WWWWW#######################################################################",
+    "####################################WWWWWWWW.T.........T....WWWWWWWWWW....T..T..RRRRRRRRRR.T...WWWWW######################################################################",
+    "##################################WWWWWW...T..T..T.T....T.T.WWWWWWWWWW.TT......RRRRRRRRRRRR..T...WWWWW####################################################################",
+    "################################WWWWWW..T...T...T.....T..T..........TT.T..T.T.RRRRRRRRRRRRRR..T.T.WWWWW###################################################################",
+    "###############################WWWWWT..T..T........T...T...T..TT.T............RRRRRRRRRRRRRR........WWWWW#################################################################",
+    "##############################WWWW......T.............T..........T.T.T......T.RRRRRRRRRRRRRR...T.T...WWWWWW###############################################################",
+    "#############################WWWW.T.T..T.T..T..RRRRRR...........T.............RRRRRRRRRRRRRRT..TWWWWWW.WWWWW##############################################################",
+    "############################WWWW.TT....T..T...RRRRRRRR..........TT..T..........RRRRRRRRRRRR.....WWWWWWT..WWWWW############################################################",
+    "###########################WWWW......T.....T..RRRRRRRR...............T..........RRRRRRRRRRT..T.TWWWWWW...TWWWWW###########################################################",
+    "##########################WWWW....T.....T......RRRRRR............T...T............RRRRRR.T..T...WWWWWW......WWWWW#########################################################",
+    "##########################WWW.T.T.....T.T...................T...T..T.......T.T.....RRRR....T.......T..T..TT..WWWWWWW######################################################",
+    "#########################WWWT.T..TT.T.T.........................T......T.T.....T.T.RRRR.T.....T.TT...T.........WWWWWWWWW##################################################",
+    "########################WWWW........T..........................T...TT........T....TRRRR....................T.TT...WWWWWWWWW###############################################",
+    "########################WWW.T...TT......T....................RRRRRRRRRRRRRRT...T...RRRR.....T..RRRRRRRRRRRRRR...T....TWWWWWWWW############################################",
+    "#######################WWW....T........T..................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T...T..WWWWWWWWW########################################",
+    "#######################WWW....T.T...T..T...............RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........TWWWWWWWWW#####################################",
+    "#######################WW.T.T.....T................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.....T.WWWWWWWW##################################",
+    "######################WWW...T...................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.....WWWWWWWW###############################",
+    "######################WWW.T..T.T..TT..TT....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T...TWWWWWW##############################",
+    "#####################WWW....T...T..T.T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T......WWWW#############################",
+    "#####################WWW.TT...T.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.TWWWW############################",
+    "####################WWW.......T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW###########################",
+    "####################WWWT.T..T..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW##########################",
+    "####################WW.T........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRT..WWWW#########################",
+    "###################WWW...T.T.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW########################",
+    "###################WWW.....T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRT..WWWW#######################",
+    "##################WWW..TT....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWW#######################",
+    "##################WWW.....T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..TT...T...RRRRRRRRRRRRRRRRRRRRRR.TT......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRT..WWW######################",
+    "#################WWW..T.T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.........T...T........RRRRRR............T..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..WWWW#####################",
+    "#################WWW.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T...T...TT.....T....T..RRRRRR.....T...TT..T.T.RRRRRR..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.WWWW####################",
+    "################WWW.T..T.TRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......T..T.....T..T..T...T.RRRRRRT.T....T.........RRRRRR....RRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.WWWW###################",
+    "################WWWT.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.T.T.T.T.T.T.T.T.T.T.T.RRRRRRT....T...T..T....RRRRRR..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...WWWW##################",
+    "###############WWW....T.RRRRRRRRRRRRRRRRRRRRRR...RRRRRRRT.........................RRRRRR...T..T....T...T.RRRRRR...RRRRRRR...RRRRRRRRRRRRRRRRRRRRRR...WWW##################",
+    "###############WWW...T.RRRRRRRRRRRRRRRRRRRR.......RRRRRR.T.........TT..TT...T.T.T.RRRRRR.T.....T..T.T..T.RRRRRR..TRRRRRR..T.T..RRRRRRRRRRRRRRRRRRRRT..WWW#################",
+    "###############WW.T...RRRRRRRRRRRRRRRRRRR....T.TT.RRRRRR..T..T.TT..........T......RRRRRR..T.T...T........RRRRRR...RRRRRRT........RRRRRRRRRRRRRRRRRRR..WWWW################",
+    "##############WWW.....RRRRRRRRRRRRRRRRRR.....T...TRRRRRR.........RRRRRR...T..TT...RRRRRR......T....T.....RRRRRR...RRRRRR....T...T.RRRRRRRRRRRRRRRRRR.T.WWW################",
+    "##############WWW....RRRRRRRRRRRRRRRRRR.T..T..T...RRRRRRR.T..T.RRRRRRRRRR.......T.RRRRRR.TT.T....T...TT..RRRRRR..RRRRRRRT.T....T...RRRRRRRRRRRRRRRRRR...WWW###############",
+    "#############WWW....RRRRRRRRRRRRRRRRRR.T.TT....T.T.RRRRRR.....RRRRRRRRRRRR.T...T.TRRRRRRT.T..T....T....T.RRRRRR..RRRRRR....T...T.T..RRRRRRRRRRRRRRRRRR..WWWWW#############",
+    "###########WWWWW....RRRRRRRRRRRRRRRRR.......T......RRRRRR..TT.RRRRRRRRRRRR...T....RRRRRR......T..T...T...RRRRRR..RRRRRR.T...T......T.RRRRRRRRRRRRRRRRR...WWWWWW###########",
+    "##########WWWWW.....RRRRRRRRRRRRRRRRR.T..T..T..T...RRRRRRRRRRRRRRRRRRRRRRRR.......RRRRRR..T..T.TT.......RRRRRRR.RRRRRRR....TT..T.T...RRRRRRRRRRRRRRRRR.....WWWWW##########",
+    "#########WWWW......RRRRRRRRRRRRRRRRR.......T....T...RRRRRRRRRRRRRRRRRRRRRRR.T..T.TRRRRRR.T........RRRRRRRRRRRR..RRRRRR...T.........T..RRRRRRRRRRRRRRRRR......WWWW#########",
+    "########WWWW.......RRRRRRRRRRRRRRRR..T..T..........TRRRRRRRRRRRRRRRRRRRRRRR.T...T.RRRRRR.TT.....RRRRRRRRRRRR.TT.RRRRRR.T.....T..T.T....RRRRRRRRRRRRRRRR.......WWWW########",
+    "#######WWWW.......RRRRRRRRRRRRRRRR.....T..T..TT..T..RRRRRRRRRRRRRRRRRRRRRRR....T..RRRRRR.....T.RRRRRRRRRRRR.....RRRRRR..T..T...T.....T..RRRRRRRRRRRRRRRR.......WWWW#######",
+    "######WWWW........RRRRRRRRRRRRRRR....T..T..T........RRRRRRR.T.RRRRRRRRRRRR..T.T.T.RRRRRR.....T.RRRRRRRRRRRR....RRRRRRR.T.T...T.T.....T.T.RRRRRRRRRRRRRRR........WWWW######",
+    "#####WWWW.........RRRRRRRRRRRRRRR.T....T....T..TT.T..RRRRRR...RRRRRRRRRRRR.T......RRRRRRT.T...RRRRRRRRRRRRRRRRRRRRRRR......T....T.T......RRRRRRRRRRRRRRR.........WWWW#####",
+    "#####WWW.........RRRRRRRRRRRRRRR.T.......T......T....RRRRRR....RRRRRRRRRRR........RRRRRR..T...RRRRRRRRRRRRRRRRRRRRRRR..T..T....T.TT....TT.RRRRRRRRRRRRRRR.........WWW#####",
+    "####WWW..........RRRRRRRRRRRRRRR..T..TT....TT.T....T.RRRRRR..T...RRRRRRRRRR.T..T.TRRRRRR.T..T.RRRRRRRRRRRRRRRRRRRRRRR...T....T.......T....RRRRRRRRRRRRRRR..........WWW####",
+    "####WWW.........RRRRRRRRRRRRRRRR...TT.T............T.RRRRRR.....T...T..RRRRR....T.RRRRRR..T...RRRRRRRRRRRRRRRRRRRRRRR......T.........T.T.TRRRRRRRRRRRRRRRR.........WWW####",
+    "###WWW..........RRRRRRRRRRRRRRR.T........T.TT.T.T....RRRRRR.T.T....T....RRRRR.T...RRRRRRT...T..RRRRRRRRRRRR....RRRRRR..T.T...T.T.TT........RRRRRRRRRRRRRRR..........WWW###",
+    "###WWW..........RRRRRRRRRRRRRRR.T..T.........T.......RRRRRR..........T.T.RRRRR....RRRRRR.T...T.RRRRRRRRRRRR.T..RRRRRR.......T....T..T......RRRRRRRRRRRRRRR..........WWW###",
+    "##WWW........RRRRRRRRRRRRRRRRR......T..TT.T.......T..RRRRRR.T.T.T.T.......RRRRR..TRRRRRR...T....RRRRRRRRRR.....RRRRRR..T......T....T...T.T..RRRRRRRRRRRRRRRRR........WWW##",
+    "##WWW.......RRRRRRRRRRRRRRRRRR.T...TT....TT..........RRRRRR..T.T...T..T.T.RRRRRR..RRRRRR...TT.T...RRRRRR..T....RRRRRR....................T..RRRRRRRRRRRRRRRRRR.......WWW##",
+    "##WW.......RRRRRRRRRRRRRRRRRRR...T.....T.............RRRRRR......T..T......RRRRRRRRRRRRRRR......T........T...T.RRRRRR.........T.T..TT..T..T.RRRRRRRRRRRRRRRRRRR.......WW##",
+    "##WW......RRRRRRRRRRRRRRRRRRR....T.T...T.............RRRRRR....T....T...T..TRRRRRRRRRRRRRRR.T..TT...T.T....TT..RRRRRR.................T..TT..RRRRRRRRRRRRRRRRRRR......WW##",
+    "#WWW.....RRRRRRRRRRRRRRRRRRRR.T.....T....T...........RRRRRR.T....TT...T......RRRRRRRRRRRRRRR......T......T.....RRRRRR...........T..TT........RRRRRRRRRRRRRRRRRRRR.....WWW#",
+    "#WWW..RRRRRRRRRRRRRRRRRRRRRRR..T...T...T.T...........RRRRRR.T..TT.....T...T..RRRRRRRRRRRRRRRR...T.....T.T..T...RRRRRR................TT......RRRRRRRRRRRRRRRRRRRRRRR..WWW#",
+    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRR...T....T......RR.......RRRRRR........TT...T....RRRRRRRRRRRRRRRR..T...TT.......T..RRRRRR.......RR...T.T....T..T.RRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
+    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRRR....T........RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR.T.T..TT.....RRRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
+    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRRT..T...T.TT..RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR..........TT.RRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
+    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..T.T.T..TRRRRRR.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....RRRRRR........T...RRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
+    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRR...T........RRRRRR.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....RRRRRRT..T.T.T..T.RRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
+    "#WWRRRRRRRRRRRRRRRRRRRRRRRRRRR.TT..........RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR..TT.T...T..TRRRRRRRRRRRRRRRRRRRRRRRRRRRWW#",
+    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRRR.....TT..T.T.RRRR......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......RRRR........T....RRRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
+    "#WW.RRRRRRRRRRRRRRRRRRRRRRRRR.T..T....T.T...RR.......RRRRRR..T.......TT...T..RRRRRRRRRRRRRRRR....T...TT........RRRRRR.......RR......T....T...RRRRRRRRRRRRRRRRRRRRRRRRR.WW#",
+    "#WWW..RRRRRRRRRRRRRRRRRRRRRRR......TT................RRRRRR...T..T.T.....T...RRRRRRRRRRRRRRRR..T...T.....TT..T.RRRRRR...........T.T...T...T..RRRRRRRRRRRRRRRRRRRRRRR..WWW#",
+    "#WWW.....RRRRRRRRRRRRRRRRRRRR........TT..T...........RRRRRR.....T......T......RRRRRRRRRRRRRRR......T...TT....T.RRRRRR...........T....T.....T.RRRRRRRRRRRRRRRRRRRR.....WWW#",
+    "##WW......RRRRRRRRRRRRRRRRRRR..TT..T.................RRRRRR..TT....T.T...TT..T.RRRRRRRRRRRRRRRT..T...T....T....RRRRRR.............T...T.T....RRRRRRRRRRRRRRRRRRR......WW##",
+    "##WW.......RRRRRRRRRRRRRRRRRRR.T..T..TT..T.T.........RRRRRR.T...T........T......RRRRRRRRRRRRRRR......T..T......RRRRRR.............T.....T...RRRRRRRRRRRRRRRRRRR.......WW##",
+    "##WWW.......RRRRRRRRRRRRRRRRRR..T....................RRRRRR....T..RRRRRR...T.TT...RRRRRR..RRRRRR.T.T..T...T.T..RRRRRR..........TT....TT...T.RRRRRRRRRRRRRRRRRR.......WWW##",
+    "##WWW........RRRRRRRRRRRRRRRRR..T.T...T....T......T..RRRRRR.....RRRRRRRRRR....T...RRRRRRT..RRRRR.......T.T.T.T.RRRRRR..T.......T.TT..T......RRRRRRRRRRRRRRRRR........WWW##",
+    "###WWW..........RRRRRRRRRRRRRRR......T..T....T.......RRRRRR..T.RRRRRRRRRRRR.T...T.RRRRRR....RRRRR.T.T..........RRRRRR.......T.........T..T.RRRRRRRRRRRRRRR..........WWW###",
+    "###WWW..........RRRRRRRRRRRRRRR........TT.T.T...T.T..RRRRRR....RRRRRRRRRRRR..T...TRRRRRR...T.RRRRR....T....T.T.RRRRRR....T.T.TT.T........T.RRRRRRRRRRRRRRR..........WWW###",
+    "####WWW.........RRRRRRRRRRRRRRRRT.T.T.........T......RRRRRRRRRRRRRRRRRRRRRRR...T..RRRRRR.T....RRRRR..T...T.....RRRRRR.T............T.TT...RRRRRRRRRRRRRRRR.........WWW####",
+    "####WWW..........RRRRRRRRRRRRRRR....T.......T....T...RRRRRRRRRRRRRRRRRRRRRRR.T..T.RRRRRRT.T..T.RRRRRRRRRR...T..RRRRRR.T....T.TT....TT..T..RRRRRRRRRRRRRRR..........WWW####",
+    "#####WWW.........RRRRRRRRRRRRRRR.TT....TT.T....T..T..RRRRRRRRRRRRRRRRRRRRRRR...T..RRRRRR........RRRRRRRRRRR....RRRRRR....T......T.......T.RRRRRRRRRRRRRRR.........WWW#####",
+    "#####WWWW.........RRRRRRRRRRRRRRR......T.T....T......RRRRRRRRRRRRRRRRRRRRRRR...T.TRRRRRR......T.RRRRRRRRRRRR...RRRRRR..T.TT..T....T....T.RRRRRRRRRRRRRRR.........WWWW#####",
+    "######WWWW........RRRRRRRRRRRRRRR.T.T.....T.T...T.T.RRRRRRR....RRRRRRRRRRRR.T.....RRRRRR.T.T.T..RRRRRRRRRRRR.T.RRRRRRR........T..T..T....RRRRRRRRRRRRRRR........WWWW######",
+    "#######WWWW.......RRRRRRRRRRRRRRRR..T.....T...T..T..RRRRRR.....RRRRRRRRRRRR.T.....RRRRRR..T....RRRRRRRRRRRRRRRRRRRRRRR..T..TT..T..T.....RRRRRRRRRRRRRRRR.......WWWW#######",
+    "########WWWW.......RRRRRRRRRRRRRRRR....T.T..T.....T.RRRRRR.TT.RRRRRRRRRRRR.....TT.RRRRRR.T...T.RRRRRRRRRRRRRRRRRRRRRRRT..........T..T..RRRRRRRRRRRRRRRR.......WWWW########",
+    "#########WWWW......RRRRRRRRRRRRRRRRR..T.........T...RRRRRR..RRRRRRRRRRRR........T.RRRRRRT.T..T.RRRRRRRRRRRRRRRRRRRRRRR...T....T.......RRRRRRRRRRRRRRRRR......WWWW#########",
+    "##########WWWWW.....RRRRRRRRRRRRRRRRR...T.T..TT....RRRRRRR.RRRRRRR.......TT.T..T..RRRRRR.......RRRRRRRRRRRRRRRRRRRRRRRR...T..T..T..T.RRRRRRRRRRRRRRRRR.....WWWWW##########",
+    "###########WWWWWW...RRRRRRRRRRRRRRRRR.T......T...T.RRRRRR..RRRRRR...T...T..T......RRRRRR....T...RRRRRRRRRRRR.TT..RRRRRR......T.......RRRRRRRRRRRRRRRRR....WWWWW###########",
+    "#############WWWWW..RRRRRRRRRRRRRRRRRR..T.T...T....RRRRRR..RRRRRR.T....T....T..T.TRRRRRRT.T...T.RRRRRRRRRRRR.....RRRRRR.T.T....TT.T.RRRRRRRRRRRRRRRRRR....WWW#############",
+    "###############WWW...RRRRRRRRRRRRRRRRRR...T....T.TRRRRRRR..RRRRRR..TT...T....T.TT.RRRRRR.T.......RRRRRRRRRR.T..T.RRRRRRR...T..T..T.RRRRRRRRRRRRRRRRRR....WWW##############",
+    "################WWW.T.RRRRRRRRRRRRRRRRRR.T...T....RRRRRR...RRRRRR.....T....T......RRRRRR...TT..T...RRRRRR.........RRRRRRT...T.....RRRRRRRRRRRRRRRRRR.....WWW##############",
+    "################WWWW..RRRRRRRRRRRRRRRRRRR........TRRRRRR...RRRRRR........T...T.T..RRRRRR......T..........TT.T..T..RRRRRR.TT.T....RRRRRRRRRRRRRRRRRRR...T.WW###############",
+    "#################WWW..TRRRRRRRRRRRRRRRRRRRR..T.T..RRRRRRT..RRRRRR.T..T.T..T.....T.RRRRRR.T.T.T...TT..TT.........T.RRRRRR.......RRRRRRRRRRRRRRRRRRRR.T...WWW###############",
+    "##################WWW...RRRRRRRRRRRRRRRRRRRRRR...RRRRRRR...RRRRRR.T...T....T..T...RRRRRR.........................TRRRRRRR...RRRRRRRRRRRRRRRRRRRRRR.T....WWW###############",
+    "##################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..RRRRRR....T..T...T....TRRRRRR.T.T.T.T.T.T.T.T.T.T.T.T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....TWWW################",
+    "###################WWWW.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR....RRRRRR.........T....T.TRRRRRR.T...T..T..T.....T..T......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRT.T..T.WWW################",
+    "####################WWWW.T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..RRRRRR.T.T..TT...T.....RRRRRR..T....T.....TT...T...T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......WWW#################",
+    "#####################WWWW..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..T............RRRRRR........T...T.........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T.T..WWW#################",
+    "######################WWW..TRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR......TT.RRRRRRRRRRRRRRRRRRRRRR...T...TT..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.....WWW##################",
+    "#######################WWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR....TT..WWW##################",
+    "#######################WWWW..TRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..T.....WWW###################",
+    "########################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T.T.T...WWW###################",
+    "#########################WWWW..TRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR........T.WW####################",
+    "##########################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.T..T..T.TWWW####################",
+    "###########################WWWW...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.......WWW####################",
+    "############################WWWWT.T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......T...TT.WWW#####################",
+    "#############################WWWW......T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...T.T..T...T....WWW#####################",
+    "##############################WWWWWWT...T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR....TT..TT..T.T..T.WWW######################",
+    "###############################WWWWWWWW.....T...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...................T...WWW######################",
+    "##################################WWWWWWWW.T.....T.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR................T.....T.T.WW#######################",
+    "#####################################WWWWWWWWWT........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............T..T...T.T....WWW#######################",
+    "########################################WWWWWWWWW..T...T..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..................T........T....WWW#######################",
+    "############################################WWWWWWWWT....T...RRRRRRRRRRRRRR..T.....RRRR...T...TRRRRRRRRRRRRRR....................T......TT...T.WWW########################",
+    "###############################################WWWWWWWWW...TT.T....................RRRRT....T........TT...T..........................T........WWWW########################",
+    "##################################################WWWWWWWWW.........T...TT.T.....T.RRRR.T.T.....T.T......T.........................T.T.TT..T.TWWW#########################",
+    "######################################################WWWWWWW..TT..T..T.......T....RRRR.....T.T.......T..T...T...................T.T.....T.T.WWW##########################",
+    "#########################################################WWWWW......WWWWWW...T..T.RRRRRR............T...T............RRRRRR......T.....T....WWWW##########################",
+    "###########################################################WWWWWT...WWWWWWT.T..TRRRRRRRRRR..........T...............RRRRRRRR..T.....T......WWWW###########################",
+    "############################################################WWWWW..TWWWWWW.....RRRRRRRRRRRR..........T..TT..........RRRRRRRR...T..T....TT.WWWW############################",
+    "##############################################################WWWWW.WWWWWWT..TRRRRRRRRRRRRRR.............T...........RRRRRR..T..T.T..T.T.WWWW#############################",
+    "###############################################################WWWWWW...T.T...RRRRRRRRRRRRRR.T......T.T.T..........T.............T......WWWW##############################",
+    "#################################################################WWWWW........RRRRRRRRRRRRRR............T.TT..T...T...T........T..T..TWWWWW###############################",
+    "###################################################################WWWWW.T.T..RRRRRRRRRRRRRR.T.T..T.TT..........T..T.....T...T...T..WWWWWW################################",
+    "####################################################################WWWWW...T..RRRRRRRRRRRR......TT.WWWWWWWWWW.T.T....T.T..T..T...WWWWWW##################################",
+    "######################################################################WWWWW...T.RRRRRRRRRR..T..T....WWWWWWWWWW....T.........T.WWWWWWWW####################################",
+    "#######################################################################WWWWW......RRRRRR...T..WWWWW.WWWWWWWWWW.T....T.T...TWWWWWWWWW######################################",
+    "#########################################################################WWWWW.T..T.........WWWWWWWWWWWWWWWWWW..T..T....WWWWWWWW##########################################",
+    "##########################################################################WWWWWW...T.T...TWWWWWW#WWWWW....T.....T...WWWWWWWWW#############################################",
+    "############################################################################WWWWWWW....WWWWWWW#####WWWWW......T..WWWWWWWWW################################################",
+    "##############################################################################WWWWWWWWWWWWWW########WWWWWWW.TWWWWWWWWW####################################################",
+    "#################################################################################WWWWWWWW#############WWWWWWWWWWWWW#######################################################",
+    "#########################################################################################################WWWWWW###########################################################",
     "##########################################################################################################################################################################",
     "##########################################################################################################################################################################",
     "##########################################################################################################################################################################",
@@ -509,56 +575,56 @@
     {
       "pos": [
         -48.0,
-        -26.0
+        -32.0
       ],
       "side": 1
     },
     {
       "pos": [
         -21.0,
-        -31.0
+        -40.0
       ],
       "side": 1
     },
     {
       "pos": [
         -48.0,
-        26.0
+        32.0
       ],
       "side": 1
     },
     {
       "pos": [
         -21.0,
-        31.0
+        40.0
       ],
       "side": 1
     },
     {
       "pos": [
         48.0,
-        -26.0
+        -32.0
       ],
       "side": 2
     },
     {
       "pos": [
         21.0,
-        -31.0
+        -40.0
       ],
       "side": 2
     },
     {
       "pos": [
         48.0,
-        26.0
+        32.0
       ],
       "side": 2
     },
     {
       "pos": [
         21.0,
-        31.0
+        40.0
       ],
       "side": 2
     }

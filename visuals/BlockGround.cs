@@ -59,6 +59,8 @@ public partial class BlockGround : Node
             material.SetShaderParameter("tiles", ImageTexture.CreateFromImage(tiles));
             material.SetShaderParameter("map_origin", origin);
             material.SetShaderParameter("tile_size", TileSize);
+            material.SetShaderParameter("map_size", size);
+            material.SetShaderParameter("felled_mask", ground.GetShaderParameter("felled_mask"));
             surface.MaterialOverride = material;
             if (IsInstanceValid(_track)) _track.QueueFree();
             _track = TrackBlocks(raised, origin);
