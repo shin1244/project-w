@@ -3,16 +3,16 @@ extends RefCounted
 
 const SUBDIVISIONS := 2
 const BASE_X := 66.0
-const LANE_WIDTH := 12.0
+const LANE_WIDTH := 14.0
 const OUTER_BUILD_WIDTH := 3.0
 const WALL_THICKNESS := 2
 # Keep the east/west tips while opening broad grass shoulders above and below
 # each town hall. The lanes remain reserved, so these bays cannot block traffic.
 const BASE_MEADOW_RADII := Vector2(18.0, 24.0)
 const TOP_LANE := [
-	Vector2(-66, 0), Vector2(-59, -15), Vector2(-48, -25),
-	Vector2(-21, -30), Vector2(0, -31), Vector2(21, -30),
-	Vector2(48, -25), Vector2(59, -15), Vector2(66, 0),
+	Vector2(-66, 0), Vector2(-59, -16), Vector2(-48, -26),
+	Vector2(-21, -31), Vector2(0, -32), Vector2(21, -31),
+	Vector2(48, -26), Vector2(59, -16), Vector2(66, 0),
 ]
 
 const TRAIL_SEGMENTS := [
@@ -37,7 +37,7 @@ const EXPANSION_BAY_SHIFT := 0.5 # Along the lane, toward the map center.
 const EXPANSION_BAY_HALF_WIDTH := 9.5
 const EXPANSION_BAY_HEIGHT := 7.5
 const EXPANSION_BAY_ROUNDNESS := 2.5 # 2 is a half-ellipse; larger values square the shoulders.
-const EXPANSION_BAY_Z := 38.0 # Site marker inside the bay; a store fits around it.
+const EXPANSION_BAY_Z := 40.0 # Site marker inside the bay; a store fits around it.
 const EXPANSION_BUILD_SIZE := 4.0
 const OIL_CLEARING_CENTER := Vector2(37.0, 0.0)
 const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
@@ -147,10 +147,10 @@ func oil_fields() -> Array:
 			"clearingRadii": [OIL_CLEARING_RADII.x, OIL_CLEARING_RADII.y], "supplySite": [35.0, -6.0],
 			"entrances": [[OIL_ENTRANCE_X, OIL_ENTRANCE_Z], [OIL_ENTRANCE_X, -OIL_ENTRANCE_Z]],
 			"entranceWidth": OIL_CONNECTION_WIDTH},
-		{"id": "northwest_oilfield", "center": [-35.0, -43.0], "radii": [3.6, 2.2],
-			"clearingCenter": [-35.0, -43.0], "clearingRadii": [4.6, 3.0], "supplySite": [-35.0, -38.0]},
-		{"id": "southeast_oilfield", "center": [35.0, 43.0], "radii": [3.6, 2.2],
-			"clearingCenter": [35.0, 43.0], "clearingRadii": [4.6, 3.0], "supplySite": [35.0, 38.0]},
+		{"id": "northwest_oilfield", "center": [-35.0, -45.0], "radii": [3.6, 2.2],
+			"clearingCenter": [-35.0, -45.0], "clearingRadii": [4.6, 3.0], "supplySite": [-35.0, -40.0]},
+		{"id": "southeast_oilfield", "center": [35.0, 45.0], "radii": [3.6, 2.2],
+			"clearingCenter": [35.0, 45.0], "clearingRadii": [4.6, 3.0], "supplySite": [35.0, 40.0]},
 	]
 
 func is_oilfield_clearing(p: Vector2) -> bool:

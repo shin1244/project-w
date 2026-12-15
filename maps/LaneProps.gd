@@ -7,7 +7,7 @@ extends RefCounted
 ## Every part of every prop goes into one MultiMesh per part, so the whole set is a dozen draws.
 
 const STEP := 4.5            # Distance along the lane between candidate spots.
-const EDGE_INSET := 4.6      # From the lane centre line; the road is LANE_WIDTH / 2 = 6 wide.
+const EDGE_INSET := 5.6      # From the lane centre line; the road is LANE_WIDTH / 2 = 7 wide.
 const LAMP_EVERY := 3        # A lamp on every third spot, alternating sides.
 const CLUTTER_SHARE := 0.45  # Share of the other spots that get a heap, crates, drums or logs.
 const TOWER_CLEARANCE := 6.0 # Keep props off the lane fortresses and their surroundings.
