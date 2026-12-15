@@ -165,11 +165,11 @@ public partial class BattleStage : Main
         switch (scene)
         {
             case 1: // Top lane: minions and mercenaries meet head on mid-lane while the two heroes duel on its north edge.
-                Army(1, new Vector2(-11, -29.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
-                    new uint[] { 200 }, heroShift: new Vector2(0, -5.5f));
-                Army(2, new Vector2(11, -29.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
-                    new uint[] { 201 }, heroShift: new Vector2(0, -5.5f));
-                shots = new[] { new Shot(0, new Vector2(0, -30), 30), new Shot(2.2f, new Vector2(0, -31), 22), new Shot(6.5f, new Vector2(-1, -31), 17) };
+                Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                    new uint[] { 200 }, heroShift: new Vector2(0, -4.5f));
+                Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                    new uint[] { 201 }, heroShift: new Vector2(0, -4.5f));
+                shots = new[] { new Shot(0, new Vector2(0, -41), 30), new Shot(2.2f, new Vector2(0, -41.5f), 22), new Shot(6.5f, new Vector2(-1, -41.5f), 17) };
                 length = 6.5f;
                 break;
             case 2: // Centre plaza: the blue gun unfolds at the plaza's west mouth, then both guns shell the clash;
@@ -184,12 +184,12 @@ public partial class BattleStage : Main
                 length = 6.8f;
                 break;
             case 3: // Bottom lane siege: two red guns dig in and shell the blue wave pushing into their defenders.
-                Army(1, new Vector2(-14, 32), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                Army(1, new Vector2(-14, 41.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
                     new uint[] { 202 });
-                Army(2, new Vector2(-1, 32), Vector2.Left, new uint[] { 100, 100, 101 }, new[] { UnitCatalog.Knight }, Array.Empty<uint>());
-                Gun(2, new Vector2(6, 29.5f));
-                Gun(2, new Vector2(7, 34));
-                shots = new[] { new Shot(0, new Vector2(6.5f, 32), 10), new Shot(2.4f, new Vector2(-1, 32), 18), new Shot(6.8f, new Vector2(-3, 32), 21) };
+                Army(2, new Vector2(-1, 40.5f), Vector2.Left, new uint[] { 100, 100, 101 }, new[] { UnitCatalog.Knight }, Array.Empty<uint>());
+                Gun(2, new Vector2(6, 38f));
+                Gun(2, new Vector2(7, 42.5f));
+                shots = new[] { new Shot(0, new Vector2(6.5f, 40.5f), 10), new Shot(2.4f, new Vector2(-1, 40.5f), 18), new Shot(6.8f, new Vector2(-3, 41), 21) };
                 length = 6.8f;
                 break;
             case 4:
@@ -215,7 +215,7 @@ public partial class BattleStage : Main
         hero.Damage = 15;
         foreach ((uint type, Vector2 at) in new[] { (100u, new Vector2(-64.5f, -13.3f)), (100u, new Vector2(-67.6f, -13.1f)) })
             Spawn(type, 2, at).Hp = 520;
-        foreach ((Vector2 at, uint tree) in new[] { (new Vector2(-56.1f, -4f), 10231u), (new Vector2(-56.1f, -1.9f), 10571u) })
+        foreach ((Vector2 at, uint tree) in new[] { (new Vector2(-56.1f, -4f), 11931u), (new Vector2(-57.1f, -1.5f), 12440u) })
         {
             Fighter chopper = Spawn(UnitCatalog.Worker, 1, at);
             (chopper.Passive, chopper.Pose, chopper.PoseFocus) = (true, "GATHER", tree);
@@ -247,7 +247,7 @@ public partial class BattleStage : Main
                 }
             }
         };
-        return (new[] { new Shot(0, new Vector2(-69f, -7.5f), 18) }, 6f);
+        return (new[] { new Shot(0, new Vector2(-70f, -7f), 15) }, 6f);
     }
 
     // A red golem channels on the magic stone; blue pneumatic gunners walk up and fire, the first
