@@ -2,41 +2,37 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 // Visual detail only: the authoritative R-cell mask still defines roads/building space.
-// Roads are an industrial quarter's: dark slate-grey setts on the lanes with a narrow-gauge track
-// down the middle, packed works-yard earth stained with coal dust around the HQs, slate rings on the
-// magic stone plaza and cinder paths elsewhere. The paving is darker and quieter than anything that
-// stands on it, so brass, paint and team colours lift off it; joints are faint for the same reason.
-// Grass stays bright, with ash settling beside the roads.
+// Cool paving under a warm sun. The palette is tuned against the graded match view.
+// Keep the same rail, dust and cobble patterns for both paving types.
 uniform sampler2D road_mask : filter_linear, repeat_disable;
 // TerrainBuilder.road_surface: R lane brick, G works-yard earth, B plaza rings, A coal dust.
 uniform sampler2D surface_mask : filter_linear, repeat_disable;
 uniform vec2 lane_points[33]; // TerrainBuilder.lane_curve(); the bottom lane mirrors it
 uniform vec2 map_origin;
 uniform vec2 map_size;
-uniform vec4 grass_dark : source_color = vec4(0.20, 0.30, 0.15, 1.0);
-uniform vec4 grass_light : source_color = vec4(0.36, 0.45, 0.24, 1.0);
-uniform vec4 grass_dry : source_color = vec4(0.43, 0.43, 0.27, 1.0);
-// Slate setts: dark, cool and low in saturation, so the units on them read as the bright things.
-uniform vec4 brick_dark : source_color = vec4(0.30, 0.31, 0.33, 1.0);
-uniform vec4 brick_light : source_color = vec4(0.37, 0.38, 0.40, 1.0);
-uniform vec4 brick_red : source_color = vec4(0.37, 0.33, 0.32, 1.0);
-uniform vec4 mortar_color : source_color = vec4(0.27, 0.28, 0.29, 1.0);
-uniform vec4 cinder_color : source_color = vec4(0.37, 0.36, 0.35, 1.0);
-uniform vec4 earth_color : source_color = vec4(0.44, 0.40, 0.35, 1.0);
-uniform vec4 coal_color : source_color = vec4(0.25, 0.24, 0.23, 1.0);
-uniform vec4 ash_color : source_color = vec4(0.50, 0.49, 0.47, 1.0);
-uniform vec4 sleeper_color : source_color = vec4(0.25, 0.20, 0.16, 1.0);
+uniform vec4 grass_dark : source_color = vec4(0.17, 0.25, 0.265, 1.0);
+uniform vec4 grass_light : source_color = vec4(0.245, 0.35, 0.377, 1.0);
+uniform vec4 grass_dry : source_color = vec4(0.278, 0.327, 0.301, 1.0);
+// Lane target #AEB5BA, plaza #C6C7C1, meadow #859482 after lighting.
+uniform vec4 plaza_color : source_color = vec4(0.431, 0.487, 0.643, 1.0);
+uniform vec4 brick_dark : source_color = vec4(0.324, 0.374, 0.525, 1.0);
+uniform vec4 brick_light : source_color = vec4(0.375, 0.447, 0.624, 1.0);
+uniform vec4 brick_red : source_color = vec4(0.374, 0.416, 0.55, 1.0);
+uniform vec4 mortar_color : source_color = vec4(0.326, 0.384, 0.52, 1.0);
+uniform vec4 cinder_color : source_color = vec4(0.301, 0.35, 0.46, 1.0);
+uniform vec4 earth_color : source_color = vec4(0.346, 0.393, 0.47, 1.0);
+uniform vec4 coal_color : source_color = vec4(0.229, 0.27, 0.333, 1.0);
+uniform vec4 ash_color : source_color = vec4(0.37, 0.435, 0.54, 1.0);
+uniform vec4 sleeper_color : source_color = vec4(0.235, 0.238, 0.243, 1.0);
 uniform vec4 rail_color : source_color = vec4(0.60, 0.61, 0.62, 1.0);
 uniform float red_brick_ratio : hint_range(0.0, 0.5) = 0.04;
 uniform float coal_ratio : hint_range(0.0, 1.0) = 0.3;
 uniform float bump_strength : hint_range(0.0, 1.0) = 0.14;
-// Paved and cinder surfaces stay quieter than the units on them: less saturation and contrast,
-// a little darker and pulled toward ash grey, so brown and grey units do not sink into the road.
-// Grass keeps its colour.
-uniform float surface_saturation : hint_range(0.0, 1.0) = 0.78;
-uniform float surface_brightness : hint_range(0.5, 1.0) = 0.9;
-uniform vec4 surface_haze_color : source_color = vec4(0.33, 0.33, 0.34, 1.0);
-uniform float surface_haze : hint_range(0.0, 1.0) = 0.2;
+// Shared low-contrast veil on paved surfaces only.
+uniform float surface_saturation : hint_range(0.0, 1.0) = 0.96;
+uniform float surface_brightness : hint_range(0.5, 1.0) = 0.98;
+uniform vec4 surface_haze_color : source_color = vec4(0.356, 0.42, 0.55, 1.0);
+uniform float surface_haze : hint_range(0.0, 1.0) = 0.08;
 
 const float GAUGE = 1.0;        // rail centre to rail centre
 const float TRACK_HALF = 1.35;  // cinder ballast either side of the centre line
@@ -85,11 +81,12 @@ vec2 lane_frame(vec2 p) {
 
 // A laid brick: colour and height for its id, the distance to its nearest joint and its position
 // within it. Joints fade out where a single brick is too small to read.
-vec3 brick(vec2 id, float edge, vec2 local, vec2 size, float visibility, float grain, inout float height) {
+vec3 brick(vec2 id, float edge, vec2 local, vec2 size, float visibility, float grain, vec3 tint, inout float height) {
 	float tone = hash(id + 3.1);
 	// Joint and tone contrast stay low: the paving's pattern must never compete with the units on it.
 	vec3 color = mix(brick_dark.rgb, brick_light.rgb, 0.40 + tone * 0.25);
 	color = mix(color, brick_red.rgb, step(hash(id + 11.7), red_brick_ratio) * 0.85);
+	color += tint;
 	color *= mix(vec3(0.99, 1.0, 1.01), vec3(1.015, 1.0, 0.985), hash(id + 5.9));
 	color *= 0.97 + grain * 0.05;
 	float aa = max(fwidth(edge), 0.003);
@@ -165,7 +162,7 @@ void fragment() {
 	vec2 lane_edge = LANE_BRICK * 0.5 - abs(lane_local);
 	float lane_height = 0.0;
 	vec3 paving = brick(lane_id, min(lane_edge.x, lane_edge.y), lane_local, LANE_BRICK,
-		detail_visibility(lane_uv), grain, lane_height);
+		detail_visibility(lane_uv), grain, vec3(0.0), lane_height);
 	// Wheel-worn dust either side of the track, never whole bricks.
 	float wear = (1.0 - smoothstep(TRACK_HALF, TRACK_HALF + 1.8, lane.x)) * smoothstep(0.45, 0.8, noise(p * 0.6 + 9.0));
 	paving = mix(paving, ash_color.rgb * 0.92, wear * 0.35);
@@ -196,8 +193,8 @@ void fragment() {
 	vec2 plaza_edge = plaza_size * 0.5 - abs(plaza_local);
 	float plaza_height = 0.0;
 	vec3 plaza = brick(plaza_id, min(plaza_edge.x, plaza_edge.y), plaza_local, plaza_size,
-		detail_visibility(vec2(around, radius / PLAZA_COURSE)), grain, plaza_height);
-	plaza = mix(plaza, plaza * vec3(0.89, 0.88, 0.88), step(4.0, mod(ring, 5.0)));
+		detail_visibility(vec2(around, radius / PLAZA_COURSE)), grain, plaza_color.rgb - mix(brick_dark.rgb, brick_light.rgb, 0.525), plaza_height);
+	plaza = mix(plaza, plaza * vec3(0.94, 0.94, 0.94), step(4.0, mod(ring, 5.0)));
 
 	vec3 surface_color = cinder;
 	float surface_height = cinder_height;
@@ -228,6 +225,8 @@ void fragment() {
 	vec3 gradient = (r1 * dFdx(height) + r2 * dFdy(height)) * sign(det) / max(abs(det), 0.000001);
 	NORMAL = normalize(n - gradient * bump_strength);
 	ALBEDO = color;
+	// Cool skylight fill on the floor only, including patches shaded by trees.
+	EMISSION = color * vec3(0.018, 0.036, 0.06);
 	float steel = rail * lane_track * laned * road;
 	METALLIC = steel * 0.6;
 	ROUGHNESS = mix(mix(0.97, 0.9, road), 0.4, steel);

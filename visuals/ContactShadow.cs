@@ -12,6 +12,33 @@ public static class ContactShadow
     private const float Lift = .02f;      // Above the ground, under rally lines and selection rings.
     private static readonly Dictionary<Mesh, Rect2> Bases = new();
     private static Shader _shader;
+    private static PlaneMesh _unitPlane;
+
+    // Share the quad and material across the army. Only the node scale varies.
+    public static MeshInstance3D AttachUnit(Unit unit)
+    {
+        if (_unitPlane == null)
+        {
+            _shader ??= GD.Load<Shader>("res://visuals/ContactShadow.gdshader");
+            var material = new ShaderMaterial { Shader = _shader, RenderPriority = -1 };
+            material.SetShaderParameter("round_base", true);
+            material.SetShaderParameter("strength", .58f);
+            material.SetShaderParameter("shadow_color", new Color("182333"));
+            _unitPlane = new PlaneMesh { Size = Vector2.One * 2, Material = material };
+        }
+        float radius = unit.PlacementRadius * 1.55f;
+        var shadow = new MeshInstance3D
+        {
+            Name = "ContactShadow",
+            Mesh = _unitPlane,
+            Scale = new Vector3(radius, 1, radius),
+            Position = Vector3.Up * Lift,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        unit.AddChild(shadow);
+        return shadow;
+    }
+
 
     public static MeshInstance3D Attach(Node3D owner, MeshInstance3D visual)
     {

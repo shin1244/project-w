@@ -78,6 +78,7 @@ public partial class Unit : Node3D
     // 배치 검사는 50ms 늦은 표시 위치 대신 현재까지 수신한 서버 위치를 사용합니다.
     public Vector3 ServerPosition => _hasServerPosition ? _serverPosition : GlobalPosition;
     public float PlacementRadius { get; private set; }
+    private MeshInstance3D _contactShadow;
     private readonly PositionHistory _positions = new();
 
     public override void _Ready()
@@ -90,6 +91,7 @@ public partial class Unit : Node3D
                 CylinderShape3D cylinder => cylinder.Radius,
                 _ => .6f
             };
+        _contactShadow = ContactShadow.AttachUnit(this);
         // 크기와 겹침(docs/art-direction.md#크기와-겹침): 모델만 줄이고 체력바 높이를 따라 내린다.
         var visual = GetNode<Node3D>("Visual");
         float scale = UnitCatalog.ModelScale(UnitType);
@@ -112,7 +114,7 @@ public partial class Unit : Node3D
         if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
         _outline = new ModelOutline(visual);
         // 뒤 위쪽에서 비추는 따뜻한 역광(Main의 UnitRimLight)은 이 층의 메시만 밝힌다. 경기 줌에서도 어깨·투구·포신
-        // 윗면이 어두운 슬레이트 바닥에서 떠오른다.
+        // 가장자리가 옆 기체와 구분된다.
         foreach (MeshInstance3D mesh in _outline.Meshes) mesh.Layers |= RimLightLayer;
         bool machine = UnitCatalog.IsMechanical(UnitType);
         // Clockwork minions are tin: hits throw sparks, but they keep the light squash of small units.
@@ -406,6 +408,7 @@ public partial class Unit : Node3D
         KnightChargeChanged?.Invoke(this);
         _positions.Clear();
         HealthBar.Clear();
+        _contactShadow.Visible = false;
         if (_minionTeamDisc != null) _minionTeamDisc.Visible = false;
         if (_carryIcon != null) _carryIcon.Visible = false;
         SetProcess(false);

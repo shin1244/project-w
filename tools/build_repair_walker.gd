@@ -77,8 +77,8 @@ func chassis() -> void:
 	cylinder("dark",Vector3(0,1.28,0),.295,.237,.167)
 	cylinder("brass",Vector3(0,1.326,0),.303,.303,.059)
 	chamfered("ivory",Vector3(0,1.56,.08),Vector2(.72,.7),Vector2(.88,.84),.413)
-	chamfered("ivory",Vector3(0,1.787,.08),Vector2(.894,.862),Vector2(.71,.68),.083)
-	box("team",Vector3(0,1.527,-.324),Vector3(.664,.196,.079))
+	chamfered("team",Vector3(0,1.787,.08),Vector2(.894,.862),Vector2(.71,.68),.083)
+	box("ivory",Vector3(0,1.527,-.324),Vector3(.664,.196,.079))
 	tank(Vector3(0,1.66,.553),.257,.705,"ivory")
 	cylinder("team",Vector3(0,1.62,.553),.267,.267,.132)
 	for s: int in [-1,1]:
@@ -114,7 +114,7 @@ func leg(s: int) -> void:
 	var tilt := Basis(Vector3.RIGHT,.68)
 	var center := knee.lerp(ankle,.54)+FACE*.066
 	box("ivory",center,Vector3(.28,.427,.183),tilt)
-	box("team",center+tilt.y*.125,Vector3(.295,.109,.2),tilt)
+	box("gunmetal",center+tilt.y*.125,Vector3(.295,.109,.2),tilt)
 	box("soot",center-tilt.y*.135,Vector3(.295,.118,.2),tilt)
 	for i in [-1,0,1]:
 		box("gold",center-tilt.y*.135-tilt.z*.108+Vector3.RIGHT*i*.093,Vector3(.048,.114,.034),tilt*Basis(Vector3.BACK,-.48))
