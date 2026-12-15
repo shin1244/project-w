@@ -55,10 +55,12 @@ public partial class MinionPanel : Control
         _pressed = Keep(Hud.CellPressed());
         _disabled = Keep(Hud.CellDisabled());
 
-        // 탭은 오른쪽에 붙여, 왼쪽의 부대 번호 줄(ControlGroupBar)과 겹치지 않게 합니다.
+        // 전환은 TAB 키로만 합니다. 탭 버튼은 사용자 요청(2026-12-15)으로 화면에 띄우지 않고,
+        // 미리보기·검사가 같은 전환 경로를 쓰도록 숨긴 채 둡니다.
         _tabs = new HBoxContainer { Name = "Tabs", MouseFilter = MouseFilterEnum.Ignore,
             Alignment = BoxContainer.AlignmentMode.End };
         _tabs.AddThemeConstantOverride("separation", 4);
+        _tabs.Visible = false;
         AddChild(_tabs);
         _tabs.AnchorRight = 1;
         _tabs.OffsetTop = -30;
@@ -570,8 +572,7 @@ public partial class MinionPanel : Control
     }
 
     public bool IsPointerOverUi(Vector2 viewportPosition) => _ready && _enabled && IsVisibleInTree() &&
-        (_defaultTab.GetGlobalRect().HasPoint(viewportPosition) || _minionTab.GetGlobalRect().HasPoint(viewportPosition) ||
-         IsMinionView && _body.GetGlobalRect().HasPoint(viewportPosition) ||
+        (IsMinionView && _body.GetGlobalRect().HasPoint(viewportPosition) ||
          IsPickerOpen && _picker.GetGlobalRect().HasPoint(viewportPosition));
 
     public override void _Input(InputEvent input)
