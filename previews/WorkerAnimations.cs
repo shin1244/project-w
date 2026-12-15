@@ -12,7 +12,7 @@ public partial class WorkerAnimations : Node3D
         {
             Unit unit = scene.Instantiate<Unit>();
             AddChild(unit);
-            unit.Position = new Vector3((1 - i) * 2.4f, 0, 0);
+            unit.Position = new Vector3((1 - i) * 1.1f, 0, 0);
             unit.ApplyServerState(new UnitState(i == 1 ? UnitActivity.Gather : UnitActivity.Idle,
                 i == 2 ? 5 : 0, 0, 0));
             if (capture)
@@ -23,7 +23,7 @@ public partial class WorkerAnimations : Node3D
                 player.Advance(0);
             }
         }
-        GetNode<Camera3D>("Camera3D").LookAt(new Vector3(0, 1, 0));
+        GetNode<Camera3D>("Camera3D").LookAt(new Vector3(0, .55f, 0));
         if (!capture) return;
         for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

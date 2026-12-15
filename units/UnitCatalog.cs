@@ -43,7 +43,7 @@ public static class UnitCatalog
     // 두어 크기만으로도 중요한 유닛이 먼저 보인다. 보이는 모습만 바뀌고 선택 범위·충돌·사거리는 같다.
     public static float ModelScale(uint type) => type switch
     {
-        Worker => .85f,
+        // 크루(노동자)는 장면 자체를 작고 길쭉하게(키 약 1, 원통 반지름 0.4) 만들어 줄이지 않는다(2026-12-15).
         Medic => .85f,
         FlameAutomaton => .9f,
         SteamArtillery => 1f, // 중장비답게 크게(2026-12-14 사용자 요청). 서버 몸 반지름은 그대로.
