@@ -20,18 +20,13 @@ public partial class BakeReadmeArt : Node
         DirAccess.MakeDirRecursiveAbsolute(output);
         try
         {
-            // 대표 그림: 지휘관이 뽑는 기체(헤비) 다섯.
+            // 대표 그림: 지휘관이 뽑는 기체(헤비) 다섯. 용병(파일럿)은 리메이크 예정이라 굽지 않습니다.
             await Shot($"{output}/heavies.png", new Vector2I(2000, 900), 9.4f, new Vector3(0, 1.1f, 0),
                 new Model("units/SteamArtillery.tscn", .6f, -.8f, 205, Deployed: true),
                 new Model("units/Knight.tscn", -3.5f, -3f, 165),
                 new Model("units/FlameAutomaton.tscn", -6.9f, -4.1f, 170),
                 new Model("units/Archer.tscn", 4.1f, 2.2f, 160),
                 new Model("units/Medic.tscn", 6.6f, 4.9f, 150));
-            foreach ((string name, string scene, float size, float height) in new[] {
-                ("hero-wolf", "HeroTest", 5.4f, 1.1f), ("hero-golem", "HeroGolem", 4.8f, 1.5f),
-                ("hero-marshal", "HeroMarshal", 4.3f, 1.35f), ("hero-hunter", "HeroRanger", 4.1f, 1.2f) })
-                await Shot($"{output}/{name}.png", new Vector2I(700, 860), size, new Vector3(0, height, 0),
-                    new Model($"units/{scene}.tscn", 0, 0, 175));
             foreach ((string name, string scene, float size, float height) in new[] {
                 ("building-hq", "TownHall", 9.8f, 2.8f), ("building-hangar", "Barracks", 7.2f, 1.3f),
                 ("building-workshop", "Workshop", 7.6f, 1.6f) })

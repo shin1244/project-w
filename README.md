@@ -50,11 +50,6 @@
 
 라인 한가운데서 스킬로 싸우는 MOBA 자리입니다.
 
-<p align="center">
-  <img src="docs/images/store/mercenary-heroes.png" alt="돌연변이 늑대, 증기 골렘, 사령관, 현상금 사냥꾼" width="100%">
-  <br><sub>돌연변이 늑대 &nbsp;·&nbsp; 증기 골렘 &nbsp;·&nbsp; 사령관 &nbsp;·&nbsp; 현상금 사냥꾼</sub>
-</p>
-
 - 넷 중 하나를 골라 라인에 섭니다.
 - 레벨을 올리며 Q · W · E · R 스킬을 강화합니다.
 - 마석을 차지해 공성추를 적 본진으로 보냅니다.

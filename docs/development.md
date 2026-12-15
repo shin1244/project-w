@@ -35,7 +35,7 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 `docs/images/store/`와 `docs/images/guide/`의 README 그림은 세 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-15).
 
 - **교전·설명 GIF**: 아래의 서버 없는 연출 장면(`previews/BattleStage.tscn`, `previews/DeathEffects.tscn`).
-- **대표 그림·건물·용병 그림**(`header.png`, `commander-buildings.png`, `mercenary-heroes.png`): `tools/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
+- **대표 그림·건물 그림**(`header.png`, `commander-buildings.png`. 용병은 리메이크 예정이라 2026-12-15에 뺌): `tools/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
 - **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 7분쯤 인력 사무소를 고른 장면, 용병 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 용병 화면에서 잘라 냅니다.
 
 ```text

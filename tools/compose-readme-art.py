@@ -3,8 +3,8 @@
     godot --path . res://tools/BakeReadmeArt.tscn -- --out=<cut-out folder>
     python tools/compose-readme-art.py <cut-out folder> docs/images/store
 
-Writes header.png (title and the commander's heavies), commander-buildings.png (HQ, hangar,
-workshop) and mercenary-heroes.png (the four heroes) on the HUD's cast-iron and brass colours
+Writes header.png (title and the commander's heavies) and commander-buildings.png (HQ, hangar,
+workshop) on the HUD's cast-iron and brass colours
 (docs/hud-style.md). The title uses Caladea Bold when the system has it. Needs Pillow.
 """
 
@@ -140,8 +140,6 @@ def main():
     buildings = {name: cut(os.path.join(source, f"building-{name}.png")) for name in ("hq", "hangar", "workshop")}
     panels([fade_top(buildings["hq"]), buildings["hangar"], fade_top(buildings["workshop"])], (1416, 680),
            os.path.join(target, "commander-buildings.png"), fill=.8, foot=.88)
-    panels([cut(os.path.join(source, f"hero-{name}.png")) for name in ("wolf", "golem", "marshal", "hunter")], (1370, 570),
-           os.path.join(target, "mercenary-heroes.png"), fill=.84, foot=.93)
 
 
 if __name__ == "__main__":
