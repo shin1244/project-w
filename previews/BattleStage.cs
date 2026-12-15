@@ -49,6 +49,10 @@ public partial class BattleStage : Main
     {
         public uint Id, Type, Team, Owner, Focus, Swing;
         public Vector2 Pos, March, Velocity, SlotAnchor;
+        // Where the order heads before allies push it, and the side (+1 left, -1 right) it last went around a body (move.go sidestepAround).
+        public Vector2 SteerDir;
+        public int DetourTurn;
+        public uint DetourTick;
         public float Hp, MaxHp, Speed, MarchSpeed, Range, Radius, Interval, Damage, Cooldown, Stride, SlotStill;
         public Fighter Target;
         public Slot Slot;
@@ -383,10 +387,10 @@ public partial class BattleStage : Main
             100 => (900f, 5f, 1f, 1f, 15f, .55f),
             101 => (420f, 5f, 6f, 1.2f, 8f, .5f),
             102 => (420f, 5f, 3f, 1.1f, 6f, .5f),
-            UnitCatalog.Knight => (1100f, 5.5f, 1f, 1.1f, 16f, .7f),
-            UnitCatalog.Archer => (600f, 5.5f, 5.5f, 1.4f, 19f, .6f),
+            UnitCatalog.Knight => (1100f, 5.5f, 1f, 1.1f, 16f, 1f),
+            UnitCatalog.Archer => (600f, 5.5f, 5.5f, 1.4f, 19f, .85f),
             UnitCatalog.FlameAutomaton => (1800f, 4.5f, 3f, .8f, 14f, .9f),
-            UnitCatalog.SteamArtillery => (2000f, 4f, 6f, 3f, 60f, 1.3f),
+            UnitCatalog.SteamArtillery => (2000f, 4f, 6f, 3f, 60f, 1f),
             UnitCatalog.Worker => (300f, 5f, 1f, 1f, 5f, .45f),
             UnitCatalog.HeroGolem => (3000f, 7f, 1f, .9f, 40f, 1f),
             >= 200 and <= 203 => (3000f, 7f, 1f, .9f, 40f, .85f),
@@ -760,7 +764,7 @@ public partial class BattleStage : Main
     // their ground; the others walk around them, sidestepping when an ally blocks them head on.
     private void Steer(Fighter u, List<Fighter> alive)
     {
-        u.Velocity = Vector2.Zero;
+        u.Velocity = u.SteerDir = Vector2.Zero;
         if (u.Anchored) return;
         Fighter t = u.Target;
         Vector2 desired;
@@ -774,6 +778,7 @@ public partial class BattleStage : Main
             desired = Arrive(u, u.Slot.Route, 0, u.Speed, .01f);
         }
         else desired = Arrive(u, t.Pos, t.Radius + u.Radius + u.Range * .9f, u.Speed);
+        u.SteerDir = desired;
         if (u.Blocks && t != null && InRange(u, t)) return;
         Vector2 push = Vector2.Zero;
         foreach (Fighter n in alive)
@@ -805,6 +810,38 @@ public partial class BattleStage : Main
         return offset.Normalized() * speed * Mathf.Min(1, remain / SlowRadius);
     }
 
+    // Going around a body as the server does (move.go sidestepAround): the tangent that moves on, never one
+    // that walks back; head on, the side it went around a moment ago, else half by ID. The side is judged
+    // from where the order heads, not the step, which allies' pushes swing left and right every tick.
+    private const float DetourHeadOn = .2f, DetourBackward = .5f;
+    private const uint DetourMemoryTicks = TickRate;
+
+    private Vector2? Detour(Fighter u, Vector2 step, Fighter blocker, Func<Vector2, bool> blocked)
+    {
+        float length = step.Length();
+        if (length == 0) return null;
+        Vector2 heading = u.SteerDir != Vector2.Zero ? u.SteerDir.Normalized() : step / length;
+        Vector2 normal = (u.Pos - blocker.Pos).Normalized(), tangent = new(normal.Y, -normal.X);
+        float forward = tangent.Dot(heading);
+        int TurnOf(Vector2 dir) => heading.Cross(dir) > 0 ? 1 : -1;
+        Vector2 first = tangent;
+        if (u.DetourTurn != 0 && _tick - u.DetourTick <= DetourMemoryTicks)
+        {
+            if (TurnOf(tangent) != u.DetourTurn) first = -tangent;
+            if (first.Dot(heading) < -DetourBackward) first = -first;
+        }
+        else if (forward < -DetourHeadOn || (forward <= DetourHeadOn && u.Id % 2 == 0)) first = -tangent;
+        foreach (Vector2 dir in new[] { first, -first })
+        {
+            if (dir.Dot(heading) < -DetourBackward) continue;
+            Vector2 p = u.Pos + dir * length;
+            if (blocked(p)) continue;
+            (u.DetourTurn, u.DetourTick) = (TurnOf(dir), _tick);
+            return p;
+        }
+        return null;
+    }
+
     // Trees, walls, enemies and allies fighting in place block the way; a glancing hit slides along them.
     // A unit squeezed onto an ally with no way out may pass the allies that block it (the server's
     // push recovery), so two bodies wedged between a fighting ally and the trees come apart.
@@ -829,15 +866,7 @@ public partial class BattleStage : Main
             if (blocker == null && !TerrainBlocked(next, u.Radius)) { u.Pos = next; return true; }
             if (blocker != null)
             {
-                // Slide toward the side the step leans to; the server picks it by ID, which on the stage
-                // walked units at the back into the tree line and back.
-                Vector2 step = next - u.Pos, normal = (u.Pos - blocker.Pos).Normalized(), side = new(normal.Y, -normal.X);
-                if (side.Dot(step) < 0 || (side.Dot(step) == 0 && u.Id % 2 == 0)) side = -side;
-                foreach (float sign in new[] { 1f, -1f })
-                {
-                    Vector2 p = u.Pos + side * step.Length() * sign;
-                    if (!Blocked(p)) { u.Pos = p; return true; }
-                }
+                if (Detour(u, next - u.Pos, blocker, Blocked) is Vector2 p) { u.Pos = p; return true; }
             }
             if (!Blocked(new Vector2(next.X, u.Pos.Y))) u.Pos.X = next.X;
             else if (!Blocked(new Vector2(u.Pos.X, next.Y))) u.Pos.Y = next.Y;
