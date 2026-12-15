@@ -245,7 +245,7 @@ rings = 1
 
 [sub_resource type="MultiMesh" id="MultiMesh_ybldm"]
 transform_format = 1
-instance_count = 6
+instance_count = 10
 mesh = SubResource("CylinderMesh_hialg")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rs6bc"]
@@ -261,7 +261,7 @@ rings = 1
 
 [sub_resource type="MultiMesh" id="MultiMesh_nnd7g"]
 transform_format = 1
-instance_count = 6
+instance_count = 10
 mesh = SubResource("CylinderMesh_wbwxd")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x3fv4"]
@@ -302,192 +302,192 @@ _data = {
 }
 point_count = 9
 
-[node name="SymmetricArena" type="Node3D" unique_id=801924430]
+[node name="SymmetricArena" type="Node3D" unique_id=1525668717]
 metadata/dimensions = Vector2(170, 150)
 metadata/origin = Vector2(-85, -75)
 metadata/symmetry = "180-degree rotation around the map center"
 metadata/lane_width = 14.0
 metadata/note = "R: walkable stone road, no construction. .: buildable grass. T: harvestable forest."
 
-[node name="TerrainSurface" type="MeshInstance3D" parent="." unique_id=921831972]
+[node name="TerrainSurface" type="MeshInstance3D" parent="." unique_id=319012267]
 mesh = ExtResource("1_tfbba")
 
-[node name="TerrainCollision" type="StaticBody3D" parent="." unique_id=1412426595]
+[node name="TerrainCollision" type="StaticBody3D" parent="." unique_id=742689342]
 
-[node name="SurfaceShape" type="CollisionShape3D" parent="TerrainCollision" unique_id=1987837741]
+[node name="SurfaceShape" type="CollisionShape3D" parent="TerrainCollision" unique_id=1018490460]
 shape = ExtResource("2_68mwa")
 
-[node name="OuterCliffs" type="MeshInstance3D" parent="." unique_id=1334617232]
+[node name="OuterCliffs" type="MeshInstance3D" parent="." unique_id=164174487]
 mesh = ExtResource("3_75wv2")
 
-[node name="OuterWalls" type="MeshInstance3D" parent="." unique_id=2085587469]
+[node name="OuterWalls" type="MeshInstance3D" parent="." unique_id=88278553]
 mesh = ExtResource("4_mce3o")
 
-[node name="WallCollision" type="StaticBody3D" parent="." unique_id=1953125627]
+[node name="WallCollision" type="StaticBody3D" parent="." unique_id=984768695]
 
-[node name="WallShape" type="CollisionShape3D" parent="WallCollision" unique_id=1708714464]
+[node name="WallShape" type="CollisionShape3D" parent="WallCollision" unique_id=144337061]
 shape = ExtResource("5_52sae")
 
-[node name="SkyRampart" type="MeshInstance3D" parent="." unique_id=1376939736]
+[node name="SkyRampart" type="MeshInstance3D" parent="." unique_id=1857583948]
 mesh = ExtResource("6_57f7y")
 
-[node name="Underside" type="MeshInstance3D" parent="." unique_id=669933285]
+[node name="Underside" type="MeshInstance3D" parent="." unique_id=234701144]
 cast_shadow = 0
 mesh = ExtResource("7_ni3qb")
 
-[node name="EdgeMistWall" type="MeshInstance3D" parent="." unique_id=1153265401]
+[node name="EdgeMistWall" type="MeshInstance3D" parent="." unique_id=901774122]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_2q2td")
 
-[node name="EdgeMistKeel" type="MeshInstance3D" parent="." unique_id=420925292]
+[node name="EdgeMistKeel" type="MeshInstance3D" parent="." unique_id=1696964124]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_ss047")
 
-[node name="EdgeMistDeep" type="MeshInstance3D" parent="." unique_id=1150736815]
+[node name="EdgeMistDeep" type="MeshInstance3D" parent="." unique_id=67229328]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_31f18")
 
-[node name="OilfieldTerrain" type="Node3D" parent="." unique_id=108799891]
+[node name="OilfieldTerrain" type="Node3D" parent="." unique_id=1290897630]
 
 [node name="west_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=1478115429 instance=ExtResource("9_2pmsl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 0)
 
-[node name="east_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=1290939762 instance=ExtResource("9_2pmsl")]
+[node name="east_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=788690169 instance=ExtResource("9_2pmsl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 0)
 
-[node name="northwest_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=786826486 instance=ExtResource("9_2pmsl")]
+[node name="northwest_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=995280664 instance=ExtResource("9_2pmsl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -52)
 
-[node name="southeast_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=1485415636 instance=ExtResource("9_2pmsl")]
+[node name="southeast_oilfield" type="Node3D" parent="OilfieldTerrain" unique_id=639471006 instance=ExtResource("9_2pmsl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 52)
 
-[node name="LaneProps" type="Node3D" parent="." unique_id=177006364]
+[node name="LaneProps" type="Node3D" parent="." unique_id=993517990]
 
-[node name="lamp_post" type="MultiMeshInstance3D" parent="LaneProps" unique_id=465441778]
+[node name="lamp_post" type="MultiMeshInstance3D" parent="LaneProps" unique_id=344284504]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_8y1os")
 
-[node name="lamp_foot" type="MultiMeshInstance3D" parent="LaneProps" unique_id=915867145]
+[node name="lamp_foot" type="MultiMeshInstance3D" parent="LaneProps" unique_id=948647342]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_qnoqv")
 
-[node name="lamp_arm" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1345234731]
+[node name="lamp_arm" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1870548149]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_6xa8l")
 
-[node name="lamp_cage" type="MultiMeshInstance3D" parent="LaneProps" unique_id=442189972]
+[node name="lamp_cage" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1040646859]
 material_override = SubResource("StandardMaterial3D_8hedc")
 multimesh = SubResource("MultiMesh_fs628")
 
-[node name="lamp_cap" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1589641062]
+[node name="lamp_cap" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1422362880]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_enos4")
 
-[node name="lamp_glow" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1282428562]
+[node name="lamp_glow" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1242637699]
 material_override = SubResource("StandardMaterial3D_e7jlb")
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_mnb46")
 
-[node name="coal_heap" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1711650165]
+[node name="coal_heap" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1813610380]
 material_override = SubResource("StandardMaterial3D_xayrw")
 multimesh = SubResource("MultiMesh_e7bip")
 
-[node name="coal_lump" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1267284465]
+[node name="coal_lump" type="MultiMeshInstance3D" parent="LaneProps" unique_id=496139703]
 material_override = SubResource("StandardMaterial3D_aars6")
 multimesh = SubResource("MultiMesh_tv1al")
 
-[node name="crate" type="MultiMeshInstance3D" parent="LaneProps" unique_id=448849762]
+[node name="crate" type="MultiMeshInstance3D" parent="LaneProps" unique_id=144586081]
 material_override = SubResource("StandardMaterial3D_ywiy6")
 multimesh = SubResource("MultiMesh_kvlws")
 
-[node name="crate_band" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1985038391]
+[node name="crate_band" type="MultiMeshInstance3D" parent="LaneProps" unique_id=386984245]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_aqx0m")
 
-[node name="drum" type="MultiMeshInstance3D" parent="LaneProps" unique_id=767792250]
+[node name="drum" type="MultiMeshInstance3D" parent="LaneProps" unique_id=679280711]
 material_override = SubResource("StandardMaterial3D_fqh4h")
 multimesh = SubResource("MultiMesh_2p4nn")
 
-[node name="drum_rim" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1371063116]
+[node name="drum_rim" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1442275774]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_2yido")
 
-[node name="log" type="MultiMeshInstance3D" parent="LaneProps" unique_id=768688983]
+[node name="log" type="MultiMeshInstance3D" parent="LaneProps" unique_id=659126860]
 material_override = SubResource("StandardMaterial3D_66y58")
 multimesh = SubResource("MultiMesh_ybldm")
 
-[node name="log_end" type="MultiMeshInstance3D" parent="LaneProps" unique_id=251417660]
+[node name="log_end" type="MultiMeshInstance3D" parent="LaneProps" unique_id=1954506197]
 material_override = SubResource("StandardMaterial3D_rs6bc")
 multimesh = SubResource("MultiMesh_nnd7g")
 
-[node name="cart_tub" type="MultiMeshInstance3D" parent="LaneProps" unique_id=365838598]
+[node name="cart_tub" type="MultiMeshInstance3D" parent="LaneProps" unique_id=761226859]
 material_override = SubResource("StandardMaterial3D_x3fv4")
 multimesh = SubResource("MultiMesh_d5t15")
 
-[node name="cart_wheel" type="MultiMeshInstance3D" parent="LaneProps" unique_id=603507822]
+[node name="cart_wheel" type="MultiMeshInstance3D" parent="LaneProps" unique_id=498714730]
 material_override = SubResource("StandardMaterial3D_0bede")
 multimesh = SubResource("MultiMesh_0d8g6")
 
-[node name="LayoutGuides" type="Node3D" parent="." unique_id=2134405187]
+[node name="LayoutGuides" type="Node3D" parent="." unique_id=241729401]
 
-[node name="center_event" type="Marker3D" parent="LayoutGuides" unique_id=1415359401]
+[node name="center_event" type="Marker3D" parent="LayoutGuides" unique_id=316107140]
 metadata/kind = "event"
 metadata/radii = Vector2(9, 9)
 
-[node name="jungle_nw" type="Marker3D" parent="LayoutGuides" unique_id=1027657184]
+[node name="jungle_nw" type="Marker3D" parent="LayoutGuides" unique_id=1762446373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -17)
 metadata/kind = "jungle"
 metadata/radii = Vector2(7, 6)
 
-[node name="jungle_ne" type="Marker3D" parent="LayoutGuides" unique_id=2119457469]
+[node name="jungle_ne" type="Marker3D" parent="LayoutGuides" unique_id=117042176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -17)
 metadata/kind = "jungle"
 metadata/radii = Vector2(7, 6)
 
-[node name="jungle_sw" type="Marker3D" parent="LayoutGuides" unique_id=1926563137]
+[node name="jungle_sw" type="Marker3D" parent="LayoutGuides" unique_id=1223929871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 17)
 metadata/kind = "jungle"
 metadata/radii = Vector2(7, 6)
 
-[node name="jungle_se" type="Marker3D" parent="LayoutGuides" unique_id=1590406849]
+[node name="jungle_se" type="Marker3D" parent="LayoutGuides" unique_id=979276840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 17)
 metadata/kind = "jungle"
 metadata/radii = Vector2(7, 6)
 
-[node name="team1_spawn" type="Marker3D" parent="LayoutGuides" unique_id=187462442]
+[node name="team1_spawn" type="Marker3D" parent="LayoutGuides" unique_id=332005691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 0, 0)
 metadata/kind = "spawn"
 metadata/radii = Vector2(5, 5)
 
-[node name="team2_spawn" type="Marker3D" parent="LayoutGuides" unique_id=1279564293]
+[node name="team2_spawn" type="Marker3D" parent="LayoutGuides" unique_id=1073694544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0, 0)
 metadata/kind = "spawn"
 metadata/radii = Vector2(5, 5)
 
-[node name="team1_expansion" type="Marker3D" parent="LayoutGuides" unique_id=611299404]
+[node name="team1_expansion" type="Marker3D" parent="LayoutGuides" unique_id=1048391101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -47)
 metadata/kind = "expansion"
 
-[node name="team2_expansion" type="Marker3D" parent="LayoutGuides" unique_id=494625408]
+[node name="team2_expansion" type="Marker3D" parent="LayoutGuides" unique_id=1860919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 47)
 metadata/kind = "expansion"
 
-[node name="BlueSpawn" type="Marker3D" parent="LayoutGuides" unique_id=385630216]
+[node name="BlueSpawn" type="Marker3D" parent="LayoutGuides" unique_id=393673736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, 0)
 
-[node name="RedSpawn" type="Marker3D" parent="LayoutGuides" unique_id=1082105555]
+[node name="RedSpawn" type="Marker3D" parent="LayoutGuides" unique_id=1357186986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, 0)
 
-[node name="Center" type="Marker3D" parent="LayoutGuides" unique_id=2020382285]
+[node name="Center" type="Marker3D" parent="LayoutGuides" unique_id=1108436656]
 
-[node name="BlueResourceArea" type="Marker3D" parent="LayoutGuides" unique_id=1339657065]
+[node name="BlueResourceArea" type="Marker3D" parent="LayoutGuides" unique_id=1893664543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 14)
 
-[node name="RedResourceArea" type="Marker3D" parent="LayoutGuides" unique_id=877670080]
+[node name="RedResourceArea" type="Marker3D" parent="LayoutGuides" unique_id=1268962228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 14)
 
-[node name="TopLane" type="Path3D" parent="LayoutGuides" unique_id=1964652440]
+[node name="TopLane" type="Path3D" parent="LayoutGuides" unique_id=180135114]
 curve = SubResource("Curve3D_gwu5e")
 
-[node name="BottomLane" type="Path3D" parent="LayoutGuides" unique_id=864117184]
+[node name="BottomLane" type="Path3D" parent="LayoutGuides" unique_id=1678699840]
 curve = SubResource("Curve3D_1yalv")

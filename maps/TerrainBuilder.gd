@@ -21,9 +21,9 @@ const TOP_LANE := [
 	Vector2(48, -32), Vector2(58, -20), Vector2(66, 0),
 ]
 
-# Mirrored on both axes: the plaza-to-oilfield road and the short oilfield spurs.
+# Mirrored on both axes: the plaza-to-oilfield road.
 const TRAIL_SEGMENTS := [
-	Vector4(0, 0, 16, 0), Vector4(16, 0, 29, 0), Vector4(29, 0, 29, 15),
+	Vector4(0, 0, 16, 0), Vector4(16, 0, 29, 0),
 ]
 # Northern half only; the southern half is the half-turn. The plaza no longer sends a
 # straight spoke north. A crooked brook runs diagonally from the plaza to the top lane
@@ -31,7 +31,10 @@ const TRAIL_SEGMENTS := [
 # as two diagonal pairs instead of four mirrored blocks. Only the eastern oilfield spur
 # continues to the top lane; the western spur stops in the terrace.
 const BROOK := [Vector2(0, 0), Vector2(-6, -11), Vector2(-14, -23), Vector2(-17, -38)]
-const OIL_TO_LANE := [Vector2(29, 15), Vector2(29, -15), Vector2(34, -27), Vector2(35, -36)]
+# Both spurs leave the oilfield road at a slant, so the oilfield edge has no
+# straight north-south cut.
+const OIL_TO_LANE := [Vector2(28, 0), Vector2(29.5, -9), Vector2(34, -27), Vector2(35, -36)]
+const OIL_TO_TERRACE := [Vector2(-30, 0), Vector2(-27, -13)]
 const TRAIL_WIDTH := 6.0
 const EVENT_RADIUS := 9.0
 # In the northern half the western terrace opens onto the brook and the oilfield spur,
@@ -73,6 +76,9 @@ const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
 const OIL_ENTRANCE_X := 29.0
 const OIL_ENTRANCE_Z := 9.0
 const OIL_CONNECTION_WIDTH := 5.0
+# The central clearings lean with the brook instead of standing upright. A half turn
+# keeps the lean, so both teams get the same shape. Authoring only; metadata keeps radii.
+const OIL_CLEARING_TILT := 0.5
 # Older, soot-stained stone stretches held with iron straps break up the rim. Chosen per
 # arc around the map centre and repeated by the 180-degree rotation.
 const LANE_CURVE_STEPS := 4 # Ground.gdshader's lane_points holds 8 * 4 + 1 of them
@@ -136,6 +142,7 @@ func trail_distance(p: Vector2) -> float:
 		distance = minf(distance, segment_distance(q, Vector2(edge.x, edge.y), Vector2(edge.z, edge.w)))
 	var north := p if p.y < 0 else -p
 	distance = minf(distance, polyline_distance(north, OIL_TO_LANE))
+	distance = minf(distance, polyline_distance(north, OIL_TO_TERRACE))
 	return minf(distance, segment_distance(north, ARCADE_BEND, Vector2(ARCADE_BEND.x, -39)))
 
 func brook_distance(p: Vector2) -> float:
@@ -210,7 +217,8 @@ func is_oilfield_clearing(p: Vector2) -> bool:
 	for field in oil_fields():
 		var center := Vector2(field["clearingCenter"][0], field["clearingCenter"][1])
 		var radii := Vector2(field["clearingRadii"][0], field["clearingRadii"][1])
-		if ((p - center) / radii).length_squared() <= 1.0:
+		var local := (p - center).rotated(-OIL_CLEARING_TILT) if field.has("entrances") else p - center
+		if (local / radii).length_squared() <= 1.0:
 			return true
 		for entrance in field.get("entrances", []):
 			if segment_distance(p, center, Vector2(entrance[0], entrance[1])) <= float(field["entranceWidth"]) * 0.5:
