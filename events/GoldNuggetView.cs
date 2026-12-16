@@ -83,8 +83,8 @@ public partial class GoldNuggetView : Node3D
         _label.Position = new Vector3(0, Snapshot.Credit ? 1.9f : 1.5f, 0);
         _label.Text = channeling ? Lang.F("{0}팀 수집 · {1:0.0}초", Snapshot.CapturerTeam, Snapshot.RemainingSeconds(_tick))
             : Snapshot.Credit
-                ? Lang.F("큰 금덩어리 · {0}골드 · 경험치 {1}\n+ 팀 지휘관에게 마석 · 우클릭 3초 수집", Snapshot.Gold, Snapshot.Experience)
-                : Lang.F("작은 금덩어리 · {0}골드 · 경험치 {1}\n우클릭 3초 수집", Snapshot.Gold, Snapshot.Experience);
+                ? Lang.F("{0}골드 · 경험치 {1} · 팀 마석 · 3초", Snapshot.Gold, Snapshot.Experience)
+                : Lang.F("{0}골드 · 경험치 {1} · 3초", Snapshot.Gold, Snapshot.Experience);
         _progressMaterial.AlbedoColor = color;
         _progress.Visible = channeling;
         int steps = channeling ? Math.Clamp((int)Math.Ceiling(Snapshot.Progress(_tick) * 48), 0, 48) : 0;

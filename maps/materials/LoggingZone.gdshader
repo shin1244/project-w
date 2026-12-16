@@ -3,17 +3,17 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled, 
 
 // Logging zones (maps/LoggingZones.cs): brass hatching with a solid border, painted on the ground
 // under the trees, like a surveyor's chalk on a company plot. While dragging, cells to add glow
-// pale gold and cells to remove show red cross-hatching. Visual only.
+// in their zone color and cells to remove show red cross-hatching. Visual only.
 uniform sampler2D cells : filter_nearest, repeat_disable; // R zone, G preview add, B preview remove
 uniform vec2 map_origin;
 uniform float cell_size = 1.0;
 uniform ivec2 grid_size;
 uniform vec4 zone_color : source_color = vec4(0.85, 0.68, 0.27, 1.0);
-uniform vec4 add_color : source_color = vec4(1.0, 0.93, 0.62, 1.0);
+
 uniform vec4 remove_color : source_color = vec4(0.89, 0.36, 0.3, 1.0);
 uniform float emphasis : hint_range(0.0, 1.0) = 1.0;
 uniform float stripe_spacing = 0.9;
-uniform float border_width : hint_range(0.0, 0.3) = 0.09;
+uniform float border_width : hint_range(0.0, 0.3) = 0.14;
 
 varying vec2 map_position;
 
@@ -57,7 +57,7 @@ void fragment() {
 	vec2 f = fract(g);
 	vec4 here = texelFetch(cells, c, 0);
 	if (c.x < 0 || c.y < 0 || c.x >= grid_size.x || c.y >= grid_size.y || max(here.r, max(here.g, here.b)) < 0.5) discard;
-	float strength = mix(0.45, 1.0, emphasis);
+	float strength = mix(0.40, 1.0, emphasis);
 	vec3 color = zone_color.rgb;
 	float alpha = 0.0;
 	if (here.r > 0.5) {
@@ -65,13 +65,13 @@ void fragment() {
 		float aa = max(fwidth(edge), 0.002);
 		float border = 1.0 - smoothstep(border_width - aa, border_width + aa, edge);
 		float hatch = stripes(map_position, 1.0);
-		alpha = mix(0.06 + hatch * 0.12, 0.8, border) * strength;
+		alpha = mix(0.10 + hatch * 0.17, 0.94, border) * strength;
 	}
 	if (here.g > 0.5) {
 		float edge = edge_distance(c, f, 1);
 		float aa = max(fwidth(edge), 0.002);
 		float border = 1.0 - smoothstep(border_width - aa, border_width + aa, edge);
-		color = mix(color, add_color.rgb, 0.8);
+		color = mix(color, vec3(1.0), 0.24);
 		alpha = max(alpha, mix(0.22 + stripes(map_position, 1.0) * 0.18, 0.95, border));
 	}
 	if (here.b > 0.5) {

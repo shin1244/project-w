@@ -18,6 +18,9 @@ public partial class BuildingPlacement
     private ZoneKind _zoneKind = ZoneKind.Gather;
     private Vector2I? _zoneAnchor;
     private Rect2I _zoneRect;
+    private Control _zoneFrame;
+    private Vector2I _lastZoneSize;
+    private Vector2 _zonePointer;
     private static readonly ZoneKind[] ZoneKinds = { ZoneKind.Gather, ZoneKind.Store };
 
     // 그 종류의 구역 도구(EraseZones면 구역 지우기)를 집습니다. 같은 키로 내려놓는 것은 Main이 정합니다.
@@ -44,6 +47,7 @@ public partial class BuildingPlacement
         if (!PlacingZone || !GroundPoint(screenPosition, out Vector3 point)) return;
         Vector2I cell = CellAt(point);
         _zoneAnchor = cell;
+        _lastZoneSize = Vector2I.One;
         _zoneRemoves = _zoneKind == EraseZones || Map.ZoneAt(cell.X, cell.Y) == _zoneKind;
         UpdatePreview(screenPosition);
     }
@@ -51,15 +55,16 @@ public partial class BuildingPlacement
     // 지우기는 채집 구역 장(맨 아래)에 붉은 엇빗금으로 미리 보여 줍니다.
     private LoggingZones PreviewLayer => Map.ZoneLayer(_zoneKind == EraseZones ? ZoneKind.Gather : _zoneKind);
 
-    private void UpdateZonePreview(Vector2 screenPosition)
+    private void UpdateZonePreview(Vector2 screenPosition, bool releasing = false)
     {
         _preview.Hide();
         LoggingZones layer = PreviewLayer;
         if (!GroundPoint(screenPosition, out Vector3 point))
         {
+            _zoneFrame.Hide();
             layer?.ClearPreview();
             BlockReason = Lang.T("전장에서 구역을 그을 곳을 선택하세요.");
-            SetStatus(BlockReason, false);
+            Status?.Hide();
             return;
         }
         Vector2I end = CellAt(point);
@@ -70,41 +75,67 @@ public partial class BuildingPlacement
         bool removes = _zoneAnchor != null ? _zoneRemoves : _zoneKind == EraseZones || Map.ZoneAt(end.X, end.Y) == _zoneKind;
         layer?.SetPreview(_zoneRect, removes);
         CanPlace = _zoneRect.Area > 0;
+        _zoneFrame.Visible = CanPlace && _zoneAnchor.HasValue;
+        if (_zoneFrame.Visible)
+        {
+            _zonePointer = screenPosition;
+            _zoneFrame.QueueRedraw();
+            if (_lastZoneSize != _zoneRect.Size && !releasing)
+                Sfx.Alert("zone-tick");
+            _lastZoneSize = _zoneRect.Size;
+        }
         BlockReason = CanPlace ? null : Lang.T("맵 밖에는 구역을 정할 수 없습니다.");
-        string action = _zoneAnchor == null
-            ? _zoneKind switch
-            {
-                ZoneKind.Store => Lang.T("저장 구역(자원 더미를 놓음, 나무 칸 제외) · 끌어서 지정, 구역 안에서 시작하면 해제"),
-                EraseZones => Lang.T("구역 지우기 · 끌어서 그 안의 저장·채집 구역을 모두 해제"),
-                _ => Lang.T("채집 구역(다 캔 나무는 사라짐) · 끌어서 지정, 구역 안에서 시작하면 해제"),
-            }
-            : removes ? Lang.F("구역 해제 {0}×{1}칸 · 놓으면 적용", _zoneRect.Size.X, _zoneRect.Size.Y)
-                      : Lang.F("구역 지정 {0}×{1}칸 · 놓으면 적용", _zoneRect.Size.X, _zoneRect.Size.Y);
-        SetStatus(CanPlace ? Lang.F("{0} · 우클릭/Esc: 끝내기", action) : BlockReason, !CanPlace);
+        SetStatus(CanPlace ? "" : BlockReason, !CanPlace);
+    }
+
+    // Screen-space perimeter stays readable through tree crowns and at maximum zoom.
+    private void DrawZoneFrame()
+    {
+        if (!_zoneAnchor.HasValue || !CanPlace) return;
+        Vector2 Project(int x, int z) => Camera.UnprojectPosition(
+            new Vector3(Map.GridOrigin.X + x * Map.CellSize, 0, Map.GridOrigin.Y + z * Map.CellSize));
+        Vector2I a = _zoneRect.Position, b = _zoneRect.End;
+        Vector2[] corners = { Project(a.X, a.Y), Project(b.X, a.Y), Project(b.X, b.Y), Project(a.X, b.Y), Project(a.X, a.Y) };
+        Color ink = new("151917");
+        Color accent = _zoneRemoves ? new("ff796c") : _zoneKind == ZoneKind.Store ? new("78e4ff") : new("ffda72");
+        _zoneFrame.DrawPolyline(corners, ink, 4, true);
+        _zoneFrame.DrawPolyline(corners, accent, 2, true);
+
+        string label = $"{_zoneRect.Size.X}×{_zoneRect.Size.Y}";
+        Font font = _zoneFrame.GetThemeDefaultFont();
+        Vector2 size = font.GetStringSize(label, fontSize: 14).Ceil() + new Vector2(18, 6);
+        Vector2 at = _zonePointer + new Vector2(16, -size.Y - 9);
+        if (at.X + size.X > _zoneFrame.Size.X) at.X = _zonePointer.X - size.X - 16;
+        if (at.Y < 0) at.Y = _zonePointer.Y + 20;
+        Rect2 box = new(at.Floor(), size);
+        _zoneFrame.DrawRect(box, ink);
+        _zoneFrame.DrawRect(box, accent, false, 1);
+        _zoneFrame.DrawString(font, box.Position + new Vector2(9, 3 + font.GetAscent(14)), label,
+            fontSize: 14, modulate: accent);
     }
 
     // 놓으면 보내고 도구는 그대로 둡니다. 다음 끌기를 바로 할 수 있습니다.
     private bool TryPlaceZone(Vector2 screenPosition)
     {
         if (_zoneAnchor == null) StartZoneStroke(screenPosition);
-        UpdatePreview(screenPosition);
+        CanPlace = false;
+        UpdateZonePreview(screenPosition, releasing: true);
+        _zoneFrame.Hide();
         bool removes = _zoneRemoves;
         Rect2I rect = _zoneRect;
         _zoneAnchor = null;
         if (!CanPlace) return false;
         Vector2I last = rect.End - Vector2I.One;
-        bool sent = _zoneKind == EraseZones ? EraseZonesIn(rect) : Units.RequestZone(_zoneKind, !removes, rect.Position, last);
-        if (!sent) { Cancel(); return false; }
-        UpdatePreview(screenPosition);
-        return true;
-    }
-
-    // 사각형 안에 있는 종류만 해제 명령을 보냅니다. 지울 구역이 없으면 보내지 않고 도구도 그대로 둡니다.
-    private bool EraseZonesIn(Rect2I rect)
-    {
-        Vector2I last = rect.End - Vector2I.One;
+        bool sent = false;
         foreach (ZoneKind kind in ZoneKinds)
-            if (HasZone(rect, kind) && !Units.RequestZone(kind, false, rect.Position, last)) return false;
+        {
+            if (_zoneKind == EraseZones ? !HasZone(rect, kind) : kind != _zoneKind) continue;
+            if (!Units.RequestZone(kind, !removes, rect.Position, last)) { Cancel(); return false; }
+            sent = true;
+        }
+        // A mixed erase sends two commands, but the player made only one stroke.
+        if (sent) Sfx.Alert(removes ? "zone-erase" : _zoneKind == ZoneKind.Store ? "zone-store" : "zone-gather");
+        UpdatePreview(screenPosition);
         return true;
     }
 
@@ -134,6 +165,7 @@ public partial class BuildingPlacement
     {
         bool held = _zoneTool;
         _zoneTool = false;
+        _zoneFrame?.Hide();
         _zoneAnchor = null;
         _zoneRect = new Rect2I();
         foreach (ZoneKind kind in ZoneKinds) Map?.ZoneLayer(kind)?.ClearPreview();

@@ -158,7 +158,7 @@ public partial class BuildingPlacementChecks : Main
             Vector2 forgeSize = SceneFootprint(BuildingCatalog.Forge);
             Vector2 forgeCenter = new Vector2(-8, -5) + forgeSize * .5f;
             Placement.UpdatePreview(Screen(forgeCenter.X, forgeCenter.Y));
-            Check(Placement.Active && Placement.CanPlace && Placement.Status.Text.Contains(Lang.F("{0} 배치 · 좌클릭: 건설", Lang.T("비허가 실험실"))),
+            Check(Placement.Active && Placement.CanPlace && !Placement.Status.Visible,
                 "Tier-one slot 5 selects the cached forge preview");
             before = _wire.Length;
             int buildingsBefore = Buildings.LiveBuildings.Count;
@@ -241,7 +241,17 @@ public partial class BuildingPlacementChecks : Main
             Invoke("OnConnectionClosed", "Placement test disconnect");
             Check(!Placement.Active && Units.LiveUnits.Count == 0, "Disconnect cleans the ghost and selected worker");
             SetUpFogMap();
-            CheckZone();
+            var sounds = new List<string>();
+            void Record(string name, float volume) { if (name.StartsWith("zone-")) sounds.Add(name); }
+            Sfx.Instance.Played += Record;
+            try
+            {
+                Sfx.ClockOverride = Time.GetTicksMsec() + 5000;
+                CheckZone();
+                Check(sounds.SequenceEqual(new[] { "zone-tick", "zone-gather", "zone-erase", "zone-store", "zone-erase" }),
+                    $"One sound per drag change or sent stroke, silent empty erase: {string.Join(", ", sounds)}");
+            }
+            finally { Sfx.Instance.Played -= Record; Sfx.ClockOverride = null; }
             CheckZoneTrees();
             CheckJobs();
             CheckOilDerrick();
@@ -292,6 +302,7 @@ public partial class BuildingPlacementChecks : Main
         Receive($"STORE_ZONE_ROW {a.Y}");
         before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Sfx.ClockOverride += 500;
         Check(Placement.TryPlace(Screen(-17.5f, 8.5f)) && Placement.PlacingZone && _commands.Count == before,
             "Erasing where there is no zone sends nothing and keeps the tool");
         Placement.Cancel();
@@ -329,6 +340,9 @@ public partial class BuildingPlacementChecks : Main
         Check(Placement.BeginZone(ZoneKind.Gather) && Placement.PlacingZone, "The commander picks up the gathering zone tool");
         int before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Placement.UpdatePreview(Screen(-13.5f, 10.5f));
+        Sfx.ClockOverride += 500;
+        Placement.UpdatePreview(Screen(-13.5f, 10.5f));
         Check(Placement.TryPlace(Screen(-13.5f, 10.5f)) && Placement.PlacingZone && _commands.Count == before + 1,
             "Press, drag and release sends one LOG_ZONE and keeps the tool for the next stroke");
         Vector2I a = TestPiece(Map, -18.5f, 8.5f, 1), b = TestPiece(Map, -13.5f, 10.5f, 1);
@@ -350,6 +364,7 @@ public partial class BuildingPlacementChecks : Main
         Check(Placement.BeginZone(ZoneKind.Store) && Placement.ZoneTool == ZoneKind.Store, "F1 picks up the storage zone tool");
         before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
+        Check(!Placement.Status.Visible, "Zone dimensions stay beside the cursor only");
         Check(Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
             _commands[^1] == $"STORE_ZONE 1 {a.X} {a.Y} {a.X} {a.Y}", $"A storage stroke sends STORE_ZONE: {_commands[^1]}");
         Receive($"LOG_ZONE_ROW {a.Y}");
@@ -357,6 +372,7 @@ public partial class BuildingPlacementChecks : Main
         Check(Map.ZoneAt(a.X, a.Y) == ZoneKind.Store && Map.ZoneLayer(ZoneKind.Store).IsZone(a) && !Map.IsLoggingZone(a.X, a.Y) &&
             !Map.ZoneLayer(ZoneKind.Gather).IsZone(a), "STORE_ZONE_ROW repaints the cell as storage: a cell holds one zone kind");
         Placement.Cancel();
+        Sfx.ClockOverride += 500;
         CheckZoneEraser(a);
 
         // 더미: 덮은 칸에는 건물을 놓을 수 없고, 양 0이면 없어집니다.

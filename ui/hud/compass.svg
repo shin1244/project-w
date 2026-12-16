@@ -16,10 +16,6 @@
    <stop stop-color="#feffff" stop-opacity=".65"/><stop offset=".56" stop-color="#b9def2" stop-opacity=".13"/><stop offset="1" stop-color="#b9def2" stop-opacity="0"/>
   </linearGradient>
  </defs>
- <g fill="url(#pin)" stroke="#110f0d" stroke-width="2">
-  <circle cx="-93" cy="-93" r="8"/><circle cx="93" cy="-93" r="8"/><circle cx="-93" cy="93" r="8"/><circle cx="93" cy="93" r="8"/>
- </g>
- <path d="M-96-90l6-6m180 0l6 6M-96 90l6 6m180 0l6-6" stroke="#201c19" stroke-width="2"/>
  <g fill="none">
   <circle cy="-147" r="17" stroke="#110e0c" stroke-width="9"/>
   <circle cy="-147" r="17" stroke="url(#edge)" stroke-width="5"/>

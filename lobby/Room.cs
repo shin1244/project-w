@@ -123,7 +123,7 @@ public partial class Room : Control
         _difficultyCaption.Text = Lang.T("AI 난이도");
         _difficulty.SetItemText(0, Lang.T("보통"));
         _difficulty.SetItemText(1, Lang.T("쉬움"));
-        _difficulty.TooltipText = Lang.T("방장만 바꿀 수 있습니다. 쉬움은 사람이 없는 팀의 AI만 약하게 합니다. 처음이라면 쉬움을 고르세요.");
+        _difficulty.TooltipText = Lang.T("방장 전용 · 쉬움은 AI 전용 팀에만 적용");
         for (int i = 0; i < _teamCaptions.Count; i++) _teamCaptions[i].Text = Lang.F("{0}팀", i + 1);
         foreach (var seat in _seatRows.SelectMany(rows => rows)) ApplySeatText(seat);
         _chatInput.PlaceholderText = Lang.T("채팅");

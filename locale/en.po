@@ -145,9 +145,6 @@ msgstr "Normal"
 msgid "쉬움"
 msgstr "Easy"
 
-msgid "방장만 바꿀 수 있습니다. 쉬움은 사람이 없는 팀의 AI만 약하게 합니다. 처음이라면 쉬움을 고르세요."
-msgstr "Only the host can change this. Easy weakens only the AI on teams without a player. Pick Easy for your first match."
-
 msgid "대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다."
 msgstr "Each team has one Director. Anyone who has not picked takes a remaining seat at the start."
 
@@ -237,9 +234,6 @@ msgstr "AI {0} vs {0} · one Director + {1} mercenaries each · full-map spectat
 msgid "{0}팀 · {1} · 플레이어 {2}명 + AI {3}명"
 msgstr "Team {0} · {1} · {2} players + {3} AI"
 
-msgid "진행 중인 경기로 돌아갑니다. AI가 맡던 자리를 이어받습니다."
-msgstr "Returning to the match in progress. You take your seat back from the AI."
-
 msgid "모든 참가자의 맵 준비가 끝나면 함께 시작합니다."
 msgstr "Everyone starts together once every player has the map ready."
 
@@ -248,9 +242,6 @@ msgstr "Loading battlefield resources"
 
 msgid "게임 서버 연결 및 맵 확인 중…"
 msgstr "Connecting to the game server and checking the map…"
-
-msgid "준비 완료 · 다른 참가자를 기다리고 있어요"
-msgstr "Ready · waiting for the other players"
 
 msgid "경기 정보가 없습니다. 방에서 다시 시작해 주세요."
 msgstr "No match information. Please start again from the room."
@@ -298,9 +289,6 @@ msgstr "The match ended when time ran out."
 
 msgid "플레이 시간  {0:00}:{1:00}"
 msgstr "Play time  {0:00}:{1:00}"
-
-msgid "방으로 돌아가 같은 멤버와 다시 시작할 수 있습니다."
-msgstr "Go back to the room to play again with the same players."
 
 # ---------------------------------------------------------------- lobby session (network/MatchSession.cs)
 
@@ -585,9 +573,6 @@ msgstr "Open exit"
 msgid "건설 취소"
 msgstr "Cancel construction"
 
-msgid "A: 공격 사거리 표시 · 적 클릭: 공격 · 지형 클릭: 공격 이동 · Esc: 취소"
-msgstr "A: show attack range · click an enemy: attack · click the ground: attack-move · Esc: cancel"
-
 msgid "현재 작업 중단 · 주변 적을 추격하고 제자리로 복귀"
 msgstr "Stops the current task · chases nearby enemies, then returns to its spot"
 
@@ -623,9 +608,6 @@ msgstr "Opens an exit at once on visible empty ground (no extra cost)\nIf one en
 
 msgid "생산 취소"
 msgstr "Cancel training"
-
-msgid "현재 생산을 취소하고 지불 비용의 75% 반환 · 대기 항목은 정보 패널에서 클릭"
-msgstr "Cancels the current training and refunds 75% of the cost · click queued items in the info panel"
 
 msgid "지형 우클릭: 랠리 지정 · 선택한 건물 우클릭: 랠리 해제"
 msgstr "Right-click the ground: set rally · right-click the selected building: clear rally"
@@ -864,28 +846,16 @@ msgstr "You cannot build where units are standing."
 msgid "전장에서 건설 위치를 선택하세요."
 msgstr "Pick a building spot on the battlefield."
 
-msgid "{0} 배치 · 좌클릭: 건설"
-msgstr "Placing {0} · left-click: build"
-
 msgid "{0} 출구 배치 · 좌클릭: 설치"
 msgstr "Placing a {0} exit · left-click: open"
 
-msgid "{0} · 우클릭/Esc: 취소"
-msgstr "{0} · right-click/Esc: cancel"
-
 msgid "건설 불가: {0}"
 msgstr "Cannot build: {0}"
-
-msgid "{0} 출구 설치를 요청했습니다."
-msgstr "Exit requested: {0}."
 
 msgid "{0} 건설을 요청했습니다."
 msgstr "Build requested: {0}."
 
 # ---------------------------------------------------------------- selection (ui/SelectionDetails.cs, ui/SelectionUnitCard.cs, ui/UnitInfoPanel.cs)
-
-msgid "선택 없음"
-msgstr "Nothing selected"
 
 msgid "이전 유닛"
 msgstr "Previous unit"
@@ -945,12 +915,6 @@ msgstr "Carrying   —"
 msgid "공사 중   {0}%"
 msgstr "Under construction   {0}%"
 
-msgid "노동자를 선택하고 우클릭하여 이어 짓기"
-msgstr "Select a worker and right-click to keep building"
-
-msgid "노동자 우클릭: 목재 채집 (줄지 않음)"
-msgstr "Right-click with a worker: gather wood (never runs out)"
-
 
 msgid "랠리: 자동 채집"
 msgstr "Rally: gather"
@@ -961,9 +925,6 @@ msgstr "Rally: move"
 msgid "남은 채집량   {0}"
 msgstr "Left to gather   {0}"
 
-
-msgid "출구 없음 · Q: 출구 설치"
-msgstr "No exit · Q: open exit"
 
 msgid "출구 없음"
 msgstr "No exit"
@@ -992,9 +953,6 @@ msgstr "Training"
 msgid "대기 {0}"
 msgstr "Queued {0}"
 
-msgid "클릭하여 취소 · 지불 비용 75% 반환"
-msgstr "Click to cancel · refunds 75% of the cost"
-
 msgid "빈 생산 슬롯"
 msgstr "Empty training slot"
 
@@ -1016,9 +974,6 @@ msgstr "Siege   —"
 
 msgid "이동 모드"
 msgstr "Mobile mode"
-
-msgid "공성 모드 · 이동 불가"
-msgstr "Siege mode · cannot move"
 
 msgid "전개 중   {0:0}%"
 msgstr "Deploying   {0:0}%"
@@ -1053,9 +1008,6 @@ msgstr "Shop prices drop as soon as it finishes · kept if the lab is lost"
 msgid "아이템 할인 연구 · {0:0}초 남음"
 msgstr "Item Discount research · {0:0}s left"
 
-msgid "아이템 할인 · 영웅 아이템 {0}% 할인 중"
-msgstr "Item Discount · hero items {0}% off"
-
 msgid "아이템 할인 · 연구 중 {0:0}초"
 msgstr "Item Discount · researching {0:0}s"
 
@@ -1076,9 +1028,6 @@ msgstr "Wire Charge · cooldown {0:0}s"
 
 msgid "체력 {0}"
 msgstr "HP {0}"
-
-msgid "클릭: 단일 선택 / Shift: 선택 제외\nCtrl: 같은 종류 선택 / Ctrl+Shift: 같은 종류 제외"
-msgstr "Click: select only this / Shift: deselect\nCtrl: select all of this type / Ctrl+Shift: deselect all of this type"
 
 msgid "팀 레벨"
 msgstr "Team level"
@@ -1187,9 +1136,6 @@ msgstr "A lane holds at most {0} minions"
 msgid "미니언 영구 추가\n한 번 구매하면 이후 매 웨이브마다 생성됩니다"
 msgstr "Add a minion for good\nOnce bought, it spawns every wave"
 
-msgid "미니언 종류는 바꿀 수 없습니다 · 근접 미니언만 2티어로 강화"
-msgstr "Minion types cannot be changed · only melee minions upgrade to tier 2"
-
 msgid "{0} · 미니언 추가"
 msgstr "{0} · add a minion"
 
@@ -1225,9 +1171,6 @@ msgstr "not enough"
 
 msgid "슬롯 추가 1번에 {0} {1:N0}"
 msgstr "Each added slot costs {0} {1:N0}"
-
-msgid "{0} · 순서 이동"
-msgstr "{0} · reorder"
 
 msgid "순서 변경 요청 중…"
 msgstr "Requesting the new order…"
@@ -1273,9 +1216,6 @@ msgstr "Takes {1:0.#}% of the damage dealt to allied heroes and troops within {0
 
 msgid "공격이 맞으면 {0:0.#}m 안의 다른 적에게 공격력의 {1:0.#}%, 다시 {2:0.#}%로 튕김 (소수점 내림·최소 1, 이미 맞은 적 제외, 건물·정글몹 제외)"
 msgstr "On hit, bounces to another enemy within {0:0.#}m for {1:0.#}% of its attack, then again for {2:0.#}% (rounded down, at least 1; skips enemies already hit, buildings and jungle monsters)"
-
-msgid "드래그: 같은 라인에서 무료 순서 이동"
-msgstr "Drag: reorder within the lane for free"
 
 msgid "HQ {0}티어부터 클릭: {1}으로 2티어 강화"
 msgstr "From HQ tier {0}, click: upgrade to {1} (tier 2)"
@@ -1341,13 +1281,7 @@ msgstr "Confirming recall"
 msgid "호위대 {0}기 · 해산 [N]"
 msgstr "Escort {0} · Release [N]"
 
-msgid "지휘관이 붙여 준 병력이 따라다니며 내가 치는 적을 함께 칩니다. 누르면 모두 해산해 그 자리에서 경계합니다."
-msgstr "Troops your commander attached follow you and attack what you attack. Click to release them all; they guard where they stand."
 
-
-
-msgid "원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 노동자로 배달하세요."
-msgstr "Remote purchase · a delivery crate appears at your base.\nPick it up with your hero or have an allied worker deliver it."
 
 msgid "장비"
 msgstr "Gear"
@@ -1355,9 +1289,6 @@ msgstr "Gear"
 msgid "배송 / 장착 중"
 msgstr "Pending"
 
-
-msgid "아이템 슬롯"
-msgstr "Item slot"
 
 msgid "수령 후 장착됩니다."
 msgstr "Equips once picked up."
@@ -1928,9 +1859,6 @@ msgstr "Team {0} base"
 msgid "선택 유닛 따라가기"
 msgstr "Follow the selected unit"
 
-msgid "화면 가장자리 / 휠 / 가운데 드래그\n미니맵 클릭 · 유닛 클릭으로 정보 확인"
-msgstr "Screen edges / wheel / middle-drag\nClick the minimap · click a unit for its info"
-
 msgid "{0} · 전체 맵 관전"
 msgstr "{0} · full-map spectating"
 
@@ -1939,9 +1867,6 @@ msgstr "Team 1: {0}     ·     Team 2: {1}"
 
 msgid "중립"
 msgstr "Neutral"
-
-msgid "전장의 유닛을 선택하세요"
-msgstr "Select a unit on the battlefield"
 
 msgid "팀원"
 msgstr "Teammate"
@@ -1969,15 +1894,6 @@ msgstr "Siege rams marching"
 
 msgid "마석 · {0}"
 msgstr "Mana Stone · {0}"
-
-msgid "큰 금덩어리 · {0}골드 · 경험치 {1}\n+ 팀 지휘관에게 마석 · 우클릭 3초 수집"
-msgstr "Large gold nugget · {0} gold · {1} XP\n+ a Mana Stone for the team's Director · right-click to collect (3s)"
-
-msgid "작은 금덩어리 · {0}골드 · 경험치 {1}\n우클릭 3초 수집"
-msgstr "Small gold nugget · {0} gold · {1} XP\nRight-click to collect (3s)"
-
-msgid "우클릭 · 줍기 / 노동자 배달"
-msgstr "Right-click: pick up / have a worker deliver"
 
 msgid "배달 중"
 msgstr "Being delivered"
@@ -2034,15 +1950,6 @@ msgstr "Reach team level 3"
 
 msgid "적 미니언과 영웅을 처치"
 msgstr "Defeat enemy minions and heroes"
-
-msgid "목표: 적 HQ 파괴 · Space: 내 영웅 보기"
-msgstr "Goal: destroy the enemy HQ · Space: find your hero"
-
-msgid "목표: 적 HQ 파괴 · A → 땅 클릭: 진격"
-msgstr "Goal: destroy the enemy HQ · A → click ground: advance"
-
-msgid "준비 끝! 이 안내는 다음 경기부터 나오지 않습니다."
-msgstr "All set! This guide will not show in later matches."
 
 # ---------------------------------------------------------------- match screen and map checks (game/Main.cs, maps/MapWorld.cs)
 
@@ -2214,23 +2121,12 @@ msgstr "Pick where on the battlefield to draw the zone."
 msgid "맵 밖에는 구역을 정할 수 없습니다."
 msgstr "The zone cannot go outside the map."
 
-msgid "구역 해제 {0}×{1}칸 · 놓으면 적용"
-msgstr "Clear zone {0}×{1} cells · release to apply"
-
-msgid "구역 지정 {0}×{1}칸 · 놓으면 적용"
-msgstr "Add zone {0}×{1} cells · release to apply"
-
-msgid "{0} · 우클릭/Esc: 끝내기"
-msgstr "{0} · Right-click/Esc: done"
-
 msgid "잘못된 LOG_ZONE_ROW 메시지"
 msgstr "Invalid LOG_ZONE_ROW message"
 
 msgid "지휘관만 작업을 취소할 수 있습니다."
 msgstr "Only the commander can cancel jobs."
 
-msgid "{0} 취소 · 좌클릭: 취소 · 우클릭/Esc: 끝내기"
-msgstr "Cancel {0} · Left click: cancel · Right click/Esc: done"
 
 msgid "지휘관만 건설을 맡길 수 있습니다."
 msgstr "Only the commander can order construction."
@@ -2301,9 +2197,6 @@ msgstr "Building"
 msgid "노동자 가는 중"
 msgstr "Worker on the way"
 
-msgid "눌러서 그 자리로 카메라 이동"
-msgstr "Click to move the camera there"
-
 msgid "작업 취소 (세우기 전이면 비용을 모두 돌려받음)"
 msgstr "Cancel job (full refund before it is placed)"
 
@@ -2354,15 +2247,6 @@ msgstr "Sent idle workers to the gathering zone."
 msgid "공격받는 중"
 msgstr "Under attack"
 
-msgid "저장 구역(자원 더미를 놓음, 나무 칸 제외) · 끌어서 지정, 구역 안에서 시작하면 해제"
-msgstr "Storage zone (resource piles go here, not on tree cells) · drag to add, start inside the zone to clear"
-
-msgid "저장 구역이 가득 찼습니다 · 기름을 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
-msgstr "Storage is full · oil was dropped beside the HQ. Paint more storage zone."
-
-msgid "저장 구역이 가득 찼습니다 · 목재를 HQ 옆에 흘렸습니다. 저장 구역을 더 칠하세요."
-msgstr "Storage is full · wood was dropped beside the HQ. Paint more storage zone."
-
 msgid "잘못된 PILE 메시지"
 msgstr "Invalid PILE message"
 
@@ -2383,18 +2267,6 @@ msgstr "Gathering zone"
 
 msgid "구역 지우기"
 msgstr "Erase zones"
-
-msgid "구역 지우기 · 끌어서 그 안의 저장·채집 구역을 모두 해제"
-msgstr "Erase zones · drag to clear every storage and gathering zone inside"
-
-msgid "끌어서 그 안의 저장·채집 구역을 모두 해제"
-msgstr "Drag to clear every storage and gathering zone inside"
-
-msgid "노동자가 자원 더미를 놓는 땅 · 나무 칸만 빼고 어디든 칠함 · 끌어서 지정, 구역 안에서 시작하면 해제"
-msgstr "Workers drop resource piles here · paints anywhere but tree cells · drag to add, start inside the zone to clear"
-
-msgid "쉬는 노동자가 구역 안 나무를 스스로 캠 · 다 캔 나무는 사라짐 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"
-msgstr "Idle workers gather the trees inside on their own · used-up trees vanish · trees inside get a brass outline · drag to add, start inside the zone to clear"
 
 msgid "{0} 가속"
 msgstr "{0} Overdrive"
@@ -2431,8 +2303,95 @@ msgstr "Range"
 msgid "공격 간격"
 msgstr "Attack interval"
 
-msgid "취소할 부지를 누르세요."
-msgstr "Click an unbuilt site to cancel."
+msgid "자원 보관 · 나무 칸 제외\n구역 안에서 시작하면 해제"
+msgstr "Resource storage · Excludes trees\nStart inside to erase"
 
-msgid "아직 세우지 않은 부지를 눌러 취소 · 비용 전액 환불"
-msgstr "Click an unbuilt site to cancel it · full refund"
+msgid "쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n구역 안에서 시작하면 해제"
+msgstr "Idle workers gather automatically · Depleted trees disappear\nStart inside to erase"
+
+msgid "저장·채집 구역 모두 해제"
+msgstr "Erase storage and gathering zones"
+
+msgid "작업 시작 전 전액 환불"
+msgstr "Full refund before work begins"
+
+msgid "적 공격 · 지면 지정 시 공격 이동"
+msgstr "Attack enemy · Target ground to attack-move"
+
+msgid "생산 취소 시 75% 환불"
+msgstr "75% refund on cancellation"
+
+msgid "취소 시 75% 환불"
+msgstr "75% refund on cancellation"
+
+msgid "노동자 우클릭 · 이어 짓기"
+msgstr "Right-click with a worker to resume"
+
+msgid "무한 목재"
+msgstr "Unlimited wood"
+
+msgid "공성 모드"
+msgstr "Siege mode"
+
+msgid "영웅 아이템 {0}% 할인"
+msgstr "Hero items −{0}%"
+
+msgid "Shift 제외 · Ctrl 같은 종류 선택\nCtrl+Shift 같은 종류 제외"
+msgstr "Shift deselect · Ctrl select type\nCtrl+Shift deselect type"
+
+msgid "F4 → W → 숲 드래그"
+msgstr "F4 → W → Drag over trees"
+
+msgid "노동자 → Z → A"
+msgstr "Worker → Z → A"
+
+msgid "라인 우클릭"
+msgstr "Right-click a lane"
+
+msgid "본진 배송 · 영웅 수령 또는 노동자 배달"
+msgstr "HQ delivery · Hero pickup or worker delivery"
+
+msgid "배송 중"
+msgstr "In transit"
+
+msgid "판매 {0} G · 부활 구역"
+msgstr "Sell for {0} G in spawn"
+
+msgid "해산 후 현 위치 경계"
+msgstr "Guards current position after dismissal"
+
+msgid "영웅 수령 · 노동자 배달"
+msgstr "Hero pickup · Worker delivery"
+
+msgid "{0}골드 · 경험치 {1} · 팀 마석 · 3초"
+msgstr "{0} gold · {1} XP · Team Mana Stone · 3s"
+
+msgid "{0}골드 · 경험치 {1} · 3초"
+msgstr "{0} gold · {1} XP · 3s"
+
+msgid "저장 공간 부족 · HQ 옆 기름 적재"
+msgstr "Storage full · Oil dropped by HQ"
+
+msgid "저장 공간 부족 · HQ 옆 목재 적재"
+msgstr "Storage full · Wood dropped by HQ"
+
+msgid "방장 전용 · 쉬움은 AI 전용 팀에만 적용"
+msgstr "Host only · Easy affects AI-only teams"
+
+msgid "경기 복귀 중"
+msgstr "Rejoining"
+
+msgid "다른 플레이어 대기 중"
+msgstr "Waiting for players"
+
+msgid "근접 미니언만 2티어 강화 가능"
+msgstr "Only melee minions can upgrade to tier 2"
+
+msgid "라인 내 순서 변경 무료"
+msgstr "Free reordering within lane"
+
+msgid "목표: 적 HQ 파괴"
+msgstr "Destroy the enemy HQ"
+
+msgid "{0}조각 · {1}"
+msgstr "{0} tiles · {1}"
