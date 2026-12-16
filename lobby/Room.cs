@@ -228,7 +228,7 @@ public partial class Room : Control
         foreach (var seat in room.Seats) RefreshSeat(room, seat, waiting && me != null);
         var unseated = room.Members.Where(m => m.Seat < 0 && !m.Spectator).Select(m => m.Name).ToArray();
         var spectators = room.Members.Where(m => m.Spectator).Select(m => m.Name).ToArray();
-        _waiting.Text = Lang.F("인원 {0}/8", room.Members.Count) + (unseated.Length > 0 ? Lang.F(" · 선택 전: {0}", string.Join(", ", unseated)) : "") +
+        _waiting.Text = Lang.F("인원 {0}/{1}", room.Members.Count, room.Seats.Count) + (unseated.Length > 0 ? Lang.F(" · 선택 전: {0}", string.Join(", ", unseated)) : "") +
             (spectators.Length > 0 ? Lang.F(" · 관전: {0}", string.Join(", ", spectators)) : "");
         _spectate.Text = me?.Spectator == true ? Lang.T("관전 취소") : Lang.T("관전");
         _spectate.Disabled = !waiting;

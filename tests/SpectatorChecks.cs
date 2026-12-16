@@ -21,18 +21,18 @@ public partial class SpectatorChecks : Main
             Check(WelcomeSnapshot.TryParse("WELCOME 7 0 SPECTATOR".Split(' '), out var welcome) && welcome.Role == PlayerRole.Spectator, "Neutral spectator welcome");
             foreach (string line in new[] { "WELCOME 7 1 SPECTATOR", "WELCOME 7 0 COMMANDER", "WELCOME 7 0 HERO 202", "WELCOME 0 0 SPECTATOR", "WELCOME 7 0 SPECTATOR 202" })
                 Check(!WelcomeSnapshot.TryParse(line.Split(' '), out _), "Invalid spectator/playing role accepted");
-            var assignment = new MatchAssignment { MatchId = "watch", Host = "localhost", Port = 7777, Ticket = new string('a',32), Role = "SPECTATOR", Team = 0, Players = 8, Bots = 8 };
-            Check(assignment.IsValid, "Six hero AI and two commander AI plus spectator is a valid match");
+            var assignment = new MatchAssignment { MatchId = "watch", Host = "localhost", Port = 7777, Ticket = new string('a',32), Role = "SPECTATOR", Team = 0, Players = 6, Bots = 6 };
+            Check(assignment.IsValid, "Four hero AI and two commander AI plus spectator is a valid 3v3 match");
+            assignment.Players = assignment.Bots = 5;
+            Check(!assignment.IsValid, "Uneven teams are not a valid match");
             assignment.Players = assignment.Bots = 6;
-            Check(!assignment.IsValid, "Old six-seat matches cannot be mistaken for the complete three-hero teams");
-            assignment.Players = assignment.Bots = 8;
             assignment.Team = 1; Check(!assignment.IsValid, "Observer cannot claim a team");
-            assignment.Role = "HERO"; assignment.Hero = UnitCatalog.HeroMarshal; assignment.Bots = 7;
-            Check(assignment.IsValid, "One human and seven AI fill an eight-seat practice match");
+            assignment.Role = "HERO"; assignment.Hero = UnitCatalog.HeroMarshal; assignment.Bots = 5;
+            Check(assignment.IsValid, "One human and five AI fill a six-seat practice match");
             assignment.Bots = 0;
-            Check(assignment.IsValid, "Eight humans can fill the same match");
-            assignment.Bots = 8;
-            Check(!assignment.IsValid, "A human assignment cannot also fill all eight seats with AI");
+            Check(assignment.IsValid, "Six humans can fill the same match");
+            assignment.Bots = 6;
+            Check(!assignment.IsValid, "A human assignment cannot also fill all six seats with AI");
             Check(new MatchResultSnapshot(2,"BASE_DESTROYED",500).Title(0) == Lang.F("{0}팀 승리", 2), "Observer result is neutral");
             Check(TeamExperienceSnapshot.TryParse("TEAM_EXP 1 2 35 150 13525".Split(' '), out var teamXP) &&
                 teamXP == new TeamExperienceSnapshot(1, 2, 35, 150, 13525) && teamXP.TotalExperienceText == "135.25",

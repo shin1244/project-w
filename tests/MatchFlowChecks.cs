@@ -151,7 +151,7 @@ public partial class MatchFlowChecks : Node
                     if (!_captured) return;
                 }
             }
-            if (match.Players != 8 || match.Bots != 8 - (_spectate ? 0 : _players) || (!_spectate && (match.Team != _team || match.Role != _role)))
+            if (match.Players != 6 || match.Bots != 6 - (_spectate ? 0 : _players) || (!_spectate && (match.Team != _team || match.Role != _role)))
                 throw new Exception("Invalid bot-filled match");
             if (!_rosterVerified) throw new Exception("Initial team roster did not contain exactly one wolf, golem and marshal");
             if (match.Role == "HERO" && (match.Hero != _hero ||
