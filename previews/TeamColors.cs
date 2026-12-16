@@ -101,7 +101,7 @@ public partial class TeamColors : Control
         world.AddChild(camera);
         camera.Position = new Vector3(5.8f, 8.2f, -13.5f);
         camera.LookAt(new Vector3(0, 1.0f, -.45f));
-        AddBuilding(world, "Supply", new Vector3(-1.9f, 0, .85f), team);
+        AddBuilding(world, "Tower", new Vector3(-1.9f, 0, .85f), team);
         AddBuilding(world, "Barracks", new Vector3(1.1f, 0, .85f), team);
         string[] units = { "Worker", "Knight", "Archer" };
         for (int i = 0; i < units.Length; i++)
@@ -127,7 +127,7 @@ public partial class TeamColors : Control
         Building building = GD.Load<PackedScene>($"res://buildings/{name}.tscn").Instantiate<Building>();
         building.SetLocalTeam(2);
         world.AddChild(building);
-        building.ApplySnapshot(name == "Supply" ? 201u : 202u, team, position.X, position.Z, 0);
+        building.ApplySnapshot(name == "Tower" ? 201u : 202u, team, position.X, position.Z, 0);
     }
 
     private static Label Label(string text, int fontSize, Color color, Vector2 position)

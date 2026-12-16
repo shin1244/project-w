@@ -22,7 +22,6 @@ public partial class MapWorld : Node3D
     private Image _felled;
     private ImageTexture _felledTexture;
     private bool _felledPending;
-    private bool[] _paved; // Cells workers trimmed (ROAD); still buildable.
     public uint OcclusionVersion { get; private set; }
     public Vector2 GridOrigin => new(_map.OriginX, _map.OriginZ);
     public float CellSize => _map.CellSize;
@@ -38,13 +37,10 @@ public partial class MapWorld : Node3D
     public void CopyVisionObstacles(bool[] destination) => _visionBlocked.CopyTo(destination, 0);
     public bool IsTerrainBlocked(int x, int z) => _map == null || x < 0 || z < 0 ||
         x >= GridSize.X || z >= GridSize.Y || _visionBlocked[z * GridSize.X + x];
-    // Map R cells and cells workers trimmed (ROAD) are both fast ground; both stay walkable and
-    // transparent to vision. Only map roads refuse buildings: trimmed ground is open ground.
-    public bool IsRoad(int x, int z) => IsMapRoad(x, z) || IsPaved(x, z);
+    // Map R cells stay walkable and transparent to vision but refuse buildings.
+    public bool IsRoad(int x, int z) => IsMapRoad(x, z);
     public bool IsMapRoad(int x, int z) => _map != null && x >= 0 && z >= 0 &&
         x < GridSize.X && z < GridSize.Y && _map.Rows[z][x] == 'R';
-    public bool IsPaved(int x, int z) => _map != null && x >= 0 && z >= 0 &&
-        x < GridSize.X && z < GridSize.Y && _paved[z * GridSize.X + x];
 
     // 칸당 한 픽셀. 나무의 전체 점유 영역과 벌목 후 빈 땅을 반영합니다.
     public Image CreateMinimapTerrainImage()
@@ -55,7 +51,6 @@ public partial class MapWorld : Node3D
         var image = Image.CreateEmpty(width, height, false, Image.Format.Rgb8);
         var groundColor = new Color("49783e");
         var roadColor = new Color("8b8e8c");
-        var trimmedColor = new Color("7a6a52");
         var treeColor = new Color(0.13f, 0.22f, 0.17f);
         var wallColor = new Color(0.12f, 0.15f, 0.18f);
         for (int z = 0; z < height; z++)
@@ -65,7 +60,7 @@ public partial class MapWorld : Node3D
                 Color color = _map.Rows[z][x] == '#' ? wallColor : _map.Rows[z][x] == 'W' ? new Color("727d80") :
                     _visionBlocked[z * width + x] ? treeColor :
                     IsOilfieldSurface(center) ? new Color("1b302e") :
-                    IsMapRoad(x, z) ? roadColor : IsPaved(x, z) ? trimmedColor : groundColor;
+                    IsMapRoad(x, z) ? roadColor : groundColor;
                 image.SetPixel(x, z, color);
             }
         return image;
@@ -222,7 +217,6 @@ public partial class MapWorld : Node3D
         using var generated = builder.Call("generate", mapData);
         Node3D terrain = generated.As<Node3D>();
         AddChild(terrain);
-        _paved = new bool[map.Rows.Length * map.Rows[0].Length];
         _felled = Image.CreateEmpty(GridSize.X, GridSize.Y, false, Image.Format.R8);
         _felledTexture = ImageTexture.CreateFromImage(_felled);
         var floor = terrain.GetNode<MeshInstance3D>("TerrainSurface");
@@ -293,7 +287,6 @@ public partial class MapWorld : Node3D
         if (_map == null || parts.Length != 3 || parts[1] != "2" || parts[2] != MapHash)
             return Fail(Lang.T("서버와 맵 파일 또는 맵 프로토콜이 다릅니다. 같은 maps/test.json을 사용하세요."));
         ResetTrees(); // 재접속 시 기본 상태에서 현재 변경분을 다시 적용합니다.
-        ResetRoads();
         ResetLoggingZone();
         SyncError = null;
         _accepted = true;
@@ -333,56 +326,6 @@ public partial class MapWorld : Node3D
     {
         _felledPending = false;
         _felledTexture.Update(_felled);
-    }
-
-    // ROAD cx cz cells: a worker trimmed cells x cells from (cx, cz). Trimmed ground never goes away yet (0 is kept for that).
-    public bool ApplyRoad(string[] parts)
-    {
-        if (!_accepted || parts.Length != 4 ||
-            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int pieceCells) || pieceCells < 1 ||
-            !int.TryParse(parts[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int cx) ||
-            !int.TryParse(parts[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int cz) ||
-            cx < 0 || cz < 0 || cx + pieceCells > GridSize.X || cz + pieceCells > GridSize.Y)
-            return Fail(Lang.T("잘못된 ROAD 메시지"));
-        for (int z = cz; z < cz + pieceCells; z++)
-            for (int x = cx; x < cx + pieceCells; x++)
-            {
-                _paved[z * GridSize.X + x] = true;
-                _builtRoads?.SetRoad(new Vector2I(x, z), BuiltRoads.RoadState.Done);
-            }
-        RoadsChanged?.Invoke();
-        return true;
-    }
-
-    public event Action RoadsChanged;
-
-    // 작업판의 길 조각(JOB 종류 2): 깔기 전에는 말뚝과 줄(계획)로 보입니다. 이미 깐 칸은 그대로 둡니다.
-    public void SetPlannedRoad(Vector2I piece, int pieceCells, bool planned)
-    {
-        if (!_accepted || _builtRoads == null || pieceCells < 1) return;
-        for (int z = piece.Y; z < piece.Y + pieceCells; z++)
-            for (int x = piece.X; x < piece.X + pieceCells; x++)
-            {
-                var cell = new Vector2I(x, z);
-                if (x < 0 || z < 0 || x >= GridSize.X || z >= GridSize.Y || _paved[z * GridSize.X + x]) continue;
-                _builtRoads.SetRoad(cell, planned ? BuiltRoads.RoadState.Planned : BuiltRoads.RoadState.None);
-            }
-    }
-
-    public BuiltRoads.RoadState RoadOverlayState(Vector2I cell) => _builtRoads?.GetRoad(cell) ?? BuiltRoads.RoadState.None;
-
-    private void ResetRoads()
-    {
-        bool any = false;
-        for (int z = 0; z < GridSize.Y; z++)
-            for (int x = 0; x < GridSize.X; x++)
-            {
-                if (!_paved[z * GridSize.X + x]) continue;
-                _paved[z * GridSize.X + x] = false;
-                any = true;
-            }
-        _builtRoads?.Clear();
-        if (any) RoadsChanged?.Invoke();
     }
 
     private void SetTreeObstacle(int x, int z, bool blocked)

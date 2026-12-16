@@ -160,7 +160,6 @@ public partial class Main : Node3D
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
         _playerInput.Minions = Minions;
-        if (Buildings != null) Buildings.RoadJobChanged += OnRoadJobChanged;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
         _playerInput.ResourceClicked += SelectResource;
@@ -187,7 +186,6 @@ public partial class Main : Node3D
         if (Commands != null)
         {
             Commands.BuildRequested += BeginPlacement;
-            Commands.RoadRequested += BeginRoadPlacement;
             Commands.JobCancelRequested += BeginJobCancel;
             Commands.GatherIdleRequested += RequestGatherIdle;
             Commands.TunnelExitRequested += BeginTunnelExit;
@@ -214,12 +212,6 @@ public partial class Main : Node3D
         Placement?.Begin(type);
     }
 
-    private void BeginRoadPlacement()
-    {
-        _playerInput?.ResetInteraction();
-        Placement?.BeginRoad();
-    }
-
     // 생산 패널 F4 쪽(Q 저장 · W 채집 · E 지우기)의 구역 도구를 집습니다. 쥔 도구와 같은 것을 다시 누르면 내려놓습니다.
     private void BeginZonePlacement(ZoneKind kind)
     {
@@ -237,11 +229,6 @@ public partial class Main : Node3D
     private void RequestGatherIdle()
     {
         if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 노동자를 채집 구역으로 보냈습니다."), false);
-    }
-
-    private void OnRoadJobChanged(Vector2I piece, bool planned)
-    {
-        if (Buildings?.RoadTerms is RoadDefinition terms) Map.SetPlannedRoad(piece, terms.PieceCells, planned);
     }
 
     private void BeginTunnelExit(Building tunnel)
@@ -543,10 +530,6 @@ public partial class Main : Node3D
                 else Fog?.Invalidate();
                 Minimap?.Invalidate();
                 return;
-            case "ROAD":
-                if (!Map.ApplyRoad(parts)) RejectMap();
-                Minimap?.Invalidate();
-                return;
             case "LOG_ZONE_ROW":
                 if (!Map.ApplyZoneRow(parts, ZoneKind.Gather)) RejectMap();
                 return;
@@ -734,9 +717,6 @@ public partial class Main : Node3D
                 break;
             case "BUILD_DEF":
                 Buildings?.HandleBuildingDefinition(parts);
-                break;
-            case "ROAD_DEF":
-                Buildings?.HandleRoadDefinition(parts);
                 break;
             case "BODY":
                 Fog?.HandleBody(parts);
@@ -1204,14 +1184,12 @@ public partial class Main : Node3D
         if (GodotObject.IsInstanceValid(Commands))
         {
             Commands.BuildRequested -= BeginPlacement;
-            Commands.RoadRequested -= BeginRoadPlacement;
             Commands.JobCancelRequested -= BeginJobCancel;
             Commands.GatherIdleRequested -= RequestGatherIdle;
             Commands.TunnelExitRequested -= BeginTunnelExit;
             Commands.ProductionViewChanged -= OnProductionViewChanged;
             Commands.ZoneRequested -= BeginZonePlacement;
         }
-        if (GodotObject.IsInstanceValid(Buildings)) Buildings.RoadJobChanged -= OnRoadJobChanged;
         if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
         if (GodotObject.IsInstanceValid(Minions))
         {

@@ -29,12 +29,10 @@ public partial class MinionPanel : Control
     private readonly List<(Button Button, Label Cost, Choice Option)> _optionButtons = new();
     private StyleBoxFlat _normal, _hover, _pressed, _disabled;
     private PanelContainer _body, _picker;
-    private HBoxContainer _tabs;
     private VBoxContainer _rows, _choices;
     private ScrollContainer _laneScroll;
     private Label _timer, _hint, _pickerTitle;
     private Label _stoneLabel;
-    private Button _defaultTab, _minionTab;
     private Control _pickerAnchor;
     private MinionRulesSnapshot? _rules;
     private MinionExperienceRuleSnapshot? _experienceRule;
@@ -55,27 +53,7 @@ public partial class MinionPanel : Control
         _pressed = Keep(Hud.CellPressed());
         _disabled = Keep(Hud.CellDisabled());
 
-        // 전환은 TAB 키로만 합니다. 탭 버튼은 사용자 요청(2026-12-15)으로 화면에 띄우지 않고,
-        // 미리보기·검사가 같은 전환 경로를 쓰도록 숨긴 채 둡니다.
-        _tabs = new HBoxContainer { Name = "Tabs", MouseFilter = MouseFilterEnum.Ignore,
-            Alignment = BoxContainer.AlignmentMode.End };
-        _tabs.AddThemeConstantOverride("separation", 4);
-        _tabs.Visible = false;
-        AddChild(_tabs);
-        _tabs.AnchorRight = 1;
-        _tabs.OffsetTop = -30;
-        _tabs.OffsetBottom = -6;
-        _defaultTab = MakeButton("DefaultTab", Lang.T("선택 정보"), new Vector2(78, 24));
-        _minionTab = MakeButton("MinionTab", Lang.T("미니언 배치"), new Vector2(78, 24));
-        _defaultTab.TooltipText = Lang.T("고른 유닛·건물의 정보 (TAB)");
-        _minionTab.TooltipText = Lang.T("라인별 미니언 편성 (TAB)");
-        _defaultTab.AddThemeFontSizeOverride("font_size", 12);
-        _minionTab.AddThemeFontSizeOverride("font_size", 12);
-        _tabs.AddChild(_defaultTab);
-        _tabs.AddChild(_minionTab);
-        _defaultTab.Pressed += () => SwitchView(false);
-        _minionTab.Pressed += () => SwitchView(true);
-
+        // 전환은 TAB 키로만 합니다(SwitchView). 탭 버튼은 사용자 요청(2026-12-15)으로 없앴습니다.
         _body = new PanelContainer { Name = "Body", MouseFilter = MouseFilterEnum.Stop,
             MouseForcePassScrollEvents = false, Visible = false };
         var bodyFrame = Hud.Casting(10);
@@ -193,8 +171,8 @@ public partial class MinionPanel : Control
         return true;
     }
 
-    // 선택 정보·미니언 배치 탭을 눌러 패널이 실제로 바뀌면 TAB과 같은 태엽 소리를 냅니다.
-    private void SwitchView(bool minions)
+    // TAB과 같은 전환: 패널이 실제로 바뀌면 태엽 소리를 냅니다. 미리보기·검사도 이 경로를 씁니다.
+    public void SwitchView(bool minions)
     {
         bool before = IsMinionView;
         SetView(minions);
@@ -217,8 +195,6 @@ public partial class MinionPanel : Control
     {
         if (!_ready) return;
         _body.Visible = IsMinionView;
-        Hud.ApplyTab(_defaultTab, !IsMinionView);
-        Hud.ApplyTab(_minionTab, IsMinionView);
     }
 
     public void HandleMessage(string[] parts)

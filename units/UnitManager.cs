@@ -403,14 +403,6 @@ public partial class UnitManager : Node3D
         return true;
     }
 
-    public bool RequestRoad(uint workerId, IReadOnlyList<Vector2I> pieces)
-    {
-        if (pieces == null || pieces.Count == 0 || !GodotObject.IsInstanceValid(Buildings) ||
-            Buildings.RoadTerms is not RoadDefinition terms || pieces.Count > terms.MaxPieces || !BoardWorker(workerId)) return false;
-        CommandRequested?.Invoke(Protocol.BuildRoad(workerId, pieces));
-        return true;
-    }
-
     // 선택한 아군 땅굴이 완성됐고 아직 출구가 없을 때만 출구를 냅니다. 자리·시야는 서버가 다시 검사합니다.
     public bool CanOpenTunnelExit(Building tunnel) => CommanderControl && !Spectating && CanUseSelectedBuilding(tunnel) &&
         tunnel.BuildingType == BuildingCatalog.Tunnel && !tunnel.IsUnderConstruction && Buildings.TunnelPartner(tunnel) == null;

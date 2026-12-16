@@ -97,7 +97,6 @@ public partial class BuildingPlacement : Node3D
     {
         if (!Active) return;
         CanPlace = false;
-        if (_road) { UpdateRoadPreview(screenPosition); return; }
         if (_zoneTool) { UpdateZonePreview(screenPosition); return; }
         if (_jobCancel) { UpdateJobCancelPreview(screenPosition); return; }
         if (!GodotObject.IsInstanceValid(Camera) || !GetViewport().GetVisibleRect().HasPoint(screenPosition) ||
@@ -121,7 +120,6 @@ public partial class BuildingPlacement : Node3D
     {
         if (!Active) return false;
         if (!Map.IsSynchronized || !SourceAvailable()) { Cancel(); return false; }
-        if (_road) return TryPlaceRoad(screenPosition);
         if (_zoneTool) return TryPlaceZone(screenPosition);
         if (_jobCancel) return TryCancelJob(screenPosition);
         UpdatePreview(screenPosition); // 클릭 순간의 장애물/위치로 다시 검사합니다.
@@ -156,12 +154,22 @@ public partial class BuildingPlacement : Node3D
         return worker != 0 || Units.CommanderControl && Units.SelectedUnitIds.Count == 0;
     }
 
+    private bool GroundPoint(Vector2 screenPosition, out Vector3 point)
+    {
+        point = default;
+        if (!GodotObject.IsInstanceValid(Camera) || !GetViewport().GetVisibleRect().HasPoint(screenPosition) ||
+            GetViewport().GuiGetHoveredControl() != null ||
+            Ground.IntersectsRay(Camera.ProjectRayOrigin(screenPosition), Camera.ProjectRayNormal(screenPosition)) is not Vector3 hit)
+            return false;
+        point = hit;
+        return true;
+    }
+
     private void ValidateWorker() { if (Active && !SourceAvailable()) Cancel(); }
 
     public void Cancel()
     {
         Active = false;
-        EndRoad();
         EndZone();
         EndJobCancel();
         _preview?.Hide();

@@ -21,7 +21,7 @@ public partial class RtsControlChecks
         await Flush();
         Check(Minions.Visible && !Minions.IsMinionView && Details.Visible && Commands.Visible && Minimap.Visible,
             "Commander starts with existing center details and the minion view closed");
-        ((Button)MinionControl("Tabs/MinionTab")).EmitSignal(BaseButton.SignalName.Pressed); // 탭 버튼은 숨김, TAB과 같은 전환
+        Minions.SwitchView(true);
         await Flush();
         Check(Minions.IsMinionView && !Details.Visible && Commands.Visible && Minimap.Visible && Minions.TimerText.Contains("20"),
             "Minion tab replaces only the center HUD and shows the server wave countdown");
@@ -85,7 +85,7 @@ public partial class RtsControlChecks
         Check(!MinionLaneSnapshot.TryParse("MINION_LANE 0 3 2 100".Split(' '), out _) &&
             !MinionOptionSnapshot.TryParse("MINION_OPTION 102 0 -1 540".Split(' '), out _) &&
             !MinionWaveSnapshot.TryParse("MINION_WAVE nope".Split(' '), out _), "Malformed composition and cost snapshots are rejected");
-        ((Button)MinionControl("Tabs/DefaultTab")).EmitSignal(BaseButton.SignalName.Pressed); // 탭 버튼은 숨김, TAB과 같은 전환
+        Minions.SwitchView(false);
         await Flush();
         Check(!Minions.IsMinionView && Details.Visible, "Existing UI restores without changing the selected army");
         Expect(1800);
@@ -111,7 +111,7 @@ public partial class RtsControlChecks
             "MINION_LANE 0 4 3 100 101 104", "MINION_LANE 1 0 1 100", "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 1 0 0 0 0"
         }) Receive(message);
         await Flush();
-        ((Button)MinionControl("Tabs/MinionTab")).EmitSignal(BaseButton.SignalName.Pressed); // 탭 버튼은 숨김, TAB과 같은 전환
+        Minions.SwitchView(true);
         await Flush();
         Click(SlotCenter(0, 0), MouseButton.Left);
         await Flush();
@@ -172,7 +172,7 @@ public partial class RtsControlChecks
         Check(Units.GetChildren().OfType<MinionArcBolt>().Count() == bolts, "Malformed arc bounces draw nothing");
         Receive("MINION_ARC 9 0 0 3 0"); // The source may be out of sight.
         Check(Units.GetChildren().OfType<MinionArcBolt>().Count() == bolts + 1, "Each arc bounce draws one bolt");
-        ((Button)MinionControl("Tabs/DefaultTab")).EmitSignal(BaseButton.SignalName.Pressed); // 탭 버튼은 숨김, TAB과 같은 전환
+        Minions.SwitchView(false);
         await Flush();
     }
 
@@ -186,7 +186,7 @@ public partial class RtsControlChecks
             "MINION_LANE 1 2 4 100 101 102 100", "STOCK 0 0"
         }) Receive(message);
         await Flush();
-        ((Button)MinionControl("Tabs/MinionTab")).EmitSignal(BaseButton.SignalName.Pressed); // 탭 버튼은 숨김, TAB과 같은 전환
+        Minions.SwitchView(true);
         await Flush();
         int worldCommands = _commands.Count;
         int before = MinionWire(wire).Length;
