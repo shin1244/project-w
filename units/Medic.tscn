@@ -23,6 +23,9 @@ script = ExtResource("5_control")
 position = Vector3(0, 1.225, 0)
 shape = SubResource("Selection")
 
+[node name="SelectionRing" parent="." index="2"]
+scale = Vector3(1.15, 1, 1.15)
+
 [node name="QuackDoctorAnimation" type="Node" parent="."]
 script = ExtResource("3_walk")
 

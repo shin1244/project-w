@@ -342,6 +342,9 @@ BodyRadius = 0.4
 position = Vector3(0, 0.475, 0)
 shape = SubResource("Selection")
 
+[node name="SelectionRing" parent="." index="2"]
+scale = Vector3(0.7, 1, 0.7)
+
 [node name="Torso" type="Node3D" parent="Visual"]
 position = Vector3(0, 0.36, 0)
 
