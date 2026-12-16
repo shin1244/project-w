@@ -50,7 +50,7 @@ public partial class MinionFormationPreview : Main
             SyncStatus.Hide();
             Minions.CommandRequested += PurchasePreview;
             await Frames();
-            Minions.GetNode<Button>("Tabs/MinionTab").EmitSignal(BaseButton.SignalName.Pressed);
+            Minions.SwitchView(true);
             await Frames();
             if (OS.GetCmdlineUserArgs().Contains("--picker"))
             {
