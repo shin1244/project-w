@@ -5,7 +5,7 @@ using System.Collections.Generic;
 // reconstructed from the current server transition tick.
 internal sealed class ArtilleryPressureSteam
 {
-    private const int CloudsPerVent = 6;
+    private const int CloudsPerVent = 8;
     private readonly Node3D _owner;
     private readonly List<Node3D> _vents = new();
     private readonly MultiMesh _clouds;
@@ -75,13 +75,13 @@ void fragment() {
                 float emission = progress * 3f - ventIndex * .17f - (cloud + .5f) / CloudsPerVent;
                 float age = Mathf.PosMod(emission, 1), seed = index * .713f;
                 // Strongest when the valves first open, then thinning out as the machine settles.
-                float opacity = emission < 0 ? 0 : Mathf.Sin(age * Mathf.Pi) * (.50f - progress * .18f);
-                float size = .22f + age * .85f;
-                Vector3 position = vent.GlobalPosition + Vector3.Up * (age * 1.9f)
-                    + new Vector3(Mathf.Sin(seed * 7 + age * 3), 0, Mathf.Cos(seed * 5 + age * 2)) * (age * .22f);
+                float opacity = emission < 0 ? 0 : Mathf.Sin(age * Mathf.Pi) * (.72f - progress * .22f);
+                float size = .30f + age * 1.15f;
+                Vector3 position = vent.GlobalPosition + Vector3.Up * (age * 2.1f)
+                    + new Vector3(Mathf.Sin(seed * 7 + age * 3), 0, Mathf.Cos(seed * 5 + age * 2)) * (age * .28f);
                 _clouds.SetInstanceTransform(index, new Transform3D(
                     Basis.Identity.Scaled(new Vector3(size, size * 1.15f, 1)), _owner.ToLocal(position)));
-                float shade = .72f + .20f * (1 - age);
+                float shade = .80f + .16f * (1 - age);
                 _clouds.SetInstanceColor(index, new Color(shade, shade + .025f, shade + .04f, opacity));
                 _clouds.SetInstanceCustomData(index, new Color(seed, age, 0, 0));
                 visible |= opacity > .001f;
