@@ -98,10 +98,10 @@ public partial class WorkshopUnitsPreview : Node3D
     {
         var canvas = new CanvasLayer(); AddChild(canvas); _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     WORKSHOP", 64, 42, 1100, 18, "b6a282");
-        Text(_flameOnly ? "화염기계" : _artilleryOnly ? "증기포격차" : "공장 기계 병력", 60, 80, 1100, 43, "f0e7d4");
+        Text(_flameOnly ? "화염기계" : _artilleryOnly ? "타설포" : "공장 기계 병력", 60, 80, 1100, 43, "f0e7d4");
         Text(_flameOnly ? "그을린 철판 · 리벳 장갑 · 삼각형 무한궤도" : _venting ? "하부 배출구 · 전환 압력 증기 · 지면 여유" : _traverse ? "수평 회전 톱니 · 독립 포가 · 표적 추적" : _artilleryOnly ? "8족 보행 · 콘크리트 믹서 · 신축 포신" : "황동 압력계 · 철제 장갑 · 증기 구동", 64, 143, 1200, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
-        string[] names = _flameOnly ? new[] { "전면", "측면" } : _artilleryOnly ? new[] { "이동 모드", _venting ? "모드 전환" : "공성 모드" } : new[] { "화염기계", "증기포격차", "증기포격차" };
+        string[] names = _flameOnly ? new[] { "전면", "측면" } : _artilleryOnly ? new[] { "이동 모드", _venting ? "모드 전환" : "공성 모드" } : new[] { "화염기계", "타설포", "타설포" };
         string[] modes = _flameOnly ? new[] { "열에 그을린 분사구와 철제 보일러", "높은 선두 궤도와 리벳 측판" } : _venting ? new[] { "차체 아래 여섯 배출구", "다리 수납 · 하부 압력 증기 분출" } : _traverse ? new[] { "거포 운반 · 소형 포탑 대기", "차체 고정 · 거포만 좌우 조준" } : _artilleryOnly ? new[] { "유리 운전실 · 전면 삽날", "차체 하강 · 각도 조절 톱니" } : new[] { "가압 화염 분사", "이동", "공성 전개" };
         for (int i = 0; i < names.Length; i++)
         {

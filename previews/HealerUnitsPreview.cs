@@ -83,9 +83,9 @@ public partial class HealerUnitsPreview : Node3D
         _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     MENDERS", 64, 42, 1100, 18, "b6a282");
         Text("회복 유닛", 60, 80, 1100, 43, "f0e7d4");
-        Text("돌팔이 정비 워커 · 개방형 조종석과 접이식 작업 발판", 64, 143, 1300, 19, "a5b4bb");
+        Text("ASH · 개방형 조종석과 접이식 작업 발판", 64, 143, 1300, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
-        Text("돌팔이 의사", 546, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
+        Text("ASH", 546, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
         Text("마나로 아군 한 명 회복 · 병영 생산", 546, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
         Text("실제 게임 모델  ·  동일 배율", 64, 931, 900, 17, "94a5af");
     }
