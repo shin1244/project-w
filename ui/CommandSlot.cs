@@ -25,6 +25,13 @@ public partial class CommandSlot : Button
 
     public string CommandName { get; private set; } = "";
     public string Hotkey { get; private set; } = "";
+    public bool ToolActive { get; set; }
+
+    public override void _Draw()
+    {
+        if (ToolActive) DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Hud.BrassLight, false, 2);
+    }
+
     public string Status { get; set; } = "";
     public string Detail { get; set; } = "";
     public CommandTerms? Terms { get; set; }
@@ -73,6 +80,7 @@ public partial class CommandSlot : Button
         CommandName = name;
         Hotkey = name.Length > 0 ? hotkey : "";
         _icon.Texture = name.Length > 0 ? icon : null;
+        ToolActive = false;
         Status = Detail = Heading = Warning = "";
         Terms = null;
         Points = Array.Empty<string>();

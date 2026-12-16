@@ -20,6 +20,10 @@ public static class SoundBank
         // The interface: a short clockwork wind when the commander switches panels. Lowest priority,
         // so it never cuts off an alert.
         new("panel-switch", -12, 1, .08f, 0, .03f),
+        new("zone-tick", -23, 1, .095f, 0),
+        new("zone-gather", -12, 2, .06f, 0),
+        new("zone-store", -13, 2, .06f, 0),
+        new("zone-erase", -14, 2, .06f, 0),
     };
 
     // A unit's attack. Minions, workers, healers and the steam artillery stay silent, so lanes

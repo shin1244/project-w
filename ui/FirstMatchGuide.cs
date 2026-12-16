@@ -13,13 +13,13 @@ public partial class FirstMatchGuide : PanelContainer
     {
         PlayerRole.Commander => new Step[]
         {
-            new(Lang.T("나무 캐기"), Lang.T("F4 다음 W를 누르고 숲을 끌어 채집 구역 칠하기")),
-            new(Lang.T("인력 사무소 짓기"), Lang.T("노동자 선택 → Z → A, 빈 땅을 클릭")),
+            new(Lang.T("나무 캐기"), Lang.T("F4 → W → 숲 드래그")),
+            new(Lang.T("인력 사무소 짓기"), Lang.T("노동자 → Z → A")),
             new(Lang.T("병력 뽑기"), Lang.T("인력 사무소 선택 → Q")),
         },
         PlayerRole.Hero => new Step[]
         {
-            new(Lang.T("영웅 움직이기"), Lang.T("땅을 우클릭해 라인으로 이동")),
+            new(Lang.T("영웅 움직이기"), Lang.T("라인 우클릭")),
             new(Lang.T("스킬 배우고 쓰기"), Lang.T("Ctrl+Q/W/E로 배우고 Q/W/E로 사용")),
             new(Lang.T("팀 레벨 3 만들기"), Lang.T("적 미니언과 영웅을 처치")),
         },
@@ -36,7 +36,7 @@ public partial class FirstMatchGuide : PanelContainer
     private PlayerRole _role;
     private Step[] _steps = Array.Empty<Step>();
     private readonly bool[] _done = new bool[3];
-    private Label _heading, _goal, _footer;
+    private Label _heading, _goal;
     private Button _close;
     private readonly Label[] _titles = new Label[3], _hints = new Label[3];
     private double _poll, _finishedFor = -1;
@@ -69,7 +69,6 @@ public partial class FirstMatchGuide : PanelContainer
             rows.AddChild(step);
         }
         _goal = Line(rows, "Goal", Hud.BodySize - 1, Hud.Brass);
-        _footer = Line(rows, "Footer", Hud.BodySize - 1, Hud.Muted);
         if (Settings.Instance != null) Settings.Instance.LanguageChanged += Refresh;
         Refresh();
     }
@@ -155,10 +154,6 @@ public partial class FirstMatchGuide : PanelContainer
             _hints[i].Text = _steps[i].Hint;
             _hints[i].Visible = !_done[i];
         }
-        _goal.Text = _role == PlayerRole.Hero
-            ? Lang.T("목표: 적 HQ 파괴 · Space: 내 영웅 보기")
-            : Lang.T("목표: 적 HQ 파괴 · A → 땅 클릭: 진격");
-        _footer.Text = _finishedFor >= 0 ? Lang.T("준비 끝! 이 안내는 다음 경기부터 나오지 않습니다.") : "";
-        _footer.Visible = _finishedFor >= 0;
+        _goal.Text = Lang.T("목표: 적 HQ 파괴");
     }
 }

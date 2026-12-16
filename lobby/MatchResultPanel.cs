@@ -23,7 +23,7 @@ public partial class MatchResultPanel : CanvasLayer
         screen.GetNode<Label>("%Status").Text = Lang.F("플레이 시간  {0:00}:{1:00}", Result.Seconds / 60, Result.Seconds % 60);
         screen.GetNode<Label>("%QueueTime").Hide();
         screen.GetNode<Button>("%SecondaryButton").Hide();
-        screen.GetNode<Label>("%Footnote").Text = Lang.T("방으로 돌아가 같은 멤버와 다시 시작할 수 있습니다.");
+        screen.GetNode<Label>("%Footnote").Text = "";
         var back = screen.GetNode<Button>("%PrimaryButton");
         back.Text = Lang.T("방으로 돌아가기");
         back.Pressed += () => BackRequested?.Invoke();

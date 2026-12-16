@@ -364,7 +364,7 @@ public partial class MinionPanel : Control
         if (slot >= 0 && !Choices(lane.UnitTypes[slot]).Any())
         {
             ClosePicker();
-            SetHint(Lang.T("미니언 종류는 바꿀 수 없습니다 · 근접 미니언만 2티어로 강화"));
+            SetHint(Lang.T("근접 미니언만 2티어 강화 가능"));
             return;
         }
         _pickerLane = laneIndex;
@@ -477,7 +477,7 @@ public partial class MinionPanel : Control
         preview.AddChild(new TextureRect { Texture = Portrait(lane.UnitTypes[slot]),
             CustomMinimumSize = new Vector2(48, 48), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore });
-        preview.AddChild(Text(Lang.F("{0} · 순서 이동", MinionName(lane.UnitTypes[slot])), Hud.BodySize, Hud.Text));
+        preview.AddChild(Text(MinionName(lane.UnitTypes[slot]), Hud.BodySize, Hud.Text));
         source.SetDragPreview(preview);
         SetHint("");
         return new Godot.Collections.Dictionary {
@@ -645,7 +645,7 @@ public partial class MinionPanel : Control
 
     private string SlotActions(uint slotType)
     {
-        string drag = Lang.T("드래그: 같은 라인에서 무료 순서 이동");
+        string drag = Lang.T("라인 내 순서 변경 무료");
         var names = Choices(slotType).Select(choice => MinionName(choice.UnitType)).ToList();
         if (names.Count == 0) return drag;
         int tier = Choices(slotType).Max(choice => choice.Upgrade?.Tier ?? 0);

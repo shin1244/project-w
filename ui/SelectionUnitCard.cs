@@ -27,9 +27,10 @@ public partial class SelectionUnitCard : Button
         _maximum = maximum;
         _state = unit.State;
         _knownState = unit.HasServerState;
+        string activity = unit.HasServerState ? SelectionDetails.ActivityName(unit.State, true) : "";
         TooltipText = $"{_caption} · #{UnitId}\n" + Lang.F("체력 {0}", SelectionDetails.HealthText(unit.HealthBar)) + "\n" +
-            $"{SelectionDetails.ActivityText(unit.State, unit.HasServerState)}\n" +
-            Lang.T("클릭: 단일 선택 / Shift: 선택 제외\nCtrl: 같은 종류 선택 / Ctrl+Shift: 같은 종류 제외");
+            (activity.Length == 0 ? "" : activity + "\n") +
+            Lang.T("Shift 제외 · Ctrl 같은 종류 선택\nCtrl+Shift 같은 종류 제외");
         QueueRedraw();
     }
 
