@@ -135,7 +135,7 @@ public partial class AttackAlerts : Control
             if (direction.LengthSquared() < .5f) direction = Vector2.Up;
             float age = (now - alert.StartMs) / (float)LifetimeMs;
             float blink = .65f + .35f * Mathf.Sin(now / 90f);
-            Color color = new Color("ff635f") with { A = blink * (1 - Mathf.Max(0, age - .75f) / .25f) };
+            Color color = Minimap.EnemyColor with { A = blink * (1 - Mathf.Max(0, age - .75f) / .25f) };
             DrawCircle(at, ArrowRadius, Hud.IronDeep with { A = .82f }, antialiased: true);
             DrawArc(at, ArrowRadius, 0, Mathf.Tau, 32, color, 2.5f, true);
             Vector2 side = new(-direction.Y, direction.X);
