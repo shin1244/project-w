@@ -32,7 +32,7 @@ public partial class BattleGuide : PanelContainer
         {
             var panel = new VBoxContainer
             {
-                Name = $"Team{i + 1}", CustomMinimumSize = new Vector2(80, 0),
+                Name = $"Team{i + 1}", CustomMinimumSize = new Vector2(80, 54),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore
             };
             panel.AddThemeConstantOverride("separation", GaugeGap);
@@ -50,20 +50,95 @@ public partial class BattleGuide : PanelContainer
             _experienceBars[i] = bar;
         }
         _heading = Line(_content, "Heading", 28, new Color("e1bf86"));
-        _heading.CustomMinimumSize = new Vector2(112, 0);
+        _heading.CustomMinimumSize = new Vector2(112, 38);
+        _heading.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         _heading.VerticalAlignment = VerticalAlignment.Center;
         var digits = new FontVariation { BaseFont = _heading.GetThemeFont("font"), SpacingGlyph = 3 };
         _heading.AddThemeFontOverride("font", digits);
+        // Keep Heading as the complete time for layout and spectator tools.
+        var colon = Line(_heading, "Separator", 24, new Color("d4b582"));
+        colon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        colon.VerticalAlignment = VerticalAlignment.Center;
+        colon.Text = ":";
+        for (int i = 0; i < 4; i++)
+        {
+            float x = i < 2 ? 2 + 25 * i : 61 + 25 * (i - 2);
+            _tops[i] = Half(x, true);
+            _bottoms[i] = Half(x, false);
+            _falling[i] = Half(x, true);
+            _landing[i] = Half(x, false);
+        }
         Refresh();
     }
 
-    private const int PipeGap = 26, GaugeGap = 1, GaugeHeight = 10;
+    private readonly Label[] _tops = new Label[4], _bottoms = new Label[4],
+        _falling = new Label[4], _landing = new Label[4];
+    private Tween _flip;
+    private uint? _seconds;
+
+    private Label Half(float x, bool top)
+    {
+        var clip = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+        _heading.AddChild(clip);
+        clip.AnchorTop = clip.AnchorBottom = .5f;
+        clip.Position = new Vector2(x, _heading.Size.Y / 2 + (top ? -17 : 1));
+        clip.Size = new Vector2(23, 16);
+        var face = Line(clip, "Digit", 26, new Color(top ? "f0dbaf" : "dfc292"));
+        face.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(top ? "343230" : "22211f") });
+        face.VerticalAlignment = VerticalAlignment.Center;
+        face.Size = new Vector2(23, 36);
+        face.Position = new Vector2(0, top ? -1 : -19);
+        face.PivotOffset = new Vector2(0, 18);
+        return face;
+    }
+
+    private void UpdateClock(uint seconds)
+    {
+        if (_seconds == seconds) return;
+        string old = _heading.Text;
+        string time = $"{seconds / 60:00}:{seconds % 60:00}";
+        _heading.Text = time;
+        _flip?.Kill();
+        bool animate = seconds == _seconds + 1 && old.Length == 5;
+        _seconds = seconds;
+        // Longer matches use the original flexible label.
+        _heading.SelfModulate = time.Length == 5 ? Colors.Transparent : Colors.White;
+        foreach (Control child in _heading.GetChildren()) child.Visible = time.Length == 5;
+        if (time.Length != 5) return;
+        _flip = null;
+        float step = Mathf.Tau / 28;
+        float end = (seconds % 140) * step;
+        if (animate)
+        {
+            _flip = CreateTween().SetParallel();
+            _flip.TweenMethod(Callable.From<float>(angle => { _phase = angle; _content.QueueRedraw(); }),
+                end - step, end, .27).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        }
+        else _phase = end;
+        for (int i = 0; i < 4; i++)
+        {
+            int index = i < 2 ? i : i + 1;
+            string digit = time[index].ToString();
+            Label upper = _falling[i], lower = _landing[i];
+            _tops[i].Text = _bottoms[i].Text = digit;
+            upper.Visible = lower.Visible = animate && old[index] != time[index];
+            if (!upper.Visible) continue;
+            upper.Text = _bottoms[i].Text = old[index].ToString();
+            lower.Text = digit;
+            upper.Scale = Vector2.One;
+            lower.Scale = new Vector2(1, .01f);
+            _flip.TweenProperty(upper, "scale:y", .01f, .10).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+            _flip.TweenProperty(lower, "scale:y", 1f, .11).SetDelay(.10).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        }
+    }
+
+    private const int PipeGap = 26, GaugeGap = 11, GaugeHeight = 14;
 
     private void DrawPlates()
     {
         Rect2 clock = _heading.GetRect();
         // Pipes first so the plates cover their ends: one across each gap, two climbing to the screen edge.
-        float pipeY = clock.GetCenter().Y - 3;
+        float pipeY = _experienceLabels[0].GetRect().GetCenter().Y - 3;
         DrawPipe(new Rect2(clock.Position.X - PipeGap - 12, pipeY, PipeGap + 24, 6), horizontal: true);
         DrawPipe(new Rect2(clock.End.X - 12, pipeY, PipeGap + 24, 6), horizontal: true);
         float top = -GetRect().Position.Y - _content.Position.Y;
@@ -74,7 +149,18 @@ public partial class BattleGuide : PanelContainer
         {
             VBoxContainer panel = _teamPanels[i];
             Color team = _experienceFills[i];
-            Rect2 plaque = panel.GetRect().Grow(5);
+            Rect2 label = _experienceLabels[i].GetRect();
+            Rect2 plaque = new Rect2(panel.Position + label.Position, label.Size).Grow(5);
+            float gaugeY = panel.Position.Y + label.End.Y + GaugeGap;
+            foreach (float x in new[] { panel.Position.X + 9, panel.GetRect().End.X - 9 })
+            {
+                var pin = new Rect2(x - 2, plaque.End.Y - 2, 4, gaugeY - plaque.End.Y + 5);
+                _content.DrawRect(pin.Grow(1), Hud.Outline);
+                _content.DrawRect(pin, Hud.WornBrass.Darkened(.28f));
+                _content.DrawLine(pin.Position + Vector2.Right, pin.Position + new Vector2(1, pin.Size.Y), Hud.AccentBrass);
+                _content.DrawRect(new Rect2(x - 4, gaugeY - 2, 8, 4), Hud.Outline);
+                _content.DrawRect(new Rect2(x - 3, gaugeY - 1, 6, 2), Hud.WornBrass);
+            }
             plaque.Position -= new Vector2(5, 0); plaque.Size += new Vector2(10, 0);
             _content.DrawStyleBox(Plate(Hud.CastIron.Lerp(team, .28f).Darkened(.22f), new Color("181513"), 3, 6), plaque);
             _content.DrawStyleBox(Plate(Colors.Transparent, new Color("8a7759"), 1, 4), plaque.Grow(-3));
@@ -83,8 +169,7 @@ public partial class BattleGuide : PanelContainer
             // A gauge whose value we do not know (the opponent's) still sits there, empty.
             if (!_experienceBars[i].Visible)
             {
-                Rect2 label = _experienceLabels[i].GetRect();
-                GaugeCylinder.DrawGauge(_content, new Rect2(panel.Position.X, panel.Position.Y + label.End.Y + GaugeGap,
+                GaugeCylinder.DrawGauge(_content, new Rect2(panel.Position.X, gaugeY,
                     panel.Size.X, GaugeHeight), 0, null);
             }
         }
@@ -92,14 +177,9 @@ public partial class BattleGuide : PanelContainer
         // Separate recessed windows for minutes and seconds. Keep the time as one accessible label.
         Rect2 plate = clock.GrowIndividual(10, 10, 10, 10);
         Vector2 hub = new(plate.GetCenter().X, plate.End.Y - 4);
-        for (int i = 0; i < 11; i++)
-        {
-            Vector2 d = Vector2.FromAngle(i * Mathf.Pi / 10);
-            _content.DrawLine(hub + d * 14, hub + d * 21, Hud.Outline, 6, true);
-            _content.DrawLine(hub + d * 14, hub + d * 20, Hud.WornBrass, 3, true);
-        }
-        _content.DrawArc(hub, 15, 0, Mathf.Pi, 40, Hud.Outline, 7, true);
-        _content.DrawArc(hub, 15, 0, Mathf.Pi, 40, Hud.WornBrass, 3, true);
+        Gear(hub, 15, 14, _phase);
+        foreach (int side in new[] { -1, 1 })
+            Gear(hub + new Vector2(side * 22, -1), 10, 10, -.5f - _phase * 1.4f);
         _content.DrawStyleBox(_clockFrame, plate);
         foreach (float x in new[] { plate.Position.X + 10, plate.GetCenter().X + 4 })
         {
@@ -111,6 +191,26 @@ public partial class BattleGuide : PanelContainer
     }
 
     private readonly StyleBoxTexture _clockFrame = Hud.Casting(0);
+
+    private float _phase;
+
+    private void Gear(Vector2 center, float radius, int teeth, float angle)
+    {
+        // The clock case hides the upper half of the wheel.
+        Color metal = new("93744e");
+        for (int i = 0; i < teeth; i++)
+        {
+            Vector2 d = Vector2.FromAngle(angle + i * Mathf.Tau / teeth);
+            Color face = i % 3 == 0 ? metal.Darkened(.35f) : metal;
+            _content.DrawLine(center + d * (radius - 2), center + d * (radius + 4), Hud.Outline, 5, true);
+            _content.DrawLine(center + d * radius, center + d * (radius + 3), face, 3, true);
+            if (i % 2 == 0)
+                _content.DrawLine(center, center + d * radius, metal.Darkened(.42f), 2, true);
+        }
+        _content.DrawCircle(center, radius, Hud.Outline, false, 5, true);
+        _content.DrawCircle(center, radius, metal.Darkened(.2f), false, 3, true);
+        _content.DrawArc(center, radius - 1, angle, angle + 1.4f, 16, Hud.AccentBrass, 1, true);
+    }
 
     private void DrawPipe(Rect2 rect, bool horizontal)
     {
@@ -216,7 +316,7 @@ public partial class BattleGuide : PanelContainer
             bar.TooltipText = label.TooltipText;
         }
         uint seconds = _tick / InterpolationClock.TickRate;
-        _heading.Text = $"{seconds / 60:00}:{seconds % 60:00}";
+        UpdateClock(seconds);
         _content.QueueRedraw();
     }
 
