@@ -13,6 +13,9 @@ public partial class Minimap : Control
     public event Action<Vector3> MoveRequested;
     // Alt+click or G+click: a team signal at that point (docs/signals.md).
     public event Action<Vector3> SignalRequested;
+    // A then left-click on the minimap: attack-move there without moving the camera (SC2-style).
+    public event Action<Vector3> AttackRequested;
+    public Func<bool> AttackTargeting { get; set; }
     public TeamSignals Signals { get; set; }
 
     public uint Team { get; private set; }
@@ -123,6 +126,11 @@ public partial class Minimap : Control
             {
                 if (Team != 0 && GodotObject.IsInstanceValid(Map) && Map.IsSynchronized && TryMapToWorld(button.Position, out Vector3 signal))
                     SignalRequested?.Invoke(signal);
+            }
+            else if (button.ButtonIndex == MouseButton.Left && AttackTargeting?.Invoke() == true)
+            {
+                if (Team != 0 && GodotObject.IsInstanceValid(Map) && Map.IsSynchronized &&
+                    TryMapToWorld(button.Position, out Vector3 attack)) AttackRequested?.Invoke(attack);
             }
             else if (button.ButtonIndex == MouseButton.Left) _dragging = Pan(button.Position, false);
             else if (button.ButtonIndex == MouseButton.Right && Team != 0 &&

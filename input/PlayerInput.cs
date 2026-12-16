@@ -454,6 +454,14 @@ public partial class PlayerInput : Node
 		_actions.Enqueue(() => ContextClicked?.Invoke(null, point));
 	}
 
+	// A 다음 미니맵 왼쪽 클릭: 카메라는 그대로 두고 그 지점으로 공격 이동합니다.
+	public void QueueMinimapAttack(Vector3 point)
+	{
+		if (!IsAttackTargeting) return;
+		SetAttackTargeting(false);
+		_actions.Enqueue(() => AttackGroundClicked?.Invoke(point));
+	}
+
 	// 부대 번호: 숫자 줄 1~9와 넘패드 1~9가 같습니다(넘패드는 Num Lock과 상관없이 물리 키로 봅니다).
 	private static bool TryGroupNumber(InputEventKey key, out int number)
 	{

@@ -283,7 +283,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionZones, 9) => (ZoneName(BuildingPlacement.EraseZones), "E", Icon("zone-erase")),
                 (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
-                (DisplayMode.Workers or DisplayMode.ProductionUnits, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
+                (DisplayMode.Workers, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
                 (DisplayMode.Workers or DisplayMode.ProductionBuild, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo or DisplayMode.ProductionBuild, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
@@ -350,8 +350,8 @@ public partial class CommandPanel : PanelContainer
 
     private static string ZoneDetail(ZoneKind kind) => kind switch
     {
-        ZoneKind.Store => Lang.T("자원 보관 · 나무 칸 제외\n구역 안에서 시작하면 해제"),
-        ZoneKind.Gather => Lang.T("쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n구역 안에서 시작하면 해제"),
+        ZoneKind.Store => Lang.T("자원 보관 · 나무 칸 제외\n빼기는 구역 지우기로"),
+        ZoneKind.Gather => Lang.T("쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n빼기는 구역 지우기로"),
         _ => Lang.T("저장·채집 구역 모두 해제"),
     };
 
@@ -844,7 +844,6 @@ public partial class CommandPanel : PanelContainer
         else if (_display == DisplayMode.Pump && number is 7 or 8 && Buildings.SelectedBuilding.Staff is PumpStaff staff)
             Units.RequestPumpStaff(Buildings.SelectedBuilding, staff.Wanted + (number == 7 ? 1 : -1));
         else if (_display == DisplayMode.ProductionUnits && PanelUnit(number) is uint unit) Units.RequestPanelTrain(unit);
-        else if (_display == DisplayMode.ProductionUnits && number == 11) GatherIdleRequested?.Invoke();
         else if (_display == DisplayMode.ProductionUpgrades) RequestPanelUpgrade(number);
         else if (_display == DisplayMode.ProductionZones && number is >= 7 and <= 10) ZoneRequested?.Invoke(ZoneTools[number - 7]);
         else if (_display == DisplayMode.ProductionBuild && number == 12) JobCancelRequested?.Invoke();
