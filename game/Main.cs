@@ -150,7 +150,7 @@ public partial class Main : Node3D
             Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
             if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
-            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
+            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
                 _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, Groups }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");

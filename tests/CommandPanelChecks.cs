@@ -347,6 +347,8 @@ public partial class CommandPanelChecks : Main
         Check(!Commands.ProductionView, "Selecting a unit shows its commands");
         var tabs = GetNode<HBoxContainer>("SelectionUI/ProductionPages");
         Check(tabs.IsVisibleInTree() && tabs.GetChildCount() == 4, "All production tabs remain visible during selection");
+        Check(Alerts.Covered(tabs.GetNode<Button>("Page1").GetGlobalRect().GetCenter(), 0),
+            "Off-screen attack arrows keep off the production tabs above the panel");
         tabs.GetNode<Button>("Page2").EmitSignal(BaseButton.SignalName.Pressed);
         Check(Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build, "Clicking F2 opens buildings from a selection");
         Commands.ShowSelectionCommands();
