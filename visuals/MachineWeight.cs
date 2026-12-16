@@ -1,17 +1,17 @@
 using Godot;
 
 // 기체(스팀돌격병·공압사수·수리로봇·증기포격차)의 무게감(docs/art-direction.md#크기와-겹침).
-// 발밑에 짙은 접지 그림자를 깔고, 걷는 동안 걸음마다 발 옆에서 흙먼지가 피어오릅니다.
+// 걷는 동안 걸음마다 발 옆에서 흙먼지가 피어오릅니다. 발밑 접지 그림자는 모든 유닛과 같은
+// ContactShadow.AttachUnit 하나만 씁니다(여기서 또 깔면 두 장이 겹쳐 진하게 테가 지고, 죽을 때 남았다).
 // 경기 줌에서 기체가 땅을 딛고 선 무거운 덩어리로 읽히게 하는 연출만 하며 충돌·선택은 그대로입니다.
 public partial class MachineWeight : Node3D
 {
     private const float DustLife = .7f;
     private static readonly Color DustColor = new("b9a98c");
-    private static StandardMaterial3D _shadowMaterial;
     private static Texture2D _softDot;
     private static QuadMesh _dustMesh;
 
-    // 발밑 그림자 반지름과 걸음 간격(초). 기체마다 Unit이 정합니다.
+    // 먼지가 피는 발 간격(반지름)과 걸음 간격(초). 기체마다 Unit이 정합니다.
     public float Radius = .8f, Stride = .45f;
     private Vector3 _last;
     private float _clock;
@@ -19,14 +19,6 @@ public partial class MachineWeight : Node3D
 
     public override void _Ready()
     {
-        AddChild(new MeshInstance3D
-        {
-            Name = "ContactShadow",
-            Mesh = new PlaneMesh { Size = Vector2.One * Radius * 2.6f },
-            MaterialOverride = ShadowMaterial(),
-            Position = new Vector3(0, .025f, 0),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
-        });
         _last = GetParent<Node3D>().GlobalPosition;
     }
 
@@ -79,22 +71,6 @@ public partial class MachineWeight : Node3D
             tween.TweenProperty(material, "albedo_color:a", 0f, DustLife);
             tween.Chain().TweenCallback(Callable.From(dust.QueueFree));
         }
-    }
-
-    private static StandardMaterial3D ShadowMaterial()
-    {
-        if (_shadowMaterial != null) return _shadowMaterial;
-        var gradient = new Gradient();
-        gradient.SetColor(0, new Color(0, 0, 0, .62f));
-        gradient.SetColor(1, new Color(0, 0, 0, 0));
-        gradient.AddPoint(.55f, new Color(0, 0, 0, .45f));
-        return _shadowMaterial = new StandardMaterial3D
-        {
-            AlbedoTexture = Radial(gradient, 64),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            CullMode = BaseMaterial3D.CullModeEnum.Disabled
-        };
     }
 
     private static Texture2D SoftDot()

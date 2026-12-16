@@ -78,7 +78,6 @@ public partial class Unit : Node3D
     // 배치 검사는 50ms 늦은 표시 위치 대신 현재까지 수신한 서버 위치를 사용합니다.
     public Vector3 ServerPosition => _hasServerPosition ? _serverPosition : GlobalPosition;
     public float PlacementRadius { get; private set; }
-    private bool _heavyOutline;
     private MeshInstance3D _contactShadow;
     private readonly PositionHistory _positions = new();
 
@@ -125,7 +124,7 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    // 기체는 발밑 접지 그림자·걸음 먼지와 건물만큼 굵은 테두리로 무게를 보인다(docs/art-direction.md#크기와-겹침).
+    // 기체는 걸음 먼지로 무게를 보인다(docs/art-direction.md#크기와-겹침).
     private void AddMachineWeight(float scale)
     {
         (float radius, float stride) = UnitType switch
@@ -135,7 +134,6 @@ public partial class Unit : Node3D
             _ => (.8f, .4f)
         };
         AddChild(new MachineWeight { Name = "MachineWeight", Radius = radius * scale, Stride = stride });
-        _heavyOutline = true;
     }
 
     private void AddMinionTeamDisc()
@@ -265,7 +263,6 @@ public partial class Unit : Node3D
         }
         // 테두리는 진영과 무관하게 모든 유닛이 같은 검은 테두리다.
         if (IsDying) _outline?.Clear();
-        else if (_heavyOutline) _outline?.ApplyHeavyUnit();
         else _outline?.ApplyUnit();
     }
 

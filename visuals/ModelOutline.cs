@@ -10,19 +10,18 @@ public sealed class ModelOutline : IDisposable
 {
     public static readonly Color UnitColor = new("0a0a0a");
     public static readonly Color NeutralColor = new("1d1b19");
-    // 기체(UnitCatalog.IsHeavyMachine)도 다른 유닛처럼 얇게 둔다. 건물만큼 굵게(1.6) 두었더니 밀집 교전에서
+    // 기체(UnitCatalog.IsHeavyMachine)도 다른 유닛과 같은 테두리를 쓴다. 건물만큼 굵게(1.6) 두었더니 밀집 교전에서
     // 겹친 기체 사이 틈을 검은 테두리가 메워 한 덩어리로 뭉쳐 보였다(2026-12-16 비교). 무게감은 크기·그림자·먼지가 맡는다.
-    private const float UnitWidth = .8f, HeavyUnitWidth = .8f, NeutralWidth = 1.6f;
+    private const float UnitWidth = .8f, NeutralWidth = 1.6f;
     // 화면에서 거의 보이지 않는 작은 부품과 바닥에 붙은 판은 테두리를 그려도 읽히지 않고 그리기 횟수만 늘립니다.
     private const float MinimumPartSize = .12f, FlatHeight = .03f;
 
-    private static ShaderMaterial _unit, _heavyUnit, _neutral;
+    private static ShaderMaterial _unit, _neutral;
     private readonly List<MeshInstance3D> _meshes = new();
     private ShaderMaterial _current;
     private bool _disposed;
 
     public static ShaderMaterial UnitMaterial => _unit ??= Create(UnitColor, UnitWidth);
-    public static ShaderMaterial HeavyUnitMaterial => _heavyUnit ??= Create(UnitColor, HeavyUnitWidth);
     public static ShaderMaterial Neutral => _neutral ??= Create(NeutralColor, NeutralWidth);
 
     public ModelOutline(params Node[] roots)
@@ -34,8 +33,6 @@ public sealed class ModelOutline : IDisposable
     public IReadOnlyList<MeshInstance3D> Meshes => _meshes;
 
     public void ApplyUnit() => Set(UnitMaterial);
-
-    public void ApplyHeavyUnit() => Set(HeavyUnitMaterial);
 
     public void ApplyNeutral() => Set(Neutral);
 

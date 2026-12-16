@@ -53,7 +53,7 @@ public static class UnitCatalog
         _ => 1f
     };
 
-    // 무게감 연출(접지 그림자·걸음 먼지·굵은 테두리)을 받는 기체.
+    // 무게감 연출(걸음 먼지)을 받는 기체.
     public static bool IsHeavyMachine(uint type) => type is Knight or Archer or Medic or SteamArtillery;
 
     // 영웅은 다른 AOS처럼 진영색을 입지 않고 영웅마다 고유색을 쓴다(진영은 체력바 색으로 구분).

@@ -127,7 +127,8 @@ public partial class Main : Node3D
             _awayNotice.AddThemeConstantOverride("outline_size", 3);
             ui.AddChild(_awayNotice);
             _awayNotice.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-            _awayNotice.OffsetLeft = -220; _awayNotice.OffsetRight = 220; _awayNotice.OffsetTop = 62; _awayNotice.OffsetBottom = 80;
+            // 팀 레벨 명판·경험치 실린더(BattleGuide)와 그 아래 마석 띠(TributeEventPanel) 밑에 둔다. 둘과 겹치면 글자가 실린더에 묻힌다.
+            _awayNotice.OffsetLeft = -220; _awayNotice.OffsetRight = 220; _awayNotice.OffsetTop = 120; _awayNotice.OffsetBottom = 138;
             _tributePanel = new TributeEventPanel { Name = "TributeEventPanel" };
             ui.AddChild(_tributePanel);
             Signals.Banner = _tributePanel;
@@ -150,7 +151,7 @@ public partial class Main : Node3D
             Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
             if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
-            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
+            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
                 _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, Groups }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");

@@ -33,6 +33,8 @@ public partial class CommandPanel : PanelContainer
     public enum ProductionPage { Units = 1, Build = 2, Upgrades = 3, Zones = 4 }
     public ProductionPage Page { get; private set; } = ProductionPage.Units;
     private HBoxContainer _pageTabs;
+    // F1~F4 생산 탭 줄. 패널 위로 삐져나오지만 자식이 아니라 부모의 형제라, 화면 밖 알림이 피할 판에 따로 넣는다.
+    public Control PageTabs => _pageTabs;
     private readonly Button[] _pageButtons = new Button[4];
     private enum DisplayMode { Unset, Empty, ProductionBuild, ProductionUnits, ProductionUpgrades, ProductionZones, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
     // Slots keep their old numpad numbers (7 8 9 / 4 5 6 / 1 2 3, plus 10 11 12) as identities for commands and
