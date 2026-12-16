@@ -15,7 +15,7 @@ public sealed class MatchAssignment
     public int Players { get; set; }
     public int Bots { get; set; }
     public bool IsValid => !string.IsNullOrWhiteSpace(MatchId) && !string.IsNullOrWhiteSpace(Host) &&
-        Port is > 0 and <= 65535 && Ticket?.Length == 32 && Players == 8 &&
+        Port is > 0 and <= 65535 && Ticket?.Length == 32 && Players is >= 2 and <= 16 && Players % 2 == 0 &&
         (Role == "SPECTATOR" && Team == 0 && Hero == 0 && Bots >= 0 && Bots <= Players ||
          Team is 1 or 2 && Bots >= 0 && Bots < Players &&
          (Role == "COMMANDER" && Hero == 0 || Role == "HERO" && UnitCatalog.IsHero(Hero)));

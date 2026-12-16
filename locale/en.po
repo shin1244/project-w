@@ -160,8 +160,8 @@ msgstr "Choose"
 msgid " (방장)"
 msgstr " (host)"
 
-msgid "인원 {0}/8"
-msgstr "Players {0}/8"
+msgid "인원 {0}/{1}"
+msgstr "Players {0}/{1}"
 
 msgid " · 선택 전: {0}"
 msgstr " · Not seated: {0}"
