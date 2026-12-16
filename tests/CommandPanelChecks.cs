@@ -1289,7 +1289,7 @@ public partial class CommandPanelChecks : Main
         Units.RequestCancelTraining(producer, 9004);
         Check(_commands.Count == before && _slots[3].Disabled, "An empty queue cannot send stale cancellations");
 
-        Receive("BUILDING 3 701 1 -15 18 0");
+        Receive("BUILDING 6 701 1 -15 18 0");
         Receive("CONSTRUCTION 701 35 7");
         Receive("HP 701 140 400");
         SelectBuilding(701);
@@ -1312,11 +1312,11 @@ public partial class CommandPanelChecks : Main
         Units.RequestCancelConstruction(site);
         Check(_commands.Count == before, "Completed buildings cannot be canceled");
         Receive("CONSTRUCTION 701 35 7");
-        Receive("BUILDING 3 701 2 -15 18 0");
+        Receive("BUILDING 6 701 2 -15 18 0");
         Expect("Enemy construction cannot be canceled");
         Units.RequestCancelConstruction(site);
         Check(_commands.Count == before, "Wrong-team cancellation cannot be sent");
-        Receive("BUILDING 3 701 1 -15 18 0");
+        Receive("BUILDING 6 701 1 -15 18 0");
         Receive("REMOVE 701");
         Receive("STOCK 0 212");
         Units.RequestCancelConstruction(site);
