@@ -54,6 +54,7 @@ public partial class Main : Node3D
     // Team signals (pings) on the battlefield and minimap (docs/signals.md).
     public TeamSignals Signals { get; private set; }
     public AttackAlerts Alerts { get; private set; }
+    public PumpStaffBadges PumpBadges { get; private set; }
     private readonly Dictionary<uint, float> _lastHealth = new();
     private uint _serverTick;
     private bool _autoFrameStart, _startingViewPlaced;
@@ -150,6 +151,10 @@ public partial class Main : Node3D
             ui.AddChild(Groups);
             Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
             if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
+            // 시추탑·석탄 시추기 위 인원 [-] [N] [+]. 전장 표식이라 HUD 판 아래에 둡니다(가린 곳은 숨김).
+            PumpBadges = new PumpStaffBadges { Camera = Units?.Camera, Buildings = Buildings, Units = Units, Cover = Alerts };
+            ui.AddChild(PumpBadges);
+            ui.MoveChild(PumpBadges, 1);
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
             Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
                 _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, Groups }.Where(panel => panel != null).ToArray();

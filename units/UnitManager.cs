@@ -409,11 +409,19 @@ public partial class UnitManager : Node3D
 
     // PUMP_WORKERS: 선택한 우리 시추탑·석탄 시추기의 일할 노동자 수. 서버가 보낸 최대 안에서만 보냅니다.
     public bool CanSetPumpStaff(Building pump, int count) => CommanderControl && !Spectating && CanUseSelectedBuilding(pump) &&
+        PumpStaffInRange(pump, count);
+
+    // 건물 위 [-] [N] [+](PumpStaffBadges): 선택하지 않은 우리 편 완성 펌프에도 정할 수 있습니다.
+    public bool CanSetPumpStaffOnMap(Building pump, int count) => CommanderControl && !Spectating && !_controlledHeroType.HasValue &&
+        _localTeam != 0 && GodotObject.IsInstanceValid(pump) && pump.SideId == _localTeam && !pump.IsUnderConstruction &&
+        PumpStaffInRange(pump, count);
+
+    private static bool PumpStaffInRange(Building pump, int count) =>
         BuildingManager.IsPump(pump.BuildingType) && pump.Staff is PumpStaff staff && count >= 0 && count <= staff.Max && count != staff.Wanted;
 
-    public bool RequestPumpStaff(Building pump, int count)
+    public bool RequestPumpStaff(Building pump, int count, bool onMap = false)
     {
-        if (!CanSetPumpStaff(pump, count)) return false;
+        if (!(onMap ? CanSetPumpStaffOnMap(pump, count) : CanSetPumpStaff(pump, count))) return false;
         CommandRequested?.Invoke(Protocol.BuildPumpWorkers(pump.BuildingId, count));
         return true;
     }
