@@ -240,7 +240,7 @@ public partial class PneumaticRifleAnimation : Node
     private sealed class WalkerPose
     {
         internal const float Stride = 2.5f;
-        private const float Lift = .27f, Drop = .085f, Sway = .045f;
+        private const float Lift = .27f, Drop = .1f, Sway = .05f;
         private readonly WalkerLimb _left, _right;
         private readonly Node3D _rig, _leftWheel, _rightWheel, _spade, _body, _head, _leftFoot, _rightFoot;
         private readonly Transform3D _bodyRest, _headRest;

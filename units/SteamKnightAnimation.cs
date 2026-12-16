@@ -116,7 +116,13 @@ public partial class SteamKnightAnimation : Node
         float moving = !active && dt > 0 && distance > .00001f && distance < 1 ? 1 : 0;
         _walk = Mathf.MoveToward(_walk, moving, dt * 10);
         if (moving > 0)
+        {
+            float before = _stride;
             _stride = Mathf.PosMod(_stride + distance / (_rig.GlobalBasis.Z.Length() * StrideLength), 1);
+            // Feet land when their phase (stride + .33 / .83) wraps: stride crossing .67 and .17.
+            if (Crossed(before, _stride, .67f)) Footfall("LeftLeg/Shin/Foot");
+            if (Crossed(before, _stride, .17f)) Footfall("RightLeg/Shin/Foot");
+        }
         if (active && distance < 2) _winchAngle += distance / .14f;
         if (_hadActive && !active) ClearBurst();
         _hadActive = active;
@@ -124,6 +130,16 @@ public partial class SteamKnightAnimation : Node
         Pose(dt, active);
         AnimateCables(active);
         AnimateSteam(active);
+    }
+
+    private static bool Crossed(float before, float after, float mark) =>
+        before <= after ? before < mark && after >= mark : before < mark || after >= mark;
+
+    private void Footfall(string foot)
+    {
+        if (_walk < .5f || _unit.GetNodeOrNull<MachineWeight>("MachineWeight") is not { } weight) return;
+        weight.FootfallDriven = true;
+        weight.Stomp(_rig.GetNode<Node3D>(foot).GlobalPosition);
     }
 
     private float SwingPhase(float start, float end) =>
@@ -138,7 +154,7 @@ public partial class SteamKnightAnimation : Node
             float gait = _walk * (1 - _chargeBlend);
             float step = Mathf.Sin(_stride * Mathf.Tau) * gait;
             // Dip as weight transfers onto the extended claw, rise as it swings through.
-            float dip = -.038f * gait * Mathf.Cos((_stride - .14f) * Mathf.Tau);
+            float dip = -.055f * gait * Mathf.Cos((_stride - .14f) * Mathf.Tau);
             _rig.Rotation = new Vector3(-.17f * _chargeBlend, 0, 0);
             _rig.Position = _rigRest + Vector3.Up * dip * _rig.Scale.Y;
             _left.Place(Stride(.33f, .16f, gait, dip), new Vector3(.82f, 0, -.06f) * _chargeBlend);
