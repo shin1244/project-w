@@ -32,6 +32,7 @@ public partial class Main : Node3D
     public TeamFrame Teammates { get; private set; }
     // 자원 패널 아래 생산 대기·업그레이드 진행(지휘관), 선택 정보 위 부대 번호 줄
     public ProductionStatus ProductionQueue { get; private set; }
+    public ArmyCountPanel ArmyCount { get; private set; }
     public ControlGroupBar Groups { get; private set; }
     public JobListPanel JobList { get; private set; }
     public IReadOnlyDictionary<uint,ItemCrateView> Crates => _crates;
@@ -146,13 +147,15 @@ public partial class Main : Node3D
             JobList.FocusRequested += FocusJob;
             ProductionQueue = new ProductionStatus { Units = Units, Buildings = Buildings };
             ui.AddChild(ProductionQueue);
+            ArmyCount = new ArmyCountPanel { Units = Units };
+            ui.AddChild(ArmyCount);
             Groups = new ControlGroupBar { Units = Units, AttachedPanel = Details };
             ui.AddChild(Groups);
             Groups.GroupRequested += (number, focus) => HandleControlGroup(number, false, focus);
             if (_firstGuide != null) _firstGuide.Above = ProductionQueue;
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
             Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
-                _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, Groups }.Where(panel => panel != null).ToArray();
+                _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, ArmyCount, Groups }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
             foreach (Node child in ui.GetChildren())
@@ -202,6 +205,8 @@ public partial class Main : Node3D
         {
             Minimap.CameraMoveRequested += MoveCameraFromMinimap;
             Minimap.MoveRequested += _playerInput.QueueMinimapMove;
+            Minimap.AttackRequested += _playerInput.QueueMinimapAttack;
+            Minimap.AttackTargeting = () => _playerInput.IsAttackTargeting;
             Minimap.SignalRequested += RequestMinimapSignal;
         }
     }
@@ -390,7 +395,7 @@ public partial class Main : Node3D
     // How far the camera zooms out (orthographic size): the same for every role, spectators included
     // (2026-12-14). Kept close so the heavier unit models read well; the minimap shows the whole map.
     // The closest zoom is ArenaCamera.gd's minimum_size, also shared. The match starts at CameraStartSize.
-    public const float CameraMaxSize = 46, CameraStartSize = 36;
+    public const float CameraMaxSize = 46, CameraStartSize = 30;
 
     private void FrameStartingView()
     {
@@ -754,6 +759,9 @@ public partial class Main : Node3D
             case "RALLY":
                 Buildings?.HandleRally(parts);
                 break;
+            case "WORKER_TARGET":
+                if (ArmyCount != null && !ArmyCount.HandleWorkerTarget(parts)) GD.PushWarning("잘못된 WORKER_TARGET 메시지: " + message);
+                break;
             case "ARMY_RALLY":
                 if (Buildings != null && !Buildings.HandleArmyRally(parts)) GD.PushWarning("잘못된 ARMY_RALLY 메시지: " + message);
                 break;
@@ -1012,6 +1020,7 @@ public partial class Main : Node3D
         if (Stock != null) Stock.Visible = role == PlayerRole.Commander;
         _battleGuide?.SetRole(role, team);
         _guideHeroStart = null;
+        ArmyCount?.Clear();
         _firstGuide?.SetRole(role);
         // 숨겨진 명령 패널은 기존 A/S/D 입력 경로를 계속 제공한다.
         if (Commands != null) Commands.Visible = role == PlayerRole.Commander;
@@ -1222,6 +1231,8 @@ public partial class Main : Node3D
             {
                 Minimap.CameraMoveRequested -= MoveCameraFromMinimap;
                 Minimap.MoveRequested -= _playerInput.QueueMinimapMove;
+                Minimap.AttackRequested -= _playerInput.QueueMinimapAttack;
+                Minimap.AttackTargeting = null;
                 Minimap.SignalRequested -= RequestMinimapSignal;
             }
         }

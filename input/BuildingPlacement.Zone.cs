@@ -2,7 +2,7 @@ using Godot;
 
 // 구역 도구: 생산 패널 F4 쪽의 Q 저장 · W 채집 · E 구역 지우기 중 하나를 집은 뒤
 // 땅을 눌러 끌고 놓으면 그 칸 사각형을 STORE_ZONE(저장)·LOG_ZONE(채집)으로 보냅니다.
-// 같은 종류의 구역 칸에서 끌기 시작하면 빼고, 아니면 더합니다(다른 종류 칸은 덮어씁니다).
+// 저장·채집 도구는 늘 더합니다(다른 종류 칸은 덮어씁니다). 기존 구역 위에서 시작해도 빼지 않습니다.
 // 구역 지우기는 사각형 안의 모든 종류 구역을 뺍니다(있는 종류마다 해제 명령 하나). 도구는 우클릭·Esc나
 // 같은 키를 다시 누를 때까지 계속 쥐고 있습니다. 구역은 서버가 정합니다.
 public partial class BuildingPlacement
@@ -41,14 +41,14 @@ public partial class BuildingPlacement
         return true;
     }
 
-    // 왼쪽 버튼을 누른 칸이 사각형의 한 모서리입니다. 그 칸이 같은 종류 구역이면 이번 끌기는 해제입니다.
+    // 왼쪽 버튼을 누른 칸이 사각형의 한 모서리입니다. 구역을 빼는 것은 구역 지우기 도구뿐입니다.
     public void StartZoneStroke(Vector2 screenPosition)
     {
         if (!PlacingZone || !GroundPoint(screenPosition, out Vector3 point)) return;
         Vector2I cell = CellAt(point);
         _zoneAnchor = cell;
         _lastZoneSize = Vector2I.One;
-        _zoneRemoves = _zoneKind == EraseZones || Map.ZoneAt(cell.X, cell.Y) == _zoneKind;
+        _zoneRemoves = _zoneKind == EraseZones;
         UpdatePreview(screenPosition);
     }
 
@@ -72,7 +72,7 @@ public partial class BuildingPlacement
         Vector2I lo = new(Mathf.Max(0, Mathf.Min(start.X, end.X)), Mathf.Max(0, Mathf.Min(start.Y, end.Y)));
         Vector2I hi = new(Mathf.Min(Map.GridSize.X - 1, Mathf.Max(start.X, end.X)), Mathf.Min(Map.GridSize.Y - 1, Mathf.Max(start.Y, end.Y)));
         _zoneRect = hi.X >= lo.X && hi.Y >= lo.Y ? new Rect2I(lo, hi - lo + Vector2I.One) : new Rect2I();
-        bool removes = _zoneAnchor != null ? _zoneRemoves : _zoneKind == EraseZones || Map.ZoneAt(end.X, end.Y) == _zoneKind;
+        bool removes = _zoneKind == EraseZones;
         layer?.SetPreview(_zoneRect, removes);
         CanPlace = _zoneRect.Area > 0;
         _zoneFrame.Visible = CanPlace && _zoneAnchor.HasValue;
