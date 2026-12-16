@@ -20,6 +20,7 @@ public partial class Room : Control
     private RichTextLabel _chat;
     private LineEdit _chatInput;
     private readonly List<SeatRow>[] _seatRows = { new(), new() };
+    private readonly VBoxContainer[] _teamRows = new VBoxContainer[2]; // Seat rows are added as the server's room lists them.
     private int _renderedChat;
     private bool _transitioning, _autoPicked, _autoStarted, _updatingRegion, _updatingDifficulty;
 
@@ -124,11 +125,7 @@ public partial class Room : Control
         _difficulty.SetItemText(1, Lang.T("쉬움"));
         _difficulty.TooltipText = Lang.T("방장 전용 · 쉬움은 AI 전용 팀에만 적용");
         for (int i = 0; i < _teamCaptions.Count; i++) _teamCaptions[i].Text = Lang.F("{0}팀", i + 1);
-        foreach (var seat in _seatRows.SelectMany(rows => rows))
-        {
-            seat.RoleBox.TooltipText = Lang.T("대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다.");
-            seat.HeroBox.TooltipText = Lang.T("같은 팀에서 한 용병은 한 명만 고를 수 있습니다.");
-        }
+        foreach (var seat in _seatRows.SelectMany(rows => rows)) ApplySeatText(seat);
         _chatInput.PlaceholderText = Lang.T("채팅");
         _send.Text = Lang.T("보내기");
         _rejoin.Text = Lang.T("경기로 돌아가기");
@@ -144,6 +141,46 @@ public partial class Room : Control
         public Label Role, Name, Ping, Hero;
     }
 
+    // One row per seat the server lists for the team (commander first, then its hero seats).
+    private SeatRow SeatRowAt(RoomState room, RoomSeat seat)
+    {
+        int first = room.Seats.Where(s => s.Team == seat.Team).Min(s => s.Index);
+        var rows = _seatRows[seat.Team - 1];
+        while (rows.Count <= seat.Index - first) AddSeatRow(seat.Team);
+        return rows[seat.Index - first];
+    }
+
+    private void AddSeatRow(uint team)
+    {
+        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 30) };
+        row.AddThemeConstantOverride("separation", 10);
+        var seat = new SeatRow
+        {
+            RoleBox = Picker(96),
+            Role = Cell(96),
+            Name = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis },
+            Ping = LobbyPalette.Caption("", 14),
+            HeroBox = Picker(144),
+            Hero = Cell(144),
+        };
+        seat.Ping.CustomMinimumSize = new Vector2(52, 0);
+        seat.Ping.HorizontalAlignment = HorizontalAlignment.Right;
+        seat.Ping.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        uint rowTeam = team;
+        seat.RoleBox.GetPopup().IdPressed += id => OnRoleChosen(rowTeam, (int)id);
+        seat.HeroBox.GetPopup().IdPressed += id => _session.ChooseRole(rowTeam, "HERO", (uint)id);
+        foreach (var cell in new Control[] { seat.RoleBox, seat.Role, seat.Name, seat.Ping, seat.HeroBox, seat.Hero }) row.AddChild(cell);
+        _teamRows[team - 1].AddChild(row);
+        _seatRows[team - 1].Add(seat);
+        ApplySeatText(seat);
+    }
+
+    private static void ApplySeatText(SeatRow seat)
+    {
+        seat.RoleBox.TooltipText = Lang.T("대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다.");
+        seat.HeroBox.TooltipText = Lang.T("같은 팀에서 한 용병은 한 명만 고를 수 있습니다.");
+    }
+
     private Control TeamPanel(uint team)
     {
         var panel = new PanelContainer { ThemeTypeVariation = "PlatePanel", SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -152,29 +189,7 @@ public partial class Room : Control
         var caption = LobbyPalette.Caption("", 15, LobbyPalette.Brass);
         _teamCaptions.Add(caption);
         rows.AddChild(caption);
-        for (int i = 0; i < 4; i++)
-        {
-            var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 30) };
-            row.AddThemeConstantOverride("separation", 10);
-            var seat = new SeatRow
-            {
-                RoleBox = Picker(96),
-                Role = Cell(96),
-                Name = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis },
-                Ping = LobbyPalette.Caption("", 14),
-                HeroBox = Picker(144),
-                Hero = Cell(144),
-            };
-            seat.Ping.CustomMinimumSize = new Vector2(52, 0);
-            seat.Ping.HorizontalAlignment = HorizontalAlignment.Right;
-            seat.Ping.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            uint rowTeam = team;
-            seat.RoleBox.GetPopup().IdPressed += id => OnRoleChosen(rowTeam, (int)id);
-            seat.HeroBox.GetPopup().IdPressed += id => _session.ChooseRole(rowTeam, "HERO", (uint)id);
-            foreach (var cell in new Control[] { seat.RoleBox, seat.Role, seat.Name, seat.Ping, seat.HeroBox, seat.Hero }) row.AddChild(cell);
-            rows.AddChild(row);
-            _seatRows[team - 1].Add(seat);
-        }
+        _teamRows[team - 1] = rows;
         panel.AddChild(rows);
         return panel;
     }
@@ -274,7 +289,7 @@ public partial class Room : Control
 
     private void RefreshSeat(RoomState room, RoomSeat seat, bool canChoose)
     {
-        var row = _seatRows[seat.Team - 1][seat.Index % 4];
+        var row = SeatRowAt(room, seat);
         var member = seat.PlayerId != null ? room.Member(seat.PlayerId) : null;
         bool mine = seat.PlayerId == room.You, hero = seat.Role == "HERO";
         bool open = canChoose && (member == null || mine);

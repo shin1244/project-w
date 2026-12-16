@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [string]$GodotPath = $env:GODOT_BIN,
-    [ValidateRange(1,8)][int]$Players = 2,
+    [ValidateRange(1,6)][int]$Players = 2,
     [switch]$SkipBuild,
     [switch]$Spectate,
     [switch]$RenderCapture,

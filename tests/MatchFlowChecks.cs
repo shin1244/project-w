@@ -46,9 +46,9 @@ public partial class MatchFlowChecks : Node
     private void ChooseSeat()
     {
         int seat = _practice ? (_cycles == 0 ? 1 : 0) : _client - 1;
-        _team = (uint)(seat / 4 + 1);
-        _role = seat % 4 == 0 ? "COMMANDER" : "HERO";
-        _hero = seat % 4 == 0 ? 0 : new[] { UnitCatalog.HeroMarshal, UnitCatalog.HeroGolem, UnitCatalog.HeroTest }[seat % 4 - 1];
+        _team = (uint)(seat / 3 + 1); // The server's 3v3 seats: a commander and two heroes per team.
+        _role = seat % 3 == 0 ? "COMMANDER" : "HERO";
+        _hero = seat % 3 == 0 ? 0 : new[] { UnitCatalog.HeroMarshal, UnitCatalog.HeroGolem }[seat % 3 - 1];
     }
 
     // Lobby and room steps through the session, as the screens' buttons do.

@@ -90,8 +90,8 @@ public partial class ReconnectChecks : Main
             // The room still playing that match offers it back instead of pulling the player in.
             var room = new RoomState { Id = "r", Name = "방", HostId = "me", You = "me", Region = "kr", State = "playing", Match = match,
                 Regions = { new RegionInfo { Id = "kr", Name = "한국" } }, Members = { new RoomMember { Id = "me", Name = "나", Seat = 1, Ping = -1 } } };
-            for (int i = 0; i < 8; i++)
-                room.Seats.Add(new RoomSeat { Index = i, Team = (uint)(i / 4 + 1), Role = i % 4 == 0 ? "COMMANDER" : "HERO", PlayerId = i == 1 ? "me" : null, Hero = i == 1 ? match.Hero : 0 });
+            for (int i = 0; i < 6; i++) // The server's 3v3 seats: each team's commander, then two heroes.
+                room.Seats.Add(new RoomSeat { Index = i, Team = (uint)(i / 3 + 1), Role = i % 3 == 0 ? "COMMANDER" : "HERO", PlayerId = i == 1 ? "me" : null, Hero = i == 1 ? match.Hero : 0 });
             InvokeSession("ApplyRoom", room);
             Check(_session.Match == null && _session.Rejoinable?.MatchId == match.MatchId, "the room must offer the left match, not rejoin it");
             GetTree().ChangeSceneToFile("res://lobby/Room.tscn");
