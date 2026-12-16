@@ -9,7 +9,7 @@ public partial class HeavyWalkPreview : Node3D
 {
     // Presentation fixture near the barracks walkers' speed, never used by gameplay. The server
     // owns real speeds; -- --speed=N tries another.
-    private float _speed = 5.4f;
+    private float _speed = 4.86f;
     private static readonly string[] Rows = { "Knight", "Archer", "Medic" };
     private readonly List<(Unit Unit, float Z)> _units = new();
     private Camera3D _camera;
