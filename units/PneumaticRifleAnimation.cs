@@ -15,6 +15,7 @@ public partial class PneumaticRifleAnimation : Node
     private Arm _leftArm, _rightArm;
     // The bounty hunter uses the original human rig and pressure valve.
     private WalkerPose _walker;
+    private MachineWeight _weight;
     private readonly List<Node3D> _hoseSegments = new();
     private readonly List<MeshInstance3D> _puffs = new();
     private Transform3D _rifleRest;
@@ -104,9 +105,15 @@ public partial class PneumaticRifleAnimation : Node
         else
         {
             _walker.Place(_stride, _walk, recoil, _shotAge / _reloadDuration);
+            if (_walker.Landed is { } foot)
+            {
+                _weight ??= _unit.GetNodeOrNull<MachineWeight>("MachineWeight");
+                if (_weight != null) { _weight.FootfallDriven = true; _weight.Stomp(foot); }
+            }
         }
         float carry = _walker == null ? 0 : Ease(1 - _aim);
-        _rifle.Position = _rifleRest.Origin.Lerp(CarryPivot, carry) + Vector3.Back * (recoil * (_walker == null ? .085f : .16f));
+        _rifle.Position = _rifleRest.Origin.Lerp(CarryPivot, carry) + Vector3.Back * (recoil * (_walker == null ? .085f : .16f))
+            + Vector3.Down * (_walker?.Settle ?? 0);
         Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Up, Mathf.Pi / 2 * carry)
             * new Quaternion(Vector3.Right, (_walker == null ? -.12f : -.035f) * (1 - _aim));
         _rifle.Quaternion = rest;
@@ -227,17 +234,26 @@ public partial class PneumaticRifleAnimation : Node
         if (GodotObject.IsInstanceValid(_unit)) _unit.StateChanged -= OnStateChanged;
     }
 
+    // Heavy gait (2026-12-16): long strides keep the footfall rate down at the server's speed, the
+    // cab drops onto each planted foot and recovers slowly, sways over the stance leg, and the rail
+    // settles a beat later. The rig only presents motion; position and speed are the server's.
     private sealed class WalkerPose
     {
-        internal const float Stride = 1.24f;
+        internal const float Stride = 2.5f;
+        private const float Lift = .27f, Drop = .1f, Sway = .05f;
         private readonly WalkerLimb _left, _right;
-        private readonly Node3D _rig, _leftWheel, _rightWheel, _spade;
-        private readonly Vector3 _rigRest;
+        private readonly Node3D _rig, _leftWheel, _rightWheel, _spade, _body, _head, _leftFoot, _rightFoot;
+        private readonly Transform3D _bodyRest, _headRest;
+        private readonly Vector3 _rigRest, _pivot;
         private bool _planted;
+        private float _lastFall;
         private readonly Vector3 _loaded;
         private readonly float _scale;
         public readonly MeshInstance3D Bar;
         public readonly MeshInstance3D Shadow;
+        // Rail lag below its carried pose, and the planted foot on the frame a footfall lands.
+        public float Settle { get; private set; }
+        public Vector3? Landed { get; private set; }
 
         public WalkerPose(Node3D rig, Node3D rail)
         {
@@ -247,6 +263,12 @@ public partial class PneumaticRifleAnimation : Node
             _scale = rig.Scale.Y;
             _left = new WalkerLimb(rig.GetNode<Node3D>("LeftLeg"), "Shin", "Foot");
             _right = new WalkerLimb(rig.GetNode<Node3D>("RightLeg"), "Shin", "Foot");
+            _leftFoot = rig.GetNode<Node3D>("LeftLeg/Shin/Foot");
+            _rightFoot = rig.GetNode<Node3D>("RightLeg/Shin/Foot");
+            _body = rig.GetNode<Node3D>("Body");
+            _head = rig.GetNode<Node3D>("Head");
+            _bodyRest = _body.Transform; _headRest = _head.Transform;
+            _pivot = (rig.GetNode<Node3D>("LeftLeg").Position + rig.GetNode<Node3D>("RightLeg").Position) * .5f;
             _leftWheel = rail.GetNode<Node3D>("LeftWheel");
             _rightWheel = rail.GetNode<Node3D>("RightWheel");
             Bar = rail.GetNode<MeshInstance3D>("Rebar/Mesh");
@@ -258,18 +280,40 @@ public partial class PneumaticRifleAnimation : Node
             Shadow.Show();
         }
 
+        // 0 just after a foot lands, 1 at the bottom of the drop, back to 0 as the cab rises.
+        private static float Impact(float fall)
+        {
+            fall = Mathf.PosMod(fall, 1);
+            return fall < .12f ? Ease(fall / .12f) : 1 - Ease((fall - .12f) / .6f);
+        }
+
         public void Place(float stride, float walk, float recoil, float progress)
         {
+            Landed = null;
             bool resting = walk == 0 && progress >= 1;
             if (resting && _planted) return;
             _planted = resting;
-            float dip = -.056f * recoil - .029f * Mathf.Sin(stride * 2) * walk;
+            // A foot lands at stride 0 (left) and pi (right).
+            float fall = stride / Mathf.Pi;
+            float impact = Impact(fall) * walk;
+            float dip = -.056f * recoil - Drop * impact;
             _rig.Position = _rigRest + Vector3.Up * (dip * _scale);
             _left.Place(Step(stride, walk, dip), Vector3.Zero);
             _right.Place(Step(Mathf.PosMod(stride + Mathf.Pi, Mathf.Tau), walk, dip), Vector3.Zero);
             Shadow.SetInstanceShaderParameter("left_foot", _left.Contact(Shadow));
             Shadow.SetInstanceShaderParameter("right_foot", _right.Contact(Shadow));
             Shadow.SetInstanceShaderParameter("claw", Shadow.ToLocal(_spade.GlobalPosition));
+            float landed = Mathf.PosMod(fall, 1);
+            if (walk > .5f && landed < _lastFall)
+                Landed = (Mathf.PosMod(fall, 2) < 1 ? _leftFoot : _rightFoot).GlobalPosition;
+            _lastFall = landed;
+
+            // The cab rolls over the stance leg and nods onto each footfall, about the hips.
+            var turn = Basis.FromEuler(new Vector3(-.03f * impact, 0, Sway * Mathf.Sin(stride + .35f) * walk));
+            var pivot = new Transform3D(turn, _pivot - turn * _pivot);
+            _body.Transform = pivot * _bodyRest;
+            _head.Transform = pivot * _headRest;
+            Settle = Drop * .6f * Impact(fall - .09f) * walk;
 
             // Fast initial spin, easing back to the same indexed pose.
             float t = Mathf.Min(progress, 1);
@@ -280,12 +324,14 @@ public partial class PneumaticRifleAnimation : Node
             Bar.Position = _loaded + Vector3.Back * (.72f * (1 - Ease((t - .32f) / .62f)));
         }
 
+        // Stance carries the foot back at ground speed; the swing lifts it high, carries it
+        // forward and sets it down late so the plant reads as a stamp.
         private static Vector3 Step(float phase, float walk, float dip)
         {
             float t = phase / Mathf.Tau;
             float lift = Mathf.Max(0, (t - .56f) / .44f);
-            float rise = Mathf.Sin(lift * Mathf.Pi);
-            return new Vector3(0, rise * rise * .158f * walk - dip, (t - .28f - Ease(lift)) * Stride * walk);
+            float rise = Mathf.Sin(Mathf.Pow(lift, .8f) * Mathf.Pi);
+            return new Vector3(0, rise * Lift * walk - dip, (t - .28f - Ease(lift)) * Stride * walk);
         }
     }
 

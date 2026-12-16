@@ -6,13 +6,16 @@ using Godot;
 // 경기 줌에서 기체가 땅을 딛고 선 무거운 덩어리로 읽히게 하는 연출만 하며 충돌·선택은 그대로입니다.
 public partial class MachineWeight : Node3D
 {
-    private const float DustLife = .7f;
-    private static readonly Color DustColor = new("b9a98c");
+    private const float DustLife = .9f;
+    private static readonly Color DustColor = new("e2d3b0");
     private static Texture2D _softDot;
     private static QuadMesh _dustMesh;
+    private static PlaneMesh _groundMesh;
 
     // 먼지가 피는 발 간격(반지름)과 걸음 간격(초). 기체마다 Unit이 정합니다.
     public float Radius = .8f, Stride = .45f;
+    // 걸음 애니메이션이 발 딛는 순간을 직접 알려 주면(Stomp) 시간 간격 먼지는 쓰지 않는다.
+    public bool FootfallDriven;
     private Vector3 _last;
     private float _clock;
     private bool _left;
@@ -27,6 +30,7 @@ public partial class MachineWeight : Node3D
         Vector3 now = GetParent<Node3D>().GlobalPosition;
         bool moving = new Vector2(now.X - _last.X, now.Z - _last.Z).LengthSquared() > .002f * .002f;
         _last = now;
+        if (FootfallDriven) return;
         if (!moving || !IsVisibleInTree())
         {
             _clock = Stride * .8f; // 다시 걷기 시작하면 첫걸음이 곧 찍힌다.
@@ -39,38 +43,54 @@ public partial class MachineWeight : Node3D
         Puff(now, (_left ? -1 : 1) * Radius * .45f);
     }
 
-    // 한 걸음의 먼지: 작은 덩이 셋이 발 둘레로 퍼지며 옅어진다.
+    // 발이 땅에 닿은 자리에서 먼지를 피운다(땅 높이로 내림).
+    public void Stomp(Vector3 foot)
+    {
+        if (IsVisibleInTree()) Puff(new Vector3(foot.X, GetParent<Node3D>().GlobalPosition.Y, foot.Z), 0);
+    }
+
+    // 한 걸음의 먼지(2026-12-16 사용자 "바닥에 아주 살짝 먼지"): 발밑 바닥에 옅은 흙빛 원이 깔려
+    // 퍼지고, 낮은 먼지 덩이 넷이 발 둘레로 밀려 나가며 거의 뜨지 않은 채 옅어진다.
     private void Puff(Vector3 foot, float side)
     {
         Vector3 right = GetParent().GetNodeOrNull<Node3D>("Visual")?.GlobalBasis.X.Normalized() ?? Vector3.Right;
-        for (int i = 0; i < 3; i++)
+        Vector3 center = foot + right * side;
+        float size = Mathf.Max(.6f, Radius);
+        Spawn(center + Vector3.Up * .03f, Vector3.Zero, size * .5f, size * 1.7f, .5f, false);
+        for (int i = 0; i < 4; i++)
         {
-            var material = new StandardMaterial3D
-            {
-                AlbedoColor = new Color(DustColor, .75f),
-                AlbedoTexture = SoftDot(),
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled
-            };
-            var dust = new MeshInstance3D
-            {
-                Mesh = _dustMesh ??= new QuadMesh { Size = new Vector2(.7f, .7f) },
-                MaterialOverride = material,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                TopLevel = true
-            };
-            AddChild(dust);
-            float angle = i * 2.1f;
-            Vector3 offset = right * side + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * .25f;
-            dust.GlobalPosition = foot + offset + Vector3.Up * .15f;
-            dust.Scale = Vector3.One * .5f;
-            Tween tween = dust.CreateTween().SetParallel();
-            tween.TweenProperty(dust, "scale", Vector3.One * 1.5f, DustLife).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-            tween.TweenProperty(dust, "global_position", dust.GlobalPosition + offset * .6f + Vector3.Up * .35f, DustLife).SetEase(Tween.EaseType.Out);
-            tween.TweenProperty(material, "albedo_color:a", 0f, DustLife);
-            tween.Chain().TweenCallback(Callable.From(dust.QueueFree));
+            float angle = i * Mathf.Tau / 4 + .4f;
+            Vector3 outward = new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+            Spawn(center + outward * size * .25f + Vector3.Up * .08f, outward * size * .45f + Vector3.Up * .1f,
+                size * .35f, size * .85f, .55f, true);
         }
+    }
+
+    private void Spawn(Vector3 at, Vector3 drift, float from, float to, float alpha, bool billboard)
+    {
+        var material = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(DustColor, alpha),
+            AlbedoTexture = SoftDot(),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            BillboardMode = billboard ? BaseMaterial3D.BillboardModeEnum.Enabled : BaseMaterial3D.BillboardModeEnum.Disabled
+        };
+        var dust = new MeshInstance3D
+        {
+            Mesh = billboard ? _dustMesh ??= new QuadMesh { Size = Vector2.One } : _groundMesh ??= new PlaneMesh { Size = Vector2.One },
+            MaterialOverride = material,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            TopLevel = true
+        };
+        AddChild(dust);
+        dust.GlobalPosition = at;
+        dust.Scale = Vector3.One * from;
+        Tween tween = dust.CreateTween().SetParallel();
+        tween.TweenProperty(dust, "scale", Vector3.One * to, DustLife).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        tween.TweenProperty(dust, "global_position", at + drift, DustLife).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        tween.TweenProperty(material, "albedo_color:a", 0f, DustLife).SetEase(Tween.EaseType.In);
+        tween.Chain().TweenCallback(Callable.From(dust.QueueFree));
     }
 
     private static Texture2D SoftDot()
