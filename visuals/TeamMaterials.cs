@@ -7,6 +7,9 @@ public sealed class TeamMaterials : IDisposable
 {
     public static readonly Color FriendlyColor = new("3f7ad6");
     public static readonly Color EnemyColor = new("cc3b3b");
+    // 금빛 조명 아래 서늘한 회색 돌바닥에서는 같은 채도라도 코발트가 진홍보다 먼저 회청색으로 바랜다.
+    // 아군 도장만 채도를 더 남겨, 같은 밀집 장면에서 보이는 진영색 면적이 빨강의 약 1/3에서 비슷한 수준이 되게 한다.
+    private const float FriendlyEnamelSaturation = 1.4f;
 
     private sealed class TintMaterial
     {
@@ -47,7 +50,11 @@ public sealed class TeamMaterials : IDisposable
         foreach (TintMaterial entry in _materials.Values)
         {
             Color color = relationship == 1 ? FriendlyColor : EnemyColor;
-            if (entry.Enamel) color = Color.FromHsv(color.H, color.S * .7f * entry.EnamelSaturation, color.V * .87f);
+            if (entry.Enamel)
+            {
+                float saturation = color.S * .7f * entry.EnamelSaturation * (relationship == 1 ? FriendlyEnamelSaturation : 1f);
+                color = Color.FromHsv(color.H, Mathf.Min(saturation, 1f), color.V * .87f);
+            }
             entry.Material.AlbedoColor = relationship == 0
                 ? entry.OriginalColor
                 : new Color(color.R * entry.Shade, color.G * entry.Shade,
