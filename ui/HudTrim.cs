@@ -44,16 +44,27 @@ public partial class HudTrim : Control
             // Half-hidden drive wheels sit behind the castings, with the pipe passing in front.
             float radius = Mathf.Min(30, gap * .32f);
             float pipeStart = left - 5;
+            Vector2? pinion = null;
+            float pinionTurn = 0;
             if (DialRim(_shown[i]) is { } rim)
             {
-                // Beside the compass the drive wheel pokes out from behind the bezel, half of it hidden,
-                // and the pipe starts at its hub so the two stay joined.
-                Gear(rim, DialGearRadius, 14, .15f);
-                pipeStart = Mathf.Min(pipeStart, rim.X);
+                // Beside the compass the drive wheel pokes out from behind the bezel, half of it hidden.
+                // A small pinion on the pipe's axis meshes with it, and the pipe starts at the pinion's hub.
+                const float pitch = .9f; // tooth contact radius as a share of the outer radius
+                float reach = pitch * (DialGearRadius + PinionRadius);
+                float dy = Mathf.Clamp(bottom - 17 - rim.Y, -reach, reach);
+                Vector2 hub = rim + new Vector2(Mathf.Sqrt(reach * reach - dy * dy), dy);
+                float toward = (hub - rim).Angle();
+                // The big wheel shows a gap toward the pinion and the pinion a tooth toward the wheel.
+                Gear(rim, DialGearRadius, DialGearTeeth, toward - GapCentre * Mathf.Tau / DialGearTeeth);
+                pinion = hub;
+                pinionTurn = toward + Mathf.Pi - ToothCentre * Mathf.Tau / PinionTeeth;
+                pipeStart = Mathf.Min(pipeStart, hub.X);
             }
             else Gear(new Vector2(left - 2, bottom - 20), radius, 12, .15f);
             Gear(new Vector2(right + 2, bottom - 13), radius * .82f, 10, -.15f);
             Pipe(new Rect2(pipeStart, bottom - 21, right + 5 - pipeStart, 8));
+            if (pinion is { } p) Gear(p, PinionRadius, PinionTeeth, pinionTurn);
             foreach (float x in new[] {left + gap * .25f, right - gap * .25f})
             {
                 DrawRect(new Rect2(x - 3, bottom - 24, 6, 14), Hud.Outline);
@@ -64,6 +75,11 @@ public partial class HudTrim : Control
     }
 
     private const float DialGearRadius = 34, DialGearAngle = Mathf.Pi * .25f;
+    private const int DialGearTeeth = 14, PinionTeeth = 7;
+    // Same tooth size as the big wheel, so the two mesh.
+    private const float PinionRadius = DialGearRadius * PinionTeeth / DialGearTeeth;
+    // Where a tooth and a gap sit within one tooth step of Gear's outline.
+    private const float ToothCentre = .33f, GapCentre = .83f;
 
     // The point on the compass bezel, lower right, where the wheel's hub sits; null when the panel is not the compass.
     private Vector2? DialRim(Rect2 rect)
