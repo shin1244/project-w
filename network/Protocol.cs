@@ -78,6 +78,8 @@ public static class Protocol
 
     // GATHER_IDLE: 쉬는 노동자 전부 벌목 구역으로
     public const string GatherIdle = "GATHER_IDLE";
+    // WORKER_TARGET n: 노동자가 n보다 적으면 서버가 HQ에서 노동자를 자동 생산합니다(0이면 끔).
+    public static string BuildWorkerTarget(int target) => FormattableString.Invariant($"WORKER_TARGET {target}");
 
     // TRAIN 건물ID 유닛타입. 요청자의 ID는 서버 접속 정보로 판별합니다.
     public static string BuildTrain(uint buildingId, uint unitType)
