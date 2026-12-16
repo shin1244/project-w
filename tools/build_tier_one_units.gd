@@ -846,32 +846,36 @@ func walker_cab() -> void:
 	surfaces.erase("glass")
 	finish_part()
 
+# Heavy hydraulic legs (2026-12-16): the walker used to patter on thin trussed shins under a
+# top-heavy cab. Longer bones let PneumaticRifleAnimation take long strides at the server's speed,
+# and the solid, wide members and broad soles read as carrying the cab's weight.
 func walker_leg(side: float) -> void:
 	var out := Vector3.RIGHT * side
 	var hip := Vector3(.338 * side,1.04,.03)
-	var knee := Vector3(.469 * side,.648,-.245)
-	var ankle := Vector3(.52 * side,.156,.086)
+	var knee := Vector3(.47 * side,.60,-.38)
+	var ankle := Vector3(.53 * side,.17,.10)
 	begin_part("LeftLeg" if side < 0 else "RightLeg",hip)
-	hub(hip,out,.135,.22)
-	beam("iron",hip,knee,.173,.165)
-	beam("gunmetal",hip.lerp(knee,.19)+FACE*.061,hip.lerp(knee,.81)+FACE*.061,.216,.126)
-	for t in [.2,.78]:
-		beam("brass",hip.lerp(knee,t)+FACE*.063,hip.lerp(knee,t+.06)+FACE*.063,.224,.135)
-	piston(hip+Vector3.BACK*.076,knee+Vector3.BACK*.095,.06)
+	hub(hip,out,.175,.27)
+	beam("iron",hip,knee,.25,.24)
+	beam("gunmetal",hip.lerp(knee,.16)+FACE*.09,hip.lerp(knee,.84)+FACE*.09,.30,.13)
+	for t in [.2,.74]:
+		beam("brass",hip.lerp(knee,t)+FACE*.095,hip.lerp(knee,t+.07)+FACE*.095,.315,.15)
+	piston(hip+Vector3.BACK*.12,knee+Vector3.BACK*.14,.085)
 	finish_part()
 	var thigh := part
 	begin_part("Shin",knee)
-	hub(knee,out,.131,.244)
-	var hock := knee.lerp(ankle,.42)+Vector3.BACK*.092
-	beam("gunmetal",knee,hock,.155,.155)
-	hub(hock,out,.09,.201)
-	truss(hock,ankle,Vector3.RIGHT*.078,.05)
-	piston(hock+Vector3.BACK*.076,ankle+Vector3.BACK*.064,.054)
+	hub(knee,out,.175,.31)
+	beam("gunmetal",knee,ankle,.23,.22)
+	# Front greave: a broad plate the light catches from the match camera.
+	beam("bronze",knee.lerp(ankle,.12)+FACE*.11,knee.lerp(ankle,.86)+FACE*.11,.28,.07)
+	for t in [.3,.66]:
+		beam("brass",knee.lerp(ankle,t)+FACE*.12,knee.lerp(ankle,t+.06)+FACE*.12,.30,.08)
+	piston(knee.lerp(ankle,.1)+Vector3.BACK*.13,ankle+Vector3.BACK*.12+Vector3.UP*.08,.075)
 	finish_part()
 	var shin := part
 	begin_part("Foot",ankle)
-	hub(ankle,out,.094,.305)
-	chamfered("bronze",Vector3(ankle.x,.072,.086),Vector2(.326,.333),Vector2(.274,.245),.144)
+	hub(ankle,out,.125,.36)
+	chamfered("bronze",Vector3(ankle.x,.085,ankle.z),Vector2(.46,.48),Vector2(.36,.34),.17)
 	if side < 0:
 		var heel := Vector3(-.53,.115,.86)
 		rig_marker(part,"Spade",heel - ankle - Vector3.UP * .115)
@@ -879,9 +883,9 @@ func walker_leg(side: float) -> void:
 		beam("bronze",ankle,ankle+Vector3.UP*.225,.075,.092)
 		box("bronze",heel,Vector3(.362,.202,.068),Basis(Vector3.RIGHT,-.42))
 		box("iron",heel+Vector3(0,-.09,.036),Vector3(.40,.05,.072))
-	for dx in [-.119,0,.119]:
-		chamfered("iron",Vector3(ankle.x+dx,.052,-.145),Vector2(.109,.306),Vector2(.086,.181),.104)
-		box("steel",Vector3(ankle.x+dx,.053,-.239),Vector3(.079,.024,.122),Basis(Vector3.RIGHT,-.55))
+	for dx in [-.15,0,.15]:
+		chamfered("iron",Vector3(ankle.x+dx,.06,ankle.z-.27),Vector2(.14,.36),Vector2(.11,.22),.12)
+		box("steel",Vector3(ankle.x+dx,.06,ankle.z-.39),Vector3(.10,.03,.14),Basis(Vector3.RIGHT,-.55))
 	finish_part()
 	rig_reparent(part,shin)
 	rig_reparent(shin,thigh)

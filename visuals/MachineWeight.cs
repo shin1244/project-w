@@ -13,6 +13,8 @@ public partial class MachineWeight : Node3D
 
     // 먼지가 피는 발 간격(반지름)과 걸음 간격(초). 기체마다 Unit이 정합니다.
     public float Radius = .8f, Stride = .45f;
+    // 걸음 애니메이션이 발 딛는 순간을 직접 알려 주면(Stomp) 시간 간격 먼지는 쓰지 않는다.
+    public bool FootfallDriven;
     private Vector3 _last;
     private float _clock;
     private bool _left;
@@ -27,6 +29,7 @@ public partial class MachineWeight : Node3D
         Vector3 now = GetParent<Node3D>().GlobalPosition;
         bool moving = new Vector2(now.X - _last.X, now.Z - _last.Z).LengthSquared() > .002f * .002f;
         _last = now;
+        if (FootfallDriven) return;
         if (!moving || !IsVisibleInTree())
         {
             _clock = Stride * .8f; // 다시 걷기 시작하면 첫걸음이 곧 찍힌다.
@@ -37,6 +40,12 @@ public partial class MachineWeight : Node3D
         _clock = 0;
         _left = !_left;
         Puff(now, (_left ? -1 : 1) * Radius * .45f);
+    }
+
+    // 발이 땅에 닿은 자리에서 먼지를 피운다(땅 높이로 내림).
+    public void Stomp(Vector3 foot)
+    {
+        if (IsVisibleInTree()) Puff(new Vector3(foot.X, GetParent<Node3D>().GlobalPosition.Y, foot.Z), 0);
     }
 
     // 한 걸음의 먼지: 작은 덩이 셋이 발 둘레로 퍼지며 옅어진다.
