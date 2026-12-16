@@ -16,7 +16,7 @@ public sealed class BuildingFogReveal : IDisposable
     {
         if (root == null) return;
         foreach (Node child in root.GetChildren())
-            if (child.Name != "FogReveal") Include(child);
+            if (child.Name != "FogReveal" && !LightOnly(child)) Include(child);
         if (root is not MeshInstance3D source || source.Mesh == null || _meshes.ContainsKey(source)) return;
         var overlay = new MeshInstance3D
         {
@@ -42,6 +42,9 @@ public sealed class BuildingFogReveal : IDisposable
         source.AddChild(overlay);
         _meshes.Add(source, overlay);
     }
+
+    // 탐조등 빛줄기는 건물 표면이 아니라 켜진 등불의 연출이라, 안개 속 잔상으로 다시 그리지 않는다.
+    private static bool LightOnly(Node node) => node.Name == "SearchlightBeam";
 
     public void SetEnabled(bool enabled)
     {
