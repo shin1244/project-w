@@ -631,11 +631,14 @@ public partial class CommandPanel : PanelContainer
         slot.Warning = reason ?? "";
     }
 
-    // Units that slow down with headcount show the server's current time (TRAIN_TIME) once it has arrived.
-    private CommandTerms? TrainingTermsOf(uint type) =>
-        Buildings.TrainingTerms(type) is TrainingDefinition d
-            ? new CommandTerms(d.Wood, d.Oil, d.PerHeadSeconds > 0 && Buildings.TrainingTimeNow(type) is TrainingTime now ? now.Seconds : d.Seconds, d.Workers)
-            : null;
+    // Units whose time or price grows with headcount show the server's current terms (TRAIN_TIME) once they have arrived.
+    private CommandTerms? TrainingTermsOf(uint type)
+    {
+        if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return null;
+        TrainingTime? now = Buildings.TrainingTimeNow(type);
+        return new CommandTerms(Buildings.TrainingWoodNow(type) ?? d.Wood, d.Oil,
+            d.PerHeadSeconds > 0 && now is TrainingTime t ? t.Seconds : d.Seconds, d.Workers);
+    }
 
     // What the unit does, then how its time works: workers take longer the more workers and army units the
     // commander has; army units come out as soon as the workers and their loads are in, and the building then rests.
@@ -649,6 +652,8 @@ public partial class CommandPanel : PanelContainer
             points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
                 ? Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)
                 : Lang.F("노동자·병력 1명당 +{0:0.##}초", d.PerHeadSeconds));
+        if (d.PerWorkerWood > 0)
+            points.Add(Lang.F("노동자 1명당 목재 +{0:N0}", d.PerWorkerWood));
         if (d.RestSeconds > 0)
             points.Add(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", d.RestSeconds));
         return points.ToArray();
