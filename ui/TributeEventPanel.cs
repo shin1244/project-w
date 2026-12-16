@@ -22,7 +22,7 @@ public partial class TributeEventPanel : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         // The compact team levels and match clock occupy one row immediately above.
-        OffsetLeft = -115; OffsetRight = 115; OffsetTop = 66; OffsetBottom = 96;
+        OffsetLeft = -115; OffsetRight = 115; OffsetTop = 85; OffsetBottom = 115;
         var panel = new PanelContainer { Name = "Frame", MouseFilter = MouseFilterEnum.Ignore };
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
