@@ -12,8 +12,19 @@ albedo_color = Color(0.25, 0.95, 0.75, 1)
 
 [sub_resource type="TorusMesh" id="Mesh_selection"]
 material = SubResource("Material_selection")
-inner_radius = 0.69
-outer_radius = 0.75
+inner_radius = 0.67
+outer_radius = 0.77
+rings = 32
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Material_selection_edge"]
+shading_mode = 0
+albedo_color = Color(0.04, 0.06, 0.06, 1)
+
+[sub_resource type="TorusMesh" id="Mesh_selection_edge"]
+material = SubResource("Material_selection_edge")
+inner_radius = 0.635
+outer_radius = 0.805
 rings = 32
 ring_segments = 8
 
@@ -36,3 +47,8 @@ shape = SubResource("Shape_selection")
 visible = false
 position = Vector3(0, 0.045, 0)
 mesh = SubResource("Mesh_selection")
+
+[node name="Edge" type="MeshInstance3D" parent="SelectionRing"]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, -0.012, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_selection_edge")
