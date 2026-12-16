@@ -2300,688 +2300,676 @@ _surfaces = [{
 "vertex_data": PackedByteArray("JeSDPuxRuL3NzEy++8vuPgzXI7wpXA++vVKWPgzXI7wpXA++JeSDPuxRuL3NzEy+SZ0AP+xRuL3NzEy++8vuPgzXI7wpXA++XI/CPgzXI7wAAAAAvVKWPgzXI7wpXA+++8vuPgzXI7wpXA++XI/CPuxRuL0AAAAASZ0AP+xRuL3NzEy+JeSDPuxRuL3NzEy+SZ0AP+xRuL3NzEy+AAAAPwzXI7w3PL29+8vuPgzXI7wpXA++SZ0AP+xRuL3NzEy+zcwMP+xRuL0DKwe+AAAAPwzXI7w3PL29AAAAPwzXI7w3PL29XI/CPuxRuL0AAAAAzcwMP+xRuL0DKwe+SZ0AP+xRuL3NzEy+zcwMP+xRuL0DKwe+AAAAPwzXI7w3PL09AAAAPwzXI7w3PL29zcwMP+xRuL0DKwe+zcwMP+xRuL0DKwc+AAAAPwzXI7w3PL09XI/CPgzXI7wAAAAAAAAAPwzXI7w3PL29AAAAPwzXI7w3PL09zcwMP+xRuL0DKwc+zcwMP+xRuL0DKwc++8vuPgzXI7wpXA8+AAAAPwzXI7w3PL09zcwMP+xRuL0DKwc+SZ0AP+xRuL3NzEw++8vuPgzXI7wpXA8+AAAAPwzXI7w3PL09+8vuPgzXI7wpXA8+SZ0AP+xRuL3NzEw+SZ0AP+xRuL3NzEw+vVKWPgzXI7wpXA8++8vuPgzXI7wpXA8+SZ0AP+xRuL3NzEw+JeSDPuxRuL3NzEw+vVKWPgzXI7wpXA8+XI/CPgzXI7wAAAAA+8vuPgzXI7wpXA8+vVKWPgzXI7wpXA8+JeSDPuxRuL3NzEw+JeSDPuxRuL3NzEw+uB6FPgzXI7w3PL09vVKWPgzXI7wpXA8+JeSDPuxRuL3NzEw+PQpXPuxRuL0DKwc+uB6FPgzXI7w3PL09vVKWPgzXI7wpXA8+uB6FPgzXI7w3PL09PQpXPuxRuL0DKwc+PQpXPuxRuL0DKwc+uB6FPgzXI7w3PL29uB6FPgzXI7w3PL09PQpXPuxRuL0DKwe+uB6FPgzXI7w3PL29XI/CPuxRuL0AAAAAPQpXPuxRuL0DKwe+PQpXPuxRuL0DKwc+PQpXPuxRuL0DKwe+vVKWPgzXI7wpXA++uB6FPgzXI7w3PL29PQpXPuxRuL0DKwe+JeSDPuxRuL3NzEy+vVKWPgzXI7wpXA++JeSDPuxRuL3NzEy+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AIAAgP//////fwCA//////9/AID//////38AgP//////fwCA//8AgACA/7///wCAAID/v///AIAAgP+///8AgACA/78AAACA/3//vwAAAID/f/+/AAAAgP9//78AAACA/3//vwCA//8AAP+/AID//wAA/78AgP//AAD/vwCA//8AAP+/AIAAAAAA/78AgAAAAAD/vwCAAAAAAP+/AIAAAAAA/7//f/9/AIAAgP9//38AgACA/3//fwCAAID/f/9/AIAAgP//////fwCA//////9/AID//////38AgP//////fwCA//8AgACA/7///wCAAID/v///AIAAgP+///8AgACA/78AAACA/3//vwAAAID/f/+/AAAAgP9//78AAACA/3//vwCA//8AAP+/AID//wAA/78AgP//AAD/vwCA//8AAP+/AIAAAAAA/78AgAAAAAD/vwCAAAAAAP+/AIAAAAAA/7//f/9/AIAAgP9//38AgACA/3//fwCAAID/f/9/AIAAgP//////fwCA//////9/AID//////38AgP//////fwCA//8AgACA/7///wCAAID/v///AIAAgP+///8AgACA/78AAACA/3//vwAAAID/f/+/AAAAgP9//78AAACA/3//vwCA//8AAP+/AID//wAA/78AgP//AAD/vwCA//8AAP+/AIAAAAAA/78AgAAAAAD/vwCAAAAAAP+/AIAAAAAA/7//f/9/AIAAgP9//38AgACA/3//fwCAAID/f/9/AIAAgP//////fwCA//////9/AID//////38AgP//////fwCA//8AgACA/7///wCAAID/v///AIAAgP+///8AgACA/78AAACA/3//vwAAAID/f/+/AAAAgP9//78AAACA/3//vwCA//8AAP+/AID//wAA/78AgP//AAD/vwCA//8AAP+/AIAAAAAA/78AgAAAAAD/vwCAAAAAAP+/AIAAAAAA/78=")
 }]
 
-[node name="Rig" type="Node3D" unique_id=1470734873]
+[node name="Rig" type="Node3D" unique_id=937721322]
 
-[node name="Aim" type="Node3D" parent="." unique_id=2083973859]
+[node name="Aim" type="Node3D" parent="." unique_id=1920025869]
 
-[node name="Hull" type="Node3D" parent="." unique_id=1159878038]
+[node name="Hull" type="Node3D" parent="." unique_id=445187609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull" unique_id=107826390]
+[node name="Mesh" type="MeshInstance3D" parent="Hull" unique_id=204026270]
 mesh = SubResource("ArrayMesh_3hebv")
 
-[node name="PressureVents" type="Node3D" parent="Hull" unique_id=704030661]
+[node name="BladeArmLeft" type="Node3D" parent="Hull" unique_id=598026067]
 
-[node name="Left0" type="Marker3D" parent="Hull/PressureVents" unique_id=1430807340]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.688, 0.018, -1.02)
-
-[node name="Left1" type="Marker3D" parent="Hull/PressureVents" unique_id=1485382764]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.688, 0.018, 0)
-
-[node name="Left2" type="Marker3D" parent="Hull/PressureVents" unique_id=2024511697]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.688, 0.018, 1.02)
-
-[node name="Right0" type="Marker3D" parent="Hull/PressureVents" unique_id=1964481801]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.688, 0.018, -1.02)
-
-[node name="Right1" type="Marker3D" parent="Hull/PressureVents" unique_id=869343791]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.688, 0.018, 0)
-
-[node name="Right2" type="Marker3D" parent="Hull/PressureVents" unique_id=83366214]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.688, 0.018, 1.02)
-
-[node name="BladeArmLeft" type="Node3D" parent="Hull" unique_id=1053455957]
-
-[node name="Mesh" type="MeshInstance3D" parent="Hull/BladeArmLeft" unique_id=979123672]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/BladeArmLeft" unique_id=2030664438]
 mesh = SubResource("ArrayMesh_5mrc4")
 
-[node name="BladeArmRight" type="Node3D" parent="Hull" unique_id=971638738]
+[node name="BladeArmRight" type="Node3D" parent="Hull" unique_id=784190176]
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/BladeArmRight" unique_id=957252930]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/BladeArmRight" unique_id=1474401873]
 mesh = SubResource("ArrayMesh_04qrq")
 
-[node name="Blade" type="Node3D" parent="Hull" unique_id=1988080020]
+[node name="Blade" type="Node3D" parent="Hull" unique_id=1104552295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.64, -2)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/Blade" unique_id=1021678025]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/Blade" unique_id=424755577]
 mesh = SubResource("ArrayMesh_aqg2o")
 
-[node name="JackLFront" type="Node3D" parent="Hull" unique_id=1355728101]
+[node name="JackLFront" type="Node3D" parent="Hull" unique_id=620541051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61, 0.23, -1.68)
 
-[node name="Ram" type="Node3D" parent="Hull/JackLFront" unique_id=400703773]
+[node name="Ram" type="Node3D" parent="Hull/JackLFront" unique_id=1755941517]
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLFront/Ram" unique_id=1589645140]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLFront/Ram" unique_id=1350511856]
 mesh = SubResource("ArrayMesh_eioah")
 
-[node name="Shoe" type="Node3D" parent="Hull/JackLFront" unique_id=2014157077]
+[node name="Shoe" type="Node3D" parent="Hull/JackLFront" unique_id=1229312206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, -0.51, -0.18)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLFront/Shoe" unique_id=1147721896]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLFront/Shoe" unique_id=1259821876]
 mesh = SubResource("ArrayMesh_yl6gv")
 
-[node name="JackLRear" type="Node3D" parent="Hull" unique_id=915831546]
+[node name="JackLRear" type="Node3D" parent="Hull" unique_id=1036397022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61, 0.23, 1.68)
 
-[node name="Ram" type="Node3D" parent="Hull/JackLRear" unique_id=922433171]
+[node name="Ram" type="Node3D" parent="Hull/JackLRear" unique_id=810103675]
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLRear/Ram" unique_id=235405798]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLRear/Ram" unique_id=1304509664]
 mesh = SubResource("ArrayMesh_1s7v7")
 
-[node name="Shoe" type="Node3D" parent="Hull/JackLRear" unique_id=1672141429]
+[node name="Shoe" type="Node3D" parent="Hull/JackLRear" unique_id=664968628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, -0.51, 0.18)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLRear/Shoe" unique_id=1483553320]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackLRear/Shoe" unique_id=1312553019]
 mesh = SubResource("ArrayMesh_i5kkb")
 
-[node name="JackRFront" type="Node3D" parent="Hull" unique_id=1249362946]
+[node name="JackRFront" type="Node3D" parent="Hull" unique_id=1492829057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61, 0.23, -1.68)
 
-[node name="Ram" type="Node3D" parent="Hull/JackRFront" unique_id=458998458]
+[node name="Ram" type="Node3D" parent="Hull/JackRFront" unique_id=1241504295]
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRFront/Ram" unique_id=600772367]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRFront/Ram" unique_id=1669136154]
 mesh = SubResource("ArrayMesh_e2gl5")
 
-[node name="Shoe" type="Node3D" parent="Hull/JackRFront" unique_id=1502820498]
+[node name="Shoe" type="Node3D" parent="Hull/JackRFront" unique_id=394077158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.51, -0.18)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRFront/Shoe" unique_id=1068830616]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRFront/Shoe" unique_id=584153496]
 mesh = SubResource("ArrayMesh_vo4ng")
 
-[node name="JackRRear" type="Node3D" parent="Hull" unique_id=1231991499]
+[node name="JackRRear" type="Node3D" parent="Hull" unique_id=1134303737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61, 0.23, 1.68)
 
-[node name="Ram" type="Node3D" parent="Hull/JackRRear" unique_id=1879445271]
+[node name="Ram" type="Node3D" parent="Hull/JackRRear" unique_id=656237291]
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRRear/Ram" unique_id=1359601318]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRRear/Ram" unique_id=135994717]
 mesh = SubResource("ArrayMesh_plmqb")
 
-[node name="Shoe" type="Node3D" parent="Hull/JackRRear" unique_id=952657677]
+[node name="Shoe" type="Node3D" parent="Hull/JackRRear" unique_id=446678472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.51, 0.18)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRRear/Shoe" unique_id=649255047]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/JackRRear/Shoe" unique_id=709008454]
 mesh = SubResource("ArrayMesh_nuum7")
 
-[node name="MainTurret" type="Node3D" parent="Hull" unique_id=1949539561]
+[node name="MainTurret" type="Node3D" parent="Hull" unique_id=64253551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.804, 0)
 
-[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="Hull/MainTurret" unique_id=2065687676]
+[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="Hull/MainTurret" unique_id=1448782366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.324, 1.3920001, 1.646)
 cast_shadow = 0
 mesh = SubResource("QuadMesh_prlij")
 
-[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="Hull/MainTurret" unique_id=795145444]
+[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="Hull/MainTurret" unique_id=616053837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.324, 1.3920001, 1.646)
 cast_shadow = 0
 mesh = SubResource("QuadMesh_8jkvi")
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret" unique_id=626586979]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret" unique_id=265396766]
 mesh = SubResource("ArrayMesh_bhrl5")
 
-[node name="Drum" type="Node3D" parent="Hull/MainTurret" unique_id=892018042]
+[node name="ChimneyVents" type="Node3D" parent="Hull/MainTurret" unique_id=1583724503]
+
+[node name="Left" type="Marker3D" parent="Hull/MainTurret/ChimneyVents" unique_id=1061764599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.324, 1.4, 1.646)
+
+[node name="Right" type="Marker3D" parent="Hull/MainTurret/ChimneyVents" unique_id=934703980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.324, 1.4, 1.646)
+
+[node name="Drum" type="Node3D" parent="Hull/MainTurret" unique_id=1947547805]
 transform = Transform3D(-4.3283716e-08, -0.13954312, 0.990216, -6.0996235e-09, 0.990216, 0.13954312, -1, 0, -4.371139e-08, -0.742662, 1.0453427, 0.90000004)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Drum" unique_id=601229581]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Drum" unique_id=1821507934]
 mesh = SubResource("ArrayMesh_2fgmv")
 
-[node name="DrumCradle" type="Node3D" parent="Hull/MainTurret" unique_id=1204216071]
+[node name="DrumCradle" type="Node3D" parent="Hull/MainTurret" unique_id=872881566]
 transform = Transform3D(-4.3283716e-08, -0.13954312, 0.990216, -6.0996235e-09, 0.990216, 0.13954312, -1, 0, -4.371139e-08, -0.742662, 1.0453427, 0.90000004)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/DrumCradle" unique_id=1561550468]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/DrumCradle" unique_id=17687703]
 mesh = SubResource("ArrayMesh_kmt4q")
 
-[node name="DrumPinion" type="Node3D" parent="Hull/MainTurret/DrumCradle" unique_id=1584241846]
+[node name="DrumPinion" type="Node3D" parent="Hull/MainTurret/DrumCradle" unique_id=170088753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, -0.05)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/DrumCradle/DrumPinion" unique_id=143791479]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/DrumCradle/DrumPinion" unique_id=859520339]
 mesh = SubResource("ArrayMesh_gaar8")
 
-[node name="Chute" type="Node3D" parent="Hull/MainTurret" unique_id=407560871]
+[node name="Chute" type="Node3D" parent="Hull/MainTurret" unique_id=484374614]
 
-[node name="P0" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=1535320010]
+[node name="P0" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=1308052997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76777977, 1.0764185, 0.9)
 
-[node name="P1" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=1572190617]
+[node name="P1" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=87799495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 1.08, 0.92)
 
-[node name="P2" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=1069860122]
+[node name="P2" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=607197282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 1.03, 0.3)
 
-[node name="P3" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=1484601142]
+[node name="P3" type="Marker3D" parent="Hull/MainTurret/Chute" unique_id=2141753853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.97999996, 0.18)
 
-[node name="TraverseRing" type="Node3D" parent="Hull/MainTurret" unique_id=1021985592]
+[node name="TraverseRing" type="Node3D" parent="Hull/MainTurret" unique_id=153883943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.092, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/TraverseRing" unique_id=1775510508]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/TraverseRing" unique_id=640557008]
 mesh = SubResource("ArrayMesh_2vhjn")
 
-[node name="Cab" type="Node3D" parent="Hull/MainTurret" unique_id=1701127082]
+[node name="Cab" type="Node3D" parent="Hull/MainTurret" unique_id=940724241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.16, -0.781)
 
-[node name="Glass" type="MeshInstance3D" parent="Hull/MainTurret/Cab" unique_id=988070137]
+[node name="Glass" type="MeshInstance3D" parent="Hull/MainTurret/Cab" unique_id=795679510]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_i1ffu")
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Cab" unique_id=747850392]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Cab" unique_id=1907226123]
 mesh = SubResource("ArrayMesh_0mpg1")
 
-[node name="LeftGear" type="Node3D" parent="Hull/MainTurret" unique_id=1941129163]
+[node name="LeftGear" type="Node3D" parent="Hull/MainTurret" unique_id=1978797971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.527, 0.67, -0.39)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/LeftGear" unique_id=27573922]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/LeftGear" unique_id=1699210611]
 mesh = SubResource("ArrayMesh_n5o7t")
 
-[node name="Barrel" type="Node3D" parent="Hull/MainTurret" unique_id=1392340462]
+[node name="Barrel" type="Node3D" parent="Hull/MainTurret" unique_id=1433046345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, -0.39)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Barrel" unique_id=1855583311]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Barrel" unique_id=554738577]
 mesh = SubResource("ArrayMesh_8wj0l")
 
-[node name="Funnel" type="Marker3D" parent="Hull/MainTurret/Barrel" unique_id=515621833]
+[node name="Funnel" type="Marker3D" parent="Hull/MainTurret/Barrel" unique_id=772208195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.58)
 
-[node name="Sleeve" type="Node3D" parent="Hull/MainTurret/Barrel" unique_id=296184470]
+[node name="Sleeve" type="Node3D" parent="Hull/MainTurret/Barrel" unique_id=447309288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.645)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Barrel/Sleeve" unique_id=229442393]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Barrel/Sleeve" unique_id=650956486]
 mesh = SubResource("ArrayMesh_neip2")
 
-[node name="Tube" type="Node3D" parent="Hull/MainTurret/Barrel" unique_id=1008273789]
+[node name="Tube" type="Node3D" parent="Hull/MainTurret/Barrel" unique_id=1318300209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.875)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Barrel/Tube" unique_id=1835430788]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MainTurret/Barrel/Tube" unique_id=1292784000]
 mesh = SubResource("ArrayMesh_6c43n")
 
-[node name="Muzzle" type="Marker3D" parent="Hull/MainTurret/Barrel/Tube" unique_id=682118979]
+[node name="Muzzle" type="Marker3D" parent="Hull/MainTurret/Barrel/Tube" unique_id=1768120203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.502)
 
-[node name="TraverseBearing" type="Node3D" parent="Hull" unique_id=1957612324]
+[node name="TraverseBearing" type="Node3D" parent="Hull" unique_id=1248978166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.598, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/TraverseBearing" unique_id=1593303112]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/TraverseBearing" unique_id=1337809549]
 mesh = SubResource("ArrayMesh_5xan0")
 
-[node name="TraversePinion" type="Node3D" parent="Hull" unique_id=995728218]
+[node name="TraversePinion" type="Node3D" parent="Hull" unique_id=652579415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.71, -0.92)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/TraversePinion" unique_id=313664244]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/TraversePinion" unique_id=232466764]
 mesh = SubResource("ArrayMesh_y15xs")
 
-[node name="MobileTurret" type="Node3D" parent="Hull" unique_id=1013942072]
+[node name="MobileTurret" type="Node3D" parent="Hull" unique_id=1869012326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.813, 1.338, -1.35)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MobileTurret" unique_id=474846711]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MobileTurret" unique_id=186944443]
 mesh = SubResource("ArrayMesh_3p7m5")
 
-[node name="Barrel" type="Node3D" parent="Hull/MobileTurret" unique_id=1598066599]
+[node name="Barrel" type="Node3D" parent="Hull/MobileTurret" unique_id=1805174249]
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MobileTurret/Barrel" unique_id=2131859256]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MobileTurret/Barrel" unique_id=898011426]
 mesh = SubResource("ArrayMesh_ivkyo")
 
-[node name="Tube" type="Node3D" parent="Hull/MobileTurret/Barrel" unique_id=245298471]
+[node name="Tube" type="Node3D" parent="Hull/MobileTurret/Barrel" unique_id=1306016464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.373)
 
-[node name="Mesh" type="MeshInstance3D" parent="Hull/MobileTurret/Barrel/Tube" unique_id=1064563050]
+[node name="Mesh" type="MeshInstance3D" parent="Hull/MobileTurret/Barrel/Tube" unique_id=2132265342]
 mesh = SubResource("ArrayMesh_7qnvh")
 
-[node name="Muzzle" type="Marker3D" parent="Hull/MobileTurret/Barrel/Tube" unique_id=759462890]
+[node name="Muzzle" type="Marker3D" parent="Hull/MobileTurret/Barrel/Tube" unique_id=1401601674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.216)
 
-[node name="Legs" type="Node3D" parent="." unique_id=1550633323]
+[node name="Legs" type="Node3D" parent="." unique_id=1757053118]
 
-[node name="Left0" type="Node3D" parent="Legs" unique_id=1229230811]
+[node name="Left0" type="Node3D" parent="Legs" unique_id=1608147671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.2838401, -0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Left0" unique_id=41553916]
+[node name="Frame" type="Node3D" parent="Legs/Left0" unique_id=1243140682]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/Frame" unique_id=1959174521]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/Frame" unique_id=1303137301]
 mesh = SubResource("ArrayMesh_t70bd")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Left0" unique_id=1399770]
+[node name="Crank" type="Node3D" parent="Legs/Left0" unique_id=1819471428]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/Crank" unique_id=1994348010]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/Crank" unique_id=1938356517]
 mesh = SubResource("ArrayMesh_kt1ty")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Left0" unique_id=1752068861]
+[node name="LinkJ" type="Node3D" parent="Legs/Left0" unique_id=1956277175]
 transform = Transform3D(1, 0, 0, 0, -0.78027064, 0.6254421, 0, -0.6254421, -0.78027064, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkJ" unique_id=707168097]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkJ" unique_id=1901245685]
 mesh = SubResource("ArrayMesh_6nfpn")
 
-[node name="LinkK" type="Node3D" parent="Legs/Left0" unique_id=902132430]
+[node name="LinkK" type="Node3D" parent="Legs/Left0" unique_id=766451175]
 transform = Transform3D(1, 0, 0, 0, -0.6777401, -0.7353015, 0, 0.7353015, -0.6777401, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkK" unique_id=99911736]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkK" unique_id=303036996]
 mesh = SubResource("ArrayMesh_u52by")
 
-[node name="LinkC" type="Node3D" parent="Legs/Left0" unique_id=1720083960]
+[node name="LinkC" type="Node3D" parent="Legs/Left0" unique_id=894809715]
 transform = Transform3D(1, 0, 0, 0, 0.28111687, -0.9596735, 0, 0.9596735, 0.28111687, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkC" unique_id=2832354]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkC" unique_id=1200211185]
 mesh = SubResource("ArrayMesh_qbf55")
 
-[node name="LinkF" type="Node3D" parent="Legs/Left0" unique_id=896199129]
+[node name="LinkF" type="Node3D" parent="Legs/Left0" unique_id=1172715270]
 transform = Transform3D(1, 0, 0, 0, 0.39499646, -0.91868263, 0, 0.91868263, 0.39499646, 0, 0.105861254, -0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkF" unique_id=683766173]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LinkF" unique_id=1071018355]
 mesh = SubResource("ArrayMesh_nlwju")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Left0" unique_id=672241881]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Left0" unique_id=2054819468]
 transform = Transform3D(1, 0, 0, 0, 0.3370233, 0.9414963, 0, -0.9414963, 0.3370233, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/UpperTriangle" unique_id=2124221294]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/UpperTriangle" unique_id=1965316706]
 mesh = SubResource("ArrayMesh_w4j8h")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Left0" unique_id=1565484036]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Left0" unique_id=2050824006]
 transform = Transform3D(1, 0, 0, 0, -0.87954783, 0.4758105, 0, -0.4758105, -0.87954783, 0, -0.59169716, -0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LowerTriangle" unique_id=812705889]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/LowerTriangle" unique_id=1252619385]
 mesh = SubResource("ArrayMesh_wesxn")
 
-[node name="Foot" type="Node3D" parent="Legs/Left0" unique_id=958491069]
+[node name="Foot" type="Node3D" parent="Legs/Left0" unique_id=1233937609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, -0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/Foot" unique_id=1504949914]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left0/Foot" unique_id=1013837502]
 mesh = SubResource("ArrayMesh_5t211")
 
-[node name="Left1" type="Node3D" parent="Legs" unique_id=937970745]
+[node name="Left1" type="Node3D" parent="Legs" unique_id=120742769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.2838401, -0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Left1" unique_id=1842083265]
+[node name="Frame" type="Node3D" parent="Legs/Left1" unique_id=505373491]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/Frame" unique_id=717128314]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/Frame" unique_id=360763701]
 mesh = SubResource("ArrayMesh_tfg85")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Left1" unique_id=390093705]
+[node name="Crank" type="Node3D" parent="Legs/Left1" unique_id=1053310449]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/Crank" unique_id=430358730]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/Crank" unique_id=1086658196]
 mesh = SubResource("ArrayMesh_l6hm0")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Left1" unique_id=1865993623]
+[node name="LinkJ" type="Node3D" parent="Legs/Left1" unique_id=1165951271]
 transform = Transform3D(1, 0, 0, 0, 0.7802707, 0.62544197, 0, -0.62544197, 0.7802707, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkJ" unique_id=511087647]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkJ" unique_id=2065034068]
 mesh = SubResource("ArrayMesh_kln3j")
 
-[node name="LinkK" type="Node3D" parent="Legs/Left1" unique_id=1179949638]
+[node name="LinkK" type="Node3D" parent="Legs/Left1" unique_id=1562579588]
 transform = Transform3D(1, 0, 0, 0, 0.67774004, -0.73530155, 0, 0.73530155, 0.67774004, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkK" unique_id=826683590]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkK" unique_id=500262181]
 mesh = SubResource("ArrayMesh_22xfi")
 
-[node name="LinkC" type="Node3D" parent="Legs/Left1" unique_id=456638039]
+[node name="LinkC" type="Node3D" parent="Legs/Left1" unique_id=1486562478]
 transform = Transform3D(1, 0, 0, 0, -0.28111684, -0.9596735, 0, 0.9596735, -0.28111684, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkC" unique_id=2031071575]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkC" unique_id=186585231]
 mesh = SubResource("ArrayMesh_ryu1y")
 
-[node name="LinkF" type="Node3D" parent="Legs/Left1" unique_id=88431674]
+[node name="LinkF" type="Node3D" parent="Legs/Left1" unique_id=895376347]
 transform = Transform3D(1, 0, 0, 0, -0.39499643, -0.91868263, 0, 0.91868263, -0.39499643, 0, 0.105861254, 0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkF" unique_id=422844321]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LinkF" unique_id=1471316926]
 mesh = SubResource("ArrayMesh_ptp7g")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Left1" unique_id=1579942803]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Left1" unique_id=774523187]
 transform = Transform3D(1, 0, 0, 0, -0.33702326, 0.9414963, 0, -0.9414963, -0.33702326, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/UpperTriangle" unique_id=468694241]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/UpperTriangle" unique_id=776661773]
 mesh = SubResource("ArrayMesh_6qfir")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Left1" unique_id=1945053444]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Left1" unique_id=1375545087]
 transform = Transform3D(1, 0, 0, 0, 0.8795479, 0.47581038, 0, -0.47581038, 0.8795479, 0, -0.59169716, 0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LowerTriangle" unique_id=1915401578]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/LowerTriangle" unique_id=2039927204]
 mesh = SubResource("ArrayMesh_chgrj")
 
-[node name="Foot" type="Node3D" parent="Legs/Left1" unique_id=944765329]
+[node name="Foot" type="Node3D" parent="Legs/Left1" unique_id=1223858887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, 0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/Foot" unique_id=437339645]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left1/Foot" unique_id=34350786]
 mesh = SubResource("ArrayMesh_13id5")
 
-[node name="Left2" type="Node3D" parent="Legs" unique_id=1372616093]
+[node name="Left2" type="Node3D" parent="Legs" unique_id=1377559311]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.2838401, 0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Left2" unique_id=1018645763]
+[node name="Frame" type="Node3D" parent="Legs/Left2" unique_id=696326078]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/Frame" unique_id=1001622418]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/Frame" unique_id=455105273]
 mesh = SubResource("ArrayMesh_di1uq")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Left2" unique_id=210500154]
+[node name="Crank" type="Node3D" parent="Legs/Left2" unique_id=2139531275]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/Crank" unique_id=1088006573]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/Crank" unique_id=1778338406]
 mesh = SubResource("ArrayMesh_sftwv")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Left2" unique_id=1777930071]
+[node name="LinkJ" type="Node3D" parent="Legs/Left2" unique_id=740463509]
 transform = Transform3D(1, 0, 0, 0, -0.78027064, 0.6254421, 0, -0.6254421, -0.78027064, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkJ" unique_id=814187944]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkJ" unique_id=768169071]
 mesh = SubResource("ArrayMesh_k4jws")
 
-[node name="LinkK" type="Node3D" parent="Legs/Left2" unique_id=159546724]
+[node name="LinkK" type="Node3D" parent="Legs/Left2" unique_id=1661465308]
 transform = Transform3D(1, 0, 0, 0, -0.6777401, -0.7353015, 0, 0.7353015, -0.6777401, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkK" unique_id=1696257553]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkK" unique_id=1630607818]
 mesh = SubResource("ArrayMesh_mkvkd")
 
-[node name="LinkC" type="Node3D" parent="Legs/Left2" unique_id=50593576]
+[node name="LinkC" type="Node3D" parent="Legs/Left2" unique_id=587639779]
 transform = Transform3D(1, 0, 0, 0, 0.28111687, -0.9596735, 0, 0.9596735, 0.28111687, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkC" unique_id=1132355774]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkC" unique_id=419902891]
 mesh = SubResource("ArrayMesh_gyam2")
 
-[node name="LinkF" type="Node3D" parent="Legs/Left2" unique_id=1814684676]
+[node name="LinkF" type="Node3D" parent="Legs/Left2" unique_id=379628293]
 transform = Transform3D(1, 0, 0, 0, 0.39499646, -0.91868263, 0, 0.91868263, 0.39499646, 0, 0.105861254, -0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkF" unique_id=1141224053]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LinkF" unique_id=519911846]
 mesh = SubResource("ArrayMesh_coey2")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Left2" unique_id=335541307]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Left2" unique_id=1582348973]
 transform = Transform3D(1, 0, 0, 0, 0.3370233, 0.9414963, 0, -0.9414963, 0.3370233, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/UpperTriangle" unique_id=219741160]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/UpperTriangle" unique_id=279464525]
 mesh = SubResource("ArrayMesh_s7d0h")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Left2" unique_id=1425257319]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Left2" unique_id=2024019275]
 transform = Transform3D(1, 0, 0, 0, -0.87954783, 0.4758105, 0, -0.4758105, -0.87954783, 0, -0.59169716, -0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LowerTriangle" unique_id=1619804723]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/LowerTriangle" unique_id=1036114134]
 mesh = SubResource("ArrayMesh_1qtp4")
 
-[node name="Foot" type="Node3D" parent="Legs/Left2" unique_id=1625624221]
+[node name="Foot" type="Node3D" parent="Legs/Left2" unique_id=612123285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, -0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/Foot" unique_id=2144587474]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left2/Foot" unique_id=435033610]
 mesh = SubResource("ArrayMesh_5m5r2")
 
-[node name="Left3" type="Node3D" parent="Legs" unique_id=1378274805]
+[node name="Left3" type="Node3D" parent="Legs" unique_id=2135875487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.2838401, 0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Left3" unique_id=1332723159]
+[node name="Frame" type="Node3D" parent="Legs/Left3" unique_id=961434940]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/Frame" unique_id=1905955986]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/Frame" unique_id=632578634]
 mesh = SubResource("ArrayMesh_wy1e4")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Left3" unique_id=261630871]
+[node name="Crank" type="Node3D" parent="Legs/Left3" unique_id=2070875483]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/Crank" unique_id=2049177604]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/Crank" unique_id=453175287]
 mesh = SubResource("ArrayMesh_dl8mf")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Left3" unique_id=538426659]
+[node name="LinkJ" type="Node3D" parent="Legs/Left3" unique_id=1350679976]
 transform = Transform3D(1, 0, 0, 0, 0.7802707, 0.62544197, 0, -0.62544197, 0.7802707, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkJ" unique_id=2108818197]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkJ" unique_id=1463094874]
 mesh = SubResource("ArrayMesh_kk2vi")
 
-[node name="LinkK" type="Node3D" parent="Legs/Left3" unique_id=1793913749]
+[node name="LinkK" type="Node3D" parent="Legs/Left3" unique_id=881660183]
 transform = Transform3D(1, 0, 0, 0, 0.67774004, -0.73530155, 0, 0.73530155, 0.67774004, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkK" unique_id=1783931498]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkK" unique_id=2035756141]
 mesh = SubResource("ArrayMesh_27b5p")
 
-[node name="LinkC" type="Node3D" parent="Legs/Left3" unique_id=190978562]
+[node name="LinkC" type="Node3D" parent="Legs/Left3" unique_id=127785592]
 transform = Transform3D(1, 0, 0, 0, -0.28111684, -0.9596735, 0, 0.9596735, -0.28111684, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkC" unique_id=633493807]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkC" unique_id=232380181]
 mesh = SubResource("ArrayMesh_oj4ba")
 
-[node name="LinkF" type="Node3D" parent="Legs/Left3" unique_id=1132534445]
+[node name="LinkF" type="Node3D" parent="Legs/Left3" unique_id=1759789776]
 transform = Transform3D(1, 0, 0, 0, -0.39499643, -0.91868263, 0, 0.91868263, -0.39499643, 0, 0.105861254, 0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkF" unique_id=45530758]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LinkF" unique_id=232059601]
 mesh = SubResource("ArrayMesh_hkq41")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Left3" unique_id=118099466]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Left3" unique_id=1357089726]
 transform = Transform3D(1, 0, 0, 0, -0.33702326, 0.9414963, 0, -0.9414963, -0.33702326, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/UpperTriangle" unique_id=184230362]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/UpperTriangle" unique_id=1159363695]
 mesh = SubResource("ArrayMesh_jfexf")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Left3" unique_id=408985432]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Left3" unique_id=1051573145]
 transform = Transform3D(1, 0, 0, 0, 0.8795479, 0.47581038, 0, -0.47581038, 0.8795479, 0, -0.59169716, 0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LowerTriangle" unique_id=2036154438]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/LowerTriangle" unique_id=1202861779]
 mesh = SubResource("ArrayMesh_v77ls")
 
-[node name="Foot" type="Node3D" parent="Legs/Left3" unique_id=926946712]
+[node name="Foot" type="Node3D" parent="Legs/Left3" unique_id=2086835127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, 0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/Foot" unique_id=688700458]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Left3/Foot" unique_id=310754869]
 mesh = SubResource("ArrayMesh_s7uqy")
 
-[node name="Right0" type="Node3D" parent="Legs" unique_id=1735471520]
+[node name="Right0" type="Node3D" parent="Legs" unique_id=1524154366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.2838401, -0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Right0" unique_id=410487823]
+[node name="Frame" type="Node3D" parent="Legs/Right0" unique_id=1417791462]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/Frame" unique_id=880789292]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/Frame" unique_id=105181749]
 mesh = SubResource("ArrayMesh_65t1k")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Right0" unique_id=1804268366]
+[node name="Crank" type="Node3D" parent="Legs/Right0" unique_id=301557958]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/Crank" unique_id=1773368873]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/Crank" unique_id=1305647249]
 mesh = SubResource("ArrayMesh_7ey5y")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Right0" unique_id=119168728]
+[node name="LinkJ" type="Node3D" parent="Legs/Right0" unique_id=1601718717]
 transform = Transform3D(1, 0, 0, 0, -0.78027064, 0.6254421, 0, -0.6254421, -0.78027064, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkJ" unique_id=687397926]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkJ" unique_id=1662975328]
 mesh = SubResource("ArrayMesh_7c21p")
 
-[node name="LinkK" type="Node3D" parent="Legs/Right0" unique_id=43994643]
+[node name="LinkK" type="Node3D" parent="Legs/Right0" unique_id=876704819]
 transform = Transform3D(1, 0, 0, 0, -0.6777401, -0.7353015, 0, 0.7353015, -0.6777401, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkK" unique_id=967092484]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkK" unique_id=548792372]
 mesh = SubResource("ArrayMesh_mbqdd")
 
-[node name="LinkC" type="Node3D" parent="Legs/Right0" unique_id=1258241002]
+[node name="LinkC" type="Node3D" parent="Legs/Right0" unique_id=1805986958]
 transform = Transform3D(1, 0, 0, 0, 0.28111687, -0.9596735, 0, 0.9596735, 0.28111687, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkC" unique_id=671463264]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkC" unique_id=172683928]
 mesh = SubResource("ArrayMesh_bbrqm")
 
-[node name="LinkF" type="Node3D" parent="Legs/Right0" unique_id=1305743378]
+[node name="LinkF" type="Node3D" parent="Legs/Right0" unique_id=1659620219]
 transform = Transform3D(1, 0, 0, 0, 0.39499646, -0.91868263, 0, 0.91868263, 0.39499646, 0, 0.105861254, -0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkF" unique_id=1693689189]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LinkF" unique_id=543484072]
 mesh = SubResource("ArrayMesh_374q2")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Right0" unique_id=1768270470]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Right0" unique_id=998464462]
 transform = Transform3D(1, 0, 0, 0, 0.3370233, 0.9414963, 0, -0.9414963, 0.3370233, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/UpperTriangle" unique_id=1647958442]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/UpperTriangle" unique_id=427147538]
 mesh = SubResource("ArrayMesh_5fcjb")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Right0" unique_id=1227247809]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Right0" unique_id=140059203]
 transform = Transform3D(1, 0, 0, 0, -0.87954783, 0.4758105, 0, -0.4758105, -0.87954783, 0, -0.59169716, -0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LowerTriangle" unique_id=550905166]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/LowerTriangle" unique_id=994021194]
 mesh = SubResource("ArrayMesh_dnxjy")
 
-[node name="Foot" type="Node3D" parent="Legs/Right0" unique_id=2006317565]
+[node name="Foot" type="Node3D" parent="Legs/Right0" unique_id=1858650701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, -0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/Foot" unique_id=1633615117]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right0/Foot" unique_id=1798883191]
 mesh = SubResource("ArrayMesh_yylrw")
 
-[node name="Right1" type="Node3D" parent="Legs" unique_id=207877896]
+[node name="Right1" type="Node3D" parent="Legs" unique_id=995558355]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.2838401, -0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Right1" unique_id=1114539294]
+[node name="Frame" type="Node3D" parent="Legs/Right1" unique_id=612071297]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/Frame" unique_id=1683079565]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/Frame" unique_id=105783630]
 mesh = SubResource("ArrayMesh_ftept")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Right1" unique_id=1292410243]
+[node name="Crank" type="Node3D" parent="Legs/Right1" unique_id=2002124187]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/Crank" unique_id=1395393045]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/Crank" unique_id=1633649232]
 mesh = SubResource("ArrayMesh_l023t")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Right1" unique_id=1437891487]
+[node name="LinkJ" type="Node3D" parent="Legs/Right1" unique_id=29831099]
 transform = Transform3D(1, 0, 0, 0, 0.7802707, 0.62544197, 0, -0.62544197, 0.7802707, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkJ" unique_id=312067020]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkJ" unique_id=334339068]
 mesh = SubResource("ArrayMesh_nbr4y")
 
-[node name="LinkK" type="Node3D" parent="Legs/Right1" unique_id=99659057]
+[node name="LinkK" type="Node3D" parent="Legs/Right1" unique_id=459727899]
 transform = Transform3D(1, 0, 0, 0, 0.67774004, -0.73530155, 0, 0.73530155, 0.67774004, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkK" unique_id=1899990316]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkK" unique_id=109658839]
 mesh = SubResource("ArrayMesh_o77nw")
 
-[node name="LinkC" type="Node3D" parent="Legs/Right1" unique_id=1739522278]
+[node name="LinkC" type="Node3D" parent="Legs/Right1" unique_id=1269490037]
 transform = Transform3D(1, 0, 0, 0, -0.28111684, -0.9596735, 0, 0.9596735, -0.28111684, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkC" unique_id=1817233577]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkC" unique_id=1350662512]
 mesh = SubResource("ArrayMesh_bxwg1")
 
-[node name="LinkF" type="Node3D" parent="Legs/Right1" unique_id=17098800]
+[node name="LinkF" type="Node3D" parent="Legs/Right1" unique_id=490873737]
 transform = Transform3D(1, 0, 0, 0, -0.39499643, -0.91868263, 0, 0.91868263, -0.39499643, 0, 0.105861254, 0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkF" unique_id=1704210676]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LinkF" unique_id=500901436]
 mesh = SubResource("ArrayMesh_6rvqm")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Right1" unique_id=1473019480]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Right1" unique_id=1279000527]
 transform = Transform3D(1, 0, 0, 0, -0.33702326, 0.9414963, 0, -0.9414963, -0.33702326, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/UpperTriangle" unique_id=1979970635]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/UpperTriangle" unique_id=872174026]
 mesh = SubResource("ArrayMesh_v8gpe")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Right1" unique_id=1453947475]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Right1" unique_id=140145597]
 transform = Transform3D(1, 0, 0, 0, 0.8795479, 0.47581038, 0, -0.47581038, 0.8795479, 0, -0.59169716, 0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LowerTriangle" unique_id=2070686486]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/LowerTriangle" unique_id=1376025538]
 mesh = SubResource("ArrayMesh_skcdg")
 
-[node name="Foot" type="Node3D" parent="Legs/Right1" unique_id=841785970]
+[node name="Foot" type="Node3D" parent="Legs/Right1" unique_id=285816630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, 0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/Foot" unique_id=279831213]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right1/Foot" unique_id=792387197]
 mesh = SubResource("ArrayMesh_8k8ax")
 
-[node name="Right2" type="Node3D" parent="Legs" unique_id=679530296]
+[node name="Right2" type="Node3D" parent="Legs" unique_id=996451614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.2838401, 0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Right2" unique_id=884403556]
+[node name="Frame" type="Node3D" parent="Legs/Right2" unique_id=154656044]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/Frame" unique_id=254805791]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/Frame" unique_id=2067858008]
 mesh = SubResource("ArrayMesh_q24fb")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Right2" unique_id=112261344]
+[node name="Crank" type="Node3D" parent="Legs/Right2" unique_id=380675326]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/Crank" unique_id=355033767]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/Crank" unique_id=467064311]
 mesh = SubResource("ArrayMesh_qgkjh")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Right2" unique_id=373818470]
+[node name="LinkJ" type="Node3D" parent="Legs/Right2" unique_id=1076833237]
 transform = Transform3D(1, 0, 0, 0, -0.78027064, 0.6254421, 0, -0.6254421, -0.78027064, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkJ" unique_id=1227501466]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkJ" unique_id=462555392]
 mesh = SubResource("ArrayMesh_f2gu8")
 
-[node name="LinkK" type="Node3D" parent="Legs/Right2" unique_id=1180252675]
+[node name="LinkK" type="Node3D" parent="Legs/Right2" unique_id=1206379649]
 transform = Transform3D(1, 0, 0, 0, -0.6777401, -0.7353015, 0, 0.7353015, -0.6777401, 0, 0, 0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkK" unique_id=52211365]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkK" unique_id=1431910246]
 mesh = SubResource("ArrayMesh_k5rys")
 
-[node name="LinkC" type="Node3D" parent="Legs/Right2" unique_id=999094300]
+[node name="LinkC" type="Node3D" parent="Legs/Right2" unique_id=1813463446]
 transform = Transform3D(1, 0, 0, 0, 0.28111687, -0.9596735, 0, 0.9596735, 0.28111687, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkC" unique_id=2001457942]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkC" unique_id=360567790]
 mesh = SubResource("ArrayMesh_wga26")
 
-[node name="LinkF" type="Node3D" parent="Legs/Right2" unique_id=1767467553]
+[node name="LinkF" type="Node3D" parent="Legs/Right2" unique_id=2006469266]
 transform = Transform3D(1, 0, 0, 0, 0.39499646, -0.91868263, 0, 0.91868263, 0.39499646, 0, 0.105861254, -0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkF" unique_id=1626489122]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LinkF" unique_id=1042063232]
 mesh = SubResource("ArrayMesh_fjh22")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Right2" unique_id=395545047]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Right2" unique_id=1910830694]
 transform = Transform3D(1, 0, 0, 0, 0.3370233, 0.9414963, 0, -0.9414963, 0.3370233, 0, -0.1014, -0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/UpperTriangle" unique_id=2092567578]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/UpperTriangle" unique_id=1058804172]
 mesh = SubResource("ArrayMesh_o8eq4")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Right2" unique_id=644441206]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Right2" unique_id=1910109534]
 transform = Transform3D(1, 0, 0, 0, -0.87954783, 0.4758105, 0, -0.4758105, -0.87954783, 0, -0.59169716, -0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LowerTriangle" unique_id=238405781]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/LowerTriangle" unique_id=1963716565]
 mesh = SubResource("ArrayMesh_0150k")
 
-[node name="Foot" type="Node3D" parent="Legs/Right2" unique_id=802769031]
+[node name="Foot" type="Node3D" parent="Legs/Right2" unique_id=1654610567]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, -0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/Foot" unique_id=373015042]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right2/Foot" unique_id=1584368757]
 mesh = SubResource("ArrayMesh_5j5mo")
 
-[node name="Right3" type="Node3D" parent="Legs" unique_id=1399727164]
+[node name="Right3" type="Node3D" parent="Legs" unique_id=1750384059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.2838401, 0.9)
 
-[node name="Frame" type="Node3D" parent="Legs/Right3" unique_id=62938094]
+[node name="Frame" type="Node3D" parent="Legs/Right3" unique_id=1143403100]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/Frame" unique_id=963020988]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/Frame" unique_id=1315410001]
 mesh = SubResource("ArrayMesh_vwv5e")
 metadata/skip_outline = true
 
-[node name="Crank" type="Node3D" parent="Legs/Right3" unique_id=1783936714]
+[node name="Crank" type="Node3D" parent="Legs/Right3" unique_id=471008832]
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/Crank" unique_id=284119454]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/Crank" unique_id=478981543]
 mesh = SubResource("ArrayMesh_4evlf")
 metadata/skip_outline = true
 
-[node name="LinkJ" type="Node3D" parent="Legs/Right3" unique_id=265119229]
+[node name="LinkJ" type="Node3D" parent="Legs/Right3" unique_id=1762904675]
 transform = Transform3D(1, 0, 0, 0, 0.7802707, 0.62544197, 0, -0.62544197, 0.7802707, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkJ" unique_id=739483847]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkJ" unique_id=944410043]
 mesh = SubResource("ArrayMesh_684xn")
 
-[node name="LinkK" type="Node3D" parent="Legs/Right3" unique_id=503781351]
+[node name="LinkK" type="Node3D" parent="Legs/Right3" unique_id=799955606]
 transform = Transform3D(1, 0, 0, 0, 0.67774004, -0.73530155, 0, 0.73530155, 0.67774004, 0, 0, -0.195)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkK" unique_id=2087199950]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkK" unique_id=1437890023]
 mesh = SubResource("ArrayMesh_t8l0c")
 
-[node name="LinkC" type="Node3D" parent="Legs/Right3" unique_id=271806049]
+[node name="LinkC" type="Node3D" parent="Legs/Right3" unique_id=1543486374]
 transform = Transform3D(1, 0, 0, 0, -0.28111684, -0.9596735, 0, 0.9596735, -0.28111684, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkC" unique_id=87414002]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkC" unique_id=1793049507]
 mesh = SubResource("ArrayMesh_qaapk")
 
-[node name="LinkF" type="Node3D" parent="Legs/Right3" unique_id=1451120800]
+[node name="LinkF" type="Node3D" parent="Legs/Right3" unique_id=1249301963]
 transform = Transform3D(1, 0, 0, 0, -0.39499643, -0.91868263, 0, 0.91868263, -0.39499643, 0, 0.105861254, 0.9723268)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkF" unique_id=1170367361]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LinkF" unique_id=776365577]
 mesh = SubResource("ArrayMesh_4177p")
 
-[node name="UpperTriangle" type="Node3D" parent="Legs/Right3" unique_id=1389769598]
+[node name="UpperTriangle" type="Node3D" parent="Legs/Right3" unique_id=746584155]
 transform = Transform3D(1, 0, 0, 0, -0.33702326, 0.9414963, 0, -0.9414963, -0.33702326, 0, -0.1014, 0.494)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/UpperTriangle" unique_id=1927160966]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/UpperTriangle" unique_id=1542370759]
 mesh = SubResource("ArrayMesh_3cui6")
 
-[node name="LowerTriangle" type="Node3D" parent="Legs/Right3" unique_id=2088622675]
+[node name="LowerTriangle" type="Node3D" parent="Legs/Right3" unique_id=268068430]
 transform = Transform3D(1, 0, 0, 0, 0.8795479, 0.47581038, 0, -0.47581038, 0.8795479, 0, -0.59169716, 0.35037738)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LowerTriangle" unique_id=227806004]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/LowerTriangle" unique_id=519561774]
 mesh = SubResource("ArrayMesh_33yy2")
 
-[node name="Foot" type="Node3D" parent="Legs/Right3" unique_id=669702865]
+[node name="Foot" type="Node3D" parent="Legs/Right3" unique_id=1556415903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1928401, 0.5610814)
 
-[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/Foot" unique_id=1092701633]
+[node name="Mesh" type="MeshInstance3D" parent="Legs/Right3/Foot" unique_id=1236421587]
 mesh = SubResource("ArrayMesh_163ar")

@@ -37,7 +37,7 @@ public partial class WorkshopMachineVisual : Node3D
         if (Artillery)
         {
             _artilleryPose = new SteamArtilleryPose(_rig);
-            _pressureSteam = new ArtilleryPressureSteam(this, _rig.GetNode<Node3D>("Hull/PressureVents"));
+            _pressureSteam = new ArtilleryPressureSteam(this, _rig.GetNode<Node3D>("Hull/MainTurret/ChimneyVents"));
             _muzzle = _artilleryPose.MobileMuzzle;
             ApplyArtilleryPose(0);
         }
