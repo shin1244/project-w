@@ -286,9 +286,7 @@ public partial class CommandPanelChecks : Main
             bool disabled = text.Length == 0 || (townHall && number == 1) ||
                 (UnitsPage && ProductionUnit(number) is uint unit && Units.PanelTrainBlockReason(unit, Units.PanelProducer(unit)) != null) ||
                 (Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Upgrades && button.Disabled) ||
-                ((Commands.IsBuildMenuOpen || BuildPage) && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null) ||
-                (BuildPage && text == Cap("다듬기", "W") && Buildings.RoadTerms == null) ||
-                (Commands.IsBuildMenuOpen && text == Cap("다듬기", "W") && Buildings.RoadTerms == null);
+                ((Commands.IsBuildMenuOpen || BuildPage) && MenuBuilding(text) is uint type && Buildings.BuildingRequirementBlockReason(type) != null);
             Check(Caption(number) == text && button.Disabled == disabled && ((CommandSlot)button).CommandName.Length == 0 == (text.Length == 0),
                 $"{message}: slot {number} expected '{text}', got '{Caption(number)}' (disabled={button.Disabled})");
         }
@@ -390,7 +388,7 @@ public partial class CommandPanelChecks : Main
         Check(Commands.Page == CommandPanel.ProductionPage.Units, "The production panel opens on F1, units");
         Check(!Press(Key.Key1) && Commands.Page == CommandPanel.ProductionPage.Units, "Number keys are left to control groups");
         Check(Press(Key.F2) && Commands.Page == CommandPanel.ProductionPage.Build, "F2 opens the building page");
-        Expect("F2 lists every building, road and job cancel; zones moved to F4", BuildBoard);
+        Expect("F2 lists every building and job cancel; zones moved to F4", BuildBoard);
         int sent = _commands.Count;
         _slots[12].EmitSignal(BaseButton.SignalName.Pressed);
         Check(Placement.CancellingJobs && _commands.Count == sent, "V picks up the job cancel tool without sending anything");
@@ -459,22 +457,21 @@ public partial class CommandPanelChecks : Main
         Check(JobList != null && !JobList.Visible, "The job list waits for jobs");
         Receive($"JOB 950 1 {BuildingCatalog.Tower} -16 10 0 0 0 0");
         Receive($"JOB 951 1 {BuildingCatalog.Barracks} -6 10 101 0 1 0");
-        Receive("JOB 952 2 0 3 4 0 0 0 0");
-        Check(JobList.Visible && JobList.RowTexts.Count == 3, $"The production panel lists builds and one road row: {string.Join(" | ", JobList.RowTexts)}");
-        Check(JobList.HeaderText == Lang.F("작업 {0} · 위험 {1}", 3, 1), $"The header counts jobs and danger: {JobList.HeaderText}");
+        Receive("JOB 952 2 0 3 4 0 0 0 0"); // The retired trimming kind is refused.
+        Check(JobList.Visible && JobList.RowTexts.Count == 2, $"The production panel lists the builds: {string.Join(" | ", JobList.RowTexts)}");
+        Check(JobList.HeaderText == Lang.F("작업 {0} · 위험 {1}", 2, 1), $"The header counts jobs and danger: {JobList.HeaderText}");
         Check(JobList.RowTexts[1] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.T("공격받는 중"),
             "A job whose worker fled shows danger");
-        Check(JobList.RowTexts[2].StartsWith(Lang.F("다듬기 조각 {0}개", 1)), "Trimming pieces are summed in one row");
         Receive($"JOB 955 1 {BuildingCatalog.Barracks} 6 10 0 0 0 150");
         Receive("JOB 956 4 0 -20 12 101 0 0 100");
         Receive("JOB 957 4 0 -20 12 0 0 0 50");
         Receive("JOB 958 5 2 -8 2 0 0 0 30");
-        Check(JobList.RowTexts.Count == 6 &&
+        Check(JobList.RowTexts.Count == 5 &&
             JobList.RowTexts[2] == BuildingCatalog.Name(BuildingCatalog.Barracks) + " · " + Lang.F("자재 {0} 기다림", 150) &&
-            JobList.RowTexts[4] == Lang.F("자재 운반 {0}짐", 2) + " · " + Lang.F("대기 {0}", 1) &&
-            JobList.RowTexts[5] == Lang.F("흘린 더미 줍기 {0}개", 1) + " · " + Lang.F("대기 {0}", 1),
+            JobList.RowTexts[3] == Lang.F("자재 운반 {0}짐", 2) + " · " + Lang.F("대기 {0}", 1) &&
+            JobList.RowTexts[4] == Lang.F("흘린 더미 줍기 {0}개", 1) + " · " + Lang.F("대기 {0}", 1),
             $"Builds show missing materials, loads and pickups are summed: {string.Join(" | ", JobList.RowTexts)}");
-        Check(JobList.GetNodeOrNull<Button>("Content/Rows/Row4/Cancel") == null, "Loads cannot be cancelled on their own");
+        Check(JobList.GetNodeOrNull<Button>("Content/Rows/Row3/Cancel") == null, "Loads cannot be cancelled on their own");
         foreach (uint id in new uint[] { 955, 956, 957, 958 }) Receive($"JOB {id} 0");
         int sent = _commands.Count;
         JobList.GetNode<Button>("Content/Rows/Row0/Cancel").EmitSignal(BaseButton.SignalName.Pressed);
@@ -498,10 +495,10 @@ public partial class CommandPanelChecks : Main
         (11, Cap("쉬는 노동자 채집", "`"))
     };
 
-    // F2: 모든 건물·길과 작업 취소(V). Q는 지운 브랜치 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
+    // F2: 모든 건물과 작업 취소(V). Q·W는 지운 브랜치·다듬기 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
     private static (int Slot, string Text)[] BuildBoard => new[]
     {
-        (8, Cap("다듬기", "W")), (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
+        (9, BuildingCatalog.Name(BuildingCatalog.OilDerrick) + "(E)"),
         (10, BuildingCatalog.Name(BuildingCatalog.Tower) + "(R)"), (4, BuildingCatalog.Name(BuildingCatalog.Barracks) + "(A)"),
         (5, BuildingCatalog.Name(BuildingCatalog.Forge) + "(S)"), (6, BuildingCatalog.Name(BuildingCatalog.Workshop) + "(D)"),
         (11, BuildingCatalog.Name(BuildingCatalog.ResearchLab) + "(F)"), (1, BuildingCatalog.Name(BuildingCatalog.CoalDrill) + "(Z)"),
@@ -884,23 +881,12 @@ public partial class CommandPanelChecks : Main
             Check(_slots[9].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 37, 0, 12.5)),
                 "The derrick's tooltip shows the server's cost and time");
             Check(Caption(7) == "" && _slots[7].Disabled, "The removed branch leaves the tier-one Q cell empty");
-            Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == Cap("다듬기", "W") && _slots[8].Disabled &&
-                _slots[8].TooltipText.Contains(Lang.T("다듬기 정보 수신 대기")),
-                "The removed quarters are not accepted from the wire and their W cell waits for the road terms");
-            Receive("ROAD_DEF 13 0 3.5 2 64");
-            Receive("ROAD_DEF 13 0 3.5 2");
-            Check(!_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 13, 0, 3.5)) &&
-                Buildings.RoadTerms?.MaxPieces == 64,
-                "ROAD_DEF opens the road cell with the server's cost and time; a malformed line changes nothing");
-            int roads = 0;
-            void OnRoad() => roads++;
-            Commands.RoadRequested += OnRoad;
+            Check(Buildings.BuildingTerms(BuildingCatalog.Supply) == null && Caption(8) == "" && _slots[8].Disabled,
+                "The removed quarters are not accepted from the wire and the retired trimming W cell stays empty");
             KeyStroke(input, Key.W);
-            Commands.RoadRequested -= OnRoad;
-            Check(roads == 1 && !Commands.IsBuildMenuOpen, "W in the tier-one menu starts road placement once and leaves the menu");
-            Placement?.Cancel();
+            Check(Placement?.Active != true && Commands.IsBuildMenuOpen, "W in the tier-one menu does nothing now");
             KeyStroke(input, Key.C);
-            Check(Placement?.Active != true && !Commands.IsBuildMenuOpen, "C on the worker panel is an empty cell now");
+            Check(Placement?.Active != true && !Commands.IsBuildMenuOpen, "C goes back from the tier-one menu");
             CheckZonePage(input);
             _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Knight)) &&
@@ -1013,7 +999,7 @@ public partial class CommandPanelChecks : Main
 
     private void ExpectTierMenu(string message)
     {
-        Expect(message, (8, Cap("다듬기", "W")), (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
+        Expect(message, (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
             (5, Cap("비허가 실험실", "S")), (3, Cap("뒤로", "C")));
     }
 

@@ -14,8 +14,6 @@ public partial class BuildingManager
     private static BoxMesh _ghostBox;
 
     public IReadOnlyDictionary<uint, WorkJob> Jobs => _jobs;
-    // 길 조각 작업이 생기거나(true) 없어질 때(false). 칸은 조각의 왼쪽 아래 칸입니다.
-    public event Action<Vector2I, bool> RoadJobChanged;
     public event Action JobsChanged;
 
     public bool HandleJob(string[] parts)
@@ -26,33 +24,15 @@ public partial class BuildingManager
         {
             if (!had) return true;
             _jobs.Remove(id);
-            if (old.IsRoad) RoadJobChanged?.Invoke(old.Cell, false);
             RemoveGhost(id);
             JobsChanged?.Invoke();
             return true;
         }
         if (had && old.Kind != job.Kind) return false; // 같은 작업의 종류는 바뀌지 않습니다.
         _jobs[id] = job;
-        if (job.IsRoad && !had) RoadJobChanged?.Invoke(job.Cell, true);
         if (job.IsBuild) UpdateGhost(job);
         JobsChanged?.Invoke();
         return true;
-    }
-
-    // 누른 칸이 든 길 조각 작업. 길 작업은 칸 번호라 지면 좌표를 칸으로 바꿔서 넘깁니다.
-    public bool TryRoadJobAt(Vector2I cell, int roadPieceCells, out WorkJob found)
-    {
-        foreach (WorkJob job in _jobs.Values)
-        {
-            Vector2I c = job.Cell;
-            if (job.IsRoad && cell.X >= c.X && cell.X < c.X + roadPieceCells && cell.Y >= c.Y && cell.Y < c.Y + roadPieceCells)
-            {
-                found = job;
-                return true;
-            }
-        }
-        found = default;
-        return false;
     }
 
     // 누른 자리가 든 세우기 전 건설 작업. 세운 건물은 건물을 골라 건설 취소로 취소합니다.
@@ -73,8 +53,6 @@ public partial class BuildingManager
 
     public void ClearJobs()
     {
-        foreach (WorkJob job in _jobs.Values)
-            if (job.IsRoad) RoadJobChanged?.Invoke(job.Cell, false);
         _jobs.Clear();
         foreach (uint id in new List<uint>(_jobGhosts.Keys)) RemoveGhost(id);
         JobsChanged?.Invoke();

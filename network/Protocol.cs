@@ -107,11 +107,6 @@ public static class Protocol
     public static string BuildZone(ZoneKind kind, bool add, Vector2I from, Vector2I to)
         => FormattableString.Invariant($"{(kind == ZoneKind.Store ? "STORE_ZONE" : "LOG_ZONE")} {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
 
-    // ROAD [노동자ID] cx cz [cx cz ...]: 조각의 왼쪽 아래 칸 번호 목록. 노동자ID 0이면 빼서 작업판이 나눕니다
-    public static string BuildRoad(uint workerId, IEnumerable<Vector2I> pieces)
-        => "ROAD " + (workerId == 0 ? "" : workerId.ToString(CultureInfo.InvariantCulture) + " ") + string.Join(" ",
-            pieces.Select(p => FormattableString.Invariant($"{p.X} {p.Y}")));
-
     public static string BuildArmyRally(float x, float z) => FormattableString.Invariant($"ARMY_RALLY MOVE {x} {z}");
     // 영웅 호위대(project-w-server docs/hero-escort.md): 새 병력·고른 병력을 아군 영웅에게 붙이고, 영웅은 해산합니다.
     public static string BuildArmyRallyFollow(uint heroPlayerId) => FormattableString.Invariant($"ARMY_RALLY FOLLOW {heroPlayerId}");

@@ -267,7 +267,6 @@ public partial class BuildingManager : Node3D
         _trainingDefinitions.Clear();
         _trainingTimes.Clear();
         _buildingDefinitions.Clear();
-        RoadTerms = null;
         ClearJobs();
         ClearArmyRally();
         bool selectionChanged = _selected != null;

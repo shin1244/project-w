@@ -2,12 +2,11 @@ using Godot;
 using System.Collections.Generic;
 using System.Globalization;
 
-// 경기 중에 바뀌는 바닥 표시: 노동자가 다듬은 땅(BuiltRoads), 우리 팀 채집·저장 구역(LoggingZones 두 장)과
+// 경기 중에 바뀌는 바닥 표시: 우리 팀 채집·저장 구역(LoggingZones 두 장)과
 // 채집 구역에 걸친 나무의 테두리, 저장 구역의 자원 더미(ResourcePiles).
 // 모두 서버 메시지를 그대로 그리며 판정은 서버가 합니다.
 public partial class MapWorld
 {
-    private BuiltRoads _builtRoads;
     private LoggingZones _loggingZones, _storageZones;
     private ResourcePiles _piles;
     private ZoneKind[] _zone;
@@ -39,15 +38,12 @@ public partial class MapWorld
 
     private void CreateOverlays(Node3D terrain)
     {
-        _builtRoads = new BuiltRoads { Name = "BuiltRoads" };
         _loggingZones = new LoggingZones { Name = "LoggingZones" };
         _storageZones = new LoggingZones { Name = "StorageZones", Lift = 0.016f };
         _piles = new ResourcePiles { Name = "ResourcePiles" };
-        AddChild(_builtRoads);
         AddChild(_loggingZones);
         AddChild(_storageZones);
         AddChild(_piles);
-        _builtRoads.Configure(GridOrigin, CellSize, GridSize);
         _loggingZones.Configure(GridOrigin, CellSize, GridSize);
         _storageZones.Configure(GridOrigin, CellSize, GridSize);
         _storageZones.SetZoneColor(StorageZoneColor);

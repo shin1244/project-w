@@ -240,12 +240,12 @@ public partial class BuildingPlacementChecks : Main
             ChooseBuilding();
             Invoke("OnConnectionClosed", "Placement test disconnect");
             Check(!Placement.Active && Units.LiveUnits.Count == 0, "Disconnect cleans the ghost and selected worker");
-            CheckRoad();
+            SetUpFogMap();
             CheckZone();
             CheckZoneTrees();
             CheckJobs();
             CheckOilDerrick();
-            GD.Print("PASS: worker construction menu, commander work board (worker-less BUILD/ROAD, JOB ghosts and planned roads, job cancel tool), terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
+            GD.Print("PASS: worker construction menu, commander work board (worker-less BUILD, JOB ghosts, job cancel tool), terrain/tree/unit/server-aligned building occupancy, oilfield-only derrick snapping/occupancy/removal, exact BUILD framing, server-only creation, cancel/UI/sync/reconnect gates");
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -261,7 +261,8 @@ public partial class BuildingPlacementChecks : Main
         Mathf.FloorToInt(Mathf.FloorToInt((x - map.GridOrigin.X) / map.CellSize) / (float)cells) * cells,
         Mathf.FloorToInt(Mathf.FloorToInt((z - map.GridOrigin.Y) / map.CellSize) / (float)cells) * cells);
 
-    private void CheckRoad()
+    // The fog map and camera the zone, work board and oilfield checks use.
+    private void SetUpFogMap()
     {
         Map.MapPath = "res://tests/fixtures/map-fog-occlusion.json";
         Map.LoadLocalMap();
@@ -272,53 +273,7 @@ public partial class BuildingPlacementChecks : Main
         Units.Camera.Position = new Vector3(-8, 32, 22);
         Units.Camera.LookAt(new Vector3(-8, 0, 0));
         Units.Camera.Size = 32;
-        Check(!Placement.BeginRoad() && !Placement.Active, "Road placement waits for the server's ROAD_DEF");
-        Receive("ROAD_DEF 10 0 2 2 4");
         Receive("STOCK 0 1000");
-
-        // Edge-connected pieces on the piece grid, never more than the server allows.
-        var line = BuildingPlacement.RoadLine(new Vector2I(0, 0), new Vector2I(6, 2), 2, 10);
-        bool connected = true;
-        for (int i = 1; i < line.Count; i++)
-            connected &= Mathf.Abs(line[i].X - line[i - 1].X) + Mathf.Abs(line[i].Y - line[i - 1].Y) == 2;
-        Check(connected && line.Count == 5 && line[0] == new Vector2I(0, 0) && line[^1] == new Vector2I(6, 2),
-            "A road line joins its ends through pieces that share an edge");
-        Check(BuildingPlacement.RoadLine(new Vector2I(0, 0), new Vector2I(40, 0), 2, 4).Count == 4, "A road line stops at the most pieces per command");
-
-        Check(Placement.BeginRoad() && Placement.PlacingRoad, "A selected worker starts road placement");
-        int before = _commands.Count;
-        Placement.StartRoadStroke(Screen(-18.5f, 8.5f));
-        Check(Placement.TryPlace(Screen(-13.5f, 8.5f)) && !Placement.Active && _commands.Count == before + 1,
-            $"Press, drag and release sends one ROAD and ends placement: {Placement.BlockReason}");
-        Vector2I a = TestPiece(Map, -18.5f, 8.5f, 2), b = TestPiece(Map, -13.5f, 8.5f, 2);
-        var pieces = BuildingPlacement.RoadLine(a, b, 2, 4);
-        Check(_commands[^1] == "ROAD 101 " + string.Join(" ", pieces.Select(p => $"{p.X} {p.Y}")),
-            $"ROAD lists the dragged pieces in order: {_commands[^1]}");
-
-        Receive($"ROAD {a.X} {a.Y} 2");
-        Check(Map.IsRoad(a.X, a.Y) && Map.IsRoad(a.X + 1, a.Y + 1) && !Map.IsRoad(a.X + 2, a.Y),
-            "ROAD trims its cells x cells from the lower-left cell");
-        Vector2 paved = Map.GridOrigin + (Vector2)a * Map.CellSize + Vector2.One * Map.CellSize;
-        Check(Issue(paved.X, paved.Y)?.Contains(Lang.T("도로에는 건물을 지을 수 없습니다.")) != true && !Map.IsMapRoad(a.X, a.Y),
-            "Trimmed ground is fast but open ground: buildings may go on it, unlike map roads");
-        Check(Placement.BeginRoad(), "Road placement starts again");
-        before = _commands.Count;
-        Placement.StartRoadStroke(Screen(-18.5f, 8.5f));
-        Placement.TryPlace(Screen(-15.5f, 8.5f));
-        Check(_commands.Count == before + 1 && !_commands[^1].Contains($" {a.X} {a.Y} ") && _commands[^1].StartsWith("ROAD 101 "),
-            $"Pieces that are already road are left out: {_commands[^1]}");
-
-        Check(Placement.BeginRoad(), "Road placement starts for the blocked case");
-        before = _commands.Count;
-        Placement.StartRoadStroke(Screen(0.5f, 8.5f)); // The wall column.
-        Check(!Placement.TryPlace(Screen(0.5f, 8.5f)) && _commands.Count == before &&
-            Placement.BlockReason.Contains(Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.")),
-            "A stroke with only blocked pieces sends nothing and says why");
-        Placement.Cancel();
-
-        Check(!Map.ApplyRoad("ROAD 1 2 0".Split(' ')) && !Map.IsSynchronized, "A malformed ROAD stops the map sync");
-        BeginSession();
-        Check(!Map.IsRoad(a.X, a.Y), "A new map synchronization starts from the map file's roads");
     }
 
     // F4 구역 지우기: 끈 사각형 안에 있는 종류만 해제 명령을 보내고, 지울 구역이 없으면 아무것도 보내지 않습니다.
@@ -365,7 +320,7 @@ public partial class BuildingPlacementChecks : Main
             "A new map synchronization starts without zone outlines");
     }
 
-    // Uses the map and camera CheckRoad set up.
+    // Uses the map and camera SetUpFogMap set up.
     private void CheckZone()
     {
         BeginSession();
@@ -435,11 +390,10 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");
     }
 
-    // 작업판: 노동자를 고르지 않은 지휘관의 건설·길 명령, JOB 부지·계획 길 표시, 작업 취소 도구. CheckRoad의 맵과 카메라를 씁니다.
+    // 작업판: 노동자를 고르지 않은 지휘관의 건설 명령, JOB 부지 표시, 작업 취소 도구. SetUpFogMap의 맵과 카메라를 씁니다.
     private void CheckJobs()
     {
         BeginSession();
-        Receive("ROAD_DEF 10 0 2 2 4");
         Receive("STOCK 0 1000");
         Receive("UNIT 0 101 7 -12 2 1");
         Units.ClearSelection();
@@ -448,19 +402,10 @@ public partial class BuildingPlacementChecks : Main
         Click(-16f, 10f);
         Check(_commands.Count == before + 1 && _commands[^1] == "BUILD 6 -16 10" && !Placement.Active,
             $"A work board BUILD leaves the worker out for the server to pick: {_commands[^1]}");
-        Check(Placement.BeginRoad(), "A commander with nothing selected starts road placement");
-        Placement.StartRoadStroke(Screen(-18.5f, 4.5f));
-        Placement.TryPlace(Screen(-18.5f, 4.5f));
-        Vector2I piece = TestPiece(Map, -18.5f, 4.5f, 2);
-        Check(_commands[^1] == $"ROAD {piece.X} {piece.Y}", $"A work board ROAD lists only pieces: {_commands[^1]}");
-
         Receive("JOB 900 1 2 -16 10 0 0 0 0");
-        Receive($"JOB 901 2 0 {piece.X} {piece.Y} 0 0 0 0");
-        Check(Buildings.Jobs.Count == 2 && Buildings.HasJobGhost(900) && !Buildings.HasJobGhost(901),
-            "A waiting build job shows a ghost site and a road job none");
-        Check(Map.RoadOverlayState(piece) == BuiltRoads.RoadState.Planned &&
-            Map.RoadOverlayState(piece + Vector2I.One) == BuiltRoads.RoadState.Planned && !Map.IsRoad(piece.X, piece.Y),
-            "A road job draws every cell of its piece as planned without paving it");
+        Receive("JOB 901 2 0 3 4 0 0 0 0");
+        Check(Buildings.Jobs.Count == 1 && Buildings.HasJobGhost(900) && !Buildings.Jobs.ContainsKey(901),
+            "A waiting build job shows a ghost site; the retired trimming kind (2) is refused");
         Receive("JOB 900 1 2 -16 10 101 0 0 0");
         Check(Buildings.Jobs[900].Worker == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
         Receive("JOB 900 1 2 -16 10 0 0 1 0");
@@ -473,7 +418,7 @@ public partial class BuildingPlacementChecks : Main
         Receive("JOB 904 1 2 -16 10 0 0 2 0");
         Receive("JOB 905 6 0 1 1 0 0 0 0");
         Receive("JOB 906 4 0 1 1 0 0 0 -5");
-        Check(Buildings.Jobs.Count == 2 && Buildings.Jobs[900].IsBuild && Map.IsSynchronized,
+        Check(Buildings.Jobs.Count == 1 && Buildings.Jobs[900].IsBuild && Map.IsSynchronized,
             "Malformed JOB lines and kind changes are ignored without stopping the map");
 
         Invoke("SelectUnit", Unit());
@@ -481,14 +426,10 @@ public partial class BuildingPlacementChecks : Main
         before = _commands.Count;
         Check(Placement.TryPlace(Screen(-16f, 10f)) && _commands[^1] == "JOB_CANCEL 900" && Placement.CancellingJobs,
             "Clicking an unbuilt site cancels its job and keeps the tool");
-        Check(Placement.TryPlace(Screen(-18.5f, 4.5f)) && _commands[^1] == "JOB_CANCEL 901" && _commands.Count == before + 2,
-            "Clicking a planned road piece cancels its job");
-        Check(!Placement.TryPlace(Screen(-6f, 0f)) && _commands.Count == before + 2, "Clicking where no job is sends nothing");
+        Check(!Placement.TryPlace(Screen(-6f, 0f)) && _commands.Count == before + 1, "Clicking where no job is sends nothing");
         Placement.Cancel();
         Check(!Placement.Active && !Placement.CancellingJobs, "Right-click or Esc puts the cancel tool down");
 
-        Receive("JOB 901 0");
-        Check(!Buildings.Jobs.ContainsKey(901) && Map.RoadOverlayState(piece) == BuiltRoads.RoadState.None, "A finished road job clears its plan");
         Receive("JOB 900 1 6 -16 10 101 503 0 0");
         Check(!Buildings.HasJobGhost(900), "A placed building drops its ghost for the construction site");
 
