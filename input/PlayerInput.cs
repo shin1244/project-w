@@ -278,12 +278,11 @@ public partial class PlayerInput : Node
 			if (placementClick.Pressed)
 			{
 				if (placementClick.ButtonIndex == MouseButton.Right) Placement.Cancel();
-				else if (Placement.PlacingRoad) Placement.StartRoadStroke(placementClick.Position);
 				else if (Placement.PlacingZone) Placement.StartZoneStroke(placementClick.Position);
 				else Placement.TryPlace(placementClick.Position);
 			}
-			// A road or a logging zone is a press-drag-release stroke: releasing sends it.
-			else if (placementClick.ButtonIndex == MouseButton.Left && (Placement.PlacingRoad || Placement.PlacingZone))
+			// A zone is a press-drag-release stroke: releasing sends it.
+			else if (placementClick.ButtonIndex == MouseButton.Left && Placement.PlacingZone)
 				Placement.TryPlace(placementClick.Position);
 			GetViewport().SetInputAsHandled();
 			return;

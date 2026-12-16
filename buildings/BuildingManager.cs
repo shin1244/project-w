@@ -9,8 +9,6 @@ public partial class BuildingManager : Node3D
     [Export] public PackedScene TownHallScene;
     [Export] public PackedScene FortressScene;
     [Export] public PackedScene TowerScene;
-    [Export] public PackedScene StoreScene;
-    [Export] public PackedScene SupplyScene;
     [Export] public PackedScene BarracksScene;
     [Export] public PackedScene ForgeScene;
     [Export] public PackedScene OilDerrickScene;
@@ -47,7 +45,7 @@ public partial class BuildingManager : Node3D
     public bool TryGetBuilding(uint id, out Building building) => _buildings.TryGetValue(id, out building);
     public PackedScene SceneFor(uint type) => type switch
     {
-        0 => TownHallScene, 1 => FortressScene, 2 => StoreScene, 3 => SupplyScene,
+        0 => TownHallScene, 1 => FortressScene, // 2 브랜치·3 숙소는 지운 건물이라 장면이 없습니다.
         4 => BarracksScene, 5 => ForgeScene, 6 => TowerScene, 7 => OilDerrickScene,
         8 => WorkshopScene, 9 => ResearchLabScene, 10 => CoalDrillScene, 11 => TunnelScene, _ => null
     };
@@ -269,7 +267,6 @@ public partial class BuildingManager : Node3D
         _trainingDefinitions.Clear();
         _trainingTimes.Clear();
         _buildingDefinitions.Clear();
-        RoadTerms = null;
         ClearJobs();
         ClearArmyRally();
         bool selectionChanged = _selected != null;

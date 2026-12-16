@@ -1,12 +1,11 @@
 using Godot;
 using System;
 
-// F6: art for the worker economy. Ground workers trimmed (finished, half done, planned), a gathering
-// zone with a drag preview and a clearing zone beside it, stumps in the felled clearing, a storage zone
-// with wood and oil piles plus one spilled pile, and workers at work.
+// F6: art for the worker economy. A gathering zone with a drag preview over a forest with a cut clearing,
+// a storage zone with wood and oil piles plus one spilled pile, and workers at work.
 // Lit and graded like game/Main.tscn and seen from the game camera's angle.
 // --capture saves docs/images/worker-economy.png; add --workers for the worker close-up
-// (docs/images/worker-model.png) or --stages for stumps beside grown trees (docs/images/tree-regrowth.png).
+// (docs/images/worker-model.png).
 public partial class WorkerEconomyPreview : Node3D
 {
     private static readonly string[] TreeScenes = { "Oak", "Pine", "Birch", "Linden" };
@@ -16,11 +15,9 @@ public partial class WorkerEconomyPreview : Node3D
         string[] args = OS.GetCmdlineUserArgs();
         bool capture = Array.Exists(args, a => a == "--capture");
         bool workers = Array.Exists(args, a => a == "--workers");
-        bool stages = Array.Exists(args, a => a == "--stages");
         AddLighting();
         AddGrass();
         if (workers) BuildWorkerLineup();
-        else if (stages) BuildStages();
         else BuildYard();
         GetViewport().Msaa3D = Viewport.Msaa.Msaa4X;
 
@@ -28,8 +25,7 @@ public partial class WorkerEconomyPreview : Node3D
         for (int i = 0; i < 12; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
-        string path = workers ? "res://docs/images/worker-model.png"
-            : stages ? "res://docs/images/tree-regrowth.png" : "res://docs/images/worker-economy.png";
+        string path = workers ? "res://docs/images/worker-model.png" : "res://docs/images/worker-economy.png";
         Error result = image.SavePng(path);
         GD.Print($"Worker economy art captured: {path} {result}");
         GetTree().Quit(result == Error.Ok ? 0 : 1);
@@ -75,42 +71,15 @@ public partial class WorkerEconomyPreview : Node3D
         // Cells span x -14..14, z -9..9 (one metre each).
         var origin = new Vector2(-14, -9);
         var grid = new Vector2I(28, 18);
-        var roads = new BuiltRoads { Name = "BuiltRoads" };
-        AddChild(roads);
-        roads.Configure(origin, 1f, grid);
         var zones = new LoggingZones { Name = "LoggingZones" };
         AddChild(zones);
         zones.Configure(origin, 1f, grid);
 
-        // A finished road from the left edge that turns toward the camera, then a half-built stretch
-        // and a planned one continuing right.
-        for (int x = 0; x < 13; x++)
-            for (int z = 11; z < 13; z++)
-                roads.SetRoad(new Vector2I(x, z), BuiltRoads.RoadState.Done);
-        for (int z = 13; z < 18; z++)
-            for (int x = 7; x < 9; x++)
-                roads.SetRoad(new Vector2I(x, z), BuiltRoads.RoadState.Done);
-        for (int x = 13; x < 19; x++)
-            for (int z = 11; z < 13; z++)
-                roads.SetRoad(new Vector2I(x, z), BuiltRoads.RoadState.Building, (x - 12) / 7f);
-        for (int x = 19; x < 26; x++)
-            for (int z = 11; z < 13; z++)
-                roads.SetRoad(new Vector2I(x, z), BuiltRoads.RoadState.Planned);
-
-        // The logging zone over the back half, with a drag adding cells and one removing them.
+        // The gathering zone over the back half, with a drag removing cells beside it.
         for (int x = 2; x < 17; x++)
             for (int z = 1; z < 9; z++)
                 zones.SetZone(new Vector2I(x, z), true);
         zones.SetPreview(new Rect2I(17, 1, 6, 5), false);
-        // A clearing zone beside it on the right, in its own colour (MapWorld's ClearingZoneColor).
-        var clearing = new LoggingZones { Name = "ClearingZones", Lift = 0.014f };
-        AddChild(clearing);
-        clearing.Configure(origin, 1f, grid);
-        clearing.SetZoneColor(new Color(0.78f, 0.42f, 0.28f));
-        for (int x = 23; x < 28; x++)
-            for (int z = 1; z < 9; z++)
-                clearing.SetZone(new Vector2I(x, z), true);
-
         // A storage zone at the front right in its own quiet colour (MapWorld's StorageZoneColor), with
         // piles of several sizes and a loose pile spilled on open ground (ResourcePiles).
         var storage = new LoggingZones { Name = "StorageZones", Lift = 0.016f };
@@ -140,23 +109,11 @@ public partial class WorkerEconomyPreview : Node3D
             if (cell.X > 2 && cell.X < 13 && cell.Y > 2.5f) continue; // the felled clearing
             AddTree(species, origin + cell, id++);
         }
-        // The cleared plot: stumps left by the felling, open ground until the trees regrow.
-        var stumpRng = new RandomNumberGenerator { Seed = 7 };
-        for (int i = 0; i < 14; i++)
-        {
-            var holder = new Node3D { Rotation = new Vector3(0, stumpRng.Randf() * Mathf.Tau, 0) };
-            AddChild(holder);
-            holder.Position = new Vector3(origin.X + stumpRng.RandfRange(3f, 12.5f), 0, origin.Y + stumpRng.RandfRange(3f, 8.5f));
-            var stump = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn").Instantiate<Node3D>();
-            holder.AddChild(stump);
-            stump.Set("species", i % 4);
-        }
-
-        // Workers: two felling at the zone's edge, one carrying logs down the road, one laying setts.
+        // Workers: two felling at the zone's edge, one carrying logs, two hauling to storage.
         AddWorker(origin + new Vector2(14.5f, 5.2f), 1, UnitActivity.Gather, 0, 200, id++);
         AddWorker(origin + new Vector2(16.2f, 3.6f), 1, UnitActivity.Gather, 0, 140, id++);
         AddWorker(origin + new Vector2(5.5f, 12f), 1, UnitActivity.Idle, 5, 270, id++);
-        AddWorker(origin + new Vector2(16.5f, 12.4f), 2, UnitActivity.Build, 0, 90, id++);
+        AddWorker(origin + new Vector2(16.5f, 12.4f), 2, UnitActivity.Idle, 5, 90, id++);
         AddWorker(origin + new Vector2(18.5f, 13.6f), 2, UnitActivity.Idle, 0, 250, id++);
 
         // --look=x,z,size frames a closer view of the same yard.
@@ -188,42 +145,6 @@ public partial class WorkerEconomyPreview : Node3D
         var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 6.2f, Current = true };
         AddChild(camera);
         camera.LookAtFromPosition(new Vector3(0, 8, 9.5f), new Vector3(0, .85f, 0), Vector3.Up);
-    }
-
-    // Each species as a stump and grown back: like Dota 2 there is nothing in between.
-    private void BuildStages()
-    {
-        string[] labels = { "벌목됨 (지을 수 있음)", "다시 자람 (막힘)" };
-        const float spacing = 3.6f;
-        for (int species = 0; species < 4; species++)
-        {
-            float z = (species - 1.5f) * 2.3f;
-            var holder = new Node3D { Position = new Vector3(-spacing * .5f, 0, z), Rotation = new Vector3(0, species * 1.3f, 0) };
-            AddChild(holder);
-            var felled = GD.Load<PackedScene>("res://resources/trees/FelledTree.tscn").Instantiate<Node3D>();
-            holder.AddChild(felled);
-            felled.Set("species", species);
-            AddTree(species, new Vector2(spacing * .5f, z), (uint)(species + 7));
-        }
-        var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 10.5f, Current = true };
-        AddChild(camera);
-        camera.LookAtFromPosition(new Vector3(0, 11, 13), new Vector3(0, 1.2f, -1f), Vector3.Up);
-        var canvas = new CanvasLayer();
-        AddChild(canvas);
-        for (int column = 0; column < labels.Length; column++)
-        {
-            var label = new Label
-            {
-                Text = labels[column], HorizontalAlignment = HorizontalAlignment.Center,
-                Position = new Vector2(camera.UnprojectPosition(new Vector3((column - .5f) * spacing, 0, 0)).X - 160, 18),
-                Size = new Vector2(320, 40)
-            };
-            label.AddThemeFontSizeOverride("font_size", 24);
-            label.AddThemeColorOverride("font_color", new Color("f0e8d5"));
-            label.AddThemeColorOverride("font_outline_color", new Color("1a1714"));
-            label.AddThemeConstantOverride("outline_size", 6);
-            canvas.AddChild(label);
-        }
     }
 
     private void AddTree(int species, Vector2 at, uint id)

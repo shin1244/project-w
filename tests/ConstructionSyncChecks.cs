@@ -57,10 +57,15 @@ public partial class ConstructionSyncChecks : Main
             Receive("UNIT 0 102 7 -12 4 1");
             Receive("UNIT 1 201 7 -14 2 1");
             Receive("UNIT 0 301 8 -14 4 1");
-            string[] sceneNames = { "TownHall", "Fortress", "Store", "Supply", "Barracks", "Forge", "Tower", "OilDerrick", "Workshop", "ResearchLab",
+            string[] sceneNames = { "TownHall", "Fortress", "", "", "Barracks", "Forge", "Tower", "OilDerrick", "Workshop", "ResearchLab",
                 "CoalDrill", "Tunnel" };
             for (uint type = 0; type < sceneNames.Length; type++)
             {
+                if (type is BuildingCatalog.Store or BuildingCatalog.Supply)
+                {
+                    Check(Buildings.SceneFor(type) == null, $"Removed building type {type} has no match scene");
+                    continue;
+                }
                 Check(Buildings.SceneFor(type)?.ResourcePath == $"res://buildings/{sceneNames[type]}.tscn",
                     $"Actual Main scene maps synchronized type {type} to {sceneNames[type]}");
                 Receive($"BUILDING {type} {500 + type} 1 {-12 + (int)type * 4} -7 0");
@@ -265,8 +270,6 @@ public partial class ConstructionSyncChecks : Main
         Receive("STATE 102 IDLE 0 0 0 0");
         Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
         Check(_commands.Last() == "RETURN 500 101", "A friendly hall takes cargo while excluding empty workers");
-        Check(!Units.RequestReturnResources(Building(502)) && _commands.Last() == "RETURN 500 101",
-            "The removed branch (type 2) is no dropoff: only the hall takes cargo");
         Receive("STATE 101 INSIDE 0 750 3 0");
         Check(Worker().State.Activity == UnitActivity.Inside && !Worker().Visible && !Units.SelectedUnitIds.Contains(101u) &&
             !Units.CanInspect(Worker()), "A worker inside the derrick leaves the world: hidden, deselected and not inspectable");
@@ -298,7 +301,7 @@ public partial class ConstructionSyncChecks : Main
         Units.RequestContextOrder(enemy, enemy.GlobalPosition);
         Check(_commands.Count == before + 1 && _commands.Last() == "ATTACK 751 101" && !Units.RequestGatherAt(enemy),
             "Enemy derricks retain attack context and cannot be harvested");
-        Check(!Units.RequestReturnResources(enemy) && !Units.RequestGatherAt(Building(502)),
+        Check(!Units.RequestReturnResources(enemy) && !Units.RequestGatherAt(Building(504)),
             "Extraction and dropoff reject unrelated building kinds");
 
         Units.SetSpectator(true);

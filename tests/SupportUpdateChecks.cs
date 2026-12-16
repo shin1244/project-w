@@ -65,7 +65,7 @@ public partial class SupportUpdateChecks : Main
             foreach (string malformed in new[]{"MINION_ADD_COST 3 -1","MINION_ADD_COST 3 100 extra","MINION_ADD_COST x 100","MINION_ADD_COST 3 99999999999999999999"}) Receive(malformed);
             Check(Minions.AddCost==new MinionAddCostSnapshot(3,100) && Minions.MagicStones==200 && Minions.CanAffordAdd,
                 "Malformed slot prices cannot replace the server's 마석 price");
-            Minions.GetNode<Button>("Tabs/MinionTab").EmitSignal(BaseButton.SignalName.Pressed);await Flush();
+            Minions.SwitchView(true);await Flush();
             var stoneLabel=Minions.GetNode<Label>("Body/Content/Header/MagicStone");
             Check(stoneLabel.IsVisibleInTree() && stoneLabel.Text.Contains(Lang.T("마석")) && stoneLabel.Text.Contains("200") &&
                 Minions.GetGlobalRect().Encloses(stoneLabel.GetGlobalRect()),
@@ -128,7 +128,7 @@ public partial class SupportUpdateChecks : Main
         Receive("MINION_LANE 0 1 7 100 100 100 101 101 101 102");
         Units.Camera.Size=23;CameraNavigation.FocusGround(Units.Camera,new Vector3(0,0,-1));
         Invoke("SelectBuilding",Buildings.GetChildren().OfType<Building>().Single(b=>b.BuildingId==901));
-        Minions.GetNode<Button>("Tabs/MinionTab").EmitSignal(BaseButton.SignalName.Pressed);await Flush();
+        Minions.SwitchView(true);await Flush();
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         using Image picture=GetViewport().GetTexture().GetImage();
         Check(picture.SavePng("res://docs/images/minion-experience-update.png")==Error.Ok,"Save update preview");

@@ -24,9 +24,7 @@
 [ext_resource type="Script" path="res://ui/CommandPanel.cs" id="20_commands"]
 [ext_resource type="Script" path="res://ui/SelectionDetails.cs" id="21_details"]
 [ext_resource type="Script" path="res://input/BuildingPlacement.cs" id="22_placement"]
-[ext_resource type="PackedScene" path="res://buildings/Supply.tscn" id="23_supply"]
 [ext_resource type="PackedScene" path="res://buildings/Barracks.tscn" id="24_barracks"]
-[ext_resource type="PackedScene" path="res://buildings/Store.tscn" id="26_store"]
 [ext_resource type="PackedScene" path="res://buildings/Forge.tscn" id="27_forge"]
 [ext_resource type="PackedScene" path="res://buildings/OilDerrick.tscn" id="32_oil_derrick"]
 [ext_resource type="PackedScene" path="res://buildings/Workshop.tscn" id="33_workshop"]
@@ -104,9 +102,7 @@ Units = NodePath("../Units")
 TownHallScene = ExtResource("15_town_hall")
 TowerScene = ExtResource("17_tower")
 FortressScene = ExtResource("25_fortress")
-SupplyScene = ExtResource("23_supply")
 BarracksScene = ExtResource("24_barracks")
-StoreScene = ExtResource("26_store")
 ForgeScene = ExtResource("27_forge")
 OilDerrickScene = ExtResource("32_oil_derrick")
 WorkshopScene = ExtResource("33_workshop")

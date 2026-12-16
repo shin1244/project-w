@@ -93,8 +93,6 @@ public partial class JobListPanel : PanelContainer
         if (builds.Count > MaxBuildRows)
             AddRow(Lang.F("건설 {0}개 더", builds.Count - MaxBuildRows), "", Hud.Muted, null, 0);
 
-        List<WorkJob> roads = jobs.Where(job => job.IsRoad).ToList();
-        if (roads.Count > 0) AddGroup(roads, Lang.F("다듬기 조각 {0}개", roads.Count), Lang.T("다듬는 중"), noWorkers, RoadPoint(roads[0]));
         List<WorkJob> hauls = jobs.Where(job => job.IsHaul).ToList();
         if (hauls.Count > 0)
             AddGroup(hauls, Lang.F("자재 운반 {0}짐", hauls.Count), Lang.T("나르는 중"), noWorkers, new Vector3(hauls[0].X, 0, hauls[0].Z));
@@ -103,7 +101,7 @@ public partial class JobListPanel : PanelContainer
             AddGroup(pickups, Lang.F("흘린 더미 줍기 {0}개", pickups.Count), Lang.T("줍는 중"), noWorkers, new Vector3(pickups[0].X, 0, pickups[0].Z));
     }
 
-    // 조각처럼 작은 작업은 한 줄로 묶어 셉니다.
+    // 운반·줍기처럼 작은 작업은 한 줄로 묶어 셉니다.
     private void AddGroup(List<WorkJob> group, string name, string working, bool noWorkers, Vector3? focus)
     {
         int danger = group.Count(job => job.Danger), waiting = group.Count(job => job.Worker == 0 && !job.Danger);
@@ -125,13 +123,6 @@ public partial class JobListPanel : PanelContainer
         foreach (Unit unit in Units.LiveUnits)
             if (GodotObject.IsInstanceValid(unit) && unit.UnitType == UnitCatalog.Worker && unit.OwnerId == Units.LocalPlayerId) count++;
         return count;
-    }
-
-    private Vector3? RoadPoint(WorkJob job)
-    {
-        if (!GodotObject.IsInstanceValid(Map)) return null;
-        int piece = Buildings.RoadTerms is RoadDefinition terms ? terms.PieceCells : 1;
-        return new Vector3(Map.GridOrigin.X + (job.X + piece / 2f) * Map.CellSize, 0, Map.GridOrigin.Y + (job.Z + piece / 2f) * Map.CellSize);
     }
 
     private void AddRow(string name, string status, Color color, Vector3? focus, uint cancelJob)
