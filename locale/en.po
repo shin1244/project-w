@@ -2395,3 +2395,9 @@ msgstr "Destroy the enemy HQ"
 
 msgid "{0}조각 · {1}"
 msgstr "{0} tiles · {1}"
+
+msgid "노동자 목표 수 · 0이면 자동 생산 안 함"
+msgstr "Worker target · 0 turns auto production off"
+
+msgid "노동자가 {0}명보다 적으면 HQ에서 자동 생산"
+msgstr "HQ trains workers while you have fewer than {0}"
