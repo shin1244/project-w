@@ -366,11 +366,14 @@ public partial class CommandPanelChecks : Main
         Sfx.Instance.Played -= heard;
         Sfx.ClockOverride = null;
         CheckGatherIdleKey();
+        CheckArmyCount();
 
         Receive("WELCOME 7 1 HERO 200");
         Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView() &&
             !Minions.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
             "A hero player has no production pages or minion lineup");
+        ArmyCount.Refresh();
+        Check(!ArmyCount.Visible && ArmyCount.WorkerTarget == 0, "A hero player has no unit counts and the worker target resets");
         Check(!Press(Key.F4) && !Commands.ProductionView, "A hero player has no production pages or zone shortcuts");
         Expect("A hero player with nothing selected sees an empty panel");
         sent = _commands.Count;
@@ -421,6 +424,27 @@ public partial class CommandPanelChecks : Main
             "On the command panel an F key opens the production panel at that page");
         Check(Press(Key.F1) && Commands.ToggleProductionView() && !Commands.ProductionView && Commands.ToggleProductionView() &&
             Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
+    }
+
+    // 왼쪽 위 보유 유닛 수와 노동자 목표 수 [-] [n] [+]: 서버 WORKER_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
+    private void CheckArmyCount()
+    {
+        ArmyCount.Refresh();
+        int workers = Units.LiveUnits.Count(u => u.OwnerId == Units.LocalPlayerId && u.UnitType == UnitCatalog.Worker && !u.IsDying);
+        Check(ArmyCount.Visible && ArmyCount.CountOf(UnitCatalog.Worker) == workers, $"The commander sees their worker count ({workers})");
+        Receive("WORKER_TARGET 12");
+        Check(ArmyCount.WorkerTarget == 12 && ArmyCount.TargetText == "12", "WORKER_TARGET shows the server's target");
+        int sent = _commands.Count;
+        ArmyCount.Step(+1);
+        Check(_commands.Count == sent + 1 && _commands[^1] == "WORKER_TARGET 13" && ArmyCount.TargetText == "13", "[+] sends the next target and shows it");
+        ArmyCount.Step(-1);
+        Check(_commands[^1] == "WORKER_TARGET 12", "[-] sends one less");
+        Receive("WORKER_TARGET 0");
+        sent = _commands.Count;
+        ArmyCount.Step(-1);
+        Check(_commands.Count == sent && ArmyCount.WorkerTarget == 0, "The target never goes below 0");
+        Receive("WORKER_TARGET x");
+        Check(ArmyCount.WorkerTarget == 0, "A malformed WORKER_TARGET is ignored");
     }
 
     // ` 키: 어느 패널을 보든 쉬는 노동자를 보냅니다. F 칸 키는 더 이상 이 명령을 부르지 않습니다.
