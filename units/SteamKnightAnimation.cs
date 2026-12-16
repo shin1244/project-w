@@ -10,7 +10,8 @@ public partial class SteamKnightAnimation : Node
     private readonly List<MeshInstance3D> _wires = new(), _anchors = new(), _idlePuffs = new(), _burstPuffs = new();
     private Node3D _cables, _steam;
     private Transform3D _boilerRest;
-    internal const float StrideLength = 1.48f;
+    // Long enough that the footfall rate reads as a heavy machine at the server speed (2026-12-16).
+    internal const float StrideLength = 1.9f;
     private WalkerLimb _left, _right, _support;
     private Node3D _leftHeel, _rightHeel;
     private MeshInstance3D _contacts;

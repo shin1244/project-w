@@ -36,7 +36,7 @@ public partial class QuackDoctorAnimation : Node
         float t = Mathf.PosMod(phase, 1);
         float swing = Mathf.Clamp((t - .55f) / .45f, 0, 1);
         float z = (t - .275f - Mathf.SmoothStep(0, 1, swing)) * stride;
-        leg.Place(new Vector3(0, Mathf.Sin(Mathf.Pi * swing) * .164f, z) * _walk, Vector3.Zero);
+        leg.Place(new Vector3(0, Mathf.Sin(Mathf.Pi * Mathf.Pow(swing, .8f)) * .24f, z) * _walk, Vector3.Zero);
     }
 
     public override void _Process(double delta)
@@ -47,7 +47,8 @@ public partial class QuackDoctorAnimation : Node
         _last = _unit.GlobalPosition;
         _known = true;
         _time += dt;
-        const float stride = 1.15f;
+        // Long strides keep the footfall rate of a heavy machine at the server's speed (2026-12-16).
+        const float stride = 2.2f;
         if (distance >= 1) distance = 0;
         _phase = Mathf.PosMod(_phase + distance / (stride * _rig.GlobalBasis.Z.Length()), 1);
         _walk = Mathf.MoveToward(_walk, distance > .0001f ? 1 : 0, dt * 9);
@@ -60,8 +61,11 @@ public partial class QuackDoctorAnimation : Node
         _jab = Mathf.Min(1, _jab + dt / .36f);
         float jab = Mathf.Sin(_jab * Mathf.Pi);
         float turn = Mathf.Sin(_time * 7) * work;
-        _body.Position = _rest + Vector3.Up * (.047f * roll * roll);
-        _body.Rotation = new(-.136f * work, .035f * roll, -.043f * roll);
+        // The body drops onto each planted foot and recovers slowly (feet land at phase 0 and .5).
+        float fall = Mathf.PosMod(_phase * 2, 1);
+        float impact = (fall < .12f ? Mathf.SmoothStep(0, 1, fall / .12f) : 1 - Mathf.SmoothStep(0, 1, (fall - .12f) / .6f)) * _walk;
+        _body.Position = _rest + Vector3.Down * (.075f * impact);
+        _body.Rotation = new(-.136f * work - .03f * impact, .035f * roll, -.05f * roll);
         _basket.Position = _seat + Vector3.Forward * (.263f * work);
         _basket.Rotation = new(.136f * work, 0, 0);
         _pilot.Rotation = new(-.38f * work + .043f * turn, 0, 0);
