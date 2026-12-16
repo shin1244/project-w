@@ -91,7 +91,7 @@ public static class Hud
             CornerRadiusBottomLeft = 0, CornerRadiusBottomRight = 0
         };
         style.ContentMarginLeft = style.ContentMarginRight = 6;
-        style.ContentMarginTop = page ? 10 : 2;
+        style.ContentMarginTop = 2;
         style.ContentMarginBottom = active ? 1 : 2;
         if (page)
         {
@@ -100,7 +100,7 @@ public static class Hud
             style.CornerRadiusTopLeft = style.CornerRadiusTopRight = 5;
             style.ShadowSize = 2;
             style.ShadowColor = new Color("101010");
-            style.ContentMarginLeft = style.ContentMarginRight = 2;
+            style.ContentMarginLeft = style.ContentMarginRight = 7;
         }
         return style;
     }

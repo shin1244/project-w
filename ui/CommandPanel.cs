@@ -121,24 +121,22 @@ public partial class CommandPanel : PanelContainer
         _pageTabs.OffsetRight = OffsetRight - 5;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
-        (ProductionPage Page, string Key, string Name)[] pages =
+        (ProductionPage Page, string Key, string Name, string Icon)[] pages =
         {
-            (ProductionPage.Units, "F1", Lang.T("생산")), (ProductionPage.Build, "F2", Lang.T("건물")),
-            (ProductionPage.Upgrades, "F3", Lang.T("업그레이드")), (ProductionPage.Zones, "F4", Lang.T("구역"))
+            (ProductionPage.Units, "F1", Lang.T("생산"), "page-units"), (ProductionPage.Build, "F2", Lang.T("건물"), "page-build"),
+            (ProductionPage.Upgrades, "F3", Lang.T("업그레이드"), "page-upgrades"), (ProductionPage.Zones, "F4", Lang.T("구역"), "page-zones")
         };
         for (int i = 0; i < pages.Length; i++)
         {
             ProductionPage page = pages[i].Page;
             var button = new Button
             {
-                Name = $"Page{(int)page}", Text = pages[i].Name, FocusMode = FocusModeEnum.None,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme, Alignment = HorizontalAlignment.Center
+                Name = $"Page{(int)page}", Text = pages[i].Key, Icon = Icon(pages[i].Icon),
+                TooltipText = pages[i].Name, AccessibilityName = pages[i].Name,
+                IconAlignment = HorizontalAlignment.Right, FocusMode = FocusModeEnum.None,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme, Alignment = HorizontalAlignment.Left
             };
-            // 네 탭을 명령 칸에 맞춥니다. 키(F1~F4)는 이름 위 작은 글씨입니다.
             button.AddThemeFontSizeOverride("font_size", 11);
-            var key = new Label { Name = "Key", Text = pages[i].Key, MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(4, -1) };
-            Hud.Paint(key, 10, Hud.Brass, outline: true);
-            button.AddChild(key);
             button.Pressed += () => SetProductionPage(page);
             _pageTabs.AddChild(button);
             _pageButtons[i] = button;
@@ -152,7 +150,7 @@ public partial class CommandPanel : PanelContainer
         VisibilityChanged += RefreshPageTabs;
         RefreshPageTabs();
         // Set the height after applying the compact page styles.
-        _pageTabs.OffsetTop = OffsetTop - 32;
+        _pageTabs.OffsetTop = OffsetTop - 25;
         _pageTabs.OffsetBottom = OffsetTop + 1;
     }
 
