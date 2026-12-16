@@ -18,7 +18,6 @@ public partial class SelectionDetails : PanelContainer
     private ActivityGlyph _activityGlyph;
     private TextureRect _carryIcon;
     private readonly Dictionary<StatIcon.StatKind, StatIcon> _statIcons = new();
-    private Control _empty;
     private HBoxContainer _single, _navigation;
     private GridContainer _grid;
     private TextureRect _portrait;
@@ -67,13 +66,6 @@ public partial class SelectionDetails : PanelContainer
             SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore
         };
         content.AddChild(body);
-        var empty = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-        body.AddChild(empty);
-        empty.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var emptyTitle = Text(Lang.T("선택 없음"), Hud.TitleSize, Hud.Faint);
-        emptyTitle.HorizontalAlignment = HorizontalAlignment.Center;
-        empty.AddChild(emptyTitle);
-        _empty = empty;
 
         _single = new HBoxContainer { Name = "Single", MouseFilter = MouseFilterEnum.Ignore };
         _single.AddThemeConstantOverride("separation", 14);
@@ -255,9 +247,9 @@ public partial class SelectionDetails : PanelContainer
             Available(Resources.SelectedResource) ? Resources.SelectedResource : null;
         _page = Mathf.Clamp(_page, 0, PageCount - 1);
         bool multiple = _selection.Count > 1;
-        _empty.Visible = _selection.Count == 0 && _building == null && _tree == null;
+        bool empty = _selection.Count == 0 && _building == null && _tree == null;
         _portraitFrame.Visible = _tree == null;
-        _single.Visible = !multiple && !_empty.Visible;
+        _single.Visible = !multiple && !empty;
         _grid.Visible = multiple;
         _navigation.Visible = multiple && PageCount > 1;
         if (multiple)
@@ -291,7 +283,7 @@ public partial class SelectionDetails : PanelContainer
             }
         }
         RefreshValues();
-        SetProcess(!_empty.Visible);
+        SetProcess(!empty);
     }
 
     public override void _Process(double delta) => RefreshValues();
@@ -331,12 +323,12 @@ public partial class SelectionDetails : PanelContainer
             SetText(_activity, _building.IsUnderConstruction ? Lang.F("공사 중   {0}%", _building.ConstructionPercent) :
                 _building.IsDefense && _building.HasServerState ? ActivityName(_building.State, true) : "");
             SetText(_extra, _building.IsUnderConstruction && _building.SideId == Units.LocalTeam
-                ? Lang.T("노동자를 선택하고 우클릭하여 이어 짓기") :
+                ? Lang.T("노동자 우클릭 · 이어 짓기") :
                 _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) + "\n" + ItemResearchText(_building.SideId) +
                     "\n" + FlameResearchText(_building.SideId) :
                 _building.SideId != Units.LocalTeam ? "" :
                 _building.BuildingType == BuildingCatalog.Tunnel ? TunnelText(_building) :
-                _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("노동자 우클릭: 목재 채집 (줄지 않음)") : "");
+                _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("무한 목재") : "");
             _extra.TooltipText = _building.BuildingType == BuildingCatalog.ResearchLab && Buildings.KnightResearch(_building.SideId) is KnightResearchSnapshot research
                 ? CommandPanel.KnightResearchDescription(research) +
                     (Buildings.ItemResearch(_building.SideId) is ItemResearchSnapshot discount ? "\n" + CommandPanel.ItemResearchDescription(discount) : "") +
@@ -422,7 +414,7 @@ public partial class SelectionDetails : PanelContainer
 
     // The server's TUNNEL_LINK decides the pair; this only reads it.
     private string TunnelText(Building tunnel) => Buildings.TunnelPartner(tunnel) == null
-        ? Units.CommanderControl ? Lang.T("출구 없음 · Q: 출구 설치") : Lang.T("출구 없음")
+        ? Lang.T("출구 없음")
         : Lang.T("짝 땅굴 연결됨");
 
     private void RefreshProduction()
@@ -491,7 +483,7 @@ public partial class SelectionDetails : PanelContainer
             string place = walking ? Lang.T("노동자 오는 중") : i == 0 ? Lang.T("생산 중") : Lang.F("대기 {0}", i);
             _queuePortraits[i].Modulate = walking ? new Color(1, 1, 1, .45f) : Colors.White;
             _queueFrames[i].TooltipText = occupied ? $"{place} · {UnitName(_building.ProductionQueue[i])}" +
-                (canCancel ? "\n" + Lang.T("클릭하여 취소 · 지불 비용 75% 반환") : "") : Lang.T("빈 생산 슬롯");
+                (canCancel ? "\n" + Lang.T("취소 시 75% 환불") : "") : "";
         }
     }
 
@@ -595,7 +587,7 @@ public partial class SelectionDetails : PanelContainer
         return state.Mode switch
         {
             SiegeMode.Mobile => Lang.T("이동 모드"),
-            SiegeMode.Deployed => Lang.T("공성 모드 · 이동 불가"),
+            SiegeMode.Deployed => Lang.T("공성 모드"),
             SiegeMode.Deploying => Lang.F("전개 중   {0:0}%", state.DeploymentAt(unit.EffectTick) * 100),
             SiegeMode.Packing => Lang.F("전개 해제 중   {0:0}%", (1 - state.DeploymentAt(unit.EffectTick)) * 100),
             _ => ""
@@ -620,7 +612,7 @@ public partial class SelectionDetails : PanelContainer
 
     private string ItemResearchText(uint team) => Buildings?.ItemResearch(team) switch
     {
-        { Unlocked: true } state => Lang.F("아이템 할인 · 영웅 아이템 {0}% 할인 중", state.Percent),
+        { Unlocked: true } state => Lang.F("영웅 아이템 {0}% 할인", state.Percent),
         { Researching: true } state => Lang.F("아이템 할인 · 연구 중 {0:0}초", state.Remaining),
         ItemResearchSnapshot => Lang.T("아이템 할인 · 연구 전"),
         _ => Lang.T("아이템 할인 · 정보 수신 대기")
@@ -648,7 +640,7 @@ public partial class SelectionDetails : PanelContainer
         UnitActivity.Dash => Lang.T("돌진 중"), UnitActivity.Stun => Lang.T("기절"),
         UnitActivity.Channel => Lang.T("마석 수집 중"),
         UnitActivity.Inside => Lang.T("시추탑 안"),
-        UnitActivity.Build => Lang.T("건설 중"), _ => Lang.T("대기 / 이동")
+        UnitActivity.Build => Lang.T("건설 중"), _ => ""
     };
 
     public override void _GuiInput(InputEvent @event)

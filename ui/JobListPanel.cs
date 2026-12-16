@@ -143,8 +143,7 @@ public partial class JobListPanel : PanelContainer
         var main = new Button
         {
             Name = "Focus", Flat = true, Alignment = HorizontalAlignment.Left, FocusMode = FocusModeEnum.None,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, Text = name, ClipText = true,
-            TooltipText = focus.HasValue ? Lang.T("눌러서 그 자리로 카메라 이동") : ""
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, Text = name, ClipText = true
         };
         main.AddThemeFontSizeOverride("font_size", 12);
         main.AddThemeColorOverride("font_color", Hud.Text);

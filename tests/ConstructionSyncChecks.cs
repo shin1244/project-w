@@ -76,7 +76,7 @@ public partial class ConstructionSyncChecks : Main
             Receive("HP 504 60 400");
             Invoke("SelectBuilding", site);
             Check(Detail("_title").Text == Lang.T("인력 사무소") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
-                Detail("_extra").Text == Lang.T("노동자를 선택하고 우클릭하여 이어 짓기"),
+                Detail("_extra").Text == Lang.T("노동자 우클릭 · 이어 짓기"),
                 "Selected barracks site shows its construction percentage and continuation hint");
             Receive("CONSTRUCTION 504 37");
             Check(Detail("_activity").Text.Contains("37%") && site.GetNode<ConstructionSite>("ConstructionSite").Percent == 37,
@@ -110,7 +110,7 @@ public partial class ConstructionSyncChecks : Main
             Check(swings == 2 && Worker().State.SwingSequence == 12, "Repeated BUILD sequence does not replay a swing; the next sequence is accepted");
             Invoke("SelectUnit", Worker());
             _details._Process(0);
-            Check(Detail("_activity").Text.Contains(Lang.T("건설 중")) && Detail("_extra").Text.Contains("17"),
+            Check(Detail("_activity").Text.Contains(Lang.T("건설 중")) && Detail("_carry").Text == "17",
                 "Selected worker displays construction activity and retains its carried resource display");
 
             beforeCount = _commands.Count;

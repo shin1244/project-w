@@ -12,8 +12,8 @@ public partial class MapWorld
     private ResourcePiles _piles;
     private ZoneKind[] _zone;
 
-    // 저장 구역은 더미가 놓이는 바닥이라 눈에 덜 띄게, 잿빛이 도는 청회색으로 칠합니다.
-    private static readonly Color StorageZoneColor = new(0.56f, 0.64f, 0.68f);
+    // 저장 구역은 황동색 채집 구역과 구별되는 하늘색으로 칠합니다.
+    private static readonly Color StorageZoneColor = new("51c9ee");
     // 채집 구역 색(LoggingZone.gdshader의 zone_color 기본값과 같은 황동)
     private static readonly Color GatheringZoneColor = new(0.85f, 0.68f, 0.27f);
     // 구역 안 나무 테두리 두께(화면 픽셀). 구역 도구를 쥐었거나 노동자를 골랐을 때는 더 굵게 그립니다.

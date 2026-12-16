@@ -1026,7 +1026,7 @@ public partial class CommandPanelChecks : Main
         new() { Keycode = key, PhysicalKeycode = key, Pressed = pressed, Echo = echo };
 
     // 생산 패널 F4 구역 쪽: 고른 노동자가 있어도 F4가 생산 패널의 구역 쪽을 열고, Q 저장 · W 채집 · E 지우기
-    // 도구를 집습니다. 쥔 도구 칸에는 '사용 중'이 뜨고, 같은 키를 다시 누르면 내려놓습니다. 끝나면 명령 패널로 돌아갑니다.
+    // 도구를 집습니다. 쥔 도구 칸은 강조되고, 같은 키를 다시 누르면 내려놓습니다. 끝나면 명령 패널로 돌아갑니다.
     private void CheckZonePage(PlayerInput input)
     {
         KeyStroke(input, Key.F4);
@@ -1038,7 +1038,7 @@ public partial class CommandPanelChecks : Main
             Check(Placement.PlacingZone && Placement.ZoneTool == kind, $"{key} on the zone page picks up the {kind} zone tool");
         }
         Commands._Process(0);
-        Check(((CommandSlot)_slots[9]).Status == Lang.T("사용 중") && ((CommandSlot)_slots[7]).Status == "", "The held tool's cell says it is in use");
+        Check(((CommandSlot)_slots[9]).ToolActive && !((CommandSlot)_slots[7]).ToolActive && ((CommandSlot)_slots[9]).Status == "", "Highlight only the held tool without a caption");
         KeyStroke(input, Key.E);
         Check(!Placement.Active, "Pressing the held tool's key again puts it down");
         Check(((CommandSlot)_slots[10]).CommandName == "", "The zone page has no fourth tool now that the clearing zone is gone");

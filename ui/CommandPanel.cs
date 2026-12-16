@@ -315,7 +315,7 @@ public partial class CommandPanel : PanelContainer
         }
         if (next is DisplayMode.Units or DisplayMode.Workers)
         {
-            Slot(4).Detail = Lang.T("A: 공격 사거리 표시 · 적 클릭: 공격 · 지형 클릭: 공격 이동 · Esc: 취소");
+            Slot(4).Detail = Lang.T("적 공격 · 지면 지정 시 공격 이동");
             Slot(5).Detail = Lang.T("현재 작업 중단 · 주변 적을 추격하고 제자리로 복귀");
             Slot(6).Detail = Lang.T("현재 작업 중단 · 자리를 지키며 사거리 안의 적만 공격");
         }
@@ -331,7 +331,7 @@ public partial class CommandPanel : PanelContainer
                 Slot(2).Detail = BuildingList(BuildingCatalog.CoalDrill, BuildingCatalog.Tunnel, BuildingCatalog.Workshop, BuildingCatalog.ResearchLab) + " · " + who;
             }
             if (next != DisplayMode.ProductionUnits)
-                Slot(12).Detail = Lang.T("아직 세우지 않은 부지나 다듬지 않은 땅을 눌러 취소 · 비용 전액 환불");
+                Slot(12).Detail = Lang.T("작업 시작 전 전액 환불");
             if (next != DisplayMode.ProductionBuild)
                 Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 채집 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
         }
@@ -354,9 +354,9 @@ public partial class CommandPanel : PanelContainer
 
     private static string ZoneDetail(ZoneKind kind) => kind switch
     {
-        ZoneKind.Store => Lang.T("노동자가 자원 더미를 놓는 땅 · 나무 칸만 빼고 어디든 칠함 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        ZoneKind.Gather => Lang.T("쉬는 노동자가 구역 안 나무를 스스로 캠 · 다 캔 나무는 사라짐 · 구역 안 나무는 황동색 테두리 · 끌어서 지정, 구역 안에서 시작하면 해제"),
-        _ => Lang.T("끌어서 그 안의 저장·채집 구역을 모두 해제"),
+        ZoneKind.Store => Lang.T("자원 보관 · 나무 칸 제외\n구역 안에서 시작하면 해제"),
+        ZoneKind.Gather => Lang.T("쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n구역 안에서 시작하면 해제"),
+        _ => Lang.T("저장·채집 구역 모두 해제"),
     };
 
     private ZoneKind? _shownZone;
@@ -369,7 +369,12 @@ public partial class CommandPanel : PanelContainer
     private void RefreshPanelZones()
     {
         ZoneKind? held = _shownZone = HeldZone?.Invoke();
-        foreach (ZoneKind kind in ZoneTools) Slot(ZoneSlot(kind)).Status = held == kind ? Lang.T("사용 중") : "";
+        foreach (ZoneKind kind in ZoneTools)
+        {
+            var slot = Slot(ZoneSlot(kind));
+            slot.ToolActive = held == kind;
+            slot.QueueRedraw();
+        }
     }
 
     // The tier-one W cell where the supply house used to be paves roads (ROAD).
@@ -521,7 +526,7 @@ public partial class CommandPanel : PanelContainer
         bool canCancel = producer.ProductionJobs.Count > 0 && Units.CanCancelTraining(producer, producer.ProductionJobs[0].Id);
         if (canCancel) Slot(3).Set(Lang.T("생산 취소"), "Esc", Icon("command-cancel"));
         else Slot(3).Set("");
-        Slot(3).Detail = canCancel ? Lang.T("현재 생산을 취소하고 지불 비용의 75% 반환 · 대기 항목은 정보 패널에서 클릭") : "";
+        Slot(3).Detail = canCancel ? Lang.T("생산 취소 시 75% 환불") : "";
         Slot(7).Disabled = count >= ProductionSnapshot.MaxQueue || Buildings.IsTownHallUpgrading(producer);
         string rallyHint = Lang.T("지형 우클릭: 랠리 지정 · 선택한 건물 우클릭: 랠리 해제");
         if (_display == DisplayMode.Workshop)

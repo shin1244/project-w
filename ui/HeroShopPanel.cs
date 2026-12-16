@@ -52,7 +52,7 @@ public partial class HeroShopPanel : Control
             equipment.AddChild(button);_slots.Add(button);
         }
         _escort=Button("",RequestEscortRelease);_escort.Name="Escort";_escort.Visible=false;
-        _escort.TooltipText=Lang.T("지휘관이 붙여 준 병력이 따라다니며 내가 치는 적을 함께 칩니다. 누르면 모두 해산해 그 자리에서 경계합니다.");
+        _escort.TooltipText=Lang.T("해산 후 현 위치 경계");
         content.AddChild(_escort);
         _notice=new Label { AutowrapMode=TextServer.AutowrapMode.WordSmart,Visible=false };
         Hud.Paint(_notice,Hud.CaptionSize+1,Hud.Warning);content.AddChild(_notice);
@@ -170,7 +170,7 @@ public partial class HeroShopPanel : Control
         _recall.Text=_channel.Active ? _channel.Remaining(_tick)>0 ? Lang.F("귀환 {0:0.0}초",_channel.Remaining(_tick)) : Lang.T("귀환 확인 중") : Lang.T("귀환 [B]");
         // Buying at the respawn zone explains itself; only the remote delivery rule needs words.
         _hint.Visible=Inventory?.CanShop!=true;
-        _hint.Text=Lang.T("원격 구매 · 본진에 배송 상자가 생성됩니다.\n영웅으로 줍거나 아군 노동자로 배달하세요.");
+        _hint.Text=Lang.T("본진 배송 · 영웅 수령 또는 노동자 배달");
         _notice.Visible=_noticeUntil>Time.GetTicksMsec()/1000.0;
         for (int i=0;i<_slots.Count;i++)
         {
@@ -178,10 +178,10 @@ public partial class HeroShopPanel : Control
             var d=_catalog.GetValueOrDefault(id);
             bool pending=Inventory?.Pending[i]==true;
             // An empty cell needs no word; an item shows only its name, plus a note while it is on its way.
-            _slots[i].Text=id==0 ? "" : ShortName(d?.DisplayName ?? Lang.T("장비"))+(pending ? "\n"+Lang.T("배송 / 장착 중") : "");
+            _slots[i].Text=id==0 ? "" : ShortName(d?.DisplayName ?? Lang.T("장비"))+(pending ? "\n"+Lang.T("배송 중") : "");
             _slots[i].Disabled=id==0 || pending || Inventory?.CanShop!=true;
             int value=ItemValue(id);
-            _slots[i].TooltipText=d==null ? Lang.T("아이템 슬롯") : $"{d.DisplayName}\n{d.EffectText}\n"+(pending ? Lang.T("수령 후 장착됩니다.") : Lang.F("부활 구역에서 클릭하여 {0} G에 판매",value/2));
+            _slots[i].TooltipText=d==null ? "" : $"{d.DisplayName}\n{d.EffectText}\n"+(pending ? Lang.T("수령 후 장착됩니다.") : Lang.F("판매 {0} G · 부활 구역",value/2));
         }
         foreach (var (id,b) in _buyButtons)
         {

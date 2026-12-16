@@ -54,7 +54,7 @@ public partial class BuildingPlacement
         {
             HideRoadMarks(0);
             BlockReason = Lang.T("전장에서 다듬을 곳을 선택하세요.");
-            SetStatus(BlockReason, false);
+            Status?.Hide();
             return;
         }
         Vector2I end = PieceAt(point, terms.PieceCells);
@@ -75,10 +75,8 @@ public partial class BuildingPlacement
             Buildings.CommanderOil < terms.Oil ? Lang.T("기름 부족") : null;
         CanPlace = BlockReason == null;
         string cost = oil > 0 ? Lang.F("목재 {0} · 기름 {1}", wood, oil) : Lang.F("목재 {0}", wood);
-        string action = _roadAnchor == null
-            ? Lang.T("다듬기 · 눌러서 끌고 놓으면 맡김")
-            : Lang.F("다듬기 {0}조각 · {1} · 놓으면 맡김", _roadOpen.Count, cost);
-        SetStatus(CanPlace ? Lang.F("{0} · 우클릭/Esc: 취소", action) : Lang.F("건설 불가: {0}", BlockReason), !CanPlace);
+        string summary = _roadAnchor == null ? "" : Lang.F("{0}조각 · {1}", _roadOpen.Count, cost);
+        SetStatus(CanPlace ? summary : BlockReason, !CanPlace);
     }
 
     private bool TryPlaceRoad(Vector2 screenPosition)

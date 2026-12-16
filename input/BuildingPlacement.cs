@@ -28,6 +28,10 @@ public partial class BuildingPlacement : Node3D
         AddChild(canvas);
         _preview = new PlacementPreviewImage { Name = "BuildPreview" };
         canvas.AddChild(_preview);
+        _zoneFrame = new Control { Name = "ZoneFrame", MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        canvas.AddChild(_zoneFrame);
+        _zoneFrame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _zoneFrame.Draw += DrawZoneFrame;
         if (Status != null)
         {
             Status.MouseFilter = Control.MouseFilterEnum.Ignore;
@@ -102,7 +106,7 @@ public partial class BuildingPlacement : Node3D
         {
             _preview.Hide();
             BlockReason = Lang.T("전장에서 건설 위치를 선택하세요.");
-            SetStatus(BlockReason, false);
+            Status?.Hide();
             return;
         }
         PlacementPosition = PlacementRules.Snap(Map, point, _footprint, _type);
@@ -110,8 +114,7 @@ public partial class BuildingPlacement : Node3D
             PlacementRules.Check(Map, Buildings, Units, PlacementPosition, _footprint, _type);
         CanPlace = BlockReason == null;
         _preview.Update(Camera, PlacementPosition, CanPlace);
-        string action = _tunnel == 0 ? Lang.F("{0} 배치 · 좌클릭: 건설", BuildingName) : Lang.F("{0} 출구 배치 · 좌클릭: 설치", BuildingName);
-        SetStatus(CanPlace ? Lang.F("{0} · 우클릭/Esc: 취소", action) : Lang.F("건설 불가: {0}", BlockReason), !CanPlace);
+        SetStatus(CanPlace ? "" : BlockReason, !CanPlace);
     }
 
     public bool TryPlace(Vector2 screenPosition)
@@ -127,13 +130,10 @@ public partial class BuildingPlacement : Node3D
         bool sent = exit ? Units.RequestTunnelExit(Buildings.SelectedBuilding, PlacementPosition) :
             Units.RequestBuild(_type, PlacementPosition, _worker);
         if (!sent) { Cancel(); return false; }
-        string name = BuildingName;
         Cancel();
-        Notice(exit ? Lang.F("{0} 출구 설치를 요청했습니다.", name) : Lang.F("{0} 건설을 요청했습니다.", name), false);
         return true;
     }
 
-    private string BuildingName => BuildingCatalog.Name(_type);
     private bool SourceAvailable() => _zoneTool || _jobCancel ? Units.CommanderControl : _tunnel != 0
         ? Buildings.SelectedBuilding is Building tunnel && tunnel.BuildingId == _tunnel && Units.CanOpenTunnelExit(tunnel)
         : WorkerAvailable();
@@ -176,7 +176,7 @@ public partial class BuildingPlacement : Node3D
         if (Status == null) return;
         Status.Text = text;
         Status.Modulate = error ? new Color("ff9382") : Hud.BrassLight;
-        Status.Show();
+        Status.Visible = !string.IsNullOrEmpty(text);
     }
 
     public void Notice(string text, bool error)

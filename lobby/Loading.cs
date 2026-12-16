@@ -25,7 +25,7 @@ public partial class Loading : Control
         GetNode<Label>("%Title").Text = Lang.T("전장 준비 중");
         GetNode<Label>("%Description").Text = Lang.T("전장을 준비하고 있어요. 잠시만 기다려주세요.");
         _status.Text = Lang.T("전장을 확인하고 있어요");
-        GetNode<Label>("%Footnote").Text = _session.Rejoining ? Lang.T("진행 중인 경기로 돌아갑니다. AI가 맡던 자리를 이어받습니다.") : Lang.T("모든 참가자의 맵 준비가 끝나면 함께 시작합니다.");
+        GetNode<Label>("%Footnote").Text = _session.Rejoining ? Lang.T("경기 복귀 중") : "";
         GetNode<Label>("Header/Row/PreviewBadge").Text = _session.Rejoining ? Lang.T("진행 중인 경기로 복귀") : Lang.T("전장 준비");
         // The overlay sits above Main's in-game CanvasLayers.
         // A CanvasLayer breaks theme inheritance, so the moved nodes sit under a frame that carries the theme.
@@ -62,7 +62,7 @@ public partial class Loading : Control
         }
         if (_game.Map.SyncError != null) { Fail(_game.Map.SyncError); return; }
         SetProgress(_game.Map.IsSynchronized ? 90 : 75,
-            _game.Map.IsSynchronized ? Lang.T("준비 완료 · 다른 참가자를 기다리고 있어요") : Lang.T("게임 서버 연결 및 맵 확인 중…"));
+            _game.Map.IsSynchronized ? Lang.T("다른 플레이어 대기 중") : Lang.T("게임 서버 연결 및 맵 확인 중…"));
         if (!_loadedSent && _game.Map.IsSynchronized && _game.LocalRole != PlayerRole.None)
         {
             _loadedSent = true;
