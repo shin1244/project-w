@@ -520,13 +520,8 @@ func chassis() -> void:
 		cylinder("brass", Vector3(x, .092, -1.72), .10, .10, .21, ACROSS)
 	attach_artillery_part("", Vector3(0, .91, 0))
 
-	artillery_node("PressureVents", "Hull")
 	for side: float in [-1.0, 1.0]:
 		var prefix := "Left" if side < 0 else "Right"
-		for i in 3:
-			var vent := prefix + str(i)
-			marker("Hull/PressureVents", vent, Vector3(side * .688, .018, (i-1)*1.02))
-			rig.get_node("Hull/PressureVents/" + vent).rotation.y = -side * PI * .5
 		begin_part("BladeArm" + prefix, Vector3.ZERO)
 		cylinder("iron", Vector3.ZERO, .065, .065, 1)
 		cylinder("bronze", Vector3(0, -.185, 0), .091, .091, .61)
@@ -714,6 +709,10 @@ func mixer() -> void:
 	for i in 4:
 		box("gunmetal",Vector3(.373,.095-i*.184,2.01),Vector3(.322,.052,.062))
 	attach_artillery_part("Hull", Vector3(0,.804,0))
+	# A mode change blows off steam from the two chimney mouths (ArtilleryPressureSteam).
+	artillery_node("ChimneyVents","Hull/MainTurret")
+	for side: float in [-1.0,1.0]:
+		marker("Hull/MainTurret/ChimneyVents","Left" if side < 0 else "Right",Vector3(side*.324,1.40,1.646))
 	begin_part("Drum",Vector3.ZERO)
 	mixer_drum()
 	attach_artillery_part("Hull/MainTurret",DRUM_FRAME.origin)

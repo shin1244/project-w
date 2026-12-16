@@ -1,10 +1,11 @@
 using Godot;
 using System.Collections.Generic;
 
-// One fixed multimesh pool per machine. Every cloud is reconstructed from the current server transition tick.
+// One fixed multimesh pool per machine. During a mode change both chimneys puff a thin rising column; every cloud is
+// reconstructed from the current server transition tick.
 internal sealed class ArtilleryPressureSteam
 {
-    private const int CloudsPerVent = 10;
+    private const int CloudsPerVent = 6;
     private readonly Node3D _owner;
     private readonly List<Node3D> _vents = new();
     private readonly MultiMesh _clouds;
@@ -47,7 +48,7 @@ void fragment() {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
             UseColors = true, UseCustomData = true,
             InstanceCount = _vents.Count * CloudsPerVent, Mesh = CloudMesh,
-            CustomAabb = new Aabb(new Vector3(-6, -.2f, -6), new Vector3(12, 6, 12))
+            CustomAabb = new Aabb(new Vector3(-4, 0, -4), new Vector3(8, 6, 8))
         };
         _display = new MultiMeshInstance3D
         {
@@ -68,20 +69,18 @@ void fragment() {
         for (int ventIndex = 0; ventIndex < _vents.Count; ventIndex++)
         {
             Node3D vent = _vents[ventIndex];
-            Vector3 outward = -vent.GlobalBasis.Z.Normalized(), sideways = outward.Cross(Vector3.Up);
             for (int cloud = 0; cloud < CloudsPerVent; cloud++)
             {
                 int index = ventIndex * CloudsPerVent + cloud;
-                float emission = progress * 4.5f - ventIndex * .043f - (cloud + .5f) / CloudsPerVent;
+                float emission = progress * 3f - ventIndex * .17f - (cloud + .5f) / CloudsPerVent;
                 float age = Mathf.PosMod(emission, 1), seed = index * .713f;
-                float opacity = emission < 0 ? 0 : Mathf.Sin(age * Mathf.Pi) * .62f;
-                float size = .30f + age * 2.25f;
-                Vector3 position = vent.GlobalPosition + outward * (.10f + age * 3.2f)
-                    + sideways * (Mathf.Sin(seed * 7 + age * 3) * age * .60f)
-                    + Vector3.Up * (age * .72f);
-                position.Y = Mathf.Max(position.Y, unit.GlobalPosition.Y + size * .40f);
+                // Strongest when the valves first open, then thinning out as the machine settles.
+                float opacity = emission < 0 ? 0 : Mathf.Sin(age * Mathf.Pi) * (.50f - progress * .18f);
+                float size = .22f + age * .85f;
+                Vector3 position = vent.GlobalPosition + Vector3.Up * (age * 1.9f)
+                    + new Vector3(Mathf.Sin(seed * 7 + age * 3), 0, Mathf.Cos(seed * 5 + age * 2)) * (age * .22f);
                 _clouds.SetInstanceTransform(index, new Transform3D(
-                    Basis.Identity.Scaled(new Vector3(size * 1.38f, size, 1)), _owner.ToLocal(position)));
+                    Basis.Identity.Scaled(new Vector3(size, size * 1.15f, 1)), _owner.ToLocal(position)));
                 float shade = .72f + .20f * (1 - age);
                 _clouds.SetInstanceColor(index, new Color(shade, shade + .025f, shade + .04f, opacity));
                 _clouds.SetInstanceCustomData(index, new Color(seed, age, 0, 0));

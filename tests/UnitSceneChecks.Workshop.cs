@@ -18,7 +18,7 @@ public partial class UnitSceneChecks
         MultiMesh cloudPool = pressureSteam.Multimesh;
         int cloudCount = cloudPool.InstanceCount;
         var hull = artillery.GetNode<Node3D>("Visual/Rig/Hull");
-        var vents = hull.GetNode<Node3D>("PressureVents").GetChildren().OfType<Node3D>().ToArray();
+        var vents = hull.GetNode<Node3D>("MainTurret/ChimneyVents").GetChildren().OfType<Node3D>().ToArray();
         var legs = artillery.GetNode<Node3D>("Visual/Rig/Legs").GetChildren().OfType<Node3D>().ToArray();
         var smallMuzzle = hull.GetNode<Node3D>("MobileTurret/Barrel/Tube/Muzzle");
         var largeMuzzle = hull.GetNode<Node3D>("MainTurret/Barrel/Tube/Muzzle");
@@ -49,8 +49,8 @@ public partial class UnitSceneChecks
                 .Min(mesh => (mesh.GlobalTransform * mesh.GetAabb().Position).Y);
             return bottom >= -.005f && bottom <= .025f;
         }), "A deployed snapshot lowers the hull and grounds every supporting pad without sinking or floating");
-        Check(!pressureSteam.Visible && vents.Length > 0 && vents.All(vent => vent.GlobalPosition.Y > 0),
-            "Stable siege emits no pressure burst and leaves every lower vent above the ground");
+        Check(!pressureSteam.Visible && vents.Length == 2 && vents.All(vent => vent.GlobalPosition.Y > hull.GlobalPosition.Y),
+            "Stable siege emits no pressure burst and the steam vents sit on the chimney tops above the hull");
         Receive("STATE 9500 ATTACK 0 9502 70");
         Receive("STATE 9501 ATTACK 0 9502 80");
         Check(!fire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical flame or artillery shots");
@@ -100,9 +100,9 @@ public partial class UnitSceneChecks
         artillery.EffectTick = 120;
         Receive("SIEGE_STATE 9501 DEPLOYING 100 140");
         Check(pressureSteam.Visible && hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
-            "An active deployment emits lower pressure steam while the mobile gun remains neutral");
+            "An active deployment puffs chimney steam while the mobile gun remains neutral");
         artillery.Hide(); motion._Process(0);
-        Check(!pressureSteam.Visible, "An invisible machine immediately clears its lower pressure steam");
+        Check(!pressureSteam.Visible, "An invisible machine immediately clears its chimney steam");
         artillery.Show(); motion._Process(0);
         Check(pressureSteam.Visible, "A visible machine reconstructs pressure steam from the current transition tick");
         Vector3 halfwayHull = hull.Position;
