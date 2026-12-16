@@ -43,7 +43,10 @@ public partial class HudTrim : Control
             if (gap < 16) continue;
             // Half-hidden drive wheels sit behind the castings, with the pipe passing in front.
             float radius = Mathf.Min(30, gap * .32f);
-            Gear(new Vector2(left - 2, bottom - 20), radius, 12, .15f);
+            if (DialRim(_shown[i]) is { } rim)
+                // Beside the compass the drive wheel pokes out from behind the bezel, half of it hidden.
+                Gear(rim, DialGearRadius, 14, .15f);
+            else Gear(new Vector2(left - 2, bottom - 20), radius, 12, .15f);
             Gear(new Vector2(right + 2, bottom - 13), radius * .82f, 10, -.15f);
             Pipe(new Rect2(left - 5, bottom - 21, gap + 10, 8));
             foreach (float x in new[] {left + gap * .25f, right - gap * .25f})
@@ -53,6 +56,16 @@ public partial class HudTrim : Control
                 DrawLine(new Vector2(x - 1, bottom - 22), new Vector2(x - 1, bottom - 17), Hud.Brass);
             }
         }
+    }
+
+    private const float DialGearRadius = 34, DialGearAngle = Mathf.Pi * .25f;
+
+    // The point on the compass bezel, lower right, where the wheel's hub sits; null when the panel is not the compass.
+    private Vector2? DialRim(Rect2 rect)
+    {
+        var minimap = Panels.OfType<Minimap>().FirstOrDefault(m => GodotObject.IsInstanceValid(m) && m.GetGlobalRect() == rect);
+        if (minimap == null) return null;
+        return rect.Position + minimap.DialCenter + Vector2.FromAngle(DialGearAngle) * minimap.DialRadius;
     }
 
     private void Gear(Vector2 centre, float radius, int teeth, float turn)
