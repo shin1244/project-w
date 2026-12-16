@@ -26,6 +26,9 @@ public partial class UnitSceneChecks
             Outlined(minion, ModelOutline.UnitMaterial), "Units of either side, machines included, share one black outline");
         Check(own.HasNode("MachineWeight") && enemy.HasNode("MachineWeight") && !minion.HasNode("MachineWeight"),
             "Machines kick up footstep dust; minions do not");
+        static int Shadows(Unit unit) => unit.FindChildren("ContactShadow", nameof(MeshInstance3D), true, false)
+            .Cast<MeshInstance3D>().Count(mesh => mesh.IsVisibleInTree());
+        Check(Shadows(own) == 1 && Shadows(minion) == 1, "Machines and minions stand on one contact shadow each");
         Check(Meshes(own).Concat(Meshes(enemy)).Where(mesh => mesh.MaterialOverlay != null).All(ModelOutlineAccepts),
             "Only opaque lit model parts carry an outline, never effects or flat decals");
         Check(own.GetNode<MeshInstance3D>("SelectionRing").MaterialOverlay == null, "Selection rings stay unoutlined");
@@ -71,6 +74,7 @@ public partial class UnitSceneChecks
         Receive("REMOVE 9702");
         Check(Plain(enemy) && Overlays(enemy).Length > 0, "Burning replaces the outline instead of fighting over the overlay");
         Check(Plain(minion), "Dying units drop their outline");
+        Check(Shadows(enemy) == 0 && Shadows(minion) == 0, "Dying units leave no contact shadow behind");
         Receive("REMOVE 9700");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
