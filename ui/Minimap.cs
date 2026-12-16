@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // 지형은 변경될 때만 다시 만들고, 표식은 서버가 알려준 현재 목록에서 그립니다.
 public partial class Minimap : Control
@@ -27,7 +28,6 @@ public partial class Minimap : Control
     private ImageTexture _terrain;
     private MapWorld _terrainMap;
     private uint _terrainVersion;
-    private StyleBoxTexture _frame;
     private Texture2D _compass;
     private bool _dragging;
     private Transform3D _cameraTransform;
@@ -35,7 +35,7 @@ public partial class Minimap : Control
     private Rect2 _screenRect;
     private Camera3D Camera => GodotObject.IsInstanceValid(Units) ? Units.Camera : null;
 
-    // 나침반 모양: 네모 철판 위 둥근 황동 테 안의 유리에 지도가 보입니다(docs/hud-style.md#미니맵).
+    // 나침반 모양: 화면 왼쪽 가장자리에서 뻗은 철제 팔이 둥근 황동 테를 붙잡고, 테 안의 유리에 지도가 보입니다(docs/hud-style.md#미니맵).
     // 지도는 유리 원의 지름에 맞추고, 원 밖으로 나가는 네 귀퉁이(하늘)는 그리지 않습니다.
     private const float BezelWidth = 20, PlateInset = 4, GridOverscan = 1.12f;
     // Dark blue-black glass; the map's own sky around the island is cut away so the glass shows there.
@@ -65,7 +65,6 @@ public partial class Minimap : Control
         MouseForcePassScrollEvents = false;
         TextureFilter = TextureFilterEnum.Linear;
         ClipContents = false;
-        _frame = Hud.Casting(0);
         _compass = GD.Load<Texture2D>("res://ui/hud/compass.svg");
         Resized += Invalidate;
         GetWindow().FocusExited += CancelDrag;
@@ -136,15 +135,13 @@ public partial class Minimap : Control
 
     public override void _Draw()
     {
-        if (_frame == null) return;
-        // Keep the glass at full size. The rim projects past the plate on the two field-facing edges.
-        float inset = Mathf.Round(DialRadius * .12f);
-        DrawStyleBox(_frame, new Rect2(0, inset, Size.X - inset, Size.Y - inset));
+        if (_compass == null) return;
+        DrawMountArm();
         DrawDial();
         Rect2 mapRect = MapRect;
-        if (mapRect.Size == Vector2.Zero) { DrawBezel(); return; }
+        if (mapRect.Size == Vector2.Zero) { DrawBezel(); DrawArmClamp(); return; }
         RefreshTerrain();
-        if (_terrain == null) { DrawBezel(); return; }
+        if (_terrain == null) { DrawBezel(); DrawArmClamp(); return; }
         DrawGlassTerrain(mapRect);
         Rect2 cameraRect = CameraRect;
         if (cameraRect.HasArea())
@@ -154,6 +151,7 @@ public partial class Minimap : Control
             DrawPolyline(outline, new Color("ffe082"), 2, true);
         }
         DrawBezel();
+        DrawArmClamp();
         if ((Team == 0 && Units?.Spectating != true) || !Map.IsSynchronized) return;
 
         // 건물 잔상은 작고 흐린 점으로, 실제 건물보다 먼저 그려 겹치면 실제 건물이 이깁니다.
@@ -295,6 +293,95 @@ public partial class Minimap : Control
         }
     }
 
+    // The arm that holds the compass: a bolted plate on the screen's left edge, a riveted girder with a
+    // brace under it, and a brass collar gripping the bezel. Drawn outside the control, so it takes no clicks.
+    private const float ArmAngle = 222 * Mathf.Pi / 180;
+
+    private Vector2 ArmGrip => DialCenter + Vector2.FromAngle(ArmAngle) * (DialRadius - 6);
+
+    private (Vector2 pivot, Vector2 foot, float edge) ArmMount()
+    {
+        float edge = -GetGlobalRect().Position.X;
+        Vector2 grip = ArmGrip;
+        float span = grip.X - edge;
+        Vector2 pivot = new(edge + 13, grip.Y - span * .62f);
+        return (pivot, new Vector2(edge + 9, pivot.Y + 46), edge);
+    }
+
+    private void DrawMountArm()
+    {
+        if (DialRadius <= 0) return;
+        var (pivot, foot, edge) = ArmMount();
+        Vector2 grip = ArmGrip;
+        if (grip.X - edge < 20) return;
+        var shadow = new Color(0, 0, 0, .35f);
+        Vector2 drop = new(0, 3);
+        Vector2 braceEnd = pivot.Lerp(grip, .55f);
+        var plate = new Rect2(edge - 2, pivot.Y - 26, 18, foot.Y - pivot.Y + 52);
+        // Shadows first, so the whole bracket sits on the field.
+        DrawLine(pivot + drop, grip + drop, shadow, 16, true);
+        DrawLine(foot + drop, braceEnd + drop, shadow, 8, true);
+        DrawRect(new Rect2(plate.Position + drop, plate.Size + new Vector2(2, 0)), shadow);
+
+        // Brace: a round rod from the lower bolt to the girder's middle.
+        DrawLine(foot, braceEnd, Hud.Outline, 8, true);
+        DrawLine(foot, braceEnd, Hud.WornBrass.Darkened(.25f), 5, true);
+        DrawLine(foot, braceEnd, Hud.AccentBrass with { A = .45f }, 1.5f, true);
+
+        // Girder: cast iron with brass flanges and lightening holes.
+        Vector2 along = (grip - pivot).Normalized(), across = along.Orthogonal();
+        const float half = 7;
+        Vector2[] body = { pivot + across * half, grip + across * half, grip - across * half, pivot - across * half };
+        DrawColoredPolygon(body, Hud.MetalPanel);
+        DrawPolyline(new[] { body[0], body[1], body[2], body[3], body[0] }, Hud.Outline, 2, true);
+        DrawLine(body[3] + across * 1.5f, body[2] + across * 1.5f, Hud.AccentBrass with { A = .8f }, 2, true);
+        DrawLine(body[0] - across * 1.5f, body[1] - across * 1.5f, Hud.WornBrass.Darkened(.35f), 2, true);
+        float length = pivot.DistanceTo(grip);
+        for (float t = 22; t < length - 16; t += 15)
+        {
+            Vector2 hole = pivot + along * t;
+            DrawCircle(hole, 3.2f, Hud.Outline, antialiased: true);
+            DrawArc(hole, 3.2f, Mathf.Pi * .1f, Mathf.Pi * .9f, 6, Hud.WornBrass with { A = .6f }, 1, true);
+        }
+
+        // Wall plate on the screen edge, two bolts, and the pivot boss.
+        DrawRect(plate.Grow(1), Hud.Outline);
+        DrawRect(plate, Hud.MetalPanel);
+        DrawRect(new Rect2(plate.End.X - 3, plate.Position.Y + 2, 2, plate.Size.Y - 4), Hud.WornBrass);
+        Bolt(new Vector2(edge + 6, plate.Position.Y + 8), 3.5f);
+        Bolt(new Vector2(edge + 6, plate.End.Y - 8), 3.5f);
+        Bolt(foot, 4.5f);
+        Bolt(pivot, 8);
+        DrawArc(pivot, 5, 0, Mathf.Tau, 16, Hud.Outline, 1.5f, true);
+    }
+
+    // The collar that grips the bezel, drawn over it.
+    private void DrawArmClamp()
+    {
+        float r = DialRadius;
+        if (r <= 0 || ArmGrip.X + GetGlobalRect().Position.X < 20) return;
+        Vector2 c = DialCenter;
+        float spread = 15f / r;
+        float from = ArmAngle - spread, to = ArmAngle + spread;
+        var band = new List<Vector2>();
+        for (int i = 0; i <= 8; i++) band.Add(c + Vector2.FromAngle(Mathf.Lerp(from, to, i / 8f)) * (r + 4));
+        for (int i = 8; i >= 0; i--) band.Add(c + Vector2.FromAngle(Mathf.Lerp(from, to, i / 8f)) * (r - 17));
+        Vector2[] points = band.ToArray();
+        DrawColoredPolygon(points.Select(p => p + new Vector2(0, 2)).ToArray(), new Color(0, 0, 0, .35f));
+        DrawColoredPolygon(points, Hud.WornBrass.Darkened(.1f));
+        DrawPolyline(band.Append(band[0]).ToArray(), Hud.Outline, 2, true);
+        DrawArc(c, r + 2, from + .02f, to - .02f, 8, Hud.AccentBrass with { A = .7f }, 1.5f, true);
+        foreach (float a in new[] { from + spread * .45f, to - spread * .45f })
+            Bolt(c + Vector2.FromAngle(a) * (r - 7), 3);
+    }
+
+    private void Bolt(Vector2 centre, float radius)
+    {
+        DrawCircle(centre, radius + 1, Hud.Outline, antialiased: true);
+        DrawCircle(centre, radius, Hud.WornBrass, antialiased: true);
+        DrawCircle(centre - Vector2.One * radius * .3f, radius * .45f, Hud.AccentBrass with { A = .75f }, antialiased: true);
+    }
+
     private void DrawSignals(Rect2 mapRect)
     {
         if (!GodotObject.IsInstanceValid(Signals)) return;
@@ -394,6 +481,5 @@ public partial class Minimap : Control
         Resized -= Invalidate;
         GetWindow().FocusExited -= CancelDrag;
         _terrain?.Dispose();
-        _frame?.Dispose();
     }
 }
