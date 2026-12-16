@@ -8,6 +8,9 @@ public partial class BuildingManager
     public TrainingDefinition? TrainingTerms(uint type) => _trainingDefinitions.TryGetValue(type, out var terms) ? terms : null;
     // The server's current time for units that slow down with headcount (TRAIN_TIME); null until it arrives.
     public TrainingTime? TrainingTimeNow(uint type) => _trainingTimes.TryGetValue(type, out var time) ? time : null;
+    // The server's current wood price for a unit whose price grows with the commander's workers; null until TRAIN_TIME arrives.
+    public long? TrainingWoodNow(uint type) =>
+        TrainingTerms(type) is TrainingDefinition { PerWorkerWood: > 0 } && TrainingTimeNow(type) is TrainingTime now ? now.Wood : null;
     public BuildingDefinition? BuildingTerms(uint type) => _buildingDefinitions.TryGetValue(type, out var terms) ? terms : null;
 
     public void HandleTrainingDefinition(string[] parts)
@@ -36,7 +39,7 @@ public partial class BuildingManager
         if (TrainingTerms(type) is not TrainingDefinition terms)
             return UnitCatalog.IsWorkshopUnit(type) || type == UnitCatalog.Medic ? Lang.T("생산 정보 수신 대기") : null;
         if (producer == null || producer.BuildingType != terms.BuildingType) return Lang.T("생산 건물 불일치");
-        if (CommanderWood < terms.Wood) return Lang.T("목재 부족");
+        if (CommanderWood < (TrainingWoodNow(type) ?? terms.Wood)) return Lang.T("목재 부족");
         return CommanderOil < terms.Oil ? Lang.T("기름 부족") : null;
     }
 }
