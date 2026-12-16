@@ -307,7 +307,7 @@ public partial class CommandPanelChecks : Main
             "Q on the production panel trains a worker without selecting the hall");
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "The idle-worker cell sends idle workers to the logging zone");
+        Check(_commands.Count == sent, "F1 has no idle-worker cell: ` sends idle workers from any panel");
         CheckProductionPages();
 
         // 우클릭: 지형은 병력 공용 랠리, Ctrl(노동자)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
@@ -486,13 +486,12 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛, F 쉬는 노동자 채집.
+    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛. 쉬는 노동자 채집은 ` 키로만 부릅니다.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
-        (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)"),
-        (11, Cap("쉬는 노동자 채집", "`"))
+        (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)")
     };
 
     // F2: 모든 건물과 작업 취소(V). Q·W는 지운 브랜치·다듬기 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
