@@ -7,7 +7,7 @@ public static class UnitCatalog
     public const uint Worker = 0;
     public const uint Knight = 1;
     public const uint Archer = 2;
-    public const uint Medic = 3; // 돌팔이 의사. 지운 치유사의 번호를 서버와 함께 이어 쓴다.
+    public const uint Medic = 3; // ASH. 지운 치유사의 번호를 서버와 함께 이어 쓴다.
     public const uint FlameAutomaton = 4;
     public const uint SteamArtillery = 5;
     // 6: 2026-12-10에 지운 급유 기계. 서버도 비워 둔다.
@@ -30,7 +30,7 @@ public static class UnitCatalog
     public static bool IsTrainable(uint type) => type is Worker or Knight or Archer or Medic or FlameAutomaton or SteamArtillery;
     public static bool IsWorkshopUnit(uint type) => type is FlameAutomaton or SteamArtillery;
     public static bool IsBarracksUnit(uint type) => type is Knight or Archer or Medic;
-    // 서버 TraitMechanical과 같다. 돌팔이 의사는 기계를 고치지 못한다.
+    // 서버 TraitMechanical과 같다. ASH는 기계를 고치지 못한다.
     public static bool IsMechanical(uint type) => type is FlameAutomaton or SteamArtillery or SiegeRam;
     public static bool HasMana(uint type) => type == Medic || IsHero(type);
     public static bool IsObjective(uint type) => type == SiegeRam;
@@ -83,7 +83,7 @@ public static class UnitCatalog
     };
     public static string Name(uint type) => type switch
     {
-        Worker => Lang.T("노동자"), Knight => Lang.T("스팀돌격병"), Archer => Lang.T("공압사수"), Medic => Lang.T("돌팔이 의사"), FlameAutomaton => Lang.T("화염기계"), SteamArtillery => Lang.T("증기포격차"),
+        Worker => Lang.T("노동자"), Knight => Lang.T("램머"), Archer => Lang.T("타카"), Medic => Lang.T("ASH"), FlameAutomaton => Lang.T("화염기계"), SteamArtillery => Lang.T("타설포"),
         MinionMelee => Lang.T("근접 미니언"), MinionRanged => Lang.T("원거리 미니언"), MinionHealer => Lang.T("생명의 미니언"),
         MinionFurnace => Lang.T("화로 미니언"), MinionWarden => Lang.T("호위 미니언"), MinionArc => Lang.T("전격 미니언"),
         HeroTest => Lang.T("돌연변이 늑대"), HeroGolem => Lang.T("증기 골렘"), HeroMarshal => Lang.T("사령관"), HeroRanger => Lang.T("현상금 사냥꾼"), SiegeRam => Lang.T("공성추"),

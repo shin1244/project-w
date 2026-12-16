@@ -459,7 +459,7 @@ public partial class CommandPanel : PanelContainer
             else Slot(1).Set(allowed ? deploy ? Lang.T("공성 전개") : Lang.T("전개 해제") : Lang.T("공성 전환"), "Z",
                 Icon(allowed && !deploy ? "siege-pack" : "siege-deploy"));
             Slot(1).Disabled = !allowed;
-            Slot(1).Detail = available ? reason ?? Lang.T("선택한 내 증기포격차만 전환 · 전환 중 이동·공격 불가") : "";
+            Slot(1).Detail = available ? reason ?? Lang.T("선택한 내 타설포만 전환 · 전환 중 이동·공격 불가") : "";
             return;
         }
         if (BuildMenu || _display == DisplayMode.ProductionBuild)

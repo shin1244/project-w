@@ -1116,7 +1116,7 @@ public partial class CommandPanelChecks : Main
         Receive("STOCK 2 10");
         SelectBuilding(601);
         Expect("A completed friendly barracks trains both soldiers and the quack doctor",
-            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
         Check(_slots[7].TooltipText.Contains(TrainTerms(41, 0, 9.5)) && _slots[8].TooltipText.Contains(TrainTerms(43, 0, 10.5)) &&
             _slots[9].TooltipText.Contains(TrainTerms(47, 6, 11.5)), "Barracks buttons display the server's terms");
         // Troops with no production time come out as soon as the worker and its loads are in; the barracks then rests.
@@ -1157,7 +1157,7 @@ public partial class CommandPanelChecks : Main
         Check(progress.IsVisibleInTree() && progress.Value == 25 && !progress.ShowPercentage,
             "Server production fills a bar in the information panel without a percent button");
         Expect("Command slots contain only production actions",
-            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
         var queue = details.FindChildren("Queue", "HBoxContainer", true, false).OfType<HBoxContainer>().Single();
         Check(queue.GetChildCount() == 5 && queue.GetChild(0).GetChild<TextureRect>(0).Texture != null &&
             queue.GetChild(1).GetChild<TextureRect>(0).Texture != null && queue.GetChild(2).GetChild<TextureRect>(0).Texture == null,
@@ -1168,7 +1168,7 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(602);
         Check(!progress.IsVisibleInTree(), "Another empty producer hides the previous progress");
         Expect("Another barracks starts with its own empty queue",
-            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
         _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands[^1] == "TRAIN 602 2", "Changing selection changes the producer ID");
         Receive("QUEUE 602 75 2");
@@ -1200,7 +1200,7 @@ public partial class CommandPanelChecks : Main
         Receive("TRAIN_DEF 1 4 41 0 9.5 1 0 0");
         Receive("QUEUE 601 0");
         Check(!progress.IsVisibleInTree(), "Completing production hides the production area");
-        Expect("Completing all work clears progress and unlocks both buttons", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+        Expect("Completing all work clears progress and unlocks both buttons", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
 
         foreach (uint id in new uint[] { 603, 604 })
         {
@@ -1215,7 +1215,7 @@ public partial class CommandPanelChecks : Main
         Check(Buildings.SelectedBuilding.ProductionQueue.Count == 0, "Enemy production snapshots are ignored");
         SelectBuilding(603);
         Receive("CONSTRUCTION 603 100");
-        Expect("Finishing construction enables production immediately", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+        Expect("Finishing construction enables production immediately", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
         Receive("REMOVE 603");
         Expect("Destroying the selected barracks clears its commands and progress");
         count = _commands.Count;
@@ -1235,7 +1235,7 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(601);
         Receive("QUEUE 601 40 9001:1:7:1 9002:2:7:1 9003:1:9:1");
         Building producer = Buildings.SelectedBuilding;
-        Expect("Owned active production shows cancel", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("공압사수", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"), (3, Cap("생산 취소", "Esc")));
+        Expect("Owned active production shows cancel", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"), (3, Cap("생산 취소", "Esc")));
         Check(_slots[3].TooltipText.Contains("75%"), "Cancellation explains the refund rate");
         int beforeCells = _commands.Count;
         KeyStroke(GetNode<PlayerInput>("PlayerInput"), Key.C);

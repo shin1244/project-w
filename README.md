@@ -22,7 +22,7 @@
 
 <table>
   <tr>
-    <td><img src="docs/images/store/battle-2.gif" alt="중앙 광장에서 양쪽 증기포격차가 펼쳐져 교전을 포격하는 장면"></td>
+    <td><img src="docs/images/store/battle-2.gif" alt="중앙 광장에서 양쪽 타설포가 펼쳐져 교전을 포격하는 장면"></td>
     <td><img src="docs/images/store/battle-3.gif" alt="아랫길에서 빨간 팀 포격차 두 대가 밀고 들어오는 파란 병력을 포격하는 장면"></td>
   </tr>
 </table>
@@ -37,7 +37,7 @@
 </p>
 
 - 숲에 **채집 구역**을 칠하면 노동자가 나무를 베고, 시추탑에서 기름을 퍼 올립니다. 캔 자원은 **저장 구역** 땅바닥에 더미로 쌓입니다.
-- HQ에서 노동자를, 인력 사무소에서 스팀돌격병·공압사수·돌팔이 의사를, 공장에서 화염기계·증기포격차를 뽑습니다. 병력은 노동자가 직접 걸어 들어가 기체에 올라타는 방식이라, 일손과 병력이 같은 사람에게서 나옵니다.
+- HQ에서 노동자를, 인력 사무소에서 램머·타카·ASH를, 공장에서 화염기계·타설포를 뽑습니다. 병력은 노동자가 직접 걸어 들어가 기체에 올라타는 방식이라, 일손과 병력이 같은 사람에게서 나옵니다.
 - HQ를 업그레이드하면 2티어 건물과 함께 **용병들의 2티어 장비**도 열립니다.
 
 <p align="center">
@@ -100,7 +100,7 @@
 맵 한가운데의 마석에 정신집중을 마치면 거대 공성추가 적 본진으로 향합니다.
 
 <p align="center">
-  <img src="docs/images/store/magic-stone.gif" alt="마석에 정신집중하던 빨간 팀 골렘이 파란 팀 공압사수의 사격에 끊기고 달아나는 장면" width="100%">
+  <img src="docs/images/store/magic-stone.gif" alt="마석에 정신집중하던 빨간 팀 골렘이 파란 팀 타카의 사격에 끊기고 달아나는 장면" width="100%">
 </p>
 
 ## 📣 팀 신호로 말하세요
@@ -112,12 +112,12 @@
 적의 본사를 무너트리면 승리합니다.
 
 <p align="center">
-  <img src="docs/images/store/hq-siege.gif" alt="파란 팀 병력이 빨간 팀 HQ를 둘러싸고 공격하고, 두 입구 뒤의 증기포격차가 HQ를 포격하는 장면" width="100%">
+  <img src="docs/images/store/hq-siege.gif" alt="파란 팀 병력이 빨간 팀 HQ를 둘러싸고 공격하고, 두 입구 뒤의 타설포가 HQ를 포격하는 장면" width="100%">
 </p>
 
 <table>
   <tr>
-    <td><img src="docs/images/store/death-fall.gif" alt="노동자·스팀돌격병·공압사수·화염기계가 쓰러지는 사망 연출"></td>
+    <td><img src="docs/images/store/death-fall.gif" alt="노동자·램머·타카·화염기계가 쓰러지는 사망 연출"></td>
     <td><img src="docs/images/store/death-blast.gif" alt="같은 네 유닛이 포격에 맞아 부품째 산산조각 나는 폭사 연출"></td>
   </tr>
 </table>

@@ -1,9 +1,9 @@
 # 서버가 생성하는 유닛
 
 - `units/Worker.tscn`: 타입 0. 작업복, 모자, 배낭, 벌목용 도끼가 있는 임시 노동자 모델.
-- `units/Knight.tscn`: 타입 1. 1티어 RTS 스팀돌격병. 둥근 유리 조종석과 비대칭 팔이 달린 증기 기체. 허리에는 와이어 윈치, 등에는 쌍굴뚝·사다리·압력계가 있습니다.
-- `units/Archer.tscn`: 타입 2. 1티어 RTS 공압사수. 목제 공압식 조총, 황동 압력 장치, 등짐 압축공기통, 연결 호스.
-- `units/SteamArtillery.tscn`은 타입 5 증기포격차입니다. `SteamArtilleryRig.tscn`의 여덟 얀센 링크 다리(`JansenLinkage.cs`)와 늘 도는 가로 레미콘 드럼과 포미로 흐르는 콘크리트, 유압 지지대 네 개, 회전 상판과 포가를 `SteamArtilleryPose.cs`에서 이동 거리와 서버 전환 진행률에 맞춰 움직입니다. 서버 충돌, 선택 영역, 체력바 위치는 그대로입니다. [양쪽에서 본 이동·공성 모드](images/steam-artillery-modes.png) · [보행과 모드 전환](images/steam-artillery-walker-cycle.gif)
+- `units/Knight.tscn`: 타입 1. 1티어 RTS 램머. 둥근 유리 조종석과 비대칭 팔이 달린 증기 기체. 허리에는 와이어 윈치, 등에는 쌍굴뚝·사다리·압력계가 있습니다.
+- `units/Archer.tscn`: 타입 2. 1티어 RTS 타카. 목제 공압식 조총, 황동 압력 장치, 등짐 압축공기통, 연결 호스.
+- `units/SteamArtillery.tscn`은 타입 5 타설포입니다. `SteamArtilleryRig.tscn`의 여덟 얀센 링크 다리(`JansenLinkage.cs`)와 늘 도는 가로 레미콘 드럼과 포미로 흐르는 콘크리트, 유압 지지대 네 개, 회전 상판과 포가를 `SteamArtilleryPose.cs`에서 이동 거리와 서버 전환 진행률에 맞춰 움직입니다. 서버 충돌, 선택 영역, 체력바 위치는 그대로입니다. [양쪽에서 본 이동·공성 모드](images/steam-artillery-modes.png) · [보행과 모드 전환](images/steam-artillery-walker-cycle.gif)
 - `units/MinionKnight.tscn`: 타입 100. 근접 라인 미니언. 소유자는 0입니다.
 - `units/MinionArcher.tscn`: 타입 101. 원거리 라인 미니언. 소유자는 0입니다.
 - `units/HeroTest.tscn`: 타입 200. 첫 영웅인 돌연변이 늑대. 네 다리와 오른쪽의 작은 팔 하나, 굽힌 손목과 세 갈래 발톱에 등의 약품 실린더와 왼쪽 앞다리 의족을 단 독립 모델·초상화를 사용합니다. 서버 호환을 위해 씬 경로와 타입 번호는 유지합니다.
@@ -12,31 +12,31 @@
 
 모든 유닛 씬은 `units/Unit.tscn`을 기반으로 합니다. 공통 ID·위치 반영은 `units/Unit.cs`, 타입 번호와 이름은 `units/UnitCatalog.cs`, 외형은 각 씬의 `Visual` 아래에 있습니다. 새 모델이 생기면 `Visual` 아래만 바꾸면 됩니다. 루트 원점은 발밑, 정면은 -Z입니다.
 
-크기 차이를 더 잘 구분하도록 미니언을 기준으로 유지하고, 공압사수는 1.08배, 스팀돌격병은 1.2744배, 늑대·골렘 영웅은 1.18배로 표시합니다. 각 씬의 `Visual/Rig` 배율과 클릭 영역·선택 원·체력바 높이를 함께 맞췄습니다. 서버의 충돌 반지름·사거리·스킬 범위는 기존 값을 사용합니다. 이후 난전에서 겹쳐 보이지 않도록 병력·노동자·미니언은 `UnitCatalog.ModelScale`로 화면 크기를 다시 줄였습니다([아트 디렉션 · 크기와 겹침](art-direction.md#크기와-겹침)).
+크기 차이를 더 잘 구분하도록 미니언을 기준으로 유지하고, 타카는 1.08배, 램머는 1.2744배, 늑대·골렘 영웅은 1.18배로 표시합니다. 각 씬의 `Visual/Rig` 배율과 클릭 영역·선택 원·체력바 높이를 함께 맞췄습니다. 서버의 충돌 반지름·사거리·스킬 범위는 기존 값을 사용합니다. 이후 난전에서 겹쳐 보이지 않도록 병력·노동자·미니언은 `UnitCatalog.ModelScale`로 화면 크기를 다시 줄였습니다([아트 디렉션 · 크기와 겹침](art-direction.md#크기와-겹침)).
 
 서버 `unit_defs.go`의 `UnitKnight`·`UnitArcher`는 인력 사무소 유닛, `minion_defs.go`의 `UnitMinionMelee`·`UnitMinionRanged`는 미니언 전용 정의입니다. 정의 및 이동·공격 능력치 객체를 공유하지 않으므로 체력·공격력·사거리·속도·시야를 각각 조절할 수 있습니다. 미니언에는 생산·채집 능력이 없고 노동자를 쓰지 않습니다. 클라이언트도 소유자에 따라 같은 타입의 모델을 바꾸지 않고 각 타입에 대응하는 씬을 사용합니다.
 
 영웅은 서버 `hero_defs.go`에 별도로 정의하며 번호는 200~299를 사용합니다. 현재 등록된 영웅은 200 한 종류입니다. 소유자 ID로 조종 권한을, 서버가 배정한 진영으로 아군·적군을 판단합니다. 체력·능력치는 HP/STATS를 그대로 반영하고 이동·공격·정지·홀드는 기존 명령을 사용합니다.
 
-`Unit.cs`에는 이동 속도나 공격 판정을 넣지 않습니다. 서버의 X/Z 위치를 1.5틱(30Hz 기준 50ms) 지연 보간하고 행동 상태를 표시합니다. 스팀돌격병은 `SteamKnightAnimation.cs`, 공압사수는 `PneumaticRifleAnimation.cs`, 원거리·전격 미니언은 `ArcherAnimation.cs`, 근접·화로·호위 미니언은 `ClockworkMinionAnimation.cs`, 늑대 영웅은 `BeastAnimation.cs`가 표시 위치의 변화를 보고 걷고, 서버 타격번호가 바뀔 때 공격 동작을 재생합니다. 노동자 외형의 애니메이션은 `WorkerAnimation.cs`가 맡습니다.
+`Unit.cs`에는 이동 속도나 공격 판정을 넣지 않습니다. 서버의 X/Z 위치를 1.5틱(30Hz 기준 50ms) 지연 보간하고 행동 상태를 표시합니다. 램머는 `SteamKnightAnimation.cs`, 타카는 `PneumaticRifleAnimation.cs`, 원거리·전격 미니언은 `ArcherAnimation.cs`, 근접·화로·호위 미니언은 `ClockworkMinionAnimation.cs`, 늑대 영웅은 `BeastAnimation.cs`가 표시 위치의 변화를 보고 걷고, 서버 타격번호가 바뀔 때 공격 동작을 재생합니다. 노동자 외형의 애니메이션은 `WorkerAnimation.cs`가 맡습니다.
 
-스팀돌격병의 **와이어 돌진**은 완공된 아군 기술연구소의 Q 연구로 해금하는 자동 패시브입니다. 연구 완료는 같은 팀의 기존 병력과 이후 생산한 병력에 적용됩니다. 실제 발동 거리·속도 배율·재사용 시간은 `KNIGHT_RESEARCH`에서 받고, 추격 중 적 유닛을 향한 발동 여부·이동·충돌·중단은 서버가 결정합니다. 별도의 유닛 스킬 버튼은 없습니다.
+램머의 **와이어 돌진**은 완공된 아군 기술연구소의 Q 연구로 해금하는 자동 패시브입니다. 연구 완료는 같은 팀의 기존 병력과 이후 생산한 병력에 적용됩니다. 실제 발동 거리·속도 배율·재사용 시간은 `KNIGHT_RESEARCH`에서 받고, 추격 중 적 유닛을 향한 발동 여부·이동·충돌·중단은 서버가 결정합니다. 별도의 유닛 스킬 버튼은 없습니다.
 
 `KNIGHT_CHARGE`는 연구 적용 여부, 재사용 가능 틱, 돌진 시작·만료 틱, 표적 ID와 발사 당시의 고정 앵커 좌표를 전달합니다. 연구 전에는 장비를 저압 상태로 표시하고, 준비가 되면 등 뒤 압력계 바늘이 붉은 구역으로 움직이며 증기가 조금 샙니다. 새 돌진에서는 허리 윈치의 앵커·와이어와 흰 증기 구름을 표시하고 몸을 낮춘 채 이동합니다. 와이어 끝은 서버의 앵커 좌표에 고정되고 유닛의 실제 표시 위치가 접근하면서 길이가 짧아집니다. 클라이언트는 속도를 더하거나 적을 향해 경로를 예측하지 않습니다.
 
 최초 수신이 이미 진행 중인 돌진이면 현재 자세·와이어만 복원하고 과거의 발사음과 초기 분출을 반복하지 않습니다. 중복 스냅샷은 새 효과를 만들지 않으며, 돌진 종료·중단·만료·HIDE·죽음 때 효과를 정리합니다. 시야에서 사라진 표적을 따라 와이어를 표시하지 않습니다. 일반 망치 공격은 기존 서버 타격번호를 따릅니다.
 
-`previews/SteamKnight.tscn -- --capture`는 아군 전면과 적군 후면을, `-- --capture --charge`는 돌진 자세를 저장합니다. `-- --cycle`은 모의 서버 상태와 위치를 실제 유닛 표시 코드에 적용해 연속 프레임을 생성합니다. 이 미리보기는 전투 규칙 검증이 아닙니다. `tools/build_tier_one_units.gd -- --knight-only`와 `tools/BakeSelectionPortraits.tscn -- --knight-only`는 스팀돌격병 모델·초상화만 갱신하며 다른 병력 자산을 다시 저장하지 않습니다.
+`previews/SteamKnight.tscn -- --capture`는 아군 전면과 적군 후면을, `-- --capture --charge`는 돌진 자세를 저장합니다. `-- --cycle`은 모의 서버 상태와 위치를 실제 유닛 표시 코드에 적용해 연속 프레임을 생성합니다. 이 미리보기는 전투 규칙 검증이 아닙니다. `tools/build_tier_one_units.gd -- --knight-only`와 `tools/BakeSelectionPortraits.tscn -- --knight-only`는 램머 모델·초상화만 갱신하며 다른 병력 자산을 다시 저장하지 않습니다.
 
-스팀돌격병은 보일러를 앞으로 30도 기울이고 왼손과 두 발로 몸을 받칩니다. 걷는 동안 왼손은 한 주기의 58% 동안 지면을 짚은 뒤 들려서 앞으로 나갑니다. `SteamKnightAnimation.cs`는 화면에서 이동한 거리로 보폭을 맞추고, 팔꿈치와 무릎 각도를 계산해 손끝과 발바닥을 지면에 붙입니다. 접지 그림자는 손발과 망치를 따라가며 높이 들수록 옅어집니다.
+램머는 보일러를 앞으로 30도 기울이고 왼손과 두 발로 몸을 받칩니다. 걷는 동안 왼손은 한 주기의 58% 동안 지면을 짚은 뒤 들려서 앞으로 나갑니다. `SteamKnightAnimation.cs`는 화면에서 이동한 거리로 보폭을 맞추고, 팔꿈치와 무릎 각도를 계산해 손끝과 발바닥을 지면에 붙입니다. 접지 그림자는 손발과 망치를 따라가며 높이 들수록 옅어집니다.
 
 제자리 공격 중에는 왼손을 고정합니다. 서버가 새 타격번호를 보내면 보일러와 조종석이 함께 회전하고 오른쪽 증기 망치가 내려옵니다. 와이어 돌진 중에는 지지팔을 들고 발뒤꿈치로 미끄러집니다.
 
-위에서 볼 때 스팀돌격병은 견갑, 공압사수는 지붕과 탄창, 정비 워커는 크레인 균형추, 증기포격차는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
+위에서 볼 때 램머는 견갑, 타카는 지붕과 탄창, 정비 워커는 크레인 균형추, 타설포는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
 
 ![네 기체의 상부 도장 비교. 위는 아군, 아래는 적군](images/walker-teams.jpg)
 
-![스팀돌격병 전면·후면](images/steam-knight-preview.png)
+![램머 전면·후면](images/steam-knight-preview.png)
 
 [지지팔 보행 · Godot 한 주기](images/steam-knight-walk.gif) · [증기 망치 공격 · Godot 0.5배속](images/steam-knight-swing.gif)
 
@@ -44,11 +44,11 @@
 
 [와이어 사출·증기 분사·돌진 애니메이션](images/steam-knight-charge-cycle.gif)
 
-공압사수(레일건 기체)는 이동하거나 서 있을 때 레일건을 몸 앞에 가로로 듭니다(오른쪽 손잡이와 왼쪽 총열을 두 손으로 잡음). 공격 상태가 되면 앞으로 돌려 겨눕니다. 공압사수는 새 ATTACK 타격번호마다 공기 분출·탄환·반동을 표시합니다. 곧바로 보조 손이 어깨 뒤의 공기통 밸브를 눌렀다가 총을 받치는 자세로 복귀합니다. 연결 호스는 공기통 출구와 총의 공기 주입구를 따라 휘며, 재장전은 수신한 STATS 공격 간격 안에 마칩니다. 최초 스냅샷의 과거 공격이나 같은 번호로 다시 발사하지 않습니다. 탄환은 화면 연출이며 피해·사거리·공격 주기를 판정하지 않습니다. 숨겨진 대상을 추적하지 않고 HIDE·죽음·씬 정리 시 효과를 제거합니다. 원거리 미니언은 기존 활·화살 동작을 사용합니다.
+타카(레일건 기체)는 이동하거나 서 있을 때 레일건을 몸 앞에 가로로 듭니다(오른쪽 손잡이와 왼쪽 총열을 두 손으로 잡음). 공격 상태가 되면 앞으로 돌려 겨눕니다. 타카는 새 ATTACK 타격번호마다 공기 분출·탄환·반동을 표시합니다. 곧바로 보조 손이 어깨 뒤의 공기통 밸브를 눌렀다가 총을 받치는 자세로 복귀합니다. 연결 호스는 공기통 출구와 총의 공기 주입구를 따라 휘며, 재장전은 수신한 STATS 공격 간격 안에 마칩니다. 최초 스냅샷의 과거 공격이나 같은 번호로 다시 발사하지 않습니다. 탄환은 화면 연출이며 피해·사거리·공격 주기를 판정하지 않습니다. 숨겨진 대상을 추적하지 않고 HIDE·죽음·씬 정리 시 효과를 제거합니다. 원거리 미니언은 기존 활·화살 동작을 사용합니다.
 
-`previews/PneumaticRifle.tscn`은 실제 공압사수의 전면·후면과 반복 사격을 보여 줍니다. Space 발사, T 진영색, 1/2 시점으로 조작하며 `-- --capture`, `-- --capture --attack`, `-- --capture --reload`로 각 자세를 저장합니다. `-- --cycle`은 `.godot/pneumatic-rifle-cycle/`에 발사·밸브 재충전 연속 프레임을 생성합니다. 모델 재생성은 `tools/build_tier_one_units.gd -- --archer-only`, 공압사수 초상화 두 장만 갱신하려면 `tools/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 미니언 초상화도 함께 갱신합니다.
+`previews/PneumaticRifle.tscn`은 실제 타카의 전면·후면과 반복 사격을 보여 줍니다. Space 발사, T 진영색, 1/2 시점으로 조작하며 `-- --capture`, `-- --capture --attack`, `-- --capture --reload`로 각 자세를 저장합니다. `-- --cycle`은 `.godot/pneumatic-rifle-cycle/`에 발사·밸브 재충전 연속 프레임을 생성합니다. 모델 재생성은 `tools/build_tier_one_units.gd -- --archer-only`, 타카 초상화 두 장만 갱신하려면 `tools/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 미니언 초상화도 함께 갱신합니다.
 
-![공압사수 전면·후면](images/pneumatic-rifle-preview.png)
+![타카 전면·후면](images/pneumatic-rifle-preview.png)
 
 [발사·공기통 재충전 애니메이션](images/pneumatic-rifle-cycle.gif)
 
@@ -64,17 +64,17 @@
 
 시야와 공격 사거리는 서버 `range.go`에서 몸 가장자리 사이의 거리로 계산합니다. 유닛은 `Radius`, 건물은 `Size`의 점유 영역을 사용하며 모델·무기·선택 원 크기는 포함하지 않습니다. 화면 시야도 서버의 `BODY`·`SIGHT` 정의와 인스턴스 `STATS`에 맞춥니다. [시야 거리와 표시](fog-of-war.md)를 참고하세요.
 
-스팀돌격병의 대기 자세 높이는 굴뚝을 포함해 약 3.09이며 전장에서는 공통 축소 배율을 추가로 적용합니다. 선택 영역과 체력바 높이는 외형에 맞추고, 루트 좌표와 서버 충돌 반지름은 확대하지 않습니다. `BodyRadius`는 서버 `unitDefs`의 반지름과 맞춰 건설 배치 검사에 사용합니다. 노동자·미니언 외의 병력·영웅은 서버에서 0.6 이상입니다.
+램머의 대기 자세 높이는 굴뚝을 포함해 약 3.09이며 전장에서는 공통 축소 배율을 추가로 적용합니다. 선택 영역과 체력바 높이는 외형에 맞추고, 루트 좌표와 서버 충돌 반지름은 확대하지 않습니다. `BodyRadius`는 서버 `unitDefs`의 반지름과 맞춰 건설 배치 검사에 사용합니다. 노동자·미니언 외의 병력·영웅은 서버에서 0.6 이상입니다.
 
-`tools/build_tier_one_units.gd`는 `units/models/*Rig.tscn`을 생성하는 수동 도구입니다. 각 모델은 머리·몸통·양팔·양다리로 나뉘고, 부위마다 기본 색상과 진영 색상 표면을 합쳐 저장합니다. 스팀돌격병은 부품별 차폐 음영을 정점 색에 굽고 조종석 유리를 별도 메시로 저장합니다. 게임 중 메시를 다시 만들지 않습니다. 초상화 갱신은 `tools/BakeSelectionPortraits.tscn -- --soldiers-only`, 비교 이미지 저장은 `previews/TierOneUnits.tscn -- --capture`로 실행합니다.
+`tools/build_tier_one_units.gd`는 `units/models/*Rig.tscn`을 생성하는 수동 도구입니다. 각 모델은 머리·몸통·양팔·양다리로 나뉘고, 부위마다 기본 색상과 진영 색상 표면을 합쳐 저장합니다. 램머는 부품별 차폐 음영을 정점 색에 굽고 조종석 유리를 별도 메시로 저장합니다. 게임 중 메시를 다시 만들지 않습니다. 초상화 갱신은 `tools/BakeSelectionPortraits.tscn -- --soldiers-only`, 비교 이미지 저장은 `previews/TierOneUnits.tscn -- --capture`로 실행합니다.
 
-완성된 아군 인력 사무소를 선택하면 스팀돌격병(타입 1)과 공압사수(타입 2)를 생산할 수 있습니다. 두 유닛 모두 `Mover`, `Attack`, `Production` 능력을 가지며, 서버 TRAIN_DEF에서 받은 비용·생산 시간과 노동자 필요 여부를 사용합니다. 생산을 누르면 가장 가까운 노는(없으면 채집 중인) 노동자가 건물로 걸어 들어가고, 비용 짐까지 다 오면 바로 그 유닛으로 나옵니다. 나온 뒤 건물은 서버가 정한 시간 동안 재정비합니다. 노동자 생산(HQ)은 지휘관의 노동자·병력이 많을수록 오래 걸립니다(`TRAIN_TIME`). 채집 능력은 없습니다. 인력 사무소 ID를 지정해 해당 건물의 독립 대기열에 예약하고 정면·양옆·뒤쪽 중 빈 자리에 생성합니다. 미니언은 기존 웨이브에서 생성하며 노동자를 쓰지 않습니다. [생산 요청과 표시](command-panel.md)를 참고하세요.
+완성된 아군 인력 사무소를 선택하면 램머(타입 1)과 타카(타입 2)를 생산할 수 있습니다. 두 유닛 모두 `Mover`, `Attack`, `Production` 능력을 가지며, 서버 TRAIN_DEF에서 받은 비용·생산 시간과 노동자 필요 여부를 사용합니다. 생산을 누르면 가장 가까운 노는(없으면 채집 중인) 노동자가 건물로 걸어 들어가고, 비용 짐까지 다 오면 바로 그 유닛으로 나옵니다. 나온 뒤 건물은 서버가 정한 시간 동안 재정비합니다. 노동자 생산(HQ)은 지휘관의 노동자·병력이 많을수록 오래 걸립니다(`TRAIN_TIME`). 채집 능력은 없습니다. 인력 사무소 ID를 지정해 해당 건물의 독립 대기열에 예약하고 정면·양옆·뒤쪽 중 빈 자리에 생성합니다. 미니언은 기존 웨이브에서 생성하며 노동자를 쓰지 않습니다. [생산 요청과 표시](command-panel.md)를 참고하세요.
 
-## 회복 유닛: 돌팔이 의사
+## 회복 유닛: ASH
 
-![돌팔이 의사](images/healer-units-preview.png)
+![ASH](images/healer-units-preview.png)
 
-- 돌팔이 의사(타입 3, `units/Medic.tscn`)는 `RepairWalkerRig.tscn`을 씁니다. 이동 거리에 맞춰 역관절 다리를 번갈아 딛고, 회복 중에는 작업 바구니를 내밀며 정비공이 몸을 숙입니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
+- ASH(타입 3, `units/Medic.tscn`)는 `RepairWalkerRig.tscn`을 씁니다. 이동 거리에 맞춰 역관절 다리를 번갈아 딛고, 회복 중에는 작업 바구니를 내밀며 정비공이 몸을 숙입니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
 - 기본형에는 보일러와 작업용 가스통이 있습니다. 미리보기에서 G를 누르면 `QuackDoctorRig.Overtime`이 약품 탱크 두 개와 압력계, 어깨 노즐, 박하빛 증기를 함께 켜고 끕니다. 구매와 공격 속도 효과는 구현하지 않았습니다. 치유 대상과 판정은 기존 서버 규칙을 따릅니다.
 - [기본형과 활력 증기 강화형](images/repair-walker.png) · [등짐과 배관](images/repair-walker-rear.png) · [보행과 정비 동작](images/repair-walker-motion.gif)
 - 모델은 `godot --headless --path . --script res://tools/build_repair_walker.gd`로, 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다. 미리보기 장면에 `-- --models --capture`를 주면 두 형태를 나란히 촬영하고 `--rear`를 추가하면 뒤에서 봅니다.

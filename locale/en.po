@@ -420,23 +420,23 @@ msgstr "Send failed: {0}"
 msgid "노동자"
 msgstr "Worker"
 
-msgid "스팀돌격병"
-msgstr "Steam Trooper"
+msgid "램머"
+msgstr "Rammer"
 
 msgid "철근을 발사하는 레일건을 든 원거리 기체"
 msgstr "Ranged walker carrying a rebar railgun"
 
-msgid "공압사수"
-msgstr "Pneumatic Rifleman"
+msgid "타카"
+msgstr "Rebar Nailer"
 
-msgid "돌팔이 의사"
-msgstr "Quack Doctor"
+msgid "ASH"
+msgstr "ASH"
 
 msgid "화염기계"
 msgstr "Flame Automaton"
 
-msgid "증기포격차"
-msgstr "Steam Artillery"
+msgid "타설포"
+msgstr "Pour Cannon"
 
 msgid "근접 미니언"
 msgstr "Melee Minion"
@@ -606,8 +606,8 @@ msgstr "Pack up"
 msgid "공성 전환"
 msgstr "Siege mode"
 
-msgid "선택한 내 증기포격차만 전환 · 전환 중 이동·공격 불가"
-msgstr "Switches only your selected Steam Artillery · cannot move or attack while switching"
+msgid "선택한 내 타설포만 전환 · 전환 중 이동·공격 불가"
+msgstr "Switches only your selected Pour Cannon · cannot move or attack while switching"
 
 msgid "공사를 취소하고 지불 비용의 75% 반환 (소수점 버림)"
 msgstr "Cancels construction and refunds 75% of the cost (rounded down)"
@@ -808,8 +808,8 @@ msgstr "One-time research · also applies to troops trained later · kept if the
 msgid "{0} 강화 연구 · {1:0}초 남음"
 msgstr "{0} Plating research · {1:0}s left"
 
-msgid "내 증기포격차를 선택하세요"
-msgstr "Select your Steam Artillery"
+msgid "내 타설포를 선택하세요"
+msgstr "Select your Pour Cannon"
 
 msgid "공성 상태 수신 대기"
 msgstr "Waiting for siege state"
