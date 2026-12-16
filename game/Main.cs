@@ -400,7 +400,7 @@ public partial class Main : Node3D
     // How far the camera zooms out (orthographic size): the same for every role, spectators included
     // (2026-12-14). Kept close so the heavier unit models read well; the minimap shows the whole map.
     // The closest zoom is ArenaCamera.gd's minimum_size, also shared. The match starts at CameraStartSize.
-    public const float CameraMaxSize = 46, CameraStartSize = 30;
+    public const float CameraMaxSize = 30, CameraStartSize = 30;
 
     private void FrameStartingView()
     {
