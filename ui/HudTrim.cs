@@ -43,12 +43,17 @@ public partial class HudTrim : Control
             if (gap < 16) continue;
             // Half-hidden drive wheels sit behind the castings, with the pipe passing in front.
             float radius = Mathf.Min(30, gap * .32f);
+            float pipeStart = left - 5;
             if (DialRim(_shown[i]) is { } rim)
-                // Beside the compass the drive wheel pokes out from behind the bezel, half of it hidden.
+            {
+                // Beside the compass the drive wheel pokes out from behind the bezel, half of it hidden,
+                // and the pipe starts at its hub so the two stay joined.
                 Gear(rim, DialGearRadius, 14, .15f);
+                pipeStart = Mathf.Min(pipeStart, rim.X);
+            }
             else Gear(new Vector2(left - 2, bottom - 20), radius, 12, .15f);
             Gear(new Vector2(right + 2, bottom - 13), radius * .82f, 10, -.15f);
-            Pipe(new Rect2(left - 5, bottom - 21, gap + 10, 8));
+            Pipe(new Rect2(pipeStart, bottom - 21, right + 5 - pipeStart, 8));
             foreach (float x in new[] {left + gap * .25f, right - gap * .25f})
             {
                 DrawRect(new Rect2(x - 3, bottom - 24, 6, 14), Hud.Outline);
