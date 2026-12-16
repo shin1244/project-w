@@ -231,8 +231,8 @@ msgstr "Preparing the battlefield. Please wait a moment."
 msgid "전장을 확인하고 있어요"
 msgstr "Checking the battlefield"
 
-msgid "AI 용병 3 vs 3 · 대표 각 1명 · 전체 맵 관전"
-msgstr "AI mercenaries 3 vs 3 · one Director each · full-map spectating"
+msgid "AI {0} vs {0} · 대표 1명 + 용병 {1}명씩 · 전체 맵 관전"
+msgstr "AI {0} vs {0} · one Director + {1} mercenaries each · full-map spectating"
 
 msgid "{0}팀 · {1} · 플레이어 {2}명 + AI {3}명"
 msgstr "Team {0} · {1} · {2} players + {3} AI"
