@@ -27,8 +27,6 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 14)
 	add_child(layout)
 	for entry in [
-		["res://previews/Store.tscn", "브랜치", "전진 자원 반납 거점", "4 × 4", "9eb581"],
-		["res://previews/Supply.tscn", "숙소", "인구를 늘리는 생활 공간", "3 × 3", "c5aa72"],
 		["res://previews/Barracks.tscn", "인력 사무소", "용병 계약 · 1티어 병력", "4 × 3", "7fa4b9"],
 		["res://previews/Forge.tscn", "조병창", "증기 해머 · 용광로 · 병기 연구", "4 × 3", "c9956f"]
 	]:

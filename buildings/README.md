@@ -21,7 +21,7 @@
 
 `BuildingCatalog`와 서버 `building_defs.go`는 HQ 0, 요새 1, 브랜치 2(저장 구역이 반납을 맡아 2026-12-10 삭제, 번호는 비움), 숙소 3(인구를 없애며 2026-12-09 삭제, 번호는 비움), 인력 사무소 4, 비허가 실험실 5, 감시탑 6, 시추탑 7, 공장 8, 기술연구소 9, 석탄 시추기 10, 땅굴 11 순서를 공유합니다. 건설 가능한 건물은 내 노동자의 건설 메뉴에서 BUILD를 요청하고, 서버의 BUILDING/CONSTRUCTION 응답으로 부지와 진행률을 반영합니다.
 
-`Supply.tscn`(옛 숙소 모델)과 `Store.tscn`(옛 브랜치 모델)은 건설할 수 없지만 미리보기·초상화용으로 파일을 남겨 둡니다. 브랜치의 기본 경로는 `buildings/Store.tscn`, `previews/Store.tscn`, `tools/build_store.gd`이며 이름 키는 `store`입니다. 비허가 실험실은 `buildings/Forge.tscn`, `previews/Forge.tscn`, `tools/build_forge.gd`와 `forge`를 사용합니다. 비허가 실험실은 인력 사무소와 같은 4×3이고 화덕의 불은 정적인 발광 메시입니다. 비용·공사·완공 외에 HQ·인력 사무소 생산·취소·랠리도 연결되어 있습니다. 모은 기름은 HQ 업그레이드에 사용합니다.
+`Supply.tscn`(옛 숙소 모델)과 `Store.tscn`(옛 브랜치 모델)은 경기 씬(`Main.tscn`·`BuildingManager.SceneFor`)에서 연결을 끊었습니다(2026-12-16). 맵 장식이나 다른 건물로 다시 쓸 수 있게 모델·미리보기·굽는 도구 파일은 남겨 둡니다. 브랜치의 기본 경로는 `buildings/Store.tscn`, `previews/Store.tscn`, `tools/build_store.gd`이며 이름 키는 `store`입니다. 비허가 실험실은 `buildings/Forge.tscn`, `previews/Forge.tscn`, `tools/build_forge.gd`와 `forge`를 사용합니다. 비허가 실험실은 인력 사무소와 같은 4×3이고 화덕의 불은 정적인 발광 메시입니다. 비용·공사·완공 외에 HQ·인력 사무소 생산·취소·랠리도 연결되어 있습니다. 모은 기름은 HQ 업그레이드에 사용합니다.
 
 건물은 장식을 포함해 하나의 ArrayMesh로 묶습니다. 재질의 `banner` 영역은 기존 건물과 동일하게 인스턴스별 진영색을 지원합니다. 브랜치는 HQ보다 가로·세로 한 칸 작은 4×4이며, 기본 Entrance는 (0,0,-2)에 있습니다. 완성된 건물의 체력바 위치는 전체 모델 높이 위에 있습니다.
 
