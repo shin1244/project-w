@@ -23,7 +23,7 @@ public partial class UnitSceneChecks
 
         Unit own = Spawn(1, 9700, 7, -12, 1), enemy = Spawn(1, 9701, 8, -9, 2), minion = Spawn(100, 9702, 0, -6, 2);
         Check(Outlined(own, ModelOutline.HeavyUnitMaterial) && Outlined(enemy, ModelOutline.HeavyUnitMaterial) &&
-            Outlined(minion, ModelOutline.UnitMaterial), "Units of either side share one black outline, thicker on machines");
+            Outlined(minion, ModelOutline.UnitMaterial), "Units of either side share one black outline, machines keep their own material");
         Check(own.HasNode("MachineWeight") && enemy.HasNode("MachineWeight") && !minion.HasNode("MachineWeight"),
             "Machines carry their contact shadow and footstep dust; minions do not");
         Check(Meshes(own).Concat(Meshes(enemy)).Where(mesh => mesh.MaterialOverlay != null).All(ModelOutlineAccepts),
