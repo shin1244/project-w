@@ -4,7 +4,7 @@ extends Camera3D
 @export var pan_speed := 55.0
 ## Player setting (Settings.EdgeScrollSpeed, set by Main): multiplies pan_speed for edge scrolling.
 var edge_speed_scale := 1.0
-@export var minimum_size := 22.0
+@export var minimum_size := 15.0
 @export var maximum_size := 125.0
 @export var edge_pan_enabled := false
 @export var edge_margin := 18.0

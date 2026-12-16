@@ -116,13 +116,21 @@ public partial class RtsControlChecks : Main
             Check(Mathf.IsEqualApprox(Units.Camera.Size, 60), "Group focus preserves zoom");
             Check(_commands.Count == 0, "Selection and control groups never send network commands");
 
-            // 미니맵 클릭은 선택을 유지하고 공격 대상 지정 모드를 종료합니다.
-            KeyPress(Key.A);
+            // A 다음 미니맵 클릭은 카메라를 옮기지 않고 그 지점으로 공격 이동을 보냅니다(SC2식).
             Vector3 panTarget = new(12, 0, 8);
+            Vector3 beforeAttack = GroundCenter();
+            KeyPress(Key.A);
             Click(MiniPoint(panTarget), MouseButton.Left);
             await Flush();
             Expect(101, 102);
-            Check(!_input.IsAttackTargeting && GroundCenter().DistanceTo(panTarget) < .03f, "Minimap click pans to map coordinates and cancels A targeting");
+            Check(!_input.IsAttackTargeting && GroundCenter().DistanceTo(beforeAttack) < .03f && _commands.Count == 1 &&
+                _commands[0].StartsWith("ATTACK_MOVE "), $"A then a minimap click attack-moves there without moving the camera: {string.Join(" | ", _commands)}");
+            _commands.Clear();
+            // 그냥 미니맵 클릭은 선택을 유지한 채 카메라를 옮깁니다.
+            Click(MiniPoint(panTarget), MouseButton.Left);
+            await Flush();
+            Expect(101, 102);
+            Check(GroundCenter().DistanceTo(panTarget) < .03f && _commands.Count == 0, "Minimap click pans to map coordinates");
             ClickUnit(104);
             await Flush();
             Expect(104);

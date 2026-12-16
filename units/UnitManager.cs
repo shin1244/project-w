@@ -387,6 +387,13 @@ public partial class UnitManager : Node3D
     }
 
     // GATHER_IDLE: 쉬는 노동자 전부를 채집 구역으로 보냅니다.
+    public bool RequestWorkerTarget(int target)
+    {
+        if (!CommanderControl || target < 0) return false;
+        CommandRequested?.Invoke(Protocol.BuildWorkerTarget(target));
+        return true;
+    }
+
     public bool RequestGatherIdle()
     {
         if (!CommanderControl) return false;

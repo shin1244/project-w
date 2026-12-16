@@ -307,7 +307,7 @@ public partial class CommandPanelChecks : Main
             "Q on the production panel trains a worker without selecting the hall");
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1 && _commands[^1] == "GATHER_IDLE", "The idle-worker cell sends idle workers to the logging zone");
+        Check(_commands.Count == sent, "F1 has no idle-worker cell: ` sends idle workers from any panel");
         CheckProductionPages();
 
         // 우클릭: 지형은 병력 공용 랠리, Ctrl(노동자)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
@@ -366,11 +366,14 @@ public partial class CommandPanelChecks : Main
         Sfx.Instance.Played -= heard;
         Sfx.ClockOverride = null;
         CheckGatherIdleKey();
+        CheckArmyCount();
 
         Receive("WELCOME 7 1 HERO 200");
         Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView() &&
             !Minions.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
             "A hero player has no production pages or minion lineup");
+        ArmyCount.Refresh();
+        Check(!ArmyCount.Visible && ArmyCount.WorkerTarget == 0, "A hero player has no unit counts and the worker target resets");
         Check(!Press(Key.F4) && !Commands.ProductionView, "A hero player has no production pages or zone shortcuts");
         Expect("A hero player with nothing selected sees an empty panel");
         sent = _commands.Count;
@@ -421,6 +424,27 @@ public partial class CommandPanelChecks : Main
             "On the command panel an F key opens the production panel at that page");
         Check(Press(Key.F1) && Commands.ToggleProductionView() && !Commands.ProductionView && Commands.ToggleProductionView() &&
             Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
+    }
+
+    // 왼쪽 위 보유 유닛 수와 노동자 목표 수 [-] [n] [+]: 서버 WORKER_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
+    private void CheckArmyCount()
+    {
+        ArmyCount.Refresh();
+        int workers = Units.LiveUnits.Count(u => u.OwnerId == Units.LocalPlayerId && u.UnitType == UnitCatalog.Worker && !u.IsDying);
+        Check(ArmyCount.Visible && ArmyCount.CountOf(UnitCatalog.Worker) == workers, $"The commander sees their worker count ({workers})");
+        Receive("WORKER_TARGET 12");
+        Check(ArmyCount.WorkerTarget == 12 && ArmyCount.TargetText == "12", "WORKER_TARGET shows the server's target");
+        int sent = _commands.Count;
+        ArmyCount.Step(+1);
+        Check(_commands.Count == sent + 1 && _commands[^1] == "WORKER_TARGET 13" && ArmyCount.TargetText == "13", "[+] sends the next target and shows it");
+        ArmyCount.Step(-1);
+        Check(_commands[^1] == "WORKER_TARGET 12", "[-] sends one less");
+        Receive("WORKER_TARGET 0");
+        sent = _commands.Count;
+        ArmyCount.Step(-1);
+        Check(_commands.Count == sent && ArmyCount.WorkerTarget == 0, "The target never goes below 0");
+        Receive("WORKER_TARGET x");
+        Check(ArmyCount.WorkerTarget == 0, "A malformed WORKER_TARGET is ignored");
     }
 
     // ` 키: 어느 패널을 보든 쉬는 노동자를 보냅니다. F 칸 키는 더 이상 이 명령을 부르지 않습니다.
@@ -486,13 +510,12 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛, F 쉬는 노동자 채집.
+    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛. 쉬는 노동자 채집은 ` 키로만 부릅니다.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
-        (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)"),
-        (11, Cap("쉬는 노동자 채집", "`"))
+        (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)")
     };
 
     // F2: 모든 건물과 작업 취소(V). Q·W는 지운 브랜치·다듬기 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.

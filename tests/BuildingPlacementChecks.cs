@@ -248,7 +248,7 @@ public partial class BuildingPlacementChecks : Main
             {
                 Sfx.ClockOverride = Time.GetTicksMsec() + 5000;
                 CheckZone();
-                Check(sounds.SequenceEqual(new[] { "zone-tick", "zone-gather", "zone-erase", "zone-store", "zone-erase" }),
+                Check(sounds.SequenceEqual(new[] { "zone-tick", "zone-gather", "zone-gather", "zone-store", "zone-erase" }),
                     $"One sound per drag change or sent stroke, silent empty erase: {string.Join(", ", sounds)}");
             }
             finally { Sfx.Instance.Played -= Record; Sfx.ClockOverride = null; }
@@ -351,9 +351,10 @@ public partial class BuildingPlacementChecks : Main
         Check(Map.IsLoggingZone(a.X, a.Y) && Map.IsLoggingZone(b.X, a.Y) && !Map.IsLoggingZone(a.X, a.Y + 1) &&
             !Map.IsLoggingZone(b.X + 1, a.Y) && Map.LoggingZoneLayer.IsZone(a), "LOG_ZONE_ROW marks exactly its runs");
         before = _commands.Count;
+        Sfx.ClockOverride += 500;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
-        Check(Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
-            _commands[^1] == $"LOG_ZONE 0 {a.X} {a.Y} {a.X} {a.Y}", $"A stroke that starts in the zone clears: {_commands[^1]}");
+        Check(!Placement.ZoneStrokeRemoves && Placement.TryPlace(Screen(-18.5f, 8.5f)) && _commands.Count == before + 1 &&
+            _commands[^1] == $"LOG_ZONE 1 {a.X} {a.Y} {a.X} {a.Y}", $"A stroke that starts in the zone still adds; only the eraser clears: {_commands[^1]}");
         Receive($"LOG_ZONE_ROW {a.Y}");
         Check(!Map.IsLoggingZone(a.X, a.Y) && !Map.IsLoggingZone(b.X, a.Y), "A row without runs has no zone left");
         Placement.Cancel();

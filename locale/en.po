@@ -2303,11 +2303,11 @@ msgstr "Range"
 msgid "공격 간격"
 msgstr "Attack interval"
 
-msgid "자원 보관 · 나무 칸 제외\n구역 안에서 시작하면 해제"
-msgstr "Resource storage · Excludes trees\nStart inside to erase"
+msgid "자원 보관 · 나무 칸 제외\n빼기는 구역 지우기로"
+msgstr "Resource storage · Excludes trees\nUse the zone eraser to remove"
 
-msgid "쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n구역 안에서 시작하면 해제"
-msgstr "Idle workers gather automatically · Depleted trees disappear\nStart inside to erase"
+msgid "쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n빼기는 구역 지우기로"
+msgstr "Idle workers gather automatically · Depleted trees disappear\nUse the zone eraser to remove"
 
 msgid "저장·채집 구역 모두 해제"
 msgstr "Erase storage and gathering zones"
@@ -2395,3 +2395,9 @@ msgstr "Destroy the enemy HQ"
 
 msgid "{0}조각 · {1}"
 msgstr "{0} tiles · {1}"
+
+msgid "노동자 목표 수 · 0이면 자동 생산 안 함"
+msgstr "Worker target · 0 turns auto production off"
+
+msgid "노동자가 {0}명보다 적으면 HQ에서 자동 생산"
+msgstr "HQ trains workers while you have fewer than {0}"
