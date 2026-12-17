@@ -78,13 +78,11 @@ public partial class GoldNuggetView : Node3D
         bool channeling = Available && Snapshot.Channeling;
         Color color = channeling ? TeamColor(Snapshot.CapturerTeam) : Gold;
         _label.Modulate = color;
-        // 큰 금덩어리(마석 포함)는 더 크게 그린다.
+        // 큰 금덩어리(고목 수호자)는 더 크게 그린다. 보상은 골드·경험치뿐이다.
         _pile.Scale = Vector3.One * (Snapshot.Credit ? 1.7f : 1.1f);
         _label.Position = new Vector3(0, Snapshot.Credit ? 1.9f : 1.5f, 0);
         _label.Text = channeling ? Lang.F("{0}팀 수집 · {1:0.0}초", Snapshot.CapturerTeam, Snapshot.RemainingSeconds(_tick))
-            : Snapshot.Credit
-                ? Lang.F("{0}골드 · 경험치 {1} · 팀 마석 · 3초", Snapshot.Gold, Snapshot.Experience)
-                : Lang.F("{0}골드 · 경험치 {1} · 3초", Snapshot.Gold, Snapshot.Experience);
+            : Lang.F("{0}골드 · 경험치 {1} · 3초", Snapshot.Gold, Snapshot.Experience);
         _progressMaterial.AlbedoColor = color;
         _progress.Visible = channeling;
         int steps = channeling ? Math.Clamp((int)Math.Ceiling(Snapshot.Progress(_tick) * 48), 0, 48) : 0;

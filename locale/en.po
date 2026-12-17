@@ -1157,8 +1157,8 @@ msgstr "Waiting for the slot price"
 msgid "{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}"
 msgstr "Adds a minion of your choice to this lane for good for {0} {1:N0}\nYou have: {0} {2:N0}"
 
-msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})\n중앙 마석·정글 큰 금덩어리를 수집하면 얻습니다"
-msgstr "Needs {0} {1:N0} (you have {2:N0})\nEarn more by collecting the central Mana Stone or a large jungle gold nugget"
+msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})"
+msgstr "Needs {0} {1:N0} (you have {2:N0})"
 
 msgid "HQ {0}티어 필요 · {1}"
 msgstr "Needs HQ tier {0} · {1}"
@@ -2362,9 +2362,6 @@ msgstr "Guards current position after dismissal"
 
 msgid "영웅 수령 · 노동자 배달"
 msgstr "Hero pickup · Worker delivery"
-
-msgid "{0}골드 · 경험치 {1} · 팀 마석 · 3초"
-msgstr "{0} gold · {1} XP · Team Mana Stone · 3s"
 
 msgid "{0}골드 · 경험치 {1} · 3초"
 msgstr "{0} gold · {1} XP · 3s"
