@@ -45,6 +45,8 @@ const ARCADE := Vector2(12, -17)
 const ARCADE_BEND := Vector2(18, -24)
 # Continue the apron to the centre of the oil spur without extending its reserved cells.
 const ARCADE_JUNCTION := Vector2(31.5, ARCADE.y)
+# Ether vents (server ether.go): the northern half; each has a 180-degree twin.
+const ETHER_VENTS := {"brook": Vector2(-11, -18), "plaza": Vector2(14, -0.5), "lane": Vector2(0, -35)}
 # Road edges bulge by up to this many cells, so clearings and trails do not read as
 # drawn with a ruler. Only widens; it never narrows a gap the tests rely on.
 const EDGE_WOBBLE := 1.6
@@ -211,6 +213,18 @@ func expansion_sites() -> Array:
 		{"id": "team1_expansion", "center": [EXPANSION_PAD_X, -EXPANSION_BAY_Z], "buildSize": [EXPANSION_BUILD_SIZE, EXPANSION_BUILD_SIZE]},
 		{"id": "team2_expansion", "center": [-EXPANSION_PAD_X, EXPANSION_BAY_Z], "buildSize": [EXPANSION_BUILD_SIZE, EXPANSION_BUILD_SIZE]},
 	]
+
+# Ether vent ids and centres for the map file (etherVents); the server schedules the gas.
+func ether_vents() -> Array:
+	var vents := []
+	for name: String in ETHER_VENTS:
+		var p: Vector2 = ETHER_VENTS[name]
+		var west := p.x < 0.0 or p.x == 0.0 and p.y < 0.0
+		var north_id: String = ("west_" if west else "east_") + name if name != "lane" else "top_lane"
+		var south_id: String = ("east_" if west else "west_") + name if name != "lane" else "bottom_lane"
+		vents.append({"id": north_id, "center": [p.x, p.y]})
+		vents.append({"id": south_id, "center": [-p.x, -p.y]})
+	return vents
 
 # Terrain metadata only: these seeps have no resource stock, commands, or pickable nodes.
 func oil_fields() -> Array:

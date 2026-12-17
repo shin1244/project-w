@@ -13,10 +13,10 @@ public partial class MinionPanel : Control
     public bool IsPickerOpen => _picker?.Visible == true;
     public bool IsRequestPending => _pendingLane.HasValue;
     public string TimerText => _timer?.Text ?? "";
-    // An extra slot costs this (마석 today); the balance is the commander's STOCK of it.
+    // An extra slot costs this (에테르 today); the balance is the commander's STOCK of it.
     public MinionAddCostSnapshot? AddCost { get; private set; }
-    public long MagicStones => AddCost is { } cost && _stock.TryGetValue(cost.ResourceId, out long amount) ? amount : 0;
-    public bool CanAffordAdd => AddCost is { } cost && MagicStones >= cost.Amount;
+    public long SlotFunds => AddCost is { } cost && _stock.TryGetValue(cost.ResourceId, out long amount) ? amount : 0;
+    public bool CanAffordAdd => AddCost is { } cost && SlotFunds >= cost.Amount;
 
     private readonly SortedDictionary<int, MinionLaneSnapshot> _lanes = new();
     private readonly SortedDictionary<uint, MinionOptionSnapshot> _options = new();
@@ -71,7 +71,7 @@ public partial class MinionPanel : Control
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(title);
         _stoneLabel = Text("", Hud.CaptionSize + 1, new Color("9ce7b5"));
-        _stoneLabel.Name = "MagicStone";
+        _stoneLabel.Name = "SlotFunds";
         _stoneLabel.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
         _stoneLabel.MouseFilter = MouseFilterEnum.Pass;
         _stoneLabel.Visible = false;
@@ -417,7 +417,7 @@ public partial class MinionPanel : Control
         Choice? choice = null;
         foreach (Choice candidate in Choices(_pickerSlot < 0 ? null : lane.UnitTypes[_pickerSlot]))
             if (candidate.UnitType == type) choice = candidate;
-        // 슬롯 추가는 마석, 2티어 강화는 서버가 보낸 비용(목재·기름)으로 한다.
+        // 슬롯 추가는 에테르, 2티어 강화는 서버가 보낸 비용(목재·기름)으로 한다.
         if (choice is not { } option || option.Upgrade is { } upgrade && upgrade.Tier > _teamTier || !Affordable(option)) return;
         string command = _pickerSlot < 0
             ? FormattableString.Invariant($"MINION_ADD {_pickerLane} {lane.Revision} {type}")
@@ -440,9 +440,9 @@ public partial class MinionPanel : Control
             button.Disabled = full || (add && !CanAffordAdd) || _pendingLane.HasValue || !_rules.HasValue || _options.Count == 0;
             if (add && !full) button.TooltipText = AddCost is not { } price ? Lang.T("슬롯 추가 가격을 받는 중")
                 : CanAffordAdd ? Lang.F("{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}",
-                    ResourceName(price.ResourceId), price.Amount, MagicStones)
+                    ResourceName(price.ResourceId), price.Amount, SlotFunds)
                 : Lang.F("{0} {1:N0}이 필요합니다 (보유 {2:N0})",
-                    ResourceName(price.ResourceId), price.Amount, MagicStones);
+                    ResourceName(price.ResourceId), price.Amount, SlotFunds);
         }
         if (!IsPickerOpen || !_lanes.TryGetValue(_pickerLane, out var selected)) return;
         foreach (var (button, label, option) in _optionButtons)
@@ -463,7 +463,7 @@ public partial class MinionPanel : Control
         if (_stoneLabel == null) return;
         _stoneLabel.Visible = AddCost.HasValue;
         if (AddCost is not { } price) return;
-        _stoneLabel.Text = $"{ResourceName(price.ResourceId)} {MagicStones:N0}";
+        _stoneLabel.Text = $"{ResourceName(price.ResourceId)} {SlotFunds:N0}";
         _stoneLabel.TooltipText = Lang.F("슬롯 추가 1번에 {0} {1:N0}", ResourceName(price.ResourceId), price.Amount);
     }
 
@@ -602,7 +602,7 @@ public partial class MinionPanel : Control
     };
     private static string ResourceName(uint resource) => resource switch
     {
-        0 => Lang.T("목재"), 2 => Lang.T("기름"), 3 => Lang.T("마석"), _ => Lang.F("자원 {0}", resource)
+        0 => Lang.T("목재"), 2 => Lang.T("기름"), 3 => Lang.T("마석"), 4 => Lang.T("에테르"), _ => Lang.F("자원 {0}", resource)
     };
     private static string MinionName(uint type) => UnitCatalog.IsMinion(type) ? UnitCatalog.Name(type) : Lang.F("미니언 {0}", type);
     private static string Description(uint type) => type switch
@@ -624,7 +624,7 @@ public partial class MinionPanel : Control
         _ => ""
     };
 
-    // A picker entry: a minion a new slot starts as (paid in 마석), or the tier-two upgrade of
+    // A picker entry: a minion a new slot starts as (paid in 에테르), or the tier-two upgrade of
     // the clicked slot's type.
     private readonly record struct Choice(uint UnitType, MinionCost[] Costs, MinionUpgradeSnapshot? Upgrade);
 

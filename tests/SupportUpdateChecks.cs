@@ -61,46 +61,46 @@ public partial class SupportUpdateChecks : Main
             ConfigureMinions();
             CheckLaneExperience(0,100);CheckLaneExperience(1,100);
             foreach (string malformed in new[]{"MINION_XP_RULE 0 5","MINION_XP_RULE 6 -1","MINION_XP_RULE 6 101","MINION_XP_RULE 6 10 extra","MINION_XP_RULE 99999999999 5"}) Receive(malformed);
-            Receive("MINION_ADD_COST 3 100");Receive("STOCK 0 0");Receive("STOCK 3 200");
-            foreach (string malformed in new[]{"MINION_ADD_COST 3 -1","MINION_ADD_COST 3 100 extra","MINION_ADD_COST x 100","MINION_ADD_COST 3 99999999999999999999"}) Receive(malformed);
-            Check(Minions.AddCost==new MinionAddCostSnapshot(3,100) && Minions.MagicStones==200 && Minions.CanAffordAdd,
-                "Malformed slot prices cannot replace the server's 마석 price");
+            Receive("MINION_ADD_COST 4 100");Receive("STOCK 0 0");Receive("STOCK 4 200");
+            foreach (string malformed in new[]{"MINION_ADD_COST 4 -1","MINION_ADD_COST 4 100 extra","MINION_ADD_COST x 100","MINION_ADD_COST 4 99999999999999999999"}) Receive(malformed);
+            Check(Minions.AddCost==new MinionAddCostSnapshot(4,100) && Minions.SlotFunds==200 && Minions.CanAffordAdd,
+                "Malformed slot prices cannot replace the server's 에테르 price");
             Minions.SwitchView(true);await Flush();
-            var stoneLabel=Minions.GetNode<Label>("Body/Content/Header/MagicStone");
-            Check(stoneLabel.IsVisibleInTree() && stoneLabel.Text.Contains(Lang.T("마석")) && stoneLabel.Text.Contains("200") &&
+            var stoneLabel=Minions.GetNode<Label>("Body/Content/Header/SlotFunds");
+            Check(stoneLabel.IsVisibleInTree() && stoneLabel.Text.Contains(Lang.T("에테르")) && stoneLabel.Text.Contains("200") &&
                 Minions.GetGlobalRect().Encloses(stoneLabel.GetGlobalRect()),
-                "The 마석 balance must remain readable inside the actual HUD");
+                "The 에테르 balance must remain readable inside the actual HUD");
             Minions.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").EmitSignal(BaseButton.SignalName.Pressed);await Flush();
             var option=Minions.GetNode<Button>("Picker/Content/Options/Option102");
-            Check(!option.Disabled && option.FindChildren("Cost","Label",true,false).OfType<Label>().Single().Text.Contains(Lang.T("마석")+" 100"),
-                "The + picker shows the server's 마석 price instead of wood");
+            Check(!option.Disabled && option.FindChildren("Cost","Label",true,false).OfType<Label>().Single().Text.Contains(Lang.T("에테르")+" 100"),
+                "The + picker shows the server's 에테르 price instead of wood");
             before=wire.Length;option.EmitSignal(BaseButton.SignalName.Pressed);
-            Check(After(wire,before)=="MINION_ADD 0 0 102\n" && Minions.IsRequestPending && Minions.MagicStones==200,
+            Check(After(wire,before)=="MINION_ADD 0 0 102\n" && Minions.IsRequestPending && Minions.SlotFunds==200,
                 "An add sends once and waits for the authoritative balance and lane");
-            Receive("STOCK 3 100");Receive("MINION_LANE 0 1 7 100 100 100 101 101 101 102");await Flush();
-            Check(!Minions.IsRequestPending && Minions.MagicStones==100,"The server's STOCK spends the 마석");
+            Receive("STOCK 4 100");Receive("MINION_LANE 0 1 7 100 100 100 101 101 101 102");await Flush();
+            Check(!Minions.IsRequestPending && Minions.SlotFunds==100,"The server's STOCK spends the 에테르");
             CheckLaneExperience(0,95);CheckLaneExperience(1,100);
             var laneLabel=Minions.GetNode<Label>("Body/Content/Lanes/Rows/Lane0/Name");
             Check(laneLabel.Size.X>=80 && laneLabel.GetLineCount()==3 &&
                 Minions.GetGlobalRect().Encloses(laneLabel.GetGlobalRect()),"Lane experience label fits inside HUD");
             Minions.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot0").EmitSignal(BaseButton.SignalName.Pressed);
-            Check(!Minions.IsPickerOpen,"Slots never change type, so 마석 cannot buy a replacement either");
-            Receive("STOCK 3 99");
+            Check(!Minions.IsPickerOpen,"Slots never change type, so 에테르 cannot buy a replacement either");
+            Receive("STOCK 4 99");
             Minions.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").EmitSignal(BaseButton.SignalName.Pressed);
             Check(!Minions.CanAffordAdd && Minions.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").Disabled,
-                "Less 마석 than one slot locks the + button");
+                "Less 에테르 than one slot locks the + button");
             Receive("MINION_LANE 0 2 8 100 100 100 101 101 101 102 100");CheckLaneExperience(0,90);
             Receive("MINION_LANE 0 3 12 100 100 100 101 101 101 102 100 100 100 100 100");CheckLaneExperience(0,70);
-            Receive("STOCK 3 200");Receive($"MAP 2 {Map.MapHash}");
-            Check(Minions.AddCost==null && Minions.MagicStones==0 && !Minions.IsPickerOpen,"Map reset drops the old price, 마석 and picker");
+            Receive("STOCK 4 200");Receive($"MAP 2 {Map.MapHash}");
+            Check(Minions.AddCost==null && Minions.SlotFunds==0 && !Minions.IsPickerOpen,"Map reset drops the old price, 에테르 and picker");
             Begin();ConfigureMinions(false);
             Check(!Minions.GetNode<Label>("Body/Content/Lanes/Rows/Lane0/Name").Text.Contains(Lang.T("경험치 {0}%").Split("{0}")[0]),
                 "Map reset clears old experience rule; old servers do not display an assumed rate");
-            Receive("MINION_XP_RULE 6 5");CheckLaneExperience(0,100);Receive("MINION_ADD_COST 3 100");Receive("STOCK 3 100");
+            Receive("MINION_XP_RULE 6 5");CheckLaneExperience(0,100);Receive("MINION_ADD_COST 4 100");Receive("STOCK 4 100");
             if (OS.GetCmdlineUserArgs().Contains("--capture-xp")) await Capture();
             Receive("WELCOME 7 1 HERO 202");
-            Check(Minions.AddCost==null && Minions.MagicStones==0 && !Minions.Visible,"Hero role cannot keep commander 마석 UI");
-            GD.Print("PASS: quack doctor at the barracks with its lab, HEALING and mana; 마석 + choice; lane XP 100/95/90/70%, rule validation, HUD fit and lifecycle reset");
+            Check(Minions.AddCost==null && Minions.SlotFunds==0 && !Minions.Visible,"Hero role cannot keep commander 에테르 UI");
+            GD.Print("PASS: quack doctor at the barracks with its lab, HEALING and mana; 에테르 + choice; lane XP 100/95/90/70%, rule validation, HUD fit and lifecycle reset");
             GetTree().Quit();
         }
         catch(Exception error) { GD.PushError(error.ToString());GetTree().Quit(1); }

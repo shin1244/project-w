@@ -14,7 +14,7 @@ public partial class SettingsChecks : Node
     // Korean reaching Lang.T other than as a literal at the call.
     private static readonly string[] Indirect =
     {
-        "한국", "미국", "독일", "호주", "목재", "기름", "마석",
+        "한국", "미국", "독일", "호주", "목재", "기름", "마석", "에테르",
         "연결 실패: {0}", "서버 연결이 종료되었습니다.", "서버 연결 종료: {0}", "전송 대기열이 가득 찼습니다. 서버 연결을 확인해 주세요.",
         "전송 시간이 초과되었습니다. 서버 연결을 확인해 주세요.", "전송 실패: {0}",
     };

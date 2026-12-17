@@ -79,7 +79,7 @@ public readonly record struct MinionUpgradeSnapshot(uint UnitType, uint FromType
     }
 }
 
-// MINION_ADD_COST resource amount: what one extra slot costs (마석 today). Commanders only.
+// MINION_ADD_COST resource amount: what one extra slot costs (에테르 today). Commanders only.
 public readonly record struct MinionAddCostSnapshot(uint ResourceId, long Amount)
 {
     public static bool TryParse(string[] parts, out MinionAddCostSnapshot snapshot)

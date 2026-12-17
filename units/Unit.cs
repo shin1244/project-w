@@ -185,9 +185,13 @@ public partial class Unit : Node3D
         if (_carryIcon == null) return;
         _carryIcon.Visible = !IsDying && HasServerState && State.Carrying > 0 &&
             State.Activity != UnitActivity.Inside;
-        // 목재는 통나무 갈색, 기름은 마법 공학 청록으로 갈립니다.
-        _carryIconMaterial.AlbedoColor = State.CarryType == ResourceType.Oil
-            ? new Color("5fe3d0") : new Color("c98a4a");
+        // 목재는 통나무 갈색, 기름은 마법 공학 청록, 에테르 가스통은 밝은 민트로 갈립니다.
+        _carryIconMaterial.AlbedoColor = State.CarryType switch
+        {
+            ResourceType.Oil => new Color("5fe3d0"),
+            ResourceType.Ether => EtherSourceView.Mint,
+            _ => new Color("c98a4a"),
+        };
     }
 
     public void ApplyHealth(HealthSnapshot health)

@@ -146,6 +146,50 @@
     ]
   ],
   "cellSize": 1.0,
+  "etherVents": [
+    {
+      "center": [
+        -11.0,
+        -18.0
+      ],
+      "id": "west_brook"
+    },
+    {
+      "center": [
+        11.0,
+        18.0
+      ],
+      "id": "east_brook"
+    },
+    {
+      "center": [
+        14.0,
+        -0.5
+      ],
+      "id": "east_plaza"
+    },
+    {
+      "center": [
+        -14.0,
+        0.5
+      ],
+      "id": "west_plaza"
+    },
+    {
+      "center": [
+        0.0,
+        -35.0
+      ],
+      "id": "top_lane"
+    },
+    {
+      "center": [
+        0.0,
+        35.0
+      ],
+      "id": "bottom_lane"
+    }
+  ],
   "expansionSites": [
     {
       "buildSize": [

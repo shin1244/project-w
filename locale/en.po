@@ -2398,3 +2398,18 @@ msgstr "Worker target · 0 turns auto production off"
 
 msgid "노동자가 {0}명보다 적으면 HQ에서 자동 생산"
 msgstr "HQ trains workers while you have fewer than {0}"
+
+msgid "에테르"
+msgstr "Ether"
+
+msgid "에테르 {0}"
+msgstr "Ether {0}"
+
+msgid "가스통 · 에테르 {0}"
+msgstr "Canister · Ether {0}"
+
+msgid "에테르 분출 · {0:0}초"
+msgstr "Ether eruption · {0:0}s"
+
+msgid "에테르 {0} · {1:0}초 뒤 더 솟음"
+msgstr "Ether {0} · more in {1:0}s"

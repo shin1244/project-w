@@ -6,16 +6,16 @@ using System.Collections.Generic;
 public partial class StockDisplay : PanelContainer
 {
     // Korean names, shown through Lang.T (tests/SettingsChecks.cs lists them as Indirect).
-    [Export] public Godot.Collections.Dictionary<uint, string> ResourceNames { get; set; } = new() { { 0, "목재" }, { 2, "기름" }, { 3, "마석" } };
+    [Export] public Godot.Collections.Dictionary<uint, string> ResourceNames { get; set; } = new() { { 0, "목재" }, { 2, "기름" }, { 4, "에테르" } };
     private readonly SortedDictionary<uint, long> _amounts = new();
     private HBoxContainer _resources;
     private readonly Dictionary<uint, HBoxContainer> _rows = new();
-    private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _genericIcon;
+    private Texture2D _woodIcon, _oilIcon, _magicStoneIcon, _etherIcon, _genericIcon;
     private static readonly Vector2 IconSize = new(26, 26);
     private const int AmountSize = 18, RateSize = 10;
     private bool _woodSeen;
     // Income under the amount: what came in over the last minute, from the STOCK totals themselves
-    // (rises only; spending is not income). Mana stone comes in lumps, so it shows no rate.
+    // (rises only; spending is not income). 에테르 comes in canisters, so it shows no rate.
     private const ulong RateWindowMs = 60_000;
     private readonly Dictionary<uint, Queue<(ulong At, long Gain)>> _gains = new();
     private readonly HashSet<uint> _received = new();
@@ -34,6 +34,7 @@ public partial class StockDisplay : PanelContainer
         _woodIcon = GD.Load<Texture2D>("res://ui/icons/wood.svg");
         _oilIcon = GD.Load<Texture2D>("res://ui/icons/oil.svg");
         _magicStoneIcon = GD.Load<Texture2D>("res://ui/icons/magic-stone.svg");
+        _etherIcon = GD.Load<Texture2D>("res://ui/icons/ether.svg");
         _genericIcon = GD.Load<Texture2D>("res://ui/icons/resource.svg");
         _resources = new HBoxContainer { Name = "Resources", Alignment = BoxContainer.AlignmentMode.End,
             MouseFilter = MouseFilterEnum.Ignore };
@@ -92,11 +93,11 @@ public partial class StockDisplay : PanelContainer
             {
                 row = new HBoxContainer { Name = $"Resource{type}", MouseFilter = MouseFilterEnum.Ignore };
                 row.AddThemeConstantOverride("separation", 5);
-                row.AddChild(new TextureRect { Name = "Icon", Texture = type switch { 0 => _woodIcon, 2 => _oilIcon, 3 => _magicStoneIcon, _ => _genericIcon },
+                row.AddChild(new TextureRect { Name = "Icon", Texture = type switch { 0 => _woodIcon, 2 => _oilIcon, 3 => _magicStoneIcon, 4 => _etherIcon, _ => _genericIcon },
                     CustomMinimumSize = IconSize, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Pass,
                     TooltipText = ResourceNames.TryGetValue(type, out string resourceName) ? Lang.T(resourceName) : Lang.F("자원 {0}", type) });
-                if (type is not (0 or 2 or 3)) row.AddChild(AmountLabel("Type", type.ToString(CultureInfo.InvariantCulture), 13));
+                if (type is not (0 or 2 or 3 or 4)) row.AddChild(AmountLabel("Type", type.ToString(CultureInfo.InvariantCulture), 13));
                 Label amountLabel = AmountLabel("Amount", "", AmountSize);
                 row.AddChild(amountLabel);
                 if (HasRate(type))
