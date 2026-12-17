@@ -520,22 +520,44 @@ func chassis() -> void:
 		cylinder("brass", Vector3(x, .092, -1.72), .10, .10, .21, ACROSS)
 	attach_artillery_part("", Vector3(0, .91, 0))
 
-	for side: float in [-1.0, 1.0]:
-		var prefix := "Left" if side < 0 else "Right"
-		begin_part("BladeArm" + prefix, Vector3.ZERO)
-		cylinder("iron", Vector3.ZERO, .065, .065, 1)
-		cylinder("bronze", Vector3(0, -.185, 0), .091, .091, .61)
-		attach_artillery_part("Hull")
-	begin_part("Blade", Vector3.ZERO)
-	for i in 3:
-		var rot := Basis(Vector3.RIGHT, (i - 1) * -.36)
-		box("steel", Vector3(0, .12 + .135*i, -.036 if i != 1 else 0), Vector3(1.65, .155, .079), rot)
-	box("dark",Vector3(0,.424,-.085), Vector3(1.73,.14,.105))
-	for i in 8:
-		box("hazard",Vector3((i-3.5)*.205,.424,-.153),Vector3(.106,.137,.04),Basis(Vector3.BACK,-.51))
+	water_tank()
+
+# Front water tank of a ready-mix truck (it rinses the drum and thins the pour), with a wash hose reel,
+# instead of a dozer blade: a separate bulldozer unit owns the blade silhouette.
+func water_tank() -> void:
+	begin_part("WaterTank", Vector3.ZERO)
+	const R := .21
+	const HALF := .52
+	cylinder("gunmetal",Vector3.ZERO,R,R,HALF*2,ACROSS)
+	for end in [-1.0,1.0]:
+		cylinder("iron",Vector3(end*(HALF+.03),0,0),R-.04,R,.06,ACROSS)
+		cylinder("bronze",Vector3(end*(HALF-.04),0,0),R+.025,R+.025,.07,ACROSS)
+	cylinder("bronze",Vector3.ZERO,R+.025,R+.025,.07,ACROSS)
+	# Warning band and a brass filler cap on top, a pressure gauge facing forward.
 	for i in 6:
-		box("iron", Vector3((i-2.5)*.267,.07,-.119), Vector3(.139,.064,.205), Basis(Vector3.RIGHT,.38))
-	attach_artillery_part("Hull", Vector3(0,-.64,-2.0))
+		box("hazard",Vector3(-.40+i*.07,0,-R-.005),Vector3(.035,.16,.02),Basis(Vector3.BACK,-.51))
+	cylinder("brass",Vector3(.22,R+.03,0),.07,.08,.07)
+	cylinder("dark",Vector3(.22,R+.07,0),.04,.04,.02)
+	cylinder("brass",Vector3(-.26,.06,-R-.02),.085,.085,.05,LONG)
+	cylinder("amber",Vector3(-.26,.06,-R-.05),.065,.065,.01,LONG)
+	box("dark",Vector3(-.24,.08,-R-.056),Vector3(.012,.07,.006),Basis(Vector3.BACK,.6))
+	# Cradle straps and brackets back to the hull nose.
+	for x in [-.32,.32]:
+		box("iron",Vector3(x,-.02,.17),Vector3(.09,.11,.26))
+		box("dark",Vector3(x,-R+.02,0),Vector3(.10,.05,.36))
+	# Hose reel on the right end: a drum of coiled hose ending in a brass nozzle clipped to the tank.
+	cylinder("iron",Vector3(HALF+.10,0,0),.17,.17,.03,ACROSS)
+	cylinder("dark",Vector3(HALF+.16,0,0),.12,.12,.10,ACROSS)
+	for i in 3:
+		cylinder("bronze",Vector3(HALF+.125+i*.035,0,0),.135,.135,.025,ACROSS)
+	cylinder("iron",Vector3(HALF+.22,0,0),.17,.17,.03,ACROSS)
+	rod("dark",Vector3(HALF+.16,-.13,-.02),Vector3(.30,-.16,-R-.02),.03)
+	rod("polished",Vector3(.30,-.16,-R-.02),Vector3(.12,-.14,-R-.04),.035)
+	# Low striped bumper under the tank, well clear of the ground.
+	box("dark",Vector3(0,-R-.07,-.02),Vector3(1.30,.09,.12))
+	for i in 9:
+		box("hazard",Vector3((i-4)*.14,-R-.07,-.085),Vector3(.065,.085,.02),Basis(Vector3.BACK,-.51))
+	attach_artillery_part("Hull", Vector3(0,.12,-2.13))
 
 # Ready-mix drum like a real truck's: narrow at both ends, one broad spiral band. It lies across the deck
 # behind the gun (user sketch, top view): its raised mouth on the right pours concrete down a chute into
