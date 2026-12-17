@@ -22,14 +22,15 @@ public partial class UnitSceneChecks
         var legs = artillery.GetNode<Node3D>("Visual/Rig/Legs").GetChildren().OfType<Node3D>().ToArray();
         var smallMuzzle = hull.GetNode<Node3D>("MobileTurret/Barrel/Tube/Muzzle");
         var largeMuzzle = hull.GetNode<Node3D>("MainTurret/Barrel/Tube/Muzzle");
-        var blade = hull.GetNode<Node3D>("Blade");
+        var tank = hull.GetNode<Node3D>("WaterTank");
         var gear = hull.GetNode<Node3D>("MainTurret/LeftGear");
         var cab = hull.GetNode<Node3D>("MainTurret/Cab");
         var barrel = hull.GetNode<Node3D>("MainTurret/Barrel");
         var extension = barrel.GetNode<Node3D>("Tube");
         float mobileLength = extension.Position.Length();
         float carryAngle = gear.Rotation.X;
-        Check(cab.Position.X * gear.Position.X < 0 && blade.GlobalPosition.Y > 0, "The cab and gear flank the drum and the blade clears the road");
+        Check(cab.Position.X * gear.Position.X < 0 && !hull.HasNode("Blade") && tank.GlobalPosition.Y > 0,
+            "The cab and gear flank the drum and the front carries a water tank instead of a dozer blade");
         var pads = hull.GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Jack"))
             .Select(n => n.GetNode<Node3D>("Shoe")).ToArray();
         var stowed = pads.Select(n => n.Position).ToArray();
@@ -38,8 +39,8 @@ public partial class UnitSceneChecks
         int Shells() => artillery.GetChildren().OfType<WorkshopShellFlight>().Count(shell => !shell.IsQueuedForDeletion());
         Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
         Check(gear.Rotation.X > carryAngle && gear.Basis.IsEqualApprox(barrel.Basis) &&
-            extension.Position.Length() > mobileLength && Mathf.IsZeroApprox(blade.GlobalPosition.Y),
-            "Deploying lowers the blade and turns the elevation gear with the extending barrel");
+            extension.Position.Length() > mobileLength && tank.GlobalPosition.Y > 0,
+            "Deploying turns the elevation gear with the extending barrel and the water tank stays clear of the ground");
         Check(pads.Select((pad, i) => Mathf.IsZeroApprox(pad.GlobalPosition.Y)
             && Mathf.Abs(pad.Position.X) > Mathf.Abs(stowed[i].X)).All(ok => ok), "All four jacks spread and touch down");
         float deployedHeight = hull.Position.Y;

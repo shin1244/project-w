@@ -5,10 +5,9 @@ using System.Collections.Generic;
 internal sealed class SteamArtilleryPose
 {
     private readonly Node3D _aim, _hull, _mobileTurret, _mainTurret, _mobileBarrel, _mainBarrel;
-    private readonly Node3D _elevationGear, _traversePinion, _sleeve, _tube, _blade;
-    private readonly Node3D[] _arms;
+    private readonly Node3D _elevationGear, _traversePinion, _sleeve, _tube;
     private readonly List<(Node3D Ram, Node3D Shoe, Vector3 Stowed, Vector3 Anchor)> _jacks = new();
-    private readonly Vector3 _sleeveRest, _tubeRest, _bladeRest;
+    private readonly Vector3 _sleeveRest, _tubeRest;
     private readonly Vector3 _hullRest, _mobileBarrelRest, _mainBarrelRest, _pinionRest;
     private float _mobileAimYaw, _mainAimYaw;
     // Must match tools/build_workshop_units.gd (LEG_SCALE, LEG_PAD): Jansen units to rig units, pad sole below the foot pin.
@@ -50,20 +49,6 @@ internal sealed class SteamArtilleryPose
         ("LinkC", JansenLinkage.Fixed, JansenLinkage.Lower), ("LinkF", JansenLinkage.Back, JansenLinkage.Knee),
     };
 
-    private void PlaceBlade(float deployment)
-    {
-        float lower = Ease((deployment - .38f) / .62f);
-        _blade.Position = _bladeRest.Lerp(new Vector3(0, -_hullRest.Y + HullDrop, -2.32f), lower);
-        for (int i = 0; i < _arms.Length; i++)
-        {
-            float x = i == 0 ? -.46f : .46f;
-            Vector3 from = new(x, .092f, -1.72f);
-            Vector3 to = _blade.Position + new Vector3(x, .233f, 0);
-            Vector3 span = to - from;
-            _arms[i].Transform = new Transform3D(new Basis(Vector3.Right, Mathf.Atan2(span.Z, span.Y)) * Basis.FromScale(new Vector3(1, span.Length(), 1)), (from + to) * .5f);
-        }
-    }
-
     public SteamArtilleryPose(Node3D rig)
     {
         _aim = rig.GetNode<Node3D>("Aim");
@@ -78,8 +63,6 @@ internal sealed class SteamArtilleryPose
         _elevationGear = _mainTurret.GetNode<Node3D>("LeftGear");
         _tube = mainTube;
         _sleeve = _mainBarrel.GetNode<Node3D>("Sleeve");
-        _blade = _hull.GetNode<Node3D>("Blade");
-        _arms = new[] { _hull.GetNode<Node3D>("BladeArmLeft"), _hull.GetNode<Node3D>("BladeArmRight") };
         foreach (string name in new[] { "LFront", "RFront", "LRear", "RRear" })
         {
             var jack = _hull.GetNode<Node3D>("Jack" + name);
@@ -88,7 +71,6 @@ internal sealed class SteamArtilleryPose
         }
         _sleeveRest = _sleeve.Position;
         _tubeRest = _tube.Position;
-        _bladeRest = _blade.Position;
         _traversePinion = _hull.GetNode<Node3D>("TraversePinion");
         _hullRest = _hull.Position; _mobileBarrelRest = _mobileBarrel.Position;
         _mainBarrelRest = _mainBarrel.Position;
@@ -183,7 +165,6 @@ internal sealed class SteamArtilleryPose
         _tube.Position = _tubeRest + Vector3.Forward * (1.035f * extend);
         foreach (Leg leg in _legs) ApplyLeg(leg, gait, fold, settle);
         PourConcrete(dt);
-        PlaceBlade(deployment);
         // Swing clear of the folded links before lowering the horizontal pads.
         float spread = Ease((deployment - .22f) / .53f);
         float lower = Ease((deployment - .65f) / .35f);
