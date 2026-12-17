@@ -22,6 +22,21 @@ public partial class BuildingPlacement
     private Vector2I _lastZoneSize;
     private Vector2 _zonePointer;
     private static readonly ZoneKind[] ZoneKinds = { ZoneKind.Gather, ZoneKind.Store };
+    // 쥔 도구가 무엇인지 커서 오른쪽 아래에 작은 아이콘으로 보여 줍니다(생산 패널 버튼과 같은 그림).
+    private const float CursorIconSize = 26;
+    private static readonly Vector2 CursorIconOffset = new(14, 20);
+
+    // 커서 아이콘 이름: 생산 패널 F4 버튼과 같은 ui/icons 그림입니다.
+    public static string ZoneIconName(ZoneKind kind) => kind switch
+    {
+        ZoneKind.Store => "zone-store",
+        ZoneKind.Gather => "zone-gather",
+        _ => "zone-erase",
+    };
+
+    // 지금 커서 옆에 보이는 구역 아이콘 이름. 보이지 않으면 null
+    public string ZoneCursorIcon => PlacingZone && _zoneFrame is { Visible: true } && _zoneCursorShown ? ZoneIconName(_zoneKind) : null;
+    private bool _zoneCursorShown;
 
     // 그 종류의 구역 도구(EraseZones면 구역 지우기)를 집습니다. 같은 키로 내려놓는 것은 Main이 정합니다.
     public bool BeginZone(ZoneKind kind)
@@ -62,6 +77,7 @@ public partial class BuildingPlacement
         if (!GroundPoint(screenPosition, out Vector3 point))
         {
             _zoneFrame.Hide();
+            _zoneCursorShown = false;
             layer?.ClearPreview();
             BlockReason = Lang.T("전장에서 구역을 그을 곳을 선택하세요.");
             Status?.Hide();
@@ -75,11 +91,13 @@ public partial class BuildingPlacement
         bool removes = _zoneKind == EraseZones;
         layer?.SetPreview(_zoneRect, removes);
         CanPlace = _zoneRect.Area > 0;
-        _zoneFrame.Visible = CanPlace && _zoneAnchor.HasValue;
-        if (_zoneFrame.Visible)
+        // 도구를 쥔 동안 커서 아이콘이 따라다니고, 끄는 중이면 테두리와 크기도 그립니다.
+        _zoneCursorShown = true;
+        _zoneFrame.Visible = true;
+        _zonePointer = screenPosition;
+        _zoneFrame.QueueRedraw();
+        if (CanPlace && _zoneAnchor.HasValue)
         {
-            _zonePointer = screenPosition;
-            _zoneFrame.QueueRedraw();
             if (_lastZoneSize != _zoneRect.Size && !releasing)
                 Sfx.Alert("zone-tick");
             _lastZoneSize = _zoneRect.Size;
@@ -91,6 +109,8 @@ public partial class BuildingPlacement
     // Screen-space perimeter stays readable through tree crowns and at maximum zoom.
     private void DrawZoneFrame()
     {
+        if (!_zoneTool) return;
+        DrawZoneCursorIcon();
         if (!_zoneAnchor.HasValue || !CanPlace) return;
         Vector2 Project(int x, int z) => Camera.UnprojectPosition(
             new Vector3(Map.GridOrigin.X + x * Map.CellSize, 0, Map.GridOrigin.Y + z * Map.CellSize));
@@ -114,13 +134,25 @@ public partial class BuildingPlacement
             fontSize: 14, modulate: accent);
     }
 
+    private void DrawZoneCursorIcon()
+    {
+        if (!_zoneCursorShown) return;
+        Texture2D icon = GD.Load<Texture2D>($"res://ui/icons/{ZoneIconName(_zoneKind)}.svg");
+        if (icon == null) return;
+        Vector2 at = _zonePointer + CursorIconOffset;
+        if (at.X + CursorIconSize > _zoneFrame.Size.X) at.X = _zonePointer.X - CursorIconOffset.X - CursorIconSize;
+        if (at.Y + CursorIconSize > _zoneFrame.Size.Y) at.Y = _zonePointer.Y - CursorIconOffset.Y - CursorIconSize;
+        Rect2 box = new(at.Floor(), new Vector2(CursorIconSize, CursorIconSize));
+        _zoneFrame.DrawRect(box.Grow(2), new Color("151917"));
+        _zoneFrame.DrawTextureRect(icon, box, false);
+    }
+
     // 놓으면 보내고 도구는 그대로 둡니다. 다음 끌기를 바로 할 수 있습니다.
     private bool TryPlaceZone(Vector2 screenPosition)
     {
         if (_zoneAnchor == null) StartZoneStroke(screenPosition);
         CanPlace = false;
         UpdateZonePreview(screenPosition, releasing: true);
-        _zoneFrame.Hide();
         bool removes = _zoneRemoves;
         Rect2I rect = _zoneRect;
         _zoneAnchor = null;
@@ -166,6 +198,7 @@ public partial class BuildingPlacement
         bool held = _zoneTool;
         _zoneTool = false;
         _zoneFrame?.Hide();
+        _zoneCursorShown = false;
         _zoneAnchor = null;
         _zoneRect = new Rect2I();
         foreach (ZoneKind kind in ZoneKinds) Map?.ZoneLayer(kind)?.ClearPreview();

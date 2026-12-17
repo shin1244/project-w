@@ -305,7 +305,9 @@ public partial class BuildingPlacementChecks : Main
         Sfx.ClockOverride += 500;
         Check(Placement.TryPlace(Screen(-17.5f, 8.5f)) && Placement.PlacingZone && _commands.Count == before,
             "Erasing where there is no zone sends nothing and keeps the tool");
+        Check(Placement.ZoneCursorIcon == "zone-erase", $"The eraser keeps its icon by the cursor between strokes: {Placement.ZoneCursorIcon}");
         Placement.Cancel();
+        Check(Placement.ZoneCursorIcon == null, "Putting the zone tool down removes the cursor icon");
     }
 
     // 우리 채집 구역에 한 칸이라도 걸친 나무는 황동 테두리를 씁니다. 구역이 빠지면 테두리도 빠집니다.
@@ -338,6 +340,8 @@ public partial class BuildingPlacementChecks : Main
         Receive("UNIT 0 101 7 -12 2 1");
         Invoke("SelectUnit", Unit());
         Check(Placement.BeginZone(ZoneKind.Gather) && Placement.PlacingZone, "The commander picks up the gathering zone tool");
+        Placement.UpdatePreview(Screen(-18.5f, 8.5f));
+        Check(Placement.ZoneCursorIcon == "zone-gather", $"The held gathering tool shows its icon by the cursor: {Placement.ZoneCursorIcon}");
         int before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
         Placement.UpdatePreview(Screen(-13.5f, 10.5f));

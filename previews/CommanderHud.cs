@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 
 // Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
-// --capture saves the headquarters (idle and busy), research lab, squad, production pages, minion, signal/alert and placement views to .godot/commander-hud-*.png.
+// --capture saves the headquarters (idle and busy), research lab, squad, production pages, minion, signal/alert, placement and zone-tool views to .godot/commander-hud-*.png.
 public partial class CommanderHud : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -66,6 +66,22 @@ public partial class CommanderHud : Main
                 Placement.SetProcess(true);
             }
             Placement.Cancel();
+            // Zone tools: the held tool's icon follows the cursor, hovering (gather) and dragging (store, erase).
+            CameraNavigation.FocusGround(Units.Camera, new Vector3(-60, 0, -14));
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Vector2 screen = GetViewport().GetVisibleRect().Size;
+            foreach ((ZoneKind kind, string name, bool drag) in new[] {
+                (ZoneKind.Gather, "zone-gather", false), (ZoneKind.Store, "zone-store", true),
+                (BuildingPlacement.EraseZones, "zone-erase", true) })
+            {
+                if (!Placement.BeginZone(kind)) continue;
+                Placement.SetProcess(false);
+                if (drag) Placement.StartZoneStroke(screen * new Vector2(.3f, .3f));
+                Placement.UpdatePreview(screen * new Vector2(.45f, .42f));
+                await Capture(name);
+                Placement.SetProcess(true);
+                Placement.Cancel();
+            }
             // Signals and edge alerts next to the HUD: a danger ping under the command grid, a hit under the
             // minimap and one off the bottom-right corner, with the mana-stone banner up at the top.
             GetNode<MinionPanel>("SelectionUI/MinionPanel").SwitchView(false);
