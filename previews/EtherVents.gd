@@ -63,7 +63,7 @@ func vent(point: Vector2, lit: bool) -> void:
 		var quad := QuadMesh.new()
 		quad.size = Vector2(4.2,4.3)
 		var mist := ShaderMaterial.new()
-		mist.shader = preload("res://previews/EtherMist.gdshader")
+		mist.shader = preload("res://events/EtherMist.gdshader")
 		quad.material = mist
 		vapour.mesh = quad
 		vapour.position = Vector3(0,1.65,-1.72)

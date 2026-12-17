@@ -75,8 +75,21 @@ public partial class Minimap : Control
     }
 
     public void SetTeam(uint team) { Team = team; Invalidate(); }
-    public void Reset() { Team = 0; Tribute = null; CancelDrag(); Invalidate(); }
+    public void Reset() { Team = 0; Tribute = null; _ether = Array.Empty<EtherSnapshot>(); CancelDrag(); Invalidate(); }
     public void SetTribute(TributeSnapshot tribute) { Tribute = tribute; Invalidate(); }
+    private EtherSnapshot[] _ether = Array.Empty<EtherSnapshot>();
+    private uint _etherTick;
+    // 에테르 분출구·가스통도 모두에게 공개된다. 가스가 있거나 예고된 것만 그린다.
+    public void SetEther(IEnumerable<EtherSourceView> sources)
+    {
+        _ether = sources.Where(s => GodotObject.IsInstanceValid(s) && s.Snapshot.Id != 0).Select(s => s.Snapshot).ToArray();
+        Invalidate();
+    }
+    public void SetEtherTick(uint tick)
+    {
+        if (_etherTick / InterpolationClock.TickRate != tick / InterpolationClock.TickRate && _ether.Any(e => e.NextTick != 0)) Invalidate();
+        _etherTick = tick;
+    }
     public void Invalidate() => QueueRedraw();
 
     public override void _Process(double delta)
@@ -228,6 +241,16 @@ public partial class Minimap : Control
                 objective + new Vector2(0, 6), objective + new Vector2(-5, 0) };
             DrawColoredPolygon(diamond, color);
             DrawCircle(objective, 2, new Color("765897"), antialiased: true);
+        }
+        foreach (var ether in _ether)
+        {
+            bool warned = ether.Warned(_etherTick);
+            if ((!ether.HasGas && !warned) || !TryWorldToMap(ether.Position, out Vector2 vent)) continue;
+            vent = KeepMarkerInside(vent, 6, mapRect);
+            float size = ether.Canister ? 2.6f : 4.5f;
+            DrawCircle(vent, size + 1.2f, MarkerOutline, antialiased: true);
+            if (ether.HasGas) DrawCircle(vent, size, EtherSourceView.Mint, antialiased: true);
+            if (warned) DrawArc(vent, size + 3, 0, Mathf.Tau, 24, EtherSourceView.Mint, 1.4f, true);
         }
         DrawSignals(mapRect);
     }

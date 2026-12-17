@@ -49,9 +49,9 @@ public partial class RtsControlChecks
         Check(!Minions.IsRequestPending && MinionControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 미니언")),
             "Only the authoritative lane snapshot confirms an upgrade");
         Check(((Button)MinionControl("Body/Content/Lanes/Rows/Lane1/Add")).Disabled,
-            "Plus needs 마석; wood never buys a slot");
-        Receive("MINION_ADD_COST 3 100");
-        Receive("STOCK 3 100");
+            "Plus needs 에테르; wood never buys a slot");
+        Receive("MINION_ADD_COST 4 100");
+        Receive("STOCK 4 100");
         await Flush();
         Click(MinionControl("Body/Content/Lanes/Rows/Lane1/Add").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Flush();
@@ -144,8 +144,8 @@ public partial class RtsControlChecks
         }
         Check(MinionWire(wire).Length == sent && MinionControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 미니언")),
             "Clicking a slot that cannot change sends nothing");
-        Receive("MINION_ADD_COST 3 100");
-        Receive("STOCK 3 100");
+        Receive("MINION_ADD_COST 4 100");
+        Receive("STOCK 4 100");
         await Flush();
         Click(MinionControl("Body/Content/Lanes/Rows/Lane1/Add").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Flush();

@@ -169,6 +169,7 @@ func _initialize() -> void:
 	data["activityAreas"] = areas
 	data["expansionSites"] = layout.expansion_sites()
 	data["oilFields"] = layout.oil_fields()
+	data["etherVents"] = layout.ether_vents()
 	data["treeSize"] = 1
 	data["treeAmount"] = int(data["treeAmount"])
 	for tower in data.get("towers", []):

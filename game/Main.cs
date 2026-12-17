@@ -39,6 +39,8 @@ public partial class Main : Node3D
     private readonly Dictionary<uint,ItemCrateView> _crates=new();
     public IReadOnlyDictionary<uint,GoldNuggetView> Nuggets => _nuggets;
     private readonly Dictionary<uint,GoldNuggetView> _nuggets=new();
+    public IReadOnlyDictionary<uint,EtherSourceView> Ether => _ether;
+    private readonly Dictionary<uint,EtherSourceView> _ether=new();
     // Teammates whose seat the AI plays while they are disconnected (server AWAY).
     public string AwayNotice => _awayNotice?.Visible == true ? _awayNotice.Text : null;
     private readonly HashSet<uint> _away = new();
@@ -600,6 +602,8 @@ public partial class Main : Node3D
                     _tributeView?.SetTick(tick);
                     _tributePanel?.SetTick(tick);
                     foreach (var nugget in _nuggets.Values) nugget.SetTick(tick);
+                    foreach (var ether in _ether.Values) ether.SetTick(tick);
+                    Minimap?.SetEtherTick(tick);
                 }
                 break;
             case "NUGGET":
@@ -613,6 +617,23 @@ public partial class Main : Node3D
             case "NUGGET_REMOVE":
                 if (parts.Length == 2 && WireNumber.UInt(parts[1], out uint nuggetId) && _nuggets.Remove(nuggetId, out var collected))
                 { collected.Deactivate(); collected.QueueFree(); }
+                break;
+            case "ETHER":
+                if (EtherSnapshot.TryParse(parts, out var etherSource))
+                {
+                    if (!_ether.TryGetValue(etherSource.Id, out var etherView))
+                    {
+                        etherView = new EtherSourceView { Name = $"Ether_{etherSource.Id}" };
+                        etherView.Apply(etherSource, _serverTick); // 모양(분출구·가스통)은 _Ready 전에 정해진다
+                        _ether.Add(etherSource.Id, etherView); AddChild(etherView);
+                    }
+                    etherView.Apply(etherSource, _serverTick);
+                    Minimap?.SetEther(_ether.Values);
+                }
+                break;
+            case "ETHER_REMOVE":
+                if (parts.Length == 2 && WireNumber.UInt(parts[1], out uint etherId) && _ether.Remove(etherId, out var picked))
+                { picked.Deactivate(); picked.QueueFree(); Minimap?.SetEther(_ether.Values); }
                 break;
             case "TRIBUTE":
                 if (TributeSnapshot.TryParse(parts, out var tribute))
@@ -1094,7 +1115,7 @@ public partial class Main : Node3D
         {
             Unit unit when unit.Team != team => TeamSignalKind.Attack,
             Building building when building.SideId != team => TeamSignalKind.Attack,
-            Unit or Building or TributeEventView or GoldNuggetView or ItemCrateView => TeamSignalKind.Going,
+            Unit or Building or TributeEventView or GoldNuggetView or ItemCrateView or EtherSourceView => TeamSignalKind.Going,
             _ => TeamSignalKind.Danger,
         };
         if (kind == TeamSignalKind.Crate && LocalRole != PlayerRole.Hero) return;
@@ -1137,6 +1158,9 @@ public partial class Main : Node3D
         foreach (Node child in GetChildren()) if (child is ItemCrateHandoff) child.QueueFree();
         foreach (var nugget in _nuggets.Values) { nugget.Deactivate(); nugget.QueueFree(); }
         _nuggets.Clear();
+        foreach (var ether in _ether.Values) { ether.Deactivate(); ether.QueueFree(); }
+        _ether.Clear();
+        Minimap?.SetEther(_ether.Values);
         Tribute = null;
         _serverTick = 0;
         _tributeView?.Reset();

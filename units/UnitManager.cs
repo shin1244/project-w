@@ -559,6 +559,19 @@ public partial class UnitManager : Node3D
                 CommandRequested?.Invoke(Protocol.BuildDeliverItem(crate.Snapshot.Id, worker.UnitId));
             return;
         }
+        // 에테르 분출구·떨어진 가스통은 지휘관 크루가 채운다. 파일럿이나 크루 없는 선택은 그 자리로 간다.
+        if (target is EtherSourceView ether)
+        {
+            if (!GodotObject.IsInstanceValid(ether) || ether.IsQueuedForDeletion() || !ether.IsVisibleInTree() || !ether.Available) return;
+            ValidateSelection();
+            uint[] crews = _controlledHeroType.HasValue ? Array.Empty<uint>() : SelectedWorkers(carryingOnly: false);
+            if (crews.Length == 0) { if (_selectedUnitIds.Count > 0) RequestMove(point); return; }
+            _targetIndicator.Show(ether);
+            CommandRequested?.Invoke(Protocol.BuildGather(ether.Snapshot.Id, crews));
+            uint[] others = _selectedUnitIds.Where(id => Array.IndexOf(crews, id) < 0).ToArray();
+            if (others.Length > 0) CommandRequested?.Invoke(Protocol.BuildMove(others, point.X, point.Z));
+            return;
+        }
         // 중앙 마석은 영웅의 전용 상호작용이다. RTS 선택/집결 명령으로 흘려보내지 않는다.
         if (target is GoldNuggetView nugget)
         {
