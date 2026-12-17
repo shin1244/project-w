@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://br86xudqne6bs"
-path="res://.godot/imported/SteamLoader.glb-078dc2fcf2c80efb6a8f6e6e09687dd4.scn"
+path="res://.godot/imported/SteamDozer.glb-f8e4f5869fbff02007ac23f97100f63c.scn"
 
 [deps]
 
-source_file="res://previews/SteamLoader.glb"
-dest_files=["res://.godot/imported/SteamLoader.glb-078dc2fcf2c80efb6a8f6e6e09687dd4.scn"]
+source_file="res://previews/SteamDozer.glb"
+dest_files=["res://.godot/imported/SteamDozer.glb-f8e4f5869fbff02007ac23f97100f63c.scn"]
 
 [params]
 

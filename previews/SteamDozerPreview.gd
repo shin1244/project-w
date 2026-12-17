@@ -1,10 +1,10 @@
 extends Node3D
 
-const LOADER := preload("res://previews/SteamLoader.glb")
+const DOZER := preload("res://previews/SteamDozer.glb")
 
 func _ready() -> void:
 	for side in [-1, 1]:
-		var model := LOADER.instantiate() as Node3D
+		var model := DOZER.instantiate() as Node3D
 		add_child(model)
 		model.scale = Vector3.ONE * 0.46
 		model.position = Vector3(side * 4.7, 0.02, -36.45)
