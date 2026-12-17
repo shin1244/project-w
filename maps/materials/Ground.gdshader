@@ -9,6 +9,8 @@ uniform sampler2D road_mask : filter_linear, repeat_disable;
 // TerrainBuilder.road_surface: R lane brick, G works-yard earth, B plaza rings, A coal dust.
 uniform sampler2D surface_mask : filter_linear, repeat_disable;
 uniform vec2 lane_points[33]; // TerrainBuilder.lane_curve(); the bottom lane mirrors it
+uniform vec2 junctions[3];
+uniform vec3 impact_sites[3]; // northern x, z and radius
 uniform vec2 map_origin;
 uniform vec2 map_size;
 uniform vec4 grass_dark : source_color = vec4(0.17, 0.25, 0.265, 1.0);
@@ -226,7 +228,19 @@ void fragment() {
 	float laned = smoothstep(0.45, 0.55, surface.r);
 	surface_color = mix(surface_color, paving, laned);
 	surface_height = mix(surface_height, lane_height, laned);
-	float plazaed = smoothstep(0.45, 0.55, surface.b);
+	// Worn courses flare into the cinder tracks around inset iron storm drains.
+	vec2 north = p.y > 0.0 ? -p : p;
+	vec2 joint = vec2(10.0);
+	for (int j = 0; j < 3; j++) {
+		vec2 offset = (dot(p, junctions[j]) < 0.0 ? -p : p) - junctions[j];
+		if (junctions[j].y < 0.0 && dot(offset, offset) < dot(joint, joint)) joint = offset;
+	}
+	float reach = length(joint);
+	float fade = 1.0 - smoothstep(3.0, 6.0, reach);
+	float worn = 0.32 * (patches - 0.5) + 0.42 * (hash(plaza_id) - 0.5);
+	float plazaed = mix(smoothstep(0.45, 0.55, surface.b),
+		smoothstep(0.02, 1.1, surface.b + worn) * 0.78, fade);
+	plazaed = max(plazaed, 0.78 * (1.0 - smoothstep(1.85, 3.65, reach + worn * 2.0)));
 	surface_color = mix(surface_color, plaza, plazaed);
 	surface_height = mix(surface_height, plaza_height, plazaed);
 	// Hairline fractures, faint axle tracks and oil left on the former palace courts.
@@ -236,6 +250,24 @@ void fragment() {
 	float rut = (1.0 - smoothstep(0.055, 0.17, wheel)) * smoothstep(0.31, 0.58, patches);
 	float oil = smoothstep(0.65, 0.81, drift * 0.8 + patches * 0.2);
 	surface_color *= 1.0 - 0.23 * crack * plazaed - 0.16 * rut * laned - 0.34 * oil;
+	// Two courses of voussoirs, an oxidised collar and a recessed slotted cover.
+	float joint_aa = max(0.015, fwidth(reach));
+	float polar = atan(joint.y, joint.x + 0.00001) / TAU;
+	float course = floor(reach / 0.52);
+	float sector = polar * (12.0 + course * 4.0) + 0.5 * mod(course, 2.0);
+	float radial_seam = abs(fract(sector + 0.5) - 0.5) * 0.43;
+	float circular_seam = abs(fract(reach / 0.52 + 0.5) - 0.5) * 0.52;
+	float groove = 1.0 - smoothstep(0.012, 0.035 + joint_aa, min(radial_seam, circular_seam));
+	vec3 stone = mix(cinder, plaza_color.rgb, 0.49) * (0.84 + 0.22 * hash(vec2(floor(sector), course)) + grain * 0.12);
+	stone *= 1.0 - groove * 0.26 * detail_visibility(joint * 2.0);
+	vec3 collar = vec3(0.26, 0.20, 0.125) * (0.75 + 0.5 * grain);
+	float band = 1.0 - smoothstep(0.045, 0.065 + joint_aa, abs(reach - 1.51));
+	stone = mix(stone, collar, band * 0.65);
+	float slots = smoothstep(0.0, 0.55, cos(joint.x * 29.0)) * detail_visibility(joint * 4.6);
+	vec3 drain = vec3(0.112, 0.117, 0.115) * (0.85 + grain * 0.4 - 0.58 * slots);
+	drain = mix(drain, collar, smoothstep(0.55, 0.57 + joint_aa, reach));
+	stone = mix(drain, stone, smoothstep(0.72, 0.74 + joint_aa, reach));
+	surface_color = mix(surface_color, stone, 1.0 - smoothstep(1.96, 2.18 + joint_aa, reach));
 	// Soot gathers at the kerb where the road meets the grass.
 	float kerb = road * (1.0 - smoothstep(0.56, 0.72, mask));
 	surface_color *= 1.0 - kerb * 0.18;
@@ -252,6 +284,36 @@ void fragment() {
 	grass = mix(grass, soil, smoothstep(0.025, 0.58, cut + 0.05 * (grain - 0.5)));
 	vec3 color = mix(grass, surface_color, road);
 	height = mix(grass_height, surface_height, road);
+
+	// Shallow impact scars. Keep the playable plane flat for feet and selection rings.
+	vec2 bowl = vec2(4.0);
+	for (int i = 0; i < 3; i++) {
+		vec3 site = impact_sites[i];
+		vec2 delta = (north - site.xy) / max(0.01, site.z);
+		if (site.z > 0.0 && dot(delta, delta) < dot(bowl, bowl)) bowl = delta;
+	}
+	float impact_radius = length(bowl);
+	vec2 ray = bowl / max(impact_radius, 0.05);
+	float shards = noise(ray * 5.0 + impact_radius * 0.42);
+	float r = impact_radius + (patches - 0.5) * 0.19 + (shards - 0.5) * 0.19;
+	float rim = 1.0 - smoothstep(0.02, 0.21, abs(r - 0.83));
+	float inner = smoothstep(0.27, 0.75, r);
+	float light = dot(ray, vec2(0.55, 0.83));
+	float dust = (1.0 - smoothstep(0.79, 1.33, r)) * road;
+	vec3 ash_bed = mix(vec3(0.143, 0.137, 0.132), vec3(0.24, 0.232, 0.222), inner);
+	ash_bed *= 0.77 + 0.23 * grain + 0.24 * patches + light * 0.26 * inner;
+	// Broken stone lip and radially scattered chunks, without a luminous hazard ring.
+	float chips = smoothstep(0.36, 0.54, patches + shards * 0.36 - grain * 0.22);
+	vec3 rock = vec3(0.305, 0.30, 0.288) * (0.46 + shards * 0.78 + 0.34 * grain - light * 0.25);
+	ash_bed = mix(ash_bed, rock, rim * (0.33 + 0.67 * chips));
+	ash_bed *= 1.0 - 0.38 * crack - 0.26 * smoothstep(0.6, 0.76, shards) * inner;
+	// Only sheltered fissures retain heat. Bake their tint into block mode too.
+	float pocket = (1.0 - smoothstep(0.23, 0.78, r)) * smoothstep(0.32, 0.66, patches);
+	float ember = pocket * (1.0 - smoothstep(0.005, 0.045, fracture));
+	ash_bed += vec3(0.075, 0.023, 0.004) * pocket * (1.0 - smoothstep(0.0, 0.12, fracture));
+	ash_bed += vec3(0.52, 0.125, 0.012) * ember;
+	color = mix(color, ash_bed, dust);
+	height = mix(height, 0.32 * inner + 0.28 * rim * chips + grain * 0.09 - crack * 0.1, dust);
 	vec3 n = normalize(NORMAL);
 	vec3 dx = dFdx(VERTEX);
 	vec3 dy = dFdy(VERTEX);

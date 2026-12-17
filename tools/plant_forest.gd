@@ -146,6 +146,10 @@ func _initialize() -> void:
 		var pitch: Vector2 = cell_center.call(cell.x, cell.y) + Vector2(0.5, 0.5)
 		if pitch.y == -28 and pitch.x >= -26 and pitch.x <= -4:
 			trunk = cell
+		# Skip after drawing the trunk so distant trees keep their original positions.
+		if layout.is_jungle_plot(cell_center.call(trunk.x, trunk.y)):
+			trees -= 2
+			continue
 		for pos: Vector2i in [trunk, Vector2i(width - 1, height - 1) - trunk]:
 			assert(rows[pos.y][pos.x] == ".")
 			rows[pos.y][pos.x] = "T"
