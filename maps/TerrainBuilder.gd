@@ -43,11 +43,30 @@ const TERRACE := Vector2(-27, -17)
 const TERRACE_BROOK := Vector2(-11, -18)
 const ARCADE := Vector2(12, -17)
 const ARCADE_BEND := Vector2(18, -24)
+# Continue the apron to the centre of the oil spur without extending its reserved cells.
+const ARCADE_JUNCTION := Vector2(31.5, ARCADE.y)
 # Road edges bulge by up to this many cells, so clearings and trails do not read as
 # drawn with a ruler. Only widens; it never narrows a gap the tests rely on.
 const EDGE_WOBBLE := 1.6
 const JUNGLE_RADII := Vector2(7, 6)
 const JUNGLE_ENTRANCE_WIDTH := 4.0
+
+# Buildable pockets open on one side of a trail. Keep the forest on the far side.
+# Each core has a wider apron toward its approach, rotated with its opposite.
+const JUNGLE_PLOTS := [
+	[Vector2(-39, -20), Vector2(-34, -19)],
+	[Vector2(-5, -24), Vector2(-10, -23)],
+	[Vector2(22, -10), Vector2(26, -12)],
+]
+
+func is_jungle_plot(p: Vector2) -> bool:
+	var q := p if p.y < 0 else -p
+	for plot in JUNGLE_PLOTS:
+		var core: Vector2 = plot[0]
+		if q.distance_squared_to(core) < 16.0 or segment_distance(q, core, plot[1]) < 2.35:
+			return true
+	return false
+
 const MAP_ORIGIN := Vector2(-85, -75)
 const MAP_SIZE := Vector2i(170, 150)
 const EXPANSION_PAD_X := -35.0
@@ -66,10 +85,10 @@ const EXPANSION_BUILD_SIZE := 4.0
 # Wild ground beyond the top lane's north edge and the bottom lane's south edge: the rim swells out
 # around a forest clearing at the map's centre line, a place jungle monsters could live
 # (2026-12-15 user request). Only terrain for now; no monster spawns there (no activity area).
-const OUTER_WILD_SWELL_HEIGHT := 14.0
-const OUTER_WILD_SWELL_HALF_WIDTH := 30.0
+const OUTER_WILD_SWELL_HEIGHT := 21.0
+const OUTER_WILD_SWELL_HALF_WIDTH := 36.0
 const OUTER_WILD_CENTER := Vector2(0, -55)
-const OUTER_WILD_RADII := Vector2(7, 5)
+const OUTER_WILD_RADII := Vector2(8, 6)
 const OUTER_WILD_ENTRANCE_WIDTH := 4.0
 const OIL_CLEARING_CENTER := Vector2(37.0, 0.0)
 const OIL_CLEARING_RADII := Vector2(6.0, 10.0)
@@ -416,6 +435,13 @@ func build_terrain() -> void:
 	ground_material.set_shader_parameter("road_mask", ImageTexture.create_from_image(road_image))
 	ground_material.set_shader_parameter("surface_mask", ImageTexture.create_from_image(surface_image))
 	ground_material.set_shader_parameter("lane_points", lane_curve())
+	# Mirrored pairs. Only this arena has these clearings, not the small test maps.
+	if map_data.has("industrialSites"):
+		ground_material.set_shader_parameter("junctions", PackedVector2Array([
+			TERRACE_BROOK, ARCADE_BEND, ARCADE_JUNCTION]))
+		ground_material.set_shader_parameter("impact_sites", PackedVector3Array([
+			Vector3(TERRACE.x, TERRACE.y, 5.3), Vector3(ARCADE.x, ARCADE.y, 4.7),
+			Vector3(OUTER_WILD_CENTER.x, OUTER_WILD_CENTER.y, 6.2)]))
 	ground_material.set_shader_parameter("map_origin", map_origin)
 	ground_material.set_shader_parameter("map_size", Vector2(rows[0].length(), rows.size()) * cell_size)
 	top.set_material(ground_material)

@@ -30,17 +30,24 @@ public partial class ForestPreview : Main
         // Wait for the camera's deferred map-bound fit before selecting a capture view.
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         bool closeUp = Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture-close");
+        bool impact = Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture-impact");
         bool jungle = Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture-jungle");
         bool expansion = Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture-expansion");
         bool wall = Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture-wall");
         bool baseMeadow = Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture-base");
-        if (!closeUp && !jungle && !expansion && !wall && !baseMeadow && !Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture")) return;
+        if (!impact && !closeUp && !jungle && !expansion && !wall && !baseMeadow && !Array.Exists(OS.GetCmdlineUserArgs(), arg => arg == "--capture")) return;
         GetNode<CanvasLayer>("SelectionUI").Hide();
         if (jungle)
         {
             var camera = GetNode<Camera3D>("Camera3D");
             camera.Size = 58;
             CameraNavigation.FocusGround(camera, Vector3.Zero);
+        }
+        if (impact)
+        {
+            var camera = GetNode<Camera3D>("Camera3D");
+            camera.Size = 30;
+            CameraNavigation.FocusGround(camera, new Vector3(0, 0, -55));
         }
         if (closeUp)
         {
@@ -70,7 +77,7 @@ public partial class ForestPreview : Main
         for (int i = 0; i < 4; i++)
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        string path = baseMeadow ? "res://docs/images/base-building-space.png" :
+        string path = impact ? "res://docs/images/impact-preview.png" : baseMeadow ? "res://docs/images/base-building-space.png" :
             wall ? "res://docs/images/wall-closeup.png" :
             expansion ? "res://docs/images/expansion-preview.png" :
             jungle ? "res://docs/images/jungle-preview.png" :

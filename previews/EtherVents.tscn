@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://previews/Forest.tscn" id="1"]
+[ext_resource type="Script" path="res://previews/EtherVents.gd" id="2"]
+
+[node name="EtherStudy" instance=ExtResource("1")]
+
+[node name="Vents" type="Node3D" parent="."]
+script = ExtResource("2")
