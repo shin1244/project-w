@@ -23,8 +23,12 @@ public static class UnitBreakupEffect
             new[] { "Torso/Head", "Torso/Hat", "Torso/HatBrim" }, new[] { "Torso/LeftArm" },
             new[] { "Torso/RightArm" }, new[] { "LeftLeg" }, new[] { "RightLeg" }, new[] { "Torso" }
         }),
-        [UnitCatalog.Knight] = new(false, 5, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
-            "Rig/LeftWinch", "Rig/RightWinch", "Rig/Body")),
+        // Winch wrecking-ball rammer (WinchRammer.glb): cab, arms and legs come off; the ball and chain go on
+        // their own; the boiler and hull stay as the core.
+        [UnitCatalog.Knight] = new(false, 6, Each("Rig/RammerRig/Body/Torso/Chest/Head", "Rig/RammerRig/Body/Torso/Chest/ArmL",
+            "Rig/RammerRig/Body/Torso/Chest/ArmR", "Rig/RammerRig/Body/LegFL", "Rig/RammerRig/Body/LegFR",
+            "Rig/RammerRig/Body/LegRR", "Rig/RammerRig/Ball", "Rig/RammerRig/Chain", "Rig/RammerRig/Body/LegRL",
+            "Rig/RammerRig/Body/Boiler", "Rig/RammerRig/Body/Torso", "Rig/RammerRig/Body")),
         [UnitCatalog.Archer] = new(false, 5, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Rifle", "Rig/Hose", "Rig/Body")),
         // Clockwork minions (ClockworkMinionRig): weapons go with the arm that holds them, and a shell

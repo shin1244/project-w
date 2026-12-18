@@ -92,7 +92,7 @@ public partial class SteamKnightPreview : Node3D
         unit.ApplyServerPosition(x, 0);
         unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
         unit.SetProcess(false);
-        if (unit.UnitType == UnitCatalog.Knight) unit.GetNode<SteamKnightAnimation>("SteamKnightAnimation").SetProcess(false);
+        if (unit.UnitType == UnitCatalog.Knight) unit.GetNode<RammerAnimation>("RammerAnimation").SetProcess(false);
         if (unit.UnitType == UnitCatalog.Archer) unit.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation").SetProcess(false);
         return unit;
     }
@@ -158,7 +158,7 @@ public partial class SteamKnightPreview : Node3D
 
     private void StepTurnaround(double delta)
     {
-        foreach (Unit knight in _knights) knight.GetNode<SteamKnightAnimation>("SteamKnightAnimation")._Process(delta);
+        foreach (Unit knight in _knights) knight.GetNode<RammerAnimation>("RammerAnimation")._Process(delta);
     }
 
     private void StepBattle(int frame)
@@ -188,7 +188,7 @@ public partial class SteamKnightPreview : Node3D
         _target.SetProcess(false);
         knight._Process(1.0 / FramesPerSecond);
         _target._Process(1.0 / FramesPerSecond);
-        knight.GetNode<SteamKnightAnimation>("SteamKnightAnimation")._Process(1.0 / FramesPerSecond);
+        knight.GetNode<RammerAnimation>("RammerAnimation")._Process(1.0 / FramesPerSecond);
         _target.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation")._Process(1.0 / FramesPerSecond);
         _phase.Text = frame < LaunchFrame ? "경계 대기" :
             frame < ArrivalFrame ? "대상에게 걸어감" : "망치 공격";

@@ -71,7 +71,7 @@ public static class UnitCatalog
     public static string Description(uint type) => type switch
     {
         Archer => Lang.T("철근을 발사하는 레일건을 든 원거리 기체"),
-        Knight => Lang.T("증기 망치와 지지팔을 갖춘 근접 기체\n현장 모드에서 사거리가 늘고 움직이지 못함"),
+        Knight => Lang.T("윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"),
         Medic => Lang.T("정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 기계도 고침, 노동자는 못 고침 · 비허가 실험실 필요"),
         FlameAutomaton => Lang.T("전방 부채꼴 화염 공격 · 공장 생산"),
         SteamArtillery => Lang.T("일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"),
