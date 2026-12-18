@@ -14,9 +14,13 @@ public partial class BuildingManager
         ProductionChanged?.Invoke();
     }
 
-    // A laboratory runs one research at a time: the wire charge, the item discount or the flame boost.
+    // Research uses the same server-defined tier as its laboratory, without rechecking construction-only prerequisites.
+    public string LabResearchTierBlockReason(uint team) =>
+        !_buildingTierRequirements.TryGetValue(BuildingCatalog.ResearchLab, out int tier) ? Lang.T("연구 조건 수신 대기") :
+        TeamTier(team).Tier < tier ? Lang.F("HQ {0}티어 완료 필요", tier) : null;
+
+    // A laboratory runs one research at a time: the item discount or the flame boost.
     public bool LabResearching(Building lab) => lab != null &&
-        (KnightResearch(lab.SideId) is { Researching: true } knight && knight.LabId == lab.BuildingId ||
-         ItemResearch(lab.SideId) is { Researching: true } item && item.LabId == lab.BuildingId ||
+        (ItemResearch(lab.SideId) is { Researching: true } item && item.LabId == lab.BuildingId ||
          FlameResearch(lab.SideId) is { Researching: true } flame && flame.LabId == lab.BuildingId);
 }

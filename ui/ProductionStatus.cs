@@ -101,8 +101,6 @@ public partial class ProductionStatus : PanelContainer
             entries.Add(Research("research-attack", Lang.F("공격력 {0}단계", army.Attack.TargetLevel), army.Attack.Remaining));
         if (army.Hp.Researching)
             entries.Add(Research("research-armor", Lang.F("체력 {0}단계", army.Hp.TargetLevel), army.Hp.Remaining));
-        if (Buildings.KnightResearch(team) is { Researching: true, Unlocked: false } knight)
-            entries.Add(Research("research-wire", Lang.T("와이어 돌진"), knight.Remaining));
         if (Buildings.ItemResearch(team) is { Researching: true, Unlocked: false } item)
             entries.Add(Research("research-discount", Lang.T("아이템 할인"), item.Remaining));
         if (Buildings.KnightPlate(team) is { Researching: true, Unlocked: false } plate)

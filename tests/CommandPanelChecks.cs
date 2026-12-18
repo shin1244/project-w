@@ -92,7 +92,6 @@ public partial class CommandPanelChecks : Main
             await CheckCancellation();
             CheckWorkshopUnits();
             await CheckWorkshopTooltipAfterLoss();
-            CheckKnightResearch();
             CheckItemResearch();
             CheckFlameResearch();
             CheckKnightPlate();
@@ -150,8 +149,7 @@ public partial class CommandPanelChecks : Main
             Check(Buildings.UnitRequirementBlockReason(0) == null, "New sessions discard old requirement definitions");
             Check(Buildings.TrainingTerms(UnitCatalog.FlameAutomaton) == null && Buildings.TrainingTerms(UnitCatalog.SteamArtillery) == null,
                 "Map synchronization discards production costs");
-            Check(Buildings.KnightResearch(1) == null && Buildings.KnightResearch(2) == null &&
-                Buildings.ItemResearch(1) == null && Buildings.ItemResearch(2) == null &&
+            Check(Buildings.ItemResearch(1) == null && Buildings.ItemResearch(2) == null &&
                 Buildings.KnightPlate(1) == null && Buildings.KnightPlate(2) == null,
                 "Map synchronization discards both teams' lab and forge research unlocks, progress and costs");
             Receive("TEAM_TIER 2 3 203 0 0 0");
@@ -545,12 +543,12 @@ public partial class CommandPanelChecks : Main
         _ => CommanderBoard
     };
 
-    // F3: Q HQ 티어 · W 공격력 · E 체력 · R 와이어 돌진 · A 아이템 할인 · S 근접병 강화 · D 화염기계 가속. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
-    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 10, 4, 5, 6 }.Select(number => (number, Caption(number))).ToArray();
+    // F3: Q HQ 티어 · W 공격력 · E 체력 · A 아이템 할인 · S 근접병 강화 · D 화염기계 가속. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
+    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 4, 5, 6 }.Select(number => (number, Caption(number))).ToArray();
 
     private void ExpectUpgradeNames()
     {
-        foreach ((int number, string name, string key) in new[] { (8, "공격력 연구", "W"), (9, "체력 연구", "E"), (10, "와이어 돌진", "R"), (4, "아이템 할인", "A") })
+        foreach ((int number, string name, string key) in new[] { (8, "공격력 연구", "W"), (9, "체력 연구", "E"), (4, "아이템 할인", "A") })
             Check(Caption(number).StartsWith(Cap(name, key)), $"F3 {key} is {name}: {Caption(number)}");
         string plate = Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)) + "(S)";
         Check(Caption(5).StartsWith(plate), $"F3 S is the knight plate: {Caption(5)}");

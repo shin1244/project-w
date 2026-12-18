@@ -58,7 +58,6 @@ public partial class UnitSceneChecks : Main
 
             await CheckRangedFeedback(archer);
             await CheckWorkshopSnapshots();
-            await CheckKnightChargeSnapshots();
             await CheckInput(knight, archer);
             await CheckResources();
             await CheckDeathCauses();

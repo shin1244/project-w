@@ -307,12 +307,8 @@ public partial class SelectionDetails : PanelContainer
                 single.HasServerState ? ActivityName(single.State, true) : "");
             _activityRow.TooltipText = UnitCatalog.Description(single.UnitType);
             ShowCarry(single);
-            SetText(_extra, // 램머는 돌진을 연구했고 이동 모드일 때만 돌진 상태를, 그 밖에는 현장 모드 상태를 보여 줍니다.
-                single.UnitType == UnitCatalog.Knight && (single.Siege == null || single.KnightCharge is { Enabled: true } && single.Siege?.Mode == SiegeMode.Mobile)
-                    ? KnightChargeText(single) :
-                UnitCatalog.HasSiteMode(single.UnitType) ? SiegeText(single) : "");
-            _extra.TooltipText = single.UnitType == UnitCatalog.Knight && Buildings?.KnightResearch(single.Team) is KnightResearchSnapshot research
-                ? CommandPanel.KnightResearchDescription(research) : "";
+            SetText(_extra, UnitCatalog.HasSiteMode(single.UnitType) ? SiegeText(single) : "");
+            _extra.TooltipText = "";
             ShowStats(single.Stats, true);
         }
         else if (Available(_building))
@@ -326,15 +322,16 @@ public partial class SelectionDetails : PanelContainer
                 _building.IsDefense && _building.HasServerState ? ActivityName(_building.State, true) : "");
             SetText(_extra, _building.IsUnderConstruction && _building.SideId == Units.LocalTeam
                 ? Lang.T("노동자 우클릭 · 이어 짓기") :
-                _building.BuildingType == BuildingCatalog.ResearchLab ? KnightResearchText(_building.SideId) + "\n" + ItemResearchText(_building.SideId) +
+                _building.BuildingType == BuildingCatalog.ResearchLab ? ItemResearchText(_building.SideId) +
                     "\n" + FlameResearchText(_building.SideId) :
                 _building.SideId != Units.LocalTeam ? "" :
                 _building.BuildingType == BuildingCatalog.Tunnel ? TunnelText(_building) :
                 _building.BuildingType == BuildingCatalog.CoalDrill ? Lang.T("무한 목재") : "");
-            _extra.TooltipText = _building.BuildingType == BuildingCatalog.ResearchLab && Buildings.KnightResearch(_building.SideId) is KnightResearchSnapshot research
-                ? CommandPanel.KnightResearchDescription(research) +
-                    (Buildings.ItemResearch(_building.SideId) is ItemResearchSnapshot discount ? "\n" + CommandPanel.ItemResearchDescription(discount) : "") +
-                    (Buildings.FlameResearch(_building.SideId) is FlameResearchSnapshot flame ? "\n" + CommandPanel.FlameResearchDescription(flame) : "")
+            _extra.TooltipText = _building.BuildingType == BuildingCatalog.ResearchLab
+                ? string.Join("\n", new[] {
+                    Buildings.ItemResearch(_building.SideId) is ItemResearchSnapshot discount ? CommandPanel.ItemResearchDescription(discount) : null,
+                    Buildings.FlameResearch(_building.SideId) is FlameResearchSnapshot flame ? CommandPanel.FlameResearchDescription(flame) : null }
+                    .Where(text => text != null))
                 : _building.BuildingType == BuildingCatalog.Tunnel && Buildings.TunnelPartner(_building) != null
                     ? Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐") : "";
             // The flag on the ground shows a rally; the title names it only once one is set.
@@ -427,15 +424,6 @@ public partial class SelectionDetails : PanelContainer
             _production.Visible = true;
             SetText(_productionText, Lang.F("{0} 강화 연구 · {1:0}초 남음", UnitCatalog.Name(UnitCatalog.Knight), plate.Remaining));
             SetProgress(plate.Percent);
-            foreach (var frame in _queueFrames) frame.Visible = false;
-            return;
-        }
-        if (_building.BuildingType == BuildingCatalog.ResearchLab && !_building.IsUnderConstruction &&
-            Buildings.KnightResearch(_building.SideId) is { Researching: true } research && research.LabId == _building.BuildingId)
-        {
-            _production.Visible = true;
-            SetText(_productionText, Lang.F("와이어 돌진 연구 · {0:0}초 남음", research.Remaining));
-            SetProgress(research.Percent);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;
         }
@@ -596,14 +584,6 @@ public partial class SelectionDetails : PanelContainer
         };
     }
 
-    private string KnightResearchText(uint team) => Buildings?.KnightResearch(team) switch
-    {
-        { Unlocked: true } => Lang.T("와이어 돌진 · 자동 발동"),
-        { Researching: true } state => Lang.F("와이어 돌진 · 연구 중 {0:0}초", state.Remaining),
-        KnightResearchSnapshot => Lang.T("와이어 돌진 · 기술연구소 연구 필요"),
-        _ => Lang.T("와이어 돌진 · 정보 수신 대기")
-    };
-
     private string FlameResearchText(uint team) => Buildings?.FlameResearch(team) switch
     {
         { Unlocked: true } state => Lang.F("{0} 가속 · 이동 속도 +{1}%", UnitCatalog.Name(UnitCatalog.FlameAutomaton), state.Percent),
@@ -619,17 +599,6 @@ public partial class SelectionDetails : PanelContainer
         ItemResearchSnapshot => Lang.T("아이템 할인 · 연구 전"),
         _ => Lang.T("아이템 할인 · 정보 수신 대기")
     };
-
-    private string KnightChargeText(Unit unit)
-    {
-        if (unit.KnightCharge is not KnightChargeSnapshot charge)
-            return Buildings?.KnightResearch(unit.Team) is { Unlocked: false } ? KnightResearchText(unit.Team) : Lang.T("와이어 돌진 · 정보 수신 대기");
-        if (!charge.Enabled) return KnightResearchText(unit.Team);
-        if (charge.ActiveAt(unit.EffectTick)) return Lang.T("와이어 돌진 · 돌진 중");
-        if (charge.IsReadyAt(unit.EffectTick)) return Lang.T("와이어 돌진 · 준비");
-        double seconds = (charge.ReadyTick - unit.EffectTick) / (double)InterpolationClock.TickRate;
-        return Lang.F("와이어 돌진 · 재사용 {0:0}초", System.Math.Ceiling(seconds));
-    }
 
     public static string ActivityText(UnitState state, bool known) => Lang.F("상태   {0}", ActivityName(state, known));
 

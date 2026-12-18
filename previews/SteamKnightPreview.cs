@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 public partial class SteamKnightPreview : Node3D
 {
     private const int FramesPerSecond = 30, FrameCount = 120, LaunchFrame = 15, ArrivalFrame = 25;
-    private const uint LaunchTick = 15, WatchdogTick = 75, ReadyTick = 375;
     private readonly List<Unit> _knights = new();
     private Unit _target;
     private Camera3D _camera;
@@ -98,20 +97,12 @@ public partial class SteamKnightPreview : Node3D
         return unit;
     }
 
-    private static void MarkChargeReady(Unit unit)
-    {
-        unit.EffectTick = 0;
-        unit.ApplyKnightCharge(new(unit.UnitId, false, 0, 0, 0, 0, Vector2.Zero));
-        unit.ApplyKnightCharge(new(unit.UnitId, true, 0, 0, 0, 0, Vector2.Zero));
-    }
-
     private void CreateTurnaround()
     {
         for (int i = 0; i < 2; i++)
         {
             Unit knight = AddUnit("res://units/Knight.tscn", (uint)(101 + i), (uint)(i + 1), i == 0 ? 2.3f : -2.3f);
             knight.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, i == 0 ? -35 : 145, 0);
-            MarkChargeReady(knight);
             _knights.Add(knight);
         }
     }
@@ -126,7 +117,6 @@ public partial class SteamKnightPreview : Node3D
         knight.ApplyServerState(new UnitState(UnitActivity.Guard, 0, _target.UnitId, 0));
         _target.SetProcess(false);
         knight.SetProcess(false);
-        MarkChargeReady(knight);
         _knights.Add(knight);
     }
 
@@ -136,11 +126,11 @@ public partial class SteamKnightPreview : Node3D
         _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     BARRACKS", 64, 42, 1100, 18, "b6a282");
         Text("램머", 60, 80, 1100, 43, "f0e7d4");
-        Text(_battle ? "와이어 사출 · 증기 분사 · 고속 돌진" : "증기 망치 · 지지팔 · 구형 조종석", 64, 143, 1200, 19, "a5b4bb");
+        Text(_battle ? "걸어가 증기 망치로 공격" : "증기 망치 · 지지팔 · 구형 조종석", 64, 143, 1200, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
         if (_battle)
         {
-            Text("와이어 돌진", 64, 775, 1472, 32, "f0e7d4", HorizontalAlignment.Center);
+            Text("증기 망치 공격", 64, 775, 1472, 32, "f0e7d4", HorizontalAlignment.Center);
             Text("표적 고정 → 압력 해방 → 저상 슬라이딩 → 망치 공격", 64, 827, 1472, 20, "bd9c65", HorizontalAlignment.Center);
             _phase = Text("압력 충전 완료 · 자동 돌진 준비", 64, 891, 1472, 21, "c6b18b", HorizontalAlignment.Center);
         }
@@ -149,7 +139,7 @@ public partial class SteamKnightPreview : Node3D
             Text("아군 · 전면", 174, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
             Text("황동 보일러 · 유리 조종석 · 증기 망치", 174, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
             Text("적군 · 후면", 916, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
-            Text("압력 게이지 · 증기 배출구 · 와이어 윈치", 916, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
+            Text("압력 게이지 · 증기 배출구 · 허리 윈치", 916, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
             _phase = Text("붉은 게이지 · 미세한 증기 누출 = 돌진 준비 완료", 64, 891, 1472, 21, "c6b18b", HorizontalAlignment.Center);
         }
         Text("실제 유닛 모델 · 모의 서버 상태로 재현한 연출 미리보기", 64, 950, 1472, 15, "85969f", HorizontalAlignment.Center);
@@ -178,14 +168,12 @@ public partial class SteamKnightPreview : Node3D
         _target.EffectTick = (uint)frame;
         if (frame == 0)
         {
-            MarkChargeReady(knight);
             knight.ApplyServerPosition(4, 0);
             knight.ApplyServerState(new UnitState(UnitActivity.Guard, 0, _target.UnitId, 0));
         }
         if (frame == LaunchFrame)
         {
-            knight.ApplyServerState(new UnitState(UnitActivity.Dash, 0, _target.UnitId, 0));
-            knight.ApplyKnightCharge(new(knight.UnitId, true, ReadyTick, LaunchTick, WatchdogTick, _target.UnitId, new(-4, 0)));
+            knight.ApplyServerState(new UnitState(UnitActivity.Attack, 0, _target.UnitId, 0));
         }
         if (frame >= LaunchFrame && frame <= ArrivalFrame)
         {
@@ -194,7 +182,6 @@ public partial class SteamKnightPreview : Node3D
         }
         if (frame == ArrivalFrame)
         {
-            knight.ApplyKnightCharge(new(knight.UnitId, true, ReadyTick, 0, 0, 0, Vector2.Zero));
             knight.ApplyServerState(new UnitState(UnitActivity.Attack, 0, _target.UnitId, 1));
         }
         knight.SetProcess(false);
@@ -203,9 +190,8 @@ public partial class SteamKnightPreview : Node3D
         _target._Process(1.0 / FramesPerSecond);
         knight.GetNode<SteamKnightAnimation>("SteamKnightAnimation")._Process(1.0 / FramesPerSecond);
         _target.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation")._Process(1.0 / FramesPerSecond);
-        _phase.Text = frame < LaunchFrame ? "압력 충전 완료 · 자동 돌진 준비" :
-            frame < ArrivalFrame ? "앵커 고정 · 증기 분사 · 와이어 회수" :
-            frame < ArrivalFrame + 18 ? "돌진 종료 · 망치 공격으로 전환" : "돌진 재사용 대기 · 게이지 압력 낮음";
+        _phase.Text = frame < LaunchFrame ? "경계 대기" :
+            frame < ArrivalFrame ? "대상에게 걸어감" : "망치 공격";
     }
 
     private async Task CaptureCycle()

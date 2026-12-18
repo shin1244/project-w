@@ -26,8 +26,6 @@ public partial class Unit : Node3D
     public uint EffectTick { get; set; }
     public SiegeSnapshot? Siege { get; private set; }
     public event Action<Unit> SiegeChanged;
-    public KnightChargeSnapshot? KnightCharge { get; private set; }
-    public event Action<Unit> KnightChargeChanged;
     // HEALING: the ally a quack doctor mends now (0: nobody).
     public uint HealingTargetId { get; private set; }
     public Node3D HealingTarget
@@ -35,14 +33,6 @@ public partial class Unit : Node3D
         get
         {
             Node3D target = HealingTargetId != 0 ? ResolveFocus?.Invoke(HealingTargetId) : null;
-            return IsAvailable(target) && target.IsVisibleInTree() ? target : null;
-        }
-    }
-    public Node3D KnightChargeTarget
-    {
-        get
-        {
-            Node3D target = KnightCharge is { Charging: true } charge ? ResolveFocus?.Invoke(charge.TargetId) : null;
             return IsAvailable(target) && target.IsVisibleInTree() ? target : null;
         }
     }
@@ -232,8 +222,6 @@ public partial class Unit : Node3D
             Mana = null;
             Siege = null;
             SiegeChanged?.Invoke(this);
-            KnightCharge = null;
-            KnightChargeChanged?.Invoke(this);
             HealingTargetId = 0;
             DeathCause = DeathCause.None;
         }
@@ -340,14 +328,6 @@ public partial class Unit : Node3D
         SiegeChanged?.Invoke(this);
     }
 
-    public void ApplyKnightCharge(KnightChargeSnapshot snapshot)
-    {
-        if (IsDying || UnitType != UnitCatalog.Knight || snapshot.UnitId != UnitId || KnightCharge == snapshot) return;
-        KnightCharge = snapshot;
-        FaceActionTarget();
-        KnightChargeChanged?.Invoke(this);
-    }
-
     public void ApplyHealing(uint targetId)
     {
         HealingTargetId = IsDying ? 0 : targetId;
@@ -375,14 +355,6 @@ public partial class Unit : Node3D
 
     private void FaceActionTarget(double delta = 0)
     {
-        if (!IsDying && KnightCharge is { } charge && charge.ActiveAt(EffectTick))
-        {
-            // The launched anchor is fixed. Turning toward a moving victim would bend a straight charge.
-            Vector3 anchor = new(charge.Anchor.X, GlobalPosition.Y, charge.Anchor.Y);
-            if (anchor.DistanceSquaredTo(GlobalPosition) > .000001f)
-                TurnToward(GetNode<Node3D>(AimNodePath), anchor - GlobalPosition, delta);
-            return;
-        }
         if (!IsDying && (State.Activity == UnitActivity.Idle || State.FocusId == 0) && HealingTarget is Node3D patient)
         {
             // A healer that is not fighting turns to its patient; attacking keeps the attack target.
@@ -421,8 +393,6 @@ public partial class Unit : Node3D
         _outline?.Clear();
         Siege = null;
         SiegeChanged?.Invoke(this);
-        KnightCharge = null;
-        KnightChargeChanged?.Invoke(this);
         _positions.Clear();
         HealthBar.Clear();
         _contactShadow.Visible = false;

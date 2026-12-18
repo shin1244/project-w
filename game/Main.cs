@@ -656,9 +656,6 @@ public partial class Main : Node3D
             case "MINION_UPGRADE_STEP":
                 Buildings?.HandleMinionUpgradeStep(parts);
                 break;
-            case "KNIGHT_RESEARCH":
-                Buildings?.HandleKnightResearch(parts);
-                break;
             case "KNIGHT_PLATE":
                 Buildings?.HandleKnightPlate(parts);
                 break;
@@ -961,9 +958,6 @@ public partial class Main : Node3D
                 break;
             case "SIEGE_STATE":
                 if (SiegeSnapshot.TryParse(parts, out var siege)) Units.HandleSiege(siege);
-                break;
-            case "KNIGHT_CHARGE":
-                if (KnightChargeSnapshot.TryParse(parts, out var charge)) Units.HandleKnightCharge(charge, _serverTick);
                 break;
             case "HEALING":
                 if (HealingSnapshot.TryParse(parts, out var healing)) Units.HandleHealing(healing);

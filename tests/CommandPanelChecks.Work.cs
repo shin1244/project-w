@@ -31,12 +31,12 @@ public partial class CommandPanelChecks
 
         Receive("TEAM_TIER 1 1 9400 2 6.5 13 37 11 13");
         Receive("ARMY_UPGRADE 1 0 0 15 5 9402 1 30 45 300 120 45 0 0 0 0 300 120 45");
-        Receive("KNIGHT_RESEARCH 1 0 9403 4.5 13.5 37 11 13.5 7.25 3.5 8.5");
+        Receive("ITEM_RESEARCH 1 0 9403 4.5 13.5 41 17 12.5 15");
         Receive("ARMY_UPGRADE 2 0 0 15 5 0 0 0 0 300 120 45 9405 1 30 45 300 120 45");
         ExpectWork("Hall upgrades and both research kinds start their own buildings, public enemy research included", 9404);
         Receive("TEAM_TIER 1 2 9400 0 0 0 0 0 0");
         Receive("ARMY_UPGRADE 1 1 0 15 5 0 0 0 0 300 120 45 0 0 0 0 300 120 45");
-        Receive("KNIGHT_RESEARCH 1 1 0 0 0 37 11 13.5 7.25 3.5 8.5");
+        Receive("ITEM_RESEARCH 1 1 0 0 0 41 17 12.5 15");
         ExpectWork("Finished upgrades and research stop their buildings", 9400, 9402, 9403, 9404);
 
         Receive("BUILDING 8 9401 2 -10 20 0");
