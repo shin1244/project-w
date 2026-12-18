@@ -317,4 +317,32 @@
 - 재질 이름은 Iron·Cast·Soot·Primer·Rust·Brass·Steel·`team_enamel`·Grime·Oil·Glass에 경고 띠(Hazard·HazardBlack), 불씨(Ember), 작업등(Lamp)을 더했다. 그룹마다 같은 재질 메시는 하나로 합쳐 내보낸다.
 - 모델은 상자·원통으로 만든 시안이다. 경기에 넣을 때는 기존 램머의 와이어 돌진 표시(윈치·케이블)를 새 리그로 옮겨야 한다.
 
-![램머 레킹볼 시안](images/rammer-wrecking-ball.jpg)
+![램머 초기 시안](images/rammer-wrecking-ball.jpg)
+
+### 주철 관절과 교체식 타격판
+
+양어깨와 조종석 차양을 진영색으로 칠하고 왼쪽 어깨에 검은 보강대 세 개를 얹었다. 무릎의 주철 하우징 사이로 황동 기어와 육각 축이 드러난다. 쇠공 중앙에는 마모된 강철판과 녹슨 덧판을 둘렀다. 미리보기에 `-- --red`를 전달하면 적색 도장을 볼 수 있다.
+
+![이동 모드 청팀과 현장 모드 적팀](images/rammer-foundry.jpg)
+
+### 중장갑 실험형
+
+`previews/FoundryRammer/FoundryRammer.tscn`에서 어깨 사이에 조종석을 묻고 허리부터 돌려 쇠공을 내리는 동작을 시험한다. `-- --red`로 적팀 도색을 확인한다. 왼쪽은 기존 시안, 오른쪽은 실험형이다.
+
+![램머 장갑 비교](images/rammer-III.jpg)
+
+### 개방형 운전석
+
+`previews/FoundryRammer/CabRammer.tscn`에서 안전바 안쪽 작업모와 조종간을 확인할 수 있다. 한쪽 어깨는 방청 도료가 남은 수리판으로 보강하고 배기구와 장갑에 그을음과 마모를 더했다. 기존 중장갑형과 동작을 공유하고 조종사만 충격에 맞춰 몸을 굽힌다.
+
+![개방형 램머](images/rammer-open-cab.jpg)
+
+### 비대칭 윈치형
+
+`previews/FoundryRammer/WinchRammer.tscn`은 오른쪽에 권상 드럼을 높이고 왼쪽에 가로형 압력통을 낮게 건 시안이다. 쇠공을 내리고 올릴 때 풀리는 사슬 길이에 맞춰 드럼이 돈다.
+
+![개방형과 윈치형 정면 비교](images/rammer-winch.jpg)
+
+윈치형은 상완과 전완의 폭을 각각 15%, 12% 넓히고 신축 붐의 폭도 약 14% 키웠다. 현장 모드에서는 상체가 뒤로 젖혀지고 2단 붐이 뽑힌다. 이동 타격보다 약 15% 먼 곳에 쇠공이 떨어지도록 맞춘 미리보기이며 실제 전투 판정은 서버에서 정한다.
+
+![수납 및 전개 시 팔 보강 전후, 왼쪽이 이전 모델](images/rammer-boom.jpg)

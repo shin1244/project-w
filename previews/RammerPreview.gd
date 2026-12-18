@@ -69,7 +69,7 @@ func _ready() -> void:
 		for index in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(index).duplicate() as StandardMaterial3D
 			if material.resource_name == "team_enamel":
-				material.albedo_color = Color("295ebb")
+				material.albedo_color = Color("c52e27") if "--red" in args else Color("295ebb")
 			mesh.set_surface_override_material(index, material)
 	_body = _model.find_child("Body", true, false) as Node3D
 	_body_rest = _body.position
@@ -97,10 +97,10 @@ func _ready() -> void:
 	_smoke.direction = Vector3(0.3, 1, 0.4)
 	_smoke.spread = 14.0
 	_smoke.gravity = Vector3(0.25, 0.25, 0.1)
-	_smoke.emitting = true
 	_smoke.one_shot = false
 	_smoke.position = Vector3(0.52, 2.05, 1.06)
 	boiler.add_child(_smoke)
+	_smoke.emitting = true
 	_steam = _particles(30, 1.1, Color(0.9, 0.92, 0.9, 0.8), 0.35, 1.6, 2.6)
 	_steam.direction = Vector3(0.2, 1, 0.3)
 	_steam.spread = 22.0
@@ -372,24 +372,24 @@ func _place_ball(anchor: Vector3, ball_pos: Vector3) -> void:
 		var y := up.normalized()
 		var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
 		_ball.global_basis = Basis(x, y, x.cross(y))
-	var start := ball_pos + (anchor - ball_pos).normalized() * 0.95
-	var length := start.distance_to(anchor)
-	var on_ground := ball_pos.y < _model.to_global(Vector3(0, 0.9, 0)).y
-	var count := clampi(int(round(length / 0.17)), 1, _links.size())
+	# The lifting eye reaches the wrist in fist mode. Keep the chain inside the winch.
+	var start := ball_pos + up.normalized() * 1.04
+	var length := up.length() - 1.04
+	var count := clampi(roundi(length / 0.245), 1, _links.size()) if length > 0.03 else 0
 	for i in _links.size():
 		var link := _links[i]
 		link.visible = i < count
 		if i >= count: continue
 		var f := (i + 0.5) / count
-		var p := start.lerp(anchor, f)
-		if on_ground: p += Vector3(sin(f * PI) * 0.3, 0, 0)
-		link.global_position = p
-		var dir := (anchor - start).normalized()
-		var side := dir.cross(Vector3.RIGHT).normalized()
-		if side.length() < 0.1: side = Vector3.FORWARD
-		var basis := Basis(side.cross(dir), dir, side)
+		var dir := up.normalized()
+		link.global_position = start.lerp(anchor, f)
+		var side := dir.cross(Vector3.RIGHT)
+		if side.length_squared() < 0.01: side = dir.cross(Vector3.FORWARD)
+		side = side.normalized()
+		var basis := Basis(dir.cross(side), dir, side)
 		if i % 2 == 1: basis = basis.rotated(dir, PI / 2)
 		link.global_basis = basis
+
 
 func _ik(upper: Node3D, lower: Node3D, l1: float, l2: float, target: Vector3, pole: Vector3) -> void:
 	var start := upper.global_position
@@ -465,11 +465,17 @@ func _particles(amount: int, lifetime: float, color: Color, radius: float, v_min
 		p.damping_min = 0.0
 		p.damping_max = 0.3
 	else:
-		var mesh := SphereMesh.new()
-		mesh.radius = radius
-		mesh.height = radius * 1.5
-		mesh.radial_segments = 8
-		mesh.rings = 4
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2.ONE * radius * 3.0
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		material.billboard_keep_scale = true
+		var falloff := GradientTexture2D.new()
+		falloff.fill = GradientTexture2D.FILL_RADIAL
+		falloff.fill_from = Vector2(0.5, 0.5)
+		falloff.fill_to = Vector2(1.0, 0.5)
+		falloff.gradient = Gradient.new()
+		falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+		material.albedo_texture = falloff
 		mesh.material = material
 		p.mesh = mesh
 		var curve := Curve.new()
