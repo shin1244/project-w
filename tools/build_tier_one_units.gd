@@ -701,7 +701,8 @@ func build_archer() -> void:
 	walker_cab()
 	walker_rail()
 	for side in [-1.0, 1.0]:
-		walker_leg(side)
+		walker_leg(side, false)
+		walker_leg(side, true)
 		walker_arm(side)
 	archer_hose(TANK_PORT, RAIL_PORT)
 	save_model("res://units/models/RebarWalkerRig.tscn")
@@ -718,9 +719,33 @@ func truss(a: Vector3, b: Vector3, offset: Vector3, size: float) -> void:
 		beam("brass", a.lerp(b, i * .25) + crossbar, a.lerp(b, (i + 1) * .25) - crossbar, size * .80, size * .80)
 
 func walker_chassis() -> void:
-	begin_part("Body", Vector3(0, 1.09, 0))
+	begin_part("Undercarriage", Vector3.ZERO)
 	var axle := Vector3(0, 1.04, .03)
-	rod("soot", axle - Vector3.RIGHT * .39, axle + Vector3.RIGHT * .39, .122)
+	chamfered("gunmetal",Vector3(0,.874,0),Vector2(.65,1.52),Vector2(.53,1.38),.244)
+	for z: float in [-TAKA_AXLE, TAKA_AXLE]:
+		rod("soot",Vector3(-.39,.865,z),Vector3(.39,.865,z),.142)
+		box("bronze",Vector3(0,.89,z),Vector3(.664,.142,.114))
+	cylinder("soot",Vector3(0,.936,0),.55,.54,.106)
+	for side: float in [-1.,1.]:
+		var center := Vector3(side*.54,.78,.65)
+		beam("iron",center,Vector3(0,.86,.65),.21,.21)
+		cylinder("bronze",center,.132,.132,.32)
+	finish_part()
+	begin_part("Stakes",Vector3.ZERO)
+	for side: float in [-1.,1.]:
+		var pin := Vector3(side*.54,0,.65)
+		cylinder("steel",pin+Vector3.UP*.615,.082,.082,.46)
+		cylinder("iron",pin+Vector3.UP*.35,.115,.164,.10)
+		cylinder("bronze",pin+Vector3.UP*.45,.113,.113,.06)
+	finish_part()
+	begin_part("Turntable",Vector3.ZERO)
+	cylinder("brass",Vector3(0,1.018,0),.54,.54,.082)
+	for i in 16:
+		var angle := Basis(Vector3.UP,TAU*i/16)
+		box("brass",Vector3.UP*1.018+angle.x*.548,Vector3(.09,.086,.112),angle)
+	cylinder("gunmetal",Vector3(0,1.087,0),.49,.51,.072)
+	finish_part()
+	begin_part("Body",Vector3(0,1.09,0))
 	chamfered("bronze", axle, Vector2(.40,.33), Vector2(.53,.38), .24)
 	chamfered("team", axle + FACE * .038, Vector2(.28,.38), Vector2(.39,.42), .177)
 	for i in 4:
@@ -762,22 +787,6 @@ func walker_chassis() -> void:
 	hub(drum + Vector3.LEFT * .24,Vector3.LEFT,.128,.062)
 	stack(.238,2.57,.066)
 	hose([Vector3(.29,1.45,.28),Vector3(.32,1.38,.41),Vector3(.21,1.363,.421),tank - Vector3.UP * .24],.026)
-	# Two strapped rows of ribbed steel, fanned slightly at the exposed ends.
-	var pack := Vector3(-.358,1.51,.35)
-	var rack := Basis(Vector3.RIGHT,.82) * Basis(Vector3.BACK,.15)
-	box("iron",pack + rack.y * .226,Vector3(.463,.523,.255),rack)
-	for j in 2:
-		for i in 5:
-			var base := pack + rack * Vector3((i-2)*.083,0,(j-.5)*.089)
-			var length := 1.20 + .045 * ((i * 3 + j) % 4)
-			var tip := base + rack.y * length + rack.x * (i-2)*.023
-			ribbed_steel(base.lerp(tip,.33),tip,.035,4)
-	for h: float in [.14,.47,.991]:
-		var width := .51 + h * .071
-		var center := pack + rack.y * h
-		for side: float in [-1.0,1.0]:
-			box("brass",center + rack.x * side * width * .5, Vector3(.046,.083,.286),rack)
-			box("team" if h > .9 else "bronze",center + rack.z * side * .132, Vector3(width,.235 if h > .9 else .083,.041),rack)
 	finish_part()
 	rig_marker(part,"HoseTankExit",TANK_PORT - origin)
 	var steam := MeshInstance3D.new()
@@ -793,6 +802,64 @@ func walker_chassis() -> void:
 	steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	part.add_child(steam)
 	steam.owner = rig
+
+	# The pressure manifold and its two rows of steel rotate as a single launcher.
+	var pack := Vector3(-.358,1.51,.35)
+	begin_part("MortarLift",pack)
+	cylinder("steel",pack+Vector3.UP*.5,.103,.103,1.)
+	cylinder("bronze",pack+Vector3.UP*.23,.142,.142,.46)
+	for side: float in [-1.,1.]:
+		var edge := pack + Vector3.RIGHT*.174*side
+		beam("gunmetal",edge,edge+Vector3.UP,.082,.18)
+		beam("brass",edge+Vector3.UP*.61,edge+Vector3.UP*.71,.105,.201)
+	finish_part()
+	begin_part("Mortar",pack)
+	var rack := Basis(Vector3.RIGHT,-PI*.5)
+	hub(pack,Vector3.LEFT,.165,.55)
+	# Cast pressure chest, flanged accumulator and two return rams.
+	box("iron",pack + rack.y * .39,Vector3(.48,.67,.255),rack)
+	var drum_axis := pack + rack.y*.31
+	rod("bronze",drum_axis-Vector3.RIGHT*.296,drum_axis+Vector3.RIGHT*.296,.201)
+	for side: float in [-1.,1.]:
+		var out := Vector3.RIGHT*side
+		var flange := drum_axis+out*.241
+		rod("brass",flange,flange+out*.048,.217)
+		hub(drum_axis+out*.308,out,.132,.07)
+		var ram := pack+out*.253
+		piston(ram+rack.y*.44,ram+rack.y*.97,.079)
+		var elbow := drum_axis+out*.181+rack.z*.26
+		rod("bronze",elbow-rack.z*.13,elbow,.049)
+		rod("bronze",elbow,elbow+rack.y*.421,.049)
+		rod("bronze",elbow+rack.y*.421,elbow+rack.y*.421-rack.z*.146,.049)
+		rod("brass",elbow+rack.y*.32,elbow+rack.y*.379,.068)
+	# The steel face and dark sockets leave just the rebar tips exposed.
+	box("gunmetal",pack+rack.y*.89,Vector3(.535,.44,.26),rack)
+	box("steel",pack+rack.y*1.116,Vector3(.581,.057,.287),rack)
+	for j in 2:
+		for i in 5:
+			var bore := pack+rack*Vector3((i-2)*.103,1.145,(j-.5)*.103)
+			rod("soot",bore,bore+rack.y*.04,.051)
+			if i == 2 and j == 1: continue
+			var base := pack + rack * Vector3((i-2)*.083,0,(j-.5)*.089)
+			var length := 1.20 + .045 * ((i * 3 + j) % 4)
+			var tip := base + rack.y * length + rack.x * (i-2)*.023
+			ribbed_steel(base.lerp(tip,.33),tip,.035,4)
+	for h: float in [.14,.47,.991]:
+		var width := .51 + h * .071
+		var center := pack + rack.y * h
+		for side: float in [-1.0,1.0]:
+			box("brass",center + rack.x * side * width * .5, Vector3(.046,.083,.286),rack)
+			box("team" if h > .9 else "bronze",center + rack.z * side * .132, Vector3(width,.235 if h > .9 else .083,.041),rack)
+	finish_part()
+	var mortar := part
+	var mouth := pack + Vector3(0,.0445,-1.335)
+	rig_marker(mortar,"Muzzle",mouth-pack)
+	begin_part("Round",mouth)
+	ribbed_steel(mouth+Vector3.BACK*.89,mouth,.04,4)
+	finish_part()
+	rig_reparent(part,mortar)
+	mortar.basis = Basis(Vector3.RIGHT,.82)*Basis(Vector3.BACK,.15)*Basis(Vector3.RIGHT,PI*.5)
+	mortar.scale = Vector3.ONE*1.05
 
 func ribbed_steel(a: Vector3,b: Vector3,r: float, count: int) -> void:
 	var axis := (b-a).normalized()
@@ -846,46 +913,39 @@ func walker_cab() -> void:
 	surfaces.erase("glass")
 	finish_part()
 
-# Heavy hydraulic legs (2026-12-16): the walker used to patter on thin trussed shins under a
-# top-heavy cab. Longer bones let PneumaticRifleAnimation take long strides at the server's speed,
-# and the solid, wide members and broad soles read as carrying the cab's weight.
-func walker_leg(side: float) -> void:
+# Outboard knees leave the rail clear. Front and rear bogies share a low central frame.
+const TAKA_AXLE := .78
+
+func walker_leg(side: float, rear: bool) -> void:
 	var out := Vector3.RIGHT * side
-	var hip := Vector3(.338 * side,1.04,.03)
-	var knee := Vector3(.47 * side,.60,-.38)
-	var ankle := Vector3(.53 * side,.17,.10)
-	begin_part("LeftLeg" if side < 0 else "RightLeg",hip)
-	hub(hip,out,.175,.27)
-	beam("iron",hip,knee,.25,.24)
-	beam("gunmetal",hip.lerp(knee,.16)+FACE*.09,hip.lerp(knee,.84)+FACE*.09,.30,.13)
-	for t in [.2,.74]:
-		beam("brass",hip.lerp(knee,t)+FACE*.095,hip.lerp(knee,t+.07)+FACE*.095,.315,.15)
-	piston(hip+Vector3.BACK*.12,knee+Vector3.BACK*.14,.085)
+	var end := Vector3.BACK if rear else Vector3.FORWARD
+	var hip := out * .36 + end * TAKA_AXLE + Vector3.UP * .865
+	var knee := out * .94 + end * .63 + Vector3.UP * .555
+	var ankle := out * .65 + end * .89 + Vector3.UP * .16
+	var label := "LeftLeg" if side < 0 else "RightLeg"
+	begin_part(("Rear" if rear else "") + label, hip)
+	hub(hip, out, .188, .30)
+	beam("iron", hip, knee, .305, .31)
+	beam("gunmetal", hip.lerp(knee,.12)+Vector3.UP*.12, knee+Vector3.UP*.12, .345, .126)
+	piston(hip-end*.146,knee-end*.146,.077)
 	finish_part()
 	var thigh := part
-	begin_part("Shin",knee)
-	hub(knee,out,.175,.31)
-	beam("gunmetal",knee,ankle,.23,.22)
-	# Front greave: a broad plate the light catches from the match camera.
-	beam("bronze",knee.lerp(ankle,.12)+FACE*.11,knee.lerp(ankle,.86)+FACE*.11,.28,.07)
-	for t in [.3,.66]:
-		beam("brass",knee.lerp(ankle,t)+FACE*.12,knee.lerp(ankle,t+.06)+FACE*.12,.30,.08)
-	piston(knee.lerp(ankle,.1)+Vector3.BACK*.13,ankle+Vector3.BACK*.12+Vector3.UP*.08,.075)
+	begin_part("Shin", knee)
+	hub(knee, out, .21, .36)
+	gear(knee+out*.204,out,.147,16)
+	beam("iron",knee,ankle,.315,.295)
+	beam("bronze",knee.lerp(ankle,.12)+out*.125,knee.lerp(ankle,.89)+out*.125,.156,.25)
+	piston(knee-out*.165,ankle-out*.165,.084)
 	finish_part()
 	var shin := part
 	begin_part("Foot",ankle)
-	hub(ankle,out,.125,.36)
-	chamfered("bronze",Vector3(ankle.x,.085,ankle.z),Vector2(.46,.48),Vector2(.36,.34),.17)
-	if side < 0:
-		var heel := Vector3(-.53,.115,.86)
-		rig_marker(part,"Spade",heel - ankle - Vector3.UP * .115)
-		piston(ankle+Vector3.UP*.226,heel,.068)
-		beam("bronze",ankle,ankle+Vector3.UP*.225,.075,.092)
-		box("bronze",heel,Vector3(.362,.202,.068),Basis(Vector3.RIGHT,-.42))
-		box("iron",heel+Vector3(0,-.09,.036),Vector3(.40,.05,.072))
-	for dx in [-.15,0,.15]:
-		chamfered("iron",Vector3(ankle.x+dx,.06,ankle.z-.27),Vector2(.14,.36),Vector2(.11,.22),.12)
-		box("steel",Vector3(ankle.x+dx,.06,ankle.z-.39),Vector3(.10,.03,.14),Basis(Vector3.RIGHT,-.55))
+	hub(ankle,out,.127,.402)
+	var sole := Vector3(ankle.x,.083,ankle.z)
+	chamfered("gunmetal",sole,Vector2(.53,.53),Vector2(.396,.357),.166)
+	for dx in [-.156, .0, .156]:
+		var toe := sole + Vector3(dx,-.022,0) + end*.224
+		chamfered("iron",toe,Vector2(.152,.312),Vector2(.12,.2),.122)
+		box("steel",toe+end*.105,Vector3(.124,.042,.135),Basis(Vector3.RIGHT,.48*end.z))
 	finish_part()
 	rig_reparent(part,shin)
 	rig_reparent(shin,thigh)
@@ -911,7 +971,25 @@ func walker_arm(side: float) -> void:
 	box("team",joint.lerp(wrist,.85),Vector3(.174,.125,.219))
 	hub(wrist,out,.081,.134)
 	finish_part()
-	rig_marker(part,"Hand",wrist - joint)
+	var forearm := part
+	if side < 0:
+		begin_part("Slide",wrist)
+		cylinder("steel",wrist+Vector3.DOWN*.5,.078,.078,1.)
+		cylinder("bronze",wrist+Vector3.DOWN*.22,.098,.098,.44)
+		finish_part()
+		rig_reparent(part,forearm)
+		begin_part("Hand",wrist)
+		cylinder("bronze",wrist,.115,.13,.125)
+		for i in 4:
+			var turn := Basis(Vector3.UP,i*PI*.5)
+			var tip := wrist+turn.x*.235
+			box("gunmetal",wrist+turn.x*.14+Vector3.DOWN*.062,Vector3(.28,.092,.105),turn)
+			box("steel",tip+Vector3.DOWN*.103,Vector3(.108,.06,.127),turn)
+		finish_part()
+		rig_reparent(part,forearm)
+	else:
+		rig_marker(forearm,"Hand",wrist - joint)
+	part = forearm
 	rig_reparent(part,upper)
 	var reach := (LEFT_HANDLE if side < 0 else RIGHT_HANDLE) - shoulder
 	var direction := reach.normalized()
@@ -925,6 +1003,11 @@ func walker_rail() -> void:
 	begin_part("Rifle",RAIL)
 	var center := Vector3(0,RAIL.y,-1.208)
 	box("soot",center - Vector3.UP*.084,Vector3(.32,.099,1.698))
+	# The rail turns over when raised. The lower skid becomes its top cover.
+	for i in 3:
+		var plate := center + Vector3(0,-.146,(i-1)*.44)
+		box("gunmetal",plate,Vector3(.306,.06,.405))
+		box("bronze",plate+Vector3.BACK*.145,Vector3(.326,.079,.061))
 	box("bronze",RAIL,Vector3(.33,.266,.335))
 	for side: float in [-1.0,1.0]:
 		var out := Vector3.RIGHT * side
@@ -951,6 +1034,7 @@ func walker_rail() -> void:
 			rod("steel",end,end+Vector3.DOWN*.15,.025)
 			box("brass",end+Vector3.DOWN*.141,Vector3(.067,.064,.075))
 		rod("steel",handle+Vector3.LEFT*.144,handle+Vector3.RIGHT*.144,.025)
+		if grip == LEFT_HANDLE: continue # Left fingers travel with the sliding wrist.
 		# Finger plates wrap the handle, with the wrist joint between them.
 		for i in 4:
 			var knuckle: Vector3 = grip+Vector3.RIGHT*(i-1.5)*.04
