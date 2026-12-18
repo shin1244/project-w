@@ -49,6 +49,7 @@ public partial class CommandPanelChecks : Main
             Receive("SIGHT BUILDING 0 12");
             Receive("UNIT 0 101 7 -10 0 1");
             Receive("UNIT 1 102 7 -7 0 1");
+            Receive("SIEGE_STATE 102 MOBILE 0 0"); // 램머는 현장 모드가 있어 서버 모드 상태를 받아야 전환 칸이 켜집니다.
             Receive("UNIT 100 103 0 -4 0 1");
             Receive("UNIT 2 104 9 -1 0 1");
             Receive("UNIT 1 105 8 2 0 2");
@@ -64,7 +65,7 @@ public partial class CommandPanelChecks : Main
             CheckTierConstructionRequirements();
             CheckCombatCommands();
             SelectUnit(102);
-            ExpectUnit("An owned combat unit shows the same three commands");
+            ExpectUnit("An owned combat unit shows the same three commands, plus deploy for site-mode heavies");
             InvokeMain("SelectBox", GetViewport().GetVisibleRect());
             Check(Units.SelectedUnitIds.Count == 2, "Box selection selects only the two owned units");
             ExpectUnit("Multiple owned units retain the unit command layout");
@@ -210,6 +211,8 @@ public partial class CommandPanelChecks : Main
             Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")),
                 (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")),
                 (11, Cap("쉬는 노동자 채집", "`")), (12, Cap("작업 취소", "V")));
+        else if (Units.LiveUnits.Any(unit => Units.SelectedUnitIds.Contains(unit.UnitId) && UnitCatalog.HasSiteMode(unit.UnitType)))
+            Expect(message, (1, Cap("공성 전개", "Z")), (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
         else Expect(message, (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
     }
 

@@ -444,7 +444,7 @@ public partial class CommandPanel : PanelContainer
             else Slot(1).Set(allowed ? deploy ? Lang.T("공성 전개") : Lang.T("전개 해제") : Lang.T("공성 전환"), "Z",
                 Icon(allowed && !deploy ? "siege-pack" : "siege-deploy"));
             Slot(1).Disabled = !allowed;
-            Slot(1).Detail = available ? reason ?? Lang.T("선택한 내 타설포·타카만 전환 · 전환 중 이동·공격 불가") : "";
+            Slot(1).Detail = available ? reason ?? Lang.T("선택한 내 타설포·타카·램머만 전환 · 전환 중 이동·공격 불가") : "";
             return;
         }
         if (BuildMenu || _display == DisplayMode.ProductionBuild)
@@ -647,7 +647,7 @@ public partial class CommandPanel : PanelContainer
     private static string[] UnitPoints(uint type) => type switch
     {
         UnitCatalog.Worker => new[] { Lang.T("자원 채집"), Lang.T("건물 건설") },
-        UnitCatalog.Knight => new[] { Lang.T("근접 보병"), Lang.T("와이어 돌진 연구 시 자동 돌진") },
+        UnitCatalog.Knight => new[] { Lang.T("근접 보병"), Lang.T("와이어 돌진 연구 시 자동 돌진"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Archer => new[] { Lang.T("원거리 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Medic => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("공격도 함") },
         UnitCatalog.FlameAutomaton => new[] { Lang.T("전방 부채꼴 화염") },

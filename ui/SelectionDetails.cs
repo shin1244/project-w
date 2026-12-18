@@ -307,8 +307,10 @@ public partial class SelectionDetails : PanelContainer
                 single.HasServerState ? ActivityName(single.State, true) : "");
             _activityRow.TooltipText = UnitCatalog.Description(single.UnitType);
             ShowCarry(single);
-            SetText(_extra, UnitCatalog.HasSiteMode(single.UnitType) ? SiegeText(single) :
-                single.UnitType == UnitCatalog.Knight ? KnightChargeText(single) : "");
+            SetText(_extra, // 램머는 돌진을 연구했고 이동 모드일 때만 돌진 상태를, 그 밖에는 현장 모드 상태를 보여 줍니다.
+                single.UnitType == UnitCatalog.Knight && (single.Siege == null || single.KnightCharge is { Enabled: true } && single.Siege?.Mode == SiegeMode.Mobile)
+                    ? KnightChargeText(single) :
+                UnitCatalog.HasSiteMode(single.UnitType) ? SiegeText(single) : "");
             _extra.TooltipText = single.UnitType == UnitCatalog.Knight && Buildings?.KnightResearch(single.Team) is KnightResearchSnapshot research
                 ? CommandPanel.KnightResearchDescription(research) : "";
             ShowStats(single.Stats, true);
