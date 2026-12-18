@@ -15,8 +15,6 @@ public partial class PneumaticRifleAnimation : Node
     private Arm _leftArm, _rightArm;
     // The bounty hunter uses the original human rig and pressure valve.
     private WalkerPose _walker;
-    // Unfolding and folding the walker's firing stance each take this long (user decision 2026-12-18).
-    internal const float StanceSeconds = 2f;
 
     private MachineWeight _weight;
     private readonly List<Node3D> _hoseSegments = new();
@@ -91,9 +89,10 @@ public partial class PneumaticRifleAnimation : Node
         Node3D target = VisibleTarget();
         if (_shotTarget != null && !Available(_shotTarget)) ClearShot();
         _aim = Mathf.MoveToward(_aim, _unit.State.Activity == UnitActivity.Attack && target != null ? 1 : 0, dt * 8);
-        bool firing = moving == 0 && target != null && _unit.State.Activity == UnitActivity.Attack;
+        // The stance follows the server's site mode (SIEGE_STATE); the client never deploys on its own.
+        float deploy = _unit.Siege?.DeploymentAt(_unit.EffectTick) ?? 0;
         float reach = _unit.Stats is { Range: > 0 } stats ? stats.Range : 7;
-        _walker?.Track(dt, firing, target != null ? AimPoint(target) : null, reach);
+        _walker?.Track(dt, deploy, target != null ? AimPoint(target) : null, reach);
         Pose();
         AnimateAirBurst();
     }
@@ -284,12 +283,12 @@ public partial class PneumaticRifleAnimation : Node
         private float _rackYaw;
         public float Elevation { get; private set; } = HighElevation;
 
-        public void Track(float dt, bool firing, Vector3? aim, float reach)
+        public void Track(float dt, float deploy, Vector3? aim, float reach)
         {
             float yaw = _rig.GetParent<Node3D>().GlobalRotation.Y;
             if (_deploy == 0) _baseYaw = yaw;
-            _deploy = Mathf.MoveToward(_deploy, firing ? 1 : 0, dt / StanceSeconds);
-            if (!firing) _baseYaw = Mathf.RotateToward(_baseYaw, yaw, dt * 12);
+            _deploy = Mathf.Clamp(deploy, 0, 1);
+            if (_deploy == 0) _baseYaw = Mathf.RotateToward(_baseYaw, yaw, dt * 12);
             _counter = _deploy == 0 ? 0 : Mathf.AngleDifference(yaw, _baseYaw);
             float wantYaw = -_counter, wantElevation = HighElevation;
             if (aim is Vector3 point && _deploy > 0)

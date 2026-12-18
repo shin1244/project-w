@@ -335,7 +335,7 @@ public partial class Unit : Node3D
 
     public void ApplySiege(SiegeSnapshot snapshot)
     {
-        if (IsDying || UnitType != UnitCatalog.SteamArtillery || snapshot.UnitId != UnitId || Siege == snapshot) return;
+        if (IsDying || !UnitCatalog.HasSiteMode(UnitType) || snapshot.UnitId != UnitId || Siege == snapshot) return;
         Siege = snapshot;
         SiegeChanged?.Invoke(this);
     }

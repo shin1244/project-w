@@ -307,7 +307,7 @@ public partial class SelectionDetails : PanelContainer
                 single.HasServerState ? ActivityName(single.State, true) : "");
             _activityRow.TooltipText = UnitCatalog.Description(single.UnitType);
             ShowCarry(single);
-            SetText(_extra, single.UnitType == UnitCatalog.SteamArtillery ? SiegeText(single) :
+            SetText(_extra, UnitCatalog.HasSiteMode(single.UnitType) ? SiegeText(single) :
                 single.UnitType == UnitCatalog.Knight ? KnightChargeText(single) : "");
             _extra.TooltipText = single.UnitType == UnitCatalog.Knight && Buildings?.KnightResearch(single.Team) is KnightResearchSnapshot research
                 ? CommandPanel.KnightResearchDescription(research) : "";

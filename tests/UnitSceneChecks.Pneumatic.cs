@@ -42,7 +42,12 @@ public partial class UnitSceneChecks
             CheckHoseEndpoints(shooter);
         }
         int after = shooter.GetChildren().OfType<PneumaticPelletFlight>().Count();
+        var rack = shooter.GetNode<Node3D>("Visual/Rig/Mortar");
+        var stowedRack = rack.Transform;
         animation._Process(5);
+        Check(rack.Transform.IsEqualApprox(stowedRack), "Attacking alone never deploys the Taka; only the server's site mode does");
+        shooter.ApplySiege(new SiegeSnapshot(shooter.UnitId, SiegeMode.Deployed, 0, 0));
+        animation._Process(2);
         Check(after == before + 2 && shooter.GetChildren().OfType<PneumaticPelletFlight>().Count() == after && !burst.Visible,
             "Reload time cannot invent another shot and muzzle pressure expires without another state update");
         var rig = rifle.GetParent<Node3D>();
@@ -102,7 +107,8 @@ public partial class UnitSceneChecks
         aimed.GlobalPosition = home;
         visual.Rotation = original;
         shooter.ApplyServerState(shooter.State with { Activity = UnitActivity.Idle, FocusId = 0 });
-        animation._Process(PneumaticRifleAnimation.StanceSeconds + .1f);
+        shooter.ApplySiege(new SiegeSnapshot(shooter.UnitId, SiegeMode.Mobile, 0, 0));
+        animation._Process(.5f);
         var carryGrip = rifle.GetNode<Node3D>("CarryGrip");
         Check(!burst.Visible && loaded.Visible && Mathf.Abs(Barrel().Dot(facing)) < .2f &&
             leftHand.GlobalPosition.DistanceTo(carryGrip.GlobalPosition) < .006f &&
