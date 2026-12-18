@@ -15,6 +15,8 @@ public partial class PneumaticRifleAnimation : Node
     private Arm _leftArm, _rightArm;
     // The bounty hunter uses the original human rig and pressure valve.
     private WalkerPose _walker;
+    // Unfolding and folding the walker's firing stance each take this long (user decision 2026-12-18).
+    internal const float StanceSeconds = 2f;
 
     private MachineWeight _weight;
     private readonly List<Node3D> _hoseSegments = new();
@@ -89,7 +91,9 @@ public partial class PneumaticRifleAnimation : Node
         Node3D target = VisibleTarget();
         if (_shotTarget != null && !Available(_shotTarget)) ClearShot();
         _aim = Mathf.MoveToward(_aim, _unit.State.Activity == UnitActivity.Attack && target != null ? 1 : 0, dt * 8);
-        _walker?.Track(dt, moving == 0 && target != null && _unit.State.Activity == UnitActivity.Attack);
+        bool firing = moving == 0 && target != null && _unit.State.Activity == UnitActivity.Attack;
+        float reach = _unit.Stats is { Range: > 0 } stats ? stats.Range : 7;
+        _walker?.Track(dt, firing, target != null ? AimPoint(target) : null, reach);
         Pose();
         AnimateAirBurst();
     }
@@ -202,7 +206,7 @@ public partial class PneumaticRifleAnimation : Node
         Vector3 start = muzzle.GlobalPosition, end = AimPoint(target);
         var pellet = new PneumaticPelletFlight();
         _unit.AddChild(pellet);
-        pellet.Launch(start, end, target, mortar ? _walker.Round : _walker?.Bar, mortar);
+        pellet.Launch(start, end, target, mortar ? _walker.Round : _walker?.Bar, mortar, _walker?.Elevation ?? 0);
         _shotAge = 0; _shotTarget = target;
         _airBurst.GlobalTransform = new Transform3D(muzzle.GlobalBasis.Orthonormalized(), start);
         _airBurst.Show();
@@ -274,14 +278,37 @@ public partial class PneumaticRifleAnimation : Node
             return grip.Lerp(ground,t) + Vector3.Left * (.5f * Mathf.Sin(t*Mathf.Pi));
         }
 
-        // Visual follows the target. Cancel its yaw on the planted rig and restore it on the rack.
-        public void Track(float dt, bool firing)
+        // The legs stay planted; the rack alone turns toward the target and sets its own elevation.
+        private const float TurretSpeed = 2.6f, ElevationSpeed = 1.4f;
+        private const float LowElevation = .2f, HighElevation = 1.0f;
+        private float _rackYaw;
+        public float Elevation { get; private set; } = HighElevation;
+
+        public void Track(float dt, bool firing, Vector3? aim, float reach)
         {
-            float yaw = _rig.GetParent<Node3D>().Rotation.Y;
+            float yaw = _rig.GetParent<Node3D>().GlobalRotation.Y;
             if (_deploy == 0) _baseYaw = yaw;
-            _deploy = Mathf.MoveToward(_deploy, firing ? 1 : 0, dt * 2.4f);
+            _deploy = Mathf.MoveToward(_deploy, firing ? 1 : 0, dt / StanceSeconds);
             if (!firing) _baseYaw = Mathf.RotateToward(_baseYaw, yaw, dt * 12);
             _counter = _deploy == 0 ? 0 : Mathf.AngleDifference(yaw, _baseYaw);
+            float wantYaw = -_counter, wantElevation = HighElevation;
+            if (aim is Vector3 point && _deploy > 0)
+            {
+                Vector3 from = _rack.GlobalPosition, flat = (point - from).Slide(Vector3.Up);
+                if (flat.LengthSquared() > .01f)
+                {
+                    wantYaw = Mathf.AngleDifference(_baseYaw, Mathf.Atan2(-flat.X, -flat.Z));
+                    // Close targets get a flat, direct shot; the rack climbs to a high lob near full reach.
+                    float k = Mathf.Clamp(flat.Length() / Mathf.Max(reach, 1), 0, 1);
+                    wantElevation = Mathf.Lerp(LowElevation, HighElevation, Ease(k));
+                }
+            }
+            if (_deploy == 0) { _rackYaw = 0; Elevation = HighElevation; }
+            else
+            {
+                _rackYaw = Mathf.RotateToward(_rackYaw, wantYaw, dt * TurretSpeed);
+                Elevation = Mathf.MoveToward(Elevation, wantElevation, dt * ElevationSpeed);
+            }
         }
 
         private readonly Node3D _rack, _mast;
@@ -304,7 +331,7 @@ public partial class PneumaticRifleAnimation : Node
             if (_mast.Visible)
                 _mast.Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up,lift.Normalized()))
                     .ScaledLocal(new Vector3(1,lift.Length(),1)),root);
-            var direction = new Basis(Vector3.Up,-_counter) * new Basis(Vector3.Right,.86f);
+            var direction = new Basis(Vector3.Up,_rackYaw) * new Basis(Vector3.Right,Elevation);
             var aim = (Cab.Basis * _stowed).Slerp(direction,Ease((_deploy-.3f)/.7f));
             _rack.Basis = aim.ScaledLocal(_rackScale);
             _rack.Position = root + lift + aim.Z * (MortarShot ? recoil*.105f : 0);

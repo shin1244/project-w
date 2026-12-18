@@ -135,7 +135,9 @@ public partial class PneumaticRiflePreview : Node3D
         {
             float t = _clock % 8;
             float angle = _stance ? 0 : Mathf.DegToRad(-36) + Mathf.Tau * Mathf.Clamp((t-1.6f)/5,0,1);
-            _orbit.Position = Vector3.Forward.Rotated(Vector3.Up,angle)*8 + Vector3.Up*.4f;
+            // The target also walks in and out so the launcher shows both its flat and high shots.
+            float radius = _stance ? 8 : Mathf.Lerp(8, 2.4f, .5f - .5f * Mathf.Cos(Mathf.Tau * Mathf.Clamp((t-1.6f)/5,0,1) * 1.5f));
+            _orbit.Position = Vector3.Forward.Rotated(Vector3.Up,angle)*radius + Vector3.Up*.4f;
             bool active = t >= .8f && t < 7;
             uint shot = (uint)(_clock/8)*4 + (uint)Mathf.Clamp(Mathf.Floor((t-.4f)/PreviewInterval),0,4);
             if (active != (_units[0].State.Activity == UnitActivity.Attack) || shot != _sequence)

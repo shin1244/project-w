@@ -13,14 +13,15 @@ public partial class PneumaticPelletFlight : Node3D
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
     };
 
-    public void Launch(Vector3 start, Vector3 end, Node3D target, MeshInstance3D bar = null, bool mortar = false)
+    public void Launch(Vector3 start, Vector3 end, Node3D target, MeshInstance3D bar = null, bool mortar = false, float elevation = .86f)
     {
         TopLevel = true; _start = start; _end = end; _target = target;
         _duration = Mathf.Clamp(start.DistanceTo(end) / 42, .075f, .24f);
         if (mortar)
         {
             float range = (end-start).Slide(Vector3.Up).Length();
-            _arc = Mathf.Max(.8f, (range * Mathf.Tan(.86f) + start.Y - end.Y) * .25f);
+            // Leave along the rack's elevation: a close target gets a flat arc, a far one a high lob.
+            _arc = Mathf.Max(.15f, (range * Mathf.Tan(elevation) + start.Y - end.Y) * .25f);
             _duration = Mathf.Clamp(range / 13f,.32f,.84f);
         }
         GlobalPosition = start;
