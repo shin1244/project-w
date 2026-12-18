@@ -47,6 +47,10 @@ var _legs: Array[Dictionary] = []
 var _arm_r: Dictionary
 var _arm_l: Dictionary
 var _body_rest: Vector3
+var _torso_rest: Vector3
+# 현장 모드에서 상체가 뒤로 젖혀질 때 가슴과 오른팔 장갑이 뒤쪽 보일러에 묻히지 않도록
+# 허리를 앞·위로 옮긴다.
+const SITE_TORSO_SHIFT := Vector3(0, 0.2, -0.7)
 var _time := 0.0
 var _prev_t := 0.0
 var _fixed_step := 0.0
@@ -82,6 +86,7 @@ func _ready() -> void:
 	_body = _model.find_child("Body", true, false) as Node3D
 	_body_rest = _body.position
 	_torso = _body.get_node("Torso") as Node3D
+	_torso_rest = _torso.position
 	_drum = _model.find_child("LiftDrum", true, false) as Node3D
 	_ball = _model.find_child("Ball", true, false) as Node3D
 	for link in (_model.find_child("Chain", true, false) as Node3D).get_children():
@@ -209,7 +214,15 @@ func _stage(args: Array) -> void:
 	camera.current = true
 	var target := Vector3(0, 1.64, -1.05)
 	add_child(camera)
-	if "--side" in args:
+	# --cam=x,y,z: 점검용 카메라 위치(대상 기준)
+	var cam_off := Vector3.ZERO
+	for a in args:
+		if String(a).begins_with("--cam="):
+			var v := String(a).substr(6).split(",")
+			cam_off = Vector3(float(v[0]), float(v[1]), float(v[2]))
+	if cam_off != Vector3.ZERO:
+		camera.look_at_from_position(target + cam_off, target, Vector3.UP)
+	elif "--side" in args:
 		camera.look_at_from_position(target + Vector3(30, 2, 0), target, Vector3.UP)
 	else:
 		camera.look_at_from_position(target + Vector3(-14, 11, -18), target, Vector3.UP)
@@ -392,6 +405,7 @@ func _process(delta: float) -> void:
 		_ik(leg.thigh, leg.knee, THIGH, SHIN, targets[i], _model.global_basis * pole)
 		(leg.foot as Node3D).global_basis = _model.global_basis
 	# 상반신은 몸통보다 한 박자 늦게 따라온다.
+	_torso.position = _torso_rest + SITE_TORSO_SHIFT * clampf(site, 0.0, 1.0)
 	_torso.rotation = Vector3(torso_lean + _dip * 0.4, torso_yaw, -_roll_lag * 3.0)
 	if _driver != null:
 		_driver.rotation = Vector3(-0.46 * _dip - 0.028 * sin(t * 3.0), -torso_yaw * 0.09, -roll * 0.58)
