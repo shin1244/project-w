@@ -33,7 +33,7 @@ public partial class CommanderHud : Main
             Receive("STATS 301 120 8 1.4 0 12 0"); Receive("QUEUE 301 48 800:0:7:1 801:0:7:1 802:0:7:0 803:0:7:0 804:0:7:0");
             await Capture("hq-busy");
             Receive("BUILDING 9 9600 1 -14 14 0"); Receive("HP 9600 900 1200");
-            Receive("KNIGHT_RESEARCH 1 0 9600 4.5 13.5 37 11 13.5 7.25 3.5 8.5");
+            Receive("ITEM_RESEARCH 1 0 9600 4.5 13.5 37 11 13.5 15");
             Buildings.TryGetBuilding(9600, out Building lab);
             Invoke("ClearSelection");
             Invoke("SelectBuilding", lab);

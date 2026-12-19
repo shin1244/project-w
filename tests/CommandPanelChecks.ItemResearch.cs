@@ -15,7 +15,6 @@ public partial class CommandPanelChecks
         Receive("BUILDING 9 9700 1 -15 14 0");
         Receive("BUILDING 9 9701 1 -12 14 0");
         Receive("TEAM_TIER 1 2 201 0 0 0");
-        Receive("KNIGHT_RESEARCH 1 0 0 0 0 37 11 13.5 7.25 3.5 8.5");
         SelectBuilding(9700);
         int before = _commands.Count;
         KeyStroke(input, Key.W);
@@ -59,13 +58,11 @@ public partial class CommandPanelChecks
         details._Process(0);
         Check(_slots[8].Disabled && progress.IsVisibleInTree() && Math.Abs(progress.Value - 100 * (1 - 5 / 12.5)) < .01,
             "Laboratory progress shows the item research from server durations");
-        Check(_slots[7].Disabled && _slots[7].TooltipText.Contains(Lang.T("이 기술연구소는 다른 연구 중")),
-            "A laboratory busy with the item discount cannot start the wire charge");
         before = _commands.Count;
         SelectBuilding(9701);
         KeyStroke(input, Key.W);
-        Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.T("다른 기술연구소에서 연구 중")) && _commands.Count == before &&
-            !_slots[7].Disabled, "Another laboratory cannot repeat the item discount but may research the wire charge");
+        Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.T("다른 기술연구소에서 연구 중")) && _commands.Count == before,
+            "Another laboratory cannot repeat the item discount");
 
         Receive("ITEM_RESEARCH 2 1 0 0 0 41 17 12.5 15");
         Check(Buildings.ItemResearch(1) is { Researching: true } && Buildings.ItemResearch(2) is { Unlocked: true },

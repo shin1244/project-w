@@ -16,7 +16,6 @@ public partial class CommandPanelChecks
         Receive("BUILDING 9 9720 1 -15 14 0");
         Receive("BUILDING 9 9721 1 -12 14 0");
         Receive("TEAM_TIER 1 2 201 0 0 0");
-        Receive("KNIGHT_RESEARCH 1 0 0 0 0 37 11 13.5 7.25 3.5 8.5");
         Receive("ITEM_RESEARCH 1 0 0 0 0 41 17 12.5 15");
         SelectBuilding(9720);
         int before = _commands.Count;
@@ -60,14 +59,13 @@ public partial class CommandPanelChecks
         details._Process(0);
         Check(_slots[9].Disabled && progress.IsVisibleInTree() && Math.Abs(progress.Value - 100 * (1 - 5 / 14.5)) < .01,
             "Laboratory progress shows the flame boost from server durations");
-        Check(_slots[7].Disabled && _slots[7].TooltipText.Contains(Lang.T("이 기술연구소는 다른 연구 중")) &&
-            _slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.T("이 기술연구소는 다른 연구 중")),
+        Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.T("이 기술연구소는 다른 연구 중")),
             "A laboratory busy with the flame boost cannot start another research");
         before = _commands.Count;
         SelectBuilding(9721);
         KeyStroke(input, Key.E);
         Check(_slots[9].Disabled && _slots[9].TooltipText.Contains(Lang.T("다른 기술연구소에서 연구 중")) && _commands.Count == before &&
-            !_slots[7].Disabled, "Another laboratory cannot repeat the flame boost but may research the wire charge");
+            !_slots[8].Disabled, "Another laboratory cannot repeat the flame boost but may research the item discount");
 
         Receive("FLAME_RESEARCH 2 1 0 0 0 47 23 14.5 35");
         Check(Buildings.FlameResearch(1) is { Researching: true } && Buildings.FlameResearch(2) is { Unlocked: true },

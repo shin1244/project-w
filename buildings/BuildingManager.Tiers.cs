@@ -56,7 +56,6 @@ public partial class BuildingManager
         _teamTiers.Clear();
         _armyUpgrades.Clear();
         _minionUpgradeSteps.Clear();
-        _knightResearch.Clear();
         _knightPlate.Clear();
         _itemResearch.Clear();
         _flameResearch.Clear();
