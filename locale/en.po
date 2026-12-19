@@ -468,8 +468,8 @@ msgstr "Elder Treant"
 msgid "유닛"
 msgstr "Unit"
 
-msgid "증기 망치와 지지팔을 갖춘 근접 기체\n현장 모드에서 사거리가 늘고 움직이지 못함"
-msgstr "Melee automaton with a steam hammer and bracing arm\nIn site mode it gains range but cannot move"
+msgid "윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"
+msgstr "Melee walker that swings a winch wrecking ball\nIn site mode it drops the ball from its boom, gaining range but unable to move"
 
 msgid "정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 기계도 고침, 노동자는 못 고침 · 비허가 실험실 필요"
 msgstr "An unlicensed mechanic in a repair walker · spends mana to fix one ally in range and attacks too\nHeroes > troops > minions · fixes machines too, but not workers · requires a Forge"

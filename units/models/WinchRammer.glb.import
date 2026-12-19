@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bjaqjypm3qgaq"
-path="res://.godot/imported/WinchRammer.glb-8caeeec2329f36052de53636ec0ae262.scn"
+path="res://.godot/imported/WinchRammer.glb-0f0fea1f21cc333bbe974c76a06d8ce4.scn"
 
 [deps]
 
-source_file="res://previews/FoundryRammer/WinchRammer.glb"
-dest_files=["res://.godot/imported/WinchRammer.glb-8caeeec2329f36052de53636ec0ae262.scn"]
+source_file="res://units/models/WinchRammer.glb"
+dest_files=["res://.godot/imported/WinchRammer.glb-0f0fea1f21cc333bbe974c76a06d8ce4.scn"]
 
 [params]
 

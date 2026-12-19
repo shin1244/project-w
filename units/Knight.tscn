@@ -1,16 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://units/models/KnightRig.tscn" id="2_model"]
-[ext_resource type="Script" path="res://units/SteamKnightAnimation.cs" id="3_animation"]
-[ext_resource type="Shader" path="res://visuals/SteamKnightShadow.gdshader" id="4_shadow"]
-
-[sub_resource type="ShaderMaterial" id="Shade"]
-shader = ExtResource("4_shadow")
-
-[sub_resource type="PlaneMesh" id="Ground"]
-material = SubResource("Shade")
-size = Vector2(4.7, 4.8)
+[ext_resource type="PackedScene" path="res://units/models/WinchRammer.glb" id="2_model"]
+[ext_resource type="Script" path="res://units/RammerAnimation.cs" id="3_animation"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
 radius = 0.95
@@ -22,12 +14,7 @@ HealthBarHeight = 3.82
 BodyRadius = 1
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
-scale = Vector3(1.2744, 1.2744, 1.2744)
-
-[node name="Contacts" type="MeshInstance3D" parent="Visual"]
-visible = false
-cast_shadow = 0
-mesh = SubResource("Ground")
+scale = Vector3(0.78, 0.78, 0.78)
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
 position = Vector3(0, 1.73, 0)
@@ -36,5 +23,5 @@ shape = SubResource("Selection")
 [node name="SelectionRing" parent="." index="2"]
 scale = Vector3(1.21, 1, 1.21)
 
-[node name="SteamKnightAnimation" type="Node" parent="."]
+[node name="RammerAnimation" type="Node" parent="."]
 script = ExtResource("3_animation")
