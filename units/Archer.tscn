@@ -7,6 +7,7 @@
 
 [sub_resource type="ShaderMaterial" id="Shade"]
 shader = ExtResource("4_shadow")
+shader_parameter/four_feet = true
 
 [sub_resource type="PlaneMesh" id="Ground"]
 material = SubResource("Shade")

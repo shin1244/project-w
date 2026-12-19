@@ -14,7 +14,7 @@ public partial class UnitSceneChecks
         var wheel = rifle.GetNode<Node3D>("LeftWheel");
         var leftGrip = rifle.GetNode<Node3D>("LeftGrip");
         var rightGrip = rifle.GetNode<Node3D>("RightGrip");
-        bool HoldingRail() => leftHand.GlobalPosition.DistanceTo(leftGrip.GlobalPosition) < .006f &&
+        bool HoldingRail() =>
             rightHand.GlobalPosition.DistanceTo(rightGrip.GlobalPosition) < .006f;
         var burst = animation.GetNode<Node3D>("PneumaticAirBurst");
         var pellet = shooter.GetChildren().OfType<PneumaticPelletFlight>().Single();
@@ -31,7 +31,7 @@ public partial class UnitSceneChecks
             float reload = interval * .52f;
             animation._Process(reload * .10f);
             Check(HoldingRail() && !loaded.Visible && !wheel.Basis.IsEqualApprox(Basis.Identity),
-                "The wheels spin and both hands stay on their handles during recoil");
+                "The wheels spin and the right hand stays on the rail during recoil");
             CheckHoseEndpoints(shooter);
             animation._Process(reload * .42f);
             Check(HoldingRail() && loaded.Visible && loaded.Position.Z > 0,
@@ -45,9 +45,47 @@ public partial class UnitSceneChecks
         animation._Process(5);
         Check(after == before + 2 && shooter.GetChildren().OfType<PneumaticPelletFlight>().Count() == after && !burst.Visible,
             "Reload time cannot invent another shot and muzzle pressure expires without another state update");
+        var rig = rifle.GetParent<Node3D>();
+        float Height(string path) => rig.ToLocal(rig.GetNode<Node3D>(path).GlobalPosition).Y;
+        foreach (string leg in new[] { "LeftLeg", "RightLeg" })
+        {
+            Check(Mathf.Abs(Height(leg + "/Shin/Foot") - .16f) < .005f &&
+                Mathf.Abs(Height("Rear" + leg + "/Shin/Foot") - .16f) < .005f &&
+                Height(leg + "/Shin") < .24f && Height("Rear" + leg + "/Shin") > .5f,
+                "Only the front knees fold and all four soles stay planted");
+        }
+        Check(Height("Mortar/Muzzle") > Height("Head") && Height("RightArm/Elbow") < Height("RightArm"),
+            "The rack rises above the cab while the gun arm stays down");
+        var palm = rig.ToLocal(leftHand.GlobalPosition);
+        Check(Mathf.Abs(palm.Y - .133f) < .006f && palm.Z < -1 &&
+            leftHand.GlobalPosition.DistanceTo(leftGrip.GlobalPosition) > 1 && HoldingRail(),
+            "The original barrel hand extends to the ground while the gun arm holds the rail");
         Vector3 facing = -shooter.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized();
         Vector3 Barrel() => (muzzle.GlobalPosition - rifle.GlobalPosition).Normalized();
-        Check(Mathf.Abs(Barrel().Dot(facing)) > .8f, "Attacking points the rail ahead of the walker");
+        var mouth = rig.GetNode<Node3D>("Mortar/Muzzle");
+        var round = rig.GetNode<MeshInstance3D>("Mortar/Round/Mesh");
+        Vector3 exit = mouth.GlobalPosition;
+        Check(Mathf.Abs(Barrel().Dot(facing)) < .2f && -mouth.GlobalBasis.Z.Normalized().Dot(facing) > .5f,
+            "The rack tilts forward while the rail stays across the chassis");
+        shooter.ApplyServerState(shooter.State with { SwingSequence = shooter.State.SwingSequence + 1 });
+        var lob = shooter.GetChildren().OfType<PneumaticPelletFlight>().Last();
+        Check(lob.GlobalPosition.DistanceTo(exit) < .001f && !round.Visible && loaded.Visible,
+            "The deployed shot leaves the rack without unloading the rail");
+        lob._Process(.08);
+        Check(lob.GlobalPosition.Y > exit.Y, "The mortar round climbs after launch");
+        animation._Process(1);
+        Check(round.Visible && round.Position.IsZeroApprox(), "The rack reloads");
+        var visual = rig.GetParent<Node3D>();
+        var original = visual.Rotation;
+        var braced = leftHand.GlobalPosition;
+        var cab = rig.GetNode<Node3D>("Head").GlobalTransform;
+        var forward = mouth.GlobalBasis.Z;
+        visual.RotateY(Mathf.Pi / 2);
+        animation._Process(.1);
+        Check(leftHand.GlobalPosition.IsEqualApprox(braced) &&
+            rig.GetNode<Node3D>("Head").GlobalTransform.IsEqualApprox(cab) &&
+            !mouth.GlobalBasis.Z.IsEqualApprox(forward), "Only the launcher traverses while planted");
+        visual.Rotation = original;
         shooter.ApplyServerState(shooter.State with { Activity = UnitActivity.Idle, FocusId = 0 });
         animation._Process(.5f);
         var carryGrip = rifle.GetNode<Node3D>("CarryGrip");
