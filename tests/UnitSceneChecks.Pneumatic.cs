@@ -42,7 +42,12 @@ public partial class UnitSceneChecks
             CheckHoseEndpoints(shooter);
         }
         int after = shooter.GetChildren().OfType<PneumaticPelletFlight>().Count();
+        var rack = shooter.GetNode<Node3D>("Visual/Rig/Mortar");
+        var stowedRack = rack.Transform;
         animation._Process(5);
+        Check(rack.Transform.IsEqualApprox(stowedRack), "Attacking alone never deploys the Taka; only the server's site mode does");
+        shooter.ApplySiege(new SiegeSnapshot(shooter.UnitId, SiegeMode.Deployed, 0, 0));
+        animation._Process(2);
         Check(after == before + 2 && shooter.GetChildren().OfType<PneumaticPelletFlight>().Count() == after && !burst.Visible,
             "Reload time cannot invent another shot and muzzle pressure expires without another state update");
         var rig = rifle.GetParent<Node3D>();
@@ -65,8 +70,9 @@ public partial class UnitSceneChecks
         var mouth = rig.GetNode<Node3D>("Mortar/Muzzle");
         var round = rig.GetNode<MeshInstance3D>("Mortar/Round/Mesh");
         Vector3 exit = mouth.GlobalPosition;
-        Check(Mathf.Abs(Barrel().Dot(facing)) < .2f && -mouth.GlobalBasis.Z.Normalized().Dot(facing) > .5f,
-            "The rack tilts forward while the rail stays across the chassis");
+        Vector3 bearing = (shooter.ActionTarget.GlobalPosition - shooter.GlobalPosition).Slide(Vector3.Up).Normalized();
+        Check(Mathf.Abs(Barrel().Dot(facing)) < .2f && -mouth.GlobalBasis.Z.Normalized().Dot(bearing) > .5f,
+            "The rack tilts toward the target while the rail stays across the chassis");
         shooter.ApplyServerState(shooter.State with { SwingSequence = shooter.State.SwingSequence + 1 });
         var lob = shooter.GetChildren().OfType<PneumaticPelletFlight>().Last();
         Check(lob.GlobalPosition.DistanceTo(exit) < .001f && !round.Visible && loaded.Visible,
@@ -80,13 +86,28 @@ public partial class UnitSceneChecks
         var braced = leftHand.GlobalPosition;
         var cab = rig.GetNode<Node3D>("Head").GlobalTransform;
         var forward = mouth.GlobalBasis.Z;
+        var aimed = shooter.ActionTarget;
+        Vector3 home = aimed.GlobalPosition;
+        Vector3 Around(float turn, float scale) => shooter.GlobalPosition
+            + (home - shooter.GlobalPosition).Rotated(Vector3.Up, turn) * scale;
+        aimed.GlobalPosition = Around(Mathf.Pi / 2, 1);
         visual.RotateY(Mathf.Pi / 2);
-        animation._Process(.1);
+        animation._Process(1);
         Check(leftHand.GlobalPosition.IsEqualApprox(braced) &&
             rig.GetNode<Node3D>("Head").GlobalTransform.IsEqualApprox(cab) &&
             !mouth.GlobalBasis.Z.IsEqualApprox(forward), "Only the launcher traverses while planted");
+        Vector3 flat = (aimed.GlobalPosition - shooter.GlobalPosition).Slide(Vector3.Up).Normalized();
+        Check((-mouth.GlobalBasis.Z).Slide(Vector3.Up).Normalized().Dot(flat) > .95f,
+            "The launcher turns to the target's bearing");
+        float Climb() => (-mouth.GlobalBasis.Z).Normalized().Y;
+        float far = Climb();
+        aimed.GlobalPosition = Around(Mathf.Pi / 2, .15f);
+        animation._Process(1.5f);
+        Check(Climb() < far - .2f, "A close target gets a flatter launch than a far one");
+        aimed.GlobalPosition = home;
         visual.Rotation = original;
         shooter.ApplyServerState(shooter.State with { Activity = UnitActivity.Idle, FocusId = 0 });
+        shooter.ApplySiege(new SiegeSnapshot(shooter.UnitId, SiegeMode.Mobile, 0, 0));
         animation._Process(.5f);
         var carryGrip = rifle.GetNode<Node3D>("CarryGrip");
         Check(!burst.Visible && loaded.Visible && Mathf.Abs(Barrel().Dot(facing)) < .2f &&

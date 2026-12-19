@@ -26,6 +26,8 @@ public static class UnitCatalog
     public const uint JungleTreant = 401;
 
     public static bool IsMinion(uint type) => type is MinionMelee or MinionRanged or MinionHealer or MinionFurnace or MinionWarden or MinionArc;
+    // 현장 모드(SIEGE)가 있는 건설 회사 헤비. 규칙은 서버 hasSiteMode가 정한다.
+    public static bool HasSiteMode(uint type) => type is SteamArtillery or Archer or Knight;
     public static bool IsHero(uint type) => type is HeroTest or HeroGolem or HeroMarshal or HeroRanger;
     public static bool IsTrainable(uint type) => type is Worker or Knight or Archer or Medic or FlameAutomaton or SteamArtillery;
     public static bool IsWorkshopUnit(uint type) => type is FlameAutomaton or SteamArtillery;
