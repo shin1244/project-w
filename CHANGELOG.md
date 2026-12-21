@@ -5,6 +5,10 @@
 
 ## 2026-12-21
 
+- **증기 타설포 공격 이펙트·반동 애니메이션·합성 효과음을 강화했습니다.** 이동 모드 소형 포탑과 현장 모드 거포에 포구 화염 원뿔·충격 고리·불똥 8줄기·포연 분출을 추가했고(`units/WorkshopMachineVisual.cs`), 착탄 시 2중 지면 충격파 링·확장 폭발 돔·콘크리트 파편·그을음 기둥·카메라 흔들림(`0.38`)을 더했습니다(`units/WorkshopShellFlight.cs`). 거포 발사 시 55ms 급반동·포신 들림·포탑 충격 흡수로 무게감을 살렸으며(`units/PourCannonPose.cs`), 무음이던 타설포에 `tools/build_artillery_sfx.py`로 합성한 4종 효과음(`artillery-mobile`, `artillery-mobile-hit`, `artillery-siege`, `artillery-siege-hit`)을 연결했습니다.
+
+- **타카 공격 이펙트·반동 애니메이션·합성 효과음을 강화했습니다.** 이동 모드 철근 사격과 현장 모드 박격포에 화로 주황·가스등 금빛 포구 섬광·압력 고리·불똥 궤적·탄착 충격파·파편/그을음·카메라 미세 흔들림을 더했고(`units/PneumaticRifleAnimation.cs`, `units/PneumaticPelletFlight.cs`), 비대칭 급반동+감쇠 복귀 커브와 차체/포신 반동 흡수·플라이휠 고속 회전으로 타격감을 살렸습니다. `tools/build_taka_sfx.py`로 합성한 4종 효과음(`taka-rebar`, `taka-rebar-hit`, `taka-mortar`, `taka-mortar-hit`)을 `audio/SoundBank.cs`에 연결했습니다.
+
 - 사용자 요청으로 **유닛 호칭을 화면과 코드 모두 새 이름으로 바꿨습니다**(서버와 함께 병합). 화면 글자의 노동자·일꾼은 **크루**, 미니언은 **기어**, 영웅과 방의 역할 이름 용병은 **파일럿**입니다. 영어 번역도 Crew·Gear·Pilot으로 맞추고, 기어와 겹치는 파일럿 아이템의 영어 gear는 equipment로 바꿨습니다. 코드에서는 `UnitCatalog.Worker`·`Knight`·`Archer`·`Medic`·`SteamArtillery`·`Minion*`·`Hero*`가 `Crew`·`Rammer`·`Nailer`·`Ash`·`PourCannon`·`Gear*`·`Pilot*`(늑대는 `PilotWolf`)가 되었고 이 이름이 든 C# 파일 이름도 바뀌었습니다(`GearPanel.cs`, `PilotShopPanel.cs` 등). 장면·모델·그림 파일 이름과 장면 안 노드 이름은 그대로입니다.
   - **[메시지 형식]** 같은 날 사용자 요청으로 통신 메시지 이름도 서버와 함께 바꿨습니다: `HERO`→`PILOT`, `HERO_*`→`PILOT_*`, `MINION_*`→`GEAR_*`, `WORKER_TARGET`→`CREW_TARGET`, `PUMP_WORKERS`→`PUMP_CREWS`, `(RESEARCH_)KNIGHT_PLATE`→`(RESEARCH_)RAMMER_PLATE`. 로비 JSON의 `hero` 키는 `pilot`, 역할 값 `HERO`는 `PILOT`입니다. 옛 서버와는 접속하지 못합니다.
 - **ASH도 현장 모드(Z)를 씁니다**(서버와 함께 병합). ASH를 고르면 Z로 크레인을 펴고 접으며, 서버가 보내는 ASH의 `SIEGE_STATE`를 받아 크레인 전개 모습과 선택 창의 모드 표시가 바뀝니다(`UnitCatalog.HasSiteMode`). 현장 모드의 수리 사거리·버프는 서버 규칙입니다.

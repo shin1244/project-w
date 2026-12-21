@@ -17,3 +17,5 @@
 구역 도구용 편집본도 위 CC0 녹음을 사용합니다. `zone-store`는 death-machine과 panel-switch를 짧게 겹쳤고, `zone-gather`는 hit-ranged의 첫 타격을 높낮이를 달리해 두 번 배치했습니다. `zone-erase`는 panel-switch 역재생과 짧은 정방향 소리를, `zone-tick`은 같은 녹음의 짧은 한 부분을 사용합니다.
 
 `order-move-1.wav`·`order-move-2.wav`는 예전에 `tools/synth_sfx.py`로 합성한 소리입니다.
+`taka-rebar.wav`·`taka-rebar-hit.wav`·`taka-mortar.wav`·`taka-mortar-hit.wav`는 `tools/build_taka_sfx.py`로 합성한 소리입니다.
+`artillery-mobile.wav`·`artillery-mobile-hit.wav`·`artillery-siege.wav`·`artillery-siege-hit.wav`는 `tools/build_artillery_sfx.py`로 합성한 소리입니다.

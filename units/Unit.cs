@@ -317,7 +317,8 @@ public partial class Unit : Node3D
         UpdateCarryIcon();
         SetProcess(state.Activity != UnitActivity.Idle && state.FocusId != 0 || HealingTargetId != 0);
         ResolveFocusTarget(); // 대상을 해석해 공격 연출이 바로 표적을 알 수 있게 합니다. 회전은 프레임에서 합니다.
-        if (swung && IsVisibleInTree() && SoundBank.Swing(UnitType, state.Activity) is string sound) Sfx.At(sound, GlobalPosition);
+        bool deployed = (Siege?.DeploymentAt(EffectTick) ?? 0) >= .85f;
+        if (swung && IsVisibleInTree() && SoundBank.Swing(UnitType, state.Activity, deployed) is string sound) Sfx.At(sound, GlobalPosition);
         StateChanged?.Invoke(state, swung);
     }
 

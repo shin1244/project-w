@@ -40,7 +40,11 @@ public partial class SoundChecks : Node3D
         Check(SoundBank.Swing(UnitCatalog.Crew, UnitActivity.Attack) == null &&
             SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Gather) == null, "Only attacks by fighting units strike with a sound");
         Check(SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Attack) == "hit-melee" &&
-            SoundBank.Swing(UnitCatalog.Nailer, UnitActivity.Attack) == "hit-ranged" &&
+            SoundBank.Swing(UnitCatalog.Nailer, UnitActivity.Attack) == "taka-rebar" &&
+            SoundBank.Swing(UnitCatalog.Nailer, UnitActivity.Attack, deployed: true) == "taka-mortar" &&
+            SoundBank.Swing(UnitCatalog.PourCannon, UnitActivity.Attack) == "artillery-mobile" &&
+            SoundBank.Swing(UnitCatalog.PourCannon, UnitActivity.Attack, deployed: true) == "artillery-siege" &&
+            SoundBank.Swing(UnitCatalog.PilotRanger, UnitActivity.Attack) == "hit-ranged" &&
             SoundBank.Swing(UnitCatalog.PilotGolem, UnitActivity.Attack) == "hit-melee", "Troops and heroes strike with a sound");
         Check(new[] { UnitCatalog.PourCannon, UnitCatalog.SiegeRam }
                 .All(type => SoundBank.Death(type) == "death-machine") &&
