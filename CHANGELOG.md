@@ -5,6 +5,8 @@
 
 ## 2026-12-21
 
+- **램머 공격 이펙트·타격감·합성 효과음을 강화했습니다.** 이동 모드 휘두름과 현장 모드 낙하 구간에 쇠공 잔상 궤적(`ProjectileTrail`)을 붙이고, 타격·낙하 충돌 프레임에 정확히 맞춰 뜨거운 충격 섬광 돔·강화된 화로 금빛 충격파 링·보일러 증기 분출·카메라 흔들림(`0.13` / `0.26`)을 추가했습니다(`units/RammerAnimation.cs`). `tools/build_rammer_sfx.py`로 합성한 4종 효과음(`rammer-swing`, `rammer-slam`, `rammer-drop`, `rammer-drop-hit`)을 휘두름·낙하와 실제 타격 시점에 맞춰 연결했습니다(`audio/SoundBank.cs`).
+
 - **현장 모드 전환과 공격 자세 전환의 끊김을 개선했습니다.** `SiegeSnapshot.DeploymentAt(double)`이 정수 30Hz 서버 틱 대신 보간된 `Unit.RenderTick`을 받아 타카·타설포·램머·ASH의 전개/해제가 60/144fps로 부드럽게 이어집니다(`network/SiegeSnapshot.cs`, `units/Unit.cs`). 타카는 공격 중단 시 총을 1프레임 만에 수납하던 `_aim = 0` 스냅을 제거했고(`units/PneumaticRifleAnimation.cs`), 증기 타설포는 이동·거포 포탑 회전이 표적 변경·복귀 시 `LerpAngle`로 부드럽게 따라가도록 고쳤습니다(`units/SteamArtilleryPose.cs`).
 
 - **증기 타설포 공격 이펙트·반동 애니메이션·합성 효과음을 강화했습니다.** 이동 모드 소형 포탑과 현장 모드 거포에 포구 화염 원뿔·충격 고리·불똥 8줄기·포연 분출을 추가했고(`units/WorkshopMachineVisual.cs`), 착탄 시 2중 지면 충격파 링·확장 폭발 돔·콘크리트 파편·그을음 기둥·카메라 흔들림(`0.38`)을 더했습니다(`units/WorkshopShellFlight.cs`). 거포 발사 시 55ms 급반동·포신 들림·포탑 충격 흡수로 무게감을 살렸으며(`units/SteamArtilleryPose.cs`), 무음이던 타설포에 `tools/build_artillery_sfx.py`로 합성한 4종 효과음(`artillery-mobile`, `artillery-mobile-hit`, `artillery-siege`, `artillery-siege-hit`)을 연결했습니다.

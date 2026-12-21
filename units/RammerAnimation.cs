@@ -40,9 +40,12 @@ public partial class RammerAnimation : Node
     private readonly List<MeshInstance3D> _rings = new();
     private readonly Vector3[] _targets = new Vector3[4];
     private CpuParticles3D _smoke, _steam, _debris, _sparks;
+    private MeshInstance3D _impactFlash;
+    private StandardMaterial3D _impactFlashMat;
+    private ProjectileTrail _ballTrail;
     private MachineWeight _weight;
     private Vector3 _bodyRest, _lastPosition, _lastAnchor, _siteAnchor = SiteAnchor;
-    private float _time, _gait, _walk, _dip, _rollLag, _ringAge = 10, _ringStrength = 1;
+    private float _time, _gait, _walk, _dip, _rollLag, _ringAge = 10, _ringStrength = 1, _impactSteam;
     private float _swingAge = 10, _dropAge = 10, _swingSeconds = 1.15f, _dropSeconds = 1.2f;
     private bool _impactSeen = true, _ready;
 
@@ -210,7 +213,8 @@ public partial class RammerAnimation : Node
         float site = mode == SiegeMode.Deploying ? Settle(deploy) : Mathf.SmoothStep(0, 1, deploy);
         float transition = mode == SiegeMode.Deploying ? deploy : mode == SiegeMode.Packing ? 1 - deploy : -1;
         bool deployed = mode == SiegeMode.Deployed;
-        _steam.Emitting = transition >= 0 && transition < .8f;
+        _impactSteam = Mathf.Max(0, _impactSteam - dt);
+        _steam.Emitting = (transition >= 0 && transition < .8f) || _impactSteam > 0;
         float w = _walk, cycle = _gait * Mathf.Tau;
 
         // ── 다리 ──
@@ -323,6 +327,9 @@ public partial class RammerAnimation : Node
             float y = dropY < 0 ? hang : Mathf.Min(hang, _rig.ToGlobal(new Vector3(0, dropY, 0)).Y);
             ballPosition = new Vector3(anchor.X, y, anchor.Z);
         }
+        bool strikeTrail = site <= .001f && _swingAge < _swingSeconds && _swingAge / _swingSeconds is >= .28f and < .42f;
+        bool dropTrail = deployed && _dropAge < .28f;
+        if (_ballTrail != null) _ballTrail.Recording = strikeTrail || dropTrail;
         PlaceBall(anchor, ballPosition, k);
         UpdateRings(dt);
     }
@@ -358,8 +365,8 @@ public partial class RammerAnimation : Node
             if (!_impactSeen)
             {
                 _impactSeen = true;
-                _dip = .14f;
-                Impact(_rig.ToGlobal(new Vector3(-.4f, .05f, -3.4f)), .75f);
+                _dip = .18f;
+                Impact(_rig.ToGlobal(new Vector3(-.4f, .05f, -3.4f)), .85f, false);
             }
         }
         else
@@ -389,8 +396,8 @@ public partial class RammerAnimation : Node
         if (!_impactSeen)
         {
             _impactSeen = true;
-            _dip = .16f;
-            Impact(new Vector3(_lastAnchor.X, _unit.GlobalPosition.Y + .05f, _lastAnchor.Z), 1);
+            _dip = .22f;
+            Impact(new Vector3(_lastAnchor.X, _unit.GlobalPosition.Y + .05f, _lastAnchor.Z), 1.15f, true);
         }
         float rest = _dropSeconds * .45f;
         if (_dropAge < rest) return floor;
@@ -468,9 +475,12 @@ public partial class RammerAnimation : Node
         _weight.Stomp(point);
     }
 
-    private void Impact(Vector3 point, float strength)
+    private void Impact(Vector3 point, float strength, bool heavy)
     {
         if (!_unit.IsVisibleInTree()) return;
+        Sfx.At(heavy ? "rammer-drop-hit" : "rammer-slam", point);
+        CameraShake.Kick(this, point, heavy ? .26f : .13f);
+        _impactSteam = heavy ? .42f : .22f;
         for (int i = 0; i < 3; i++)
             Stomp(point + new Vector3((float)GD.RandRange(-.6, .6), 0, (float)GD.RandRange(-.6, .6)));
         _debris.GlobalPosition = point + Vector3.Up * .2f;
@@ -479,12 +489,26 @@ public partial class RammerAnimation : Node
         _sparks.Restart();
         _ringAge = 0;
         _ringStrength = strength;
+        if (_impactFlash != null) _impactFlash.GlobalPosition = point + Vector3.Up * .25f;
         foreach (MeshInstance3D ring in _rings) ring.GlobalPosition = point + Vector3.Up * .03f;
     }
 
     private void UpdateRings(float dt)
     {
         _ringAge += dt;
+        if (_impactFlash != null && _impactFlashMat != null)
+        {
+            const float flashLife = .18f;
+            _impactFlash.Visible = _ringAge < flashLife;
+            if (_impactFlash.Visible)
+            {
+                float ft = _ringAge / flashLife;
+                float ease = 1 - (1 - ft) * (1 - ft);
+                float s = Mathf.Lerp(.45f, 2.35f * _ringStrength, ease) * Scale;
+                _impactFlash.Scale = new Vector3(s, s * .65f, s);
+                _impactFlashMat.AlbedoColor = new Color(1f, Mathf.Lerp(.90f, .46f, ft), Mathf.Lerp(.56f, .16f, ft), Mathf.Pow(1 - ft, 1.4f) * .92f);
+            }
+        }
         for (int i = 0; i < _rings.Count; i++)
         {
             MeshInstance3D ring = _rings[i];
@@ -492,10 +516,10 @@ public partial class RammerAnimation : Node
             ring.Visible = age >= 0 && age < .6f;
             if (!ring.Visible) continue;
             float k = age / .6f;
-            float r = Mathf.Lerp(.5f, 3 * _ringStrength, Mathf.Ease(k, .4f)) * Scale;
-            ring.Scale = new Vector3(r, .02f, r);
+            float r = Mathf.Lerp(.5f, 3.2f * _ringStrength, Mathf.Ease(k, .4f)) * Scale;
+            ring.Scale = new Vector3(r, .025f, r);
             var material = (StandardMaterial3D)ring.MaterialOverride;
-            material.AlbedoColor = material.AlbedoColor with { A = (1 - k) * .8f };
+            material.AlbedoColor = material.AlbedoColor with { A = (1 - k) * .88f };
         }
     }
 
@@ -536,15 +560,40 @@ public partial class RammerAnimation : Node
         _steam.OneShot = false;
         _steam.Position = stack;
         boiler.AddChild(_steam);
+        // Kinetic swing/drop ribbon attached to the wrecking ball.
+        _ballTrail = new ProjectileTrail
+        {
+            Name = "BallTrail",
+            Life = .14f,
+            Width = .34f,
+            HeadColor = new Color(1f, .76f, .34f, .88f),
+            Recording = false
+        };
+        _ball.AddChild(_ballTrail);
         // Impact pieces live outside the rig so hit reactions and turning do not drag them.
         _effects = new Node3D { Name = "RammerImpact", TopLevel = true };
         AddChild(_effects);
+        _impactFlashMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(1f, .86f, .52f, 0),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+        };
+        _impactFlash = new MeshInstance3D
+        {
+            Name = "ImpactFlash",
+            Mesh = new SphereMesh { Radius = .45f, Height = .9f, RadialSegments = 10, Rings = 6 },
+            MaterialOverride = _impactFlashMat,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Visible = false
+        };
+        _effects.AddChild(_impactFlash);
         _debris = Particles(22, 1.1f, new Color(.28f, .24f, .2f), .09f, 3, 5.5f, true);
         _debris.Direction = Vector3.Up;
         _debris.Spread = 55;
         _debris.Gravity = new Vector3(0, -14, 0);
         _effects.AddChild(_debris);
-        _sparks = Particles(26, .45f, new Color(1, .62f, .2f), .045f, 3.5f, 7);
+        _sparks = Particles(32, .45f, new Color(1, .64f, .22f), .05f, 3.8f, 7.6f);
         _sparks.Direction = new Vector3(0, .8f, 0);
         _sparks.Spread = 75;
         _sparks.Gravity = new Vector3(0, -12, 0);
@@ -553,12 +602,12 @@ public partial class RammerAnimation : Node
         {
             var ring = new MeshInstance3D
             {
-                Mesh = new TorusMesh { InnerRadius = .9f, OuterRadius = 1, Rings = 48, RingSegments = 4 },
+                Mesh = new TorusMesh { InnerRadius = .88f, OuterRadius = 1, Rings = 48, RingSegments = 4 },
                 MaterialOverride = new StandardMaterial3D
                 {
                     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
                     Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                    AlbedoColor = new Color(.93f, .85f, .68f, 0)
+                    AlbedoColor = new Color(1f, .78f, .38f, 0)
                 },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 Visible = false
