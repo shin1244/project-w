@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 
 // Visual fixture for the commander's HUD using the real Main scene and server messages; this is not a live match.
-// --capture saves the headquarters (idle and busy), research lab, squad, production pages, minion, signal/alert, placement and zone-tool views to .godot/commander-hud-*.png.
+// --capture saves the headquarters (idle and busy), research lab, squad, production pages, gear, signal/alert, placement and zone-tool views to .godot/commander-hud-*.png.
 public partial class CommanderHud : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -49,7 +49,7 @@ public partial class CommanderHud : Main
                 "MINION_RULES 12 30", "MINION_XP_RULE 6 5", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480",
                 "MINION_OPTION 102 0 140 540", "MINION_LANE 0 0 7 100 100 100 102 101 101 101",
                 "MINION_LANE 1 0 7 100 100 100 102 101 101 101", "MINION_WAVE 5700" }) Receive(message);
-            GetNode<MinionPanel>("SelectionUI/MinionPanel").SwitchView(true);
+            GetNode<GearPanel>("SelectionUI/MinionPanel").SwitchView(true);
             await Capture("minions");
             // Building placement on the first open spot found: the footprint grid and edge colours.
             // The mouse does not drive it here, so the preview holds still for the capture.
@@ -84,7 +84,7 @@ public partial class CommanderHud : Main
             }
             // Signals and edge alerts next to the HUD: a danger ping under the command grid, a hit under the
             // minimap and one off the bottom-right corner, with the mana-stone banner up at the top.
-            GetNode<MinionPanel>("SelectionUI/MinionPanel").SwitchView(false);
+            GetNode<GearPanel>("SelectionUI/MinionPanel").SwitchView(false);
             CameraNavigation.FocusGround(Units.Camera, new Vector3(0, 0, 3));
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Vector2 view = GetViewport().GetVisibleRect().Size;

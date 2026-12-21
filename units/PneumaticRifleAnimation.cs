@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 // Barracks rifle presentation only. STATE triggers shots; STATS supplies the reload cadence.
-// The ranged lane minion deliberately keeps NailerAnimation and its bow.
+// The ranged lane gear deliberately keeps NailerAnimation and its bow.
 public partial class PneumaticRifleAnimation : Node
 {
     private Unit _unit;

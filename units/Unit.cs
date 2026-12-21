@@ -3,7 +3,7 @@ using System;
 
 public partial class Unit : Node3D
 {
-    // UnitCatalog의 서버 타입 번호. 헤비·미니언·영웅은 각자 별도 타입을 사용한다.
+    // UnitCatalog의 서버 타입 번호. 헤비·기어·영웅은 각자 별도 타입을 사용한다.
     [Export] public uint UnitType { get; set; }
     [Export] public float HealthBarHeight { get; set; } = 2.4f;
     [Export] public bool AlwaysShowHealth { get; set; }
@@ -14,7 +14,7 @@ public partial class Unit : Node3D
 
     public uint UnitId { get; private set; }
     public uint OwnerId { get; private set; }
-    // 소유권은 조종 가능 여부, 진영은 아군/적군 판정에 사용합니다. 미니언의 OwnerId는 0입니다.
+    // 소유권은 조종 가능 여부, 진영은 아군/적군 판정에 사용합니다. 기어의 OwnerId는 0입니다.
     public uint Team { get; private set; }
     public UnitState State { get; private set; }
     public bool HasServerState { get; private set; }
@@ -54,9 +54,9 @@ public partial class Unit : Node3D
     // 머리 위 체력바 색은 편을 나타낸다(다른 AOS처럼): 내 것 초록, 아군 파랑, 적 빨강.
     public static readonly Color OwnHealth = new("7fd35b"), AllyHealth = new("4ea6ec"), EnemyHealth = new("e5544b");
     private ModelOutline _outline;
-    // 미니언 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
-    private MeshInstance3D _minionTeamDisc;
-    private StandardMaterial3D _minionTeamDiscMaterial;
+    // 기어 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
+    private MeshInstance3D _gearTeamDisc;
+    private StandardMaterial3D _gearTeamDiscMaterial;
     // 크루가 든 자원 표시: 손에 든 통나무·기름통은 줌아웃에서 작아 머리 위에 작은 마름모를 띄웁니다.
     private MeshInstance3D _carryIcon;
     private StandardMaterial3D _carryIconMaterial;
@@ -91,13 +91,13 @@ public partial class Unit : Node3D
             HealthBarHeight *= scale;
         }
         _hero = UnitCatalog.IsHero(UnitType);
-        // 체력바 위계: 영웅은 크고 늘 보이며, 수가 많은 미니언·병력은 작게.
+        // 체력바 위계: 영웅은 크고 늘 보이며, 수가 많은 기어·병력은 작게.
         if (_hero) AlwaysShowHealth = true;
         HealthBar = _hero ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
-            : UnitCatalog.IsMinion(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
+            : UnitCatalog.IsGear(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
             : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
             : HealthBar.Attach(this, HealthBarHeight);
-        if (UnitCatalog.IsMinion(UnitType)) AddMinionTeamDisc();
+        if (UnitCatalog.IsGear(UnitType)) AddGearTeamDisc();
         if (UnitType == UnitCatalog.Crew) AddCarryIcon();
         _teamMaterials = new TeamMaterials(visual);
         // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
@@ -107,8 +107,8 @@ public partial class Unit : Node3D
         // 가장자리가 옆 기체와 구분된다.
         foreach (MeshInstance3D mesh in _outline.Meshes) mesh.Layers |= RimLightLayer;
         bool machine = UnitCatalog.IsMechanical(UnitType);
-        // Clockwork minions are tin: hits throw sparks, but they keep the light squash of small units.
-        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsMinion(UnitType),
+        // Clockwork gears are tin: hits throw sparks, but they keep the light squash of small units.
+        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsGear(UnitType),
             machine ? .025f : .06f, HealthBarHeight * .5f);
         if (UnitCatalog.IsHeavyMachine(UnitType)) AddMachineWeight(scale);
         RefreshTeamPresentation();
@@ -126,15 +126,15 @@ public partial class Unit : Node3D
         AddChild(new MachineWeight { Name = "MachineWeight", Radius = radius * scale, Stride = stride });
     }
 
-    private void AddMinionTeamDisc()
+    private void AddGearTeamDisc()
     {
-        _minionTeamDiscMaterial = new StandardMaterial3D
+        _gearTeamDiscMaterial = new StandardMaterial3D
         {
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled
         };
-        _minionTeamDisc = new MeshInstance3D
+        _gearTeamDisc = new MeshInstance3D
         {
             Name = "MinionTeamDisc",
             Visible = false,
@@ -144,10 +144,10 @@ public partial class Unit : Node3D
                 TopRadius = .5f, BottomRadius = .5f, Height = .02f,
                 RadialSegments = 24, Rings = 1
             },
-            MaterialOverride = _minionTeamDiscMaterial,
+            MaterialOverride = _gearTeamDiscMaterial,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
         };
-        AddChild(_minionTeamDisc);
+        AddChild(_gearTeamDisc);
     }
 
     private void AddCarryIcon()
@@ -207,9 +207,9 @@ public partial class Unit : Node3D
         _teamMaterials = null;
         _outline?.Dispose();
         _outline = null;
-        _minionTeamDiscMaterial?.Dispose();
-        _minionTeamDiscMaterial = null;
-        _minionTeamDisc = null;
+        _gearTeamDiscMaterial?.Dispose();
+        _gearTeamDiscMaterial = null;
+        _gearTeamDisc = null;
         _carryIconMaterial?.Dispose();
         _carryIconMaterial = null;
         _carryIcon = null;
@@ -246,12 +246,12 @@ public partial class Unit : Node3D
             : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHealth
             : Team == _localTeam ? AllyHealth : EnemyHealth);
         if (!_hero) _teamMaterials?.Apply(Team, _localTeam);
-        if (_minionTeamDisc != null)
+        if (_gearTeamDisc != null)
         {
             // 관전자는 DisplayTeam=1로 들어와 1팀 파랑·2팀 빨강이 된다.
-            _minionTeamDisc.Visible = !IsDying && Team != 0 && _localTeam != 0;
+            _gearTeamDisc.Visible = !IsDying && Team != 0 && _localTeam != 0;
             Color team = Team == _localTeam ? TeamMaterials.FriendlyColor : TeamMaterials.EnemyColor;
-            _minionTeamDiscMaterial.AlbedoColor = new Color(team.R, team.G, team.B, .32f);
+            _gearTeamDiscMaterial.AlbedoColor = new Color(team.R, team.G, team.B, .32f);
         }
         // 테두리는 진영과 무관하게 모든 유닛이 같은 검은 테두리다.
         if (IsDying) _outline?.Clear();
@@ -396,7 +396,7 @@ public partial class Unit : Node3D
         _positions.Clear();
         HealthBar.Clear();
         _contactShadow.Visible = false;
-        if (_minionTeamDisc != null) _minionTeamDisc.Visible = false;
+        if (_gearTeamDisc != null) _gearTeamDisc.Visible = false;
         if (_carryIcon != null) _carryIcon.Visible = false;
         SetProcess(false);
         _focusTarget = null;

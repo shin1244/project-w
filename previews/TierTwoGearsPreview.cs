@@ -1,13 +1,13 @@
 using Godot;
 using System;
 
-// F6: the tier-one melee and ranged minions beside their tier-two upgrades, front and back,
+// F6: the tier-one melee and ranged gears beside their tier-two upgrades, front and back,
 // ally and enemy colors, with one arc bounce lit.
-// --capture saves docs/images/tier-two-minions.png; --blocks shows them in block graphics (BlockLook)
-// and saves docs/images/tier-two-minions-blocks.png instead. --game-view (with --blocks, at 420x140) looks
+// --capture saves docs/images/tier-two-gears.png; --blocks shows them in block graphics (BlockLook)
+// and saves docs/images/tier-two-gears-blocks.png instead. --game-view (with --blocks, at 420x140) looks
 // down at the match camera's angle and a hero's starting zoom on lane-brick ground, the size players
-// tell the kinds apart at, and saves docs/images/tier-two-minions-game.png blown up three times.
-public partial class TierTwoMinionsPreview : Node3D
+// tell the kinds apart at, and saves docs/images/tier-two-gears-game.png blown up three times.
+public partial class TierTwoGearsPreview : Node3D
 {
     public override async void _Ready()
     {
@@ -89,8 +89,8 @@ public partial class TierTwoMinionsPreview : Node3D
 
         if (!Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture")) return;
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); // Let embers and smoke rise.
-        // One bounce from in front of the arc minion to the side, as MINION_ARC would draw it.
-        AddChild(new MinionArcBolt { From = new Vector3(1.5f * spacing - .4f, 0, 2.6f), To = new Vector3(1.5f * spacing + 1.6f, 0, 3.6f) });
+        // One bounce from in front of the arc gear to the side, as MINION_ARC would draw it.
+        AddChild(new GearArcBolt { From = new Vector3(1.5f * spacing - .4f, 0, 2.6f), To = new Vector3(1.5f * spacing + 1.6f, 0, 3.6f) });
         for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();

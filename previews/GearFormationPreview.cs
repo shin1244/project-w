@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 
 // 실제 게임 HUD를 사용하는 서버 없는 편성 미리보기. 가격/편성 응답만 로컬에서 흉내 낸다.
-public partial class MinionFormationPreview : Main
+public partial class GearFormationPreview : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly uint[][] _lanes = {
@@ -48,13 +48,13 @@ public partial class MinionFormationPreview : Main
             Units.Camera.Size = 38;
             CameraNavigation.FocusGround(Units.Camera, new Vector3(-50, 0, 0));
             SyncStatus.Hide();
-            Minions.CommandRequested += PurchasePreview;
+            Gears.CommandRequested += PurchasePreview;
             await Frames();
-            Minions.SwitchView(true);
+            Gears.SwitchView(true);
             await Frames();
             if (OS.GetCmdlineUserArgs().Contains("--picker"))
             {
-                Minions.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot0").EmitSignal(BaseButton.SignalName.Pressed);
+                Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot0").EmitSignal(BaseButton.SignalName.Pressed);
                 await Frames();
             }
             if (OS.GetCmdlineUserArgs().Contains("--capture"))

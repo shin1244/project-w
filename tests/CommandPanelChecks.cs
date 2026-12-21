@@ -326,20 +326,20 @@ public partial class CommandPanelChecks : Main
         Check(Commands.ProductionView, "The commander is back on the production panel after the escort checks");
 
         CheckJobList();
-        // TAB은 미니언 배치를 열고 닫고(태엽 소리 한 번), 명령 패널의 쪽은 건드리지 않습니다.
+        // TAB은 기어 배치를 열고 닫고(태엽 소리 한 번), 명령 패널의 쪽은 건드리지 않습니다.
         int switchSounds = 0;
         Action<string, float> heard = (name, _) => { if (name == "panel-switch") switchSounds++; };
         Sfx.Instance.Played += heard;
         ulong clock = 1_000_000;
         Sfx.ClockOverride = clock;
         InputEventKey Tab(bool echo = false) => new() { Pressed = true, Echo = echo, Keycode = Key.Tab, PhysicalKeycode = Key.Tab };
-        Check(Minions.TryToggleView(Tab()) && Minions.IsMinionView && Commands.ProductionView && switchSounds == 1,
+        Check(Gears.TryToggleView(Tab()) && Gears.IsGearView && Commands.ProductionView && switchSounds == 1,
             "TAB opens the minion lineup with the switch sound and leaves the production pages alone");
         Check(!Details.Visible, "The minion lineup takes the selection details' place");
-        Check(Minions.TryToggleView(Tab(true)) && Minions.IsMinionView && switchSounds == 1,
+        Check(Gears.TryToggleView(Tab(true)) && Gears.IsGearView && switchSounds == 1,
             "A held TAB neither switches again nor repeats the sound");
         Sfx.ClockOverride = clock += 1000;
-        Check(Minions.TryToggleView(Tab()) && !Minions.IsMinionView && Details.Visible && switchSounds == 2, "TAB closes the minion lineup");
+        Check(Gears.TryToggleView(Tab()) && !Gears.IsGearView && Details.Visible && switchSounds == 2, "TAB closes the minion lineup");
         Check(Commands.ProductionView && JobList.Shown, "With nothing selected the panel shows the commander pages and the job list");
         SelectUnit(101);
         Check(!Commands.ProductionView, "Selecting a unit shows its commands");
@@ -357,9 +357,9 @@ public partial class CommandPanelChecks : Main
         InvokeMain("SelectBox", new Rect2(-100000, -100000, 1, 1));
         if (Units.SelectedUnitIds.Count > 0) Check(!Commands.ProductionView, "A drag selection switches to the commands");
         Press(Key.F1);
-        Minions.SetView(true);
+        Gears.SetView(true);
         SelectUnit(101);
-        Check(!Minions.IsMinionView && Details.Visible, "Selecting a unit closes the minion lineup so its details show");
+        Check(!Gears.IsGearView && Details.Visible, "Selecting a unit closes the minion lineup so its details show");
         InvokeMain("ClearSelection");
         Check(Commands.ProductionView, "Clearing the selection shows the commander pages again");
         Check(switchSounds == 2, "Switching by selecting makes no sound");
@@ -370,7 +370,7 @@ public partial class CommandPanelChecks : Main
 
         Receive("WELCOME 7 1 HERO 200");
         Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView() &&
-            !Minions.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
+            !Gears.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
             "A hero player has no production pages or minion lineup");
         ArmyCount.Refresh();
         Check(!ArmyCount.Visible && ArmyCount.CrewTarget == 0, "A hero player has no unit counts and the worker target resets");

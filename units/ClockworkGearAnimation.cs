@@ -1,9 +1,9 @@
 using Godot;
 
-// Presentation only, for the melee clockwork minions (ClockworkMinionRig): a stiff wind-up waddle from
+// Presentation only, for the melee clockwork gears (ClockworkGearRig): a stiff wind-up waddle from
 // rendered motion, and a raise-and-chop of the weapon arm on each server swing (STATE swing number).
-// The ranged and healer minions keep NailerAnimation and MinionHealerAnimation.
-public partial class ClockworkMinionAnimation : Node
+// The ranged and healer gears keep NailerAnimation and GearHealerAnimation.
+public partial class ClockworkGearAnimation : Node
 {
     private const float SwingSeconds = .42f;
 

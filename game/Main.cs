@@ -19,7 +19,7 @@ public partial class Main : Node3D
     [Export] public SelectionDetails Details;
     [Export] public HeroSkillPanel Skills;
     [Export] public UnitInfoPanel UnitInfo;
-    [Export] public MinionPanel Minions;
+    [Export] public GearPanel Gears;
     // 접속 요청값. 실제 역할과 진영은 서버의 WELCOME으로 확정한다.
     [Export] public PlayerRole RequestedRole { get; set; } = PlayerRole.Commander;
     [Export] public uint RequestedHeroType { get; set; } = UnitCatalog.HeroTest;
@@ -111,7 +111,7 @@ public partial class Main : Node3D
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
             ui.AddChild(_battleGuide);
             // Pipes and gears between the bottom panels, under every panel.
-            var trim = new HudTrim { Name = "HudTrim", Panels = new Control[] { Minimap, Details, Commands, Minions, Skills, UnitInfo } };
+            var trim = new HudTrim { Name = "HudTrim", Panels = new Control[] { Minimap, Details, Commands, Gears, Skills, UnitInfo } };
             ui.AddChild(trim);
             ui.MoveChild(trim, 0);
             // Signal markers sort under the HUD panels by their own z index (TeamSignals); the feed and wheel stay on top.
@@ -161,7 +161,7 @@ public partial class Main : Node3D
             ui.AddChild(PumpBadges);
             ui.MoveChild(PumpBadges, 1);
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
-            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
+            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Gears, _battleGuide, _tributePanel,
                 _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, ArmyCount, Groups }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
@@ -169,7 +169,7 @@ public partial class Main : Node3D
                 if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
-        _playerInput.Minions = Minions;
+        _playerInput.Gears = Gears;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
         _playerInput.ResourceClicked += SelectResource;
@@ -203,10 +203,10 @@ public partial class Main : Node3D
             Commands.ZoneRequested += BeginZonePlacement;
             Commands.HeldZone = () => Placement is { PlacingZone: true } ? Placement.ZoneTool : null;
         }
-        if (Minions != null)
+        if (Gears != null)
         {
-            Minions.CommandRequested += SendMinionCommand;
-            Minions.ViewChanged += OnMinionViewChanged;
+            Gears.CommandRequested += SendGearCommand;
+            Gears.ViewChanged += OnGearViewChanged;
         }
         if (Minimap != null)
         {
@@ -249,7 +249,7 @@ public partial class Main : Node3D
         Placement?.BeginTunnelExit(tunnel);
     }
 
-    private void SendMinionCommand(string command)
+    private void SendGearCommand(string command)
     {
         if (LocalRole == PlayerRole.Commander) SendCommand(command);
     }
@@ -271,21 +271,21 @@ public partial class Main : Node3D
         if (JobList != null) JobList.Shown = on;
     }
 
-    // 미니언 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
-    private void OnMinionViewChanged(bool showMinions)
+    // 기어 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
+    private void OnGearViewChanged(bool showGears)
     {
-        if (Groups != null) Groups.AttachedPanel = showMinions ? Minions : Details;
-        if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showMinions;
+        if (Groups != null) Groups.AttachedPanel = showGears ? Gears : Details;
+        if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showGears;
         _playerInput?.ResetInteraction();
         Placement?.Cancel();
         Commands?.CancelMenu();
     }
 
-    // 유닛·건물을 고르는 입력: 명령 패널은 그 명령으로 돌아오고, 열려 있던 미니언 배치는 닫혀 선택 정보가 보입니다.
+    // 유닛·건물을 고르는 입력: 명령 패널은 그 명령으로 돌아오고, 열려 있던 기어 배치는 닫혀 선택 정보가 보입니다.
     private void OnSelectionMade()
     {
         Commands?.ShowSelectionCommands();
-        if (Units.SelectedUnitIds.Count > 0 || Buildings?.SelectedBuilding != null) Minions?.SetView(false);
+        if (Units.SelectedUnitIds.Count > 0 || Buildings?.SelectedBuilding != null) Gears?.SetView(false);
     }
 
     private void ModifyUnitSelection(Unit unit, bool shift, bool sameType)
@@ -580,7 +580,7 @@ public partial class Main : Node3D
                     ResetTribute();
                     _playerInput?.ResetInteraction();
                     Placement?.Cancel();
-                    Minions?.SetRole(false);
+                    Gears?.SetRole(false);
                     _skillRange.Clear();
                     _firstGuide?.Finish();
                     ProcessMode = ProcessModeEnum.Disabled;
@@ -598,7 +598,7 @@ public partial class Main : Node3D
                     _serverTick = tick;
                     Shop?.SetTick(tick);
                     foreach (Unit unit in Units.LiveUnits) unit.EffectTick=tick;
-                    Minions?.SetTick(tick);
+                    Gears?.SetTick(tick);
                     _tributeView?.SetTick(tick);
                     _tributePanel?.SetTick(tick);
                     foreach (var nugget in _nuggets.Values) nugget.SetTick(tick);
@@ -648,13 +648,13 @@ public partial class Main : Node3D
                 break;
             case "TEAM_TIER":
                 Buildings?.HandleTeamTier(parts);
-                if (LocalRole == PlayerRole.Commander && Buildings != null) Minions?.SetTeamTier(Buildings.TeamTier(Units.LocalTeam).Tier);
+                if (LocalRole == PlayerRole.Commander && Buildings != null) Gears?.SetTeamTier(Buildings.TeamTier(Units.LocalTeam).Tier);
                 break;
             case "ARMY_UPGRADE":
                 Buildings?.HandleArmyUpgrade(parts);
                 break;
             case "MINION_UPGRADE_STEP":
-                Buildings?.HandleMinionUpgradeStep(parts);
+                Buildings?.HandleGearUpgradeStep(parts);
                 break;
             case "KNIGHT_PLATE":
                 Buildings?.HandleRammerPlate(parts);
@@ -931,13 +931,13 @@ public partial class Main : Node3D
             case "MINION_UPGRADE":
             case "MINION_LANE":
             case "MINION_WAVE":
-                if (LocalRole == PlayerRole.Commander) Minions?.HandleMessage(parts);
+                if (LocalRole == PlayerRole.Commander) Gears?.HandleMessage(parts);
                 break;
             case "MINION_HEAL":
-                Units.HandleMinionHeal(parts);
+                Units.HandleGearHeal(parts);
                 break;
             case "MINION_ARC":
-                Units.HandleMinionArc(parts);
+                Units.HandleGearArc(parts);
                 break;
             case "DEATH":
                 if (DeathSnapshot.TryParse(parts, out var death)) Units.HandleDeath(death);
@@ -962,7 +962,7 @@ public partial class Main : Node3D
             case "STOCK":
                 Stock?.HandleStock(parts);
                 if (LocalRole == PlayerRole.Commander) Buildings?.HandleCommanderStock(parts);
-                if (LocalRole == PlayerRole.Commander) Minions?.HandleStock(parts);
+                if (LocalRole == PlayerRole.Commander) Gears?.HandleStock(parts);
                 break;
             case "REMOVE":
                 if (parts.Length==2 && WireNumber.UInt(parts[1],out uint removedHero) && Skills?.HeroUnitId==removedHero) Shop?.SetRecall(default);
@@ -983,7 +983,7 @@ public partial class Main : Node3D
                 break;
             case "ERR":
                 Shop?.Notice(message.Length>4 ? message[4..] : Lang.T("요청을 처리할 수 없습니다."));
-                Minions?.HandleMessage(parts);
+                Gears?.HandleMessage(parts);
                 Placement?.Notice(message.Length > 4 ? message[4..] : Lang.T("요청을 처리할 수 없습니다."), true);
                 GD.Print($"서버 안내: {message}");
                 break;
@@ -1026,13 +1026,13 @@ public partial class Main : Node3D
         if (_playerInput != null) _playerInput.Spectating = role == PlayerRole.Spectator;
         if (Spectator != null) { Spectator.Visible = role == PlayerRole.Spectator; Spectator.StopFollowing(); }
         if (Details != null) Details.Visible = role is PlayerRole.Commander or PlayerRole.Spectator;
-        if (Minions != null)
+        if (Gears != null)
         {
-            Minions.Clear();
-            Minions.ConfigureLanes(Map?.LaneNames ?? Array.Empty<string>());
-            Minions.SetRole(role == PlayerRole.Commander);
+            Gears.Clear();
+            Gears.ConfigureLanes(Map?.LaneNames ?? Array.Empty<string>());
+            Gears.SetRole(role == PlayerRole.Commander);
             Commands?.RestartProductionView();
-            if (Buildings != null) Minions.SetTeamTier(Buildings.TeamTier(team).Tier);
+            if (Buildings != null) Gears.SetTeamTier(Buildings.TeamTier(team).Tier);
         }
         if (Stock != null) Stock.Visible = role == PlayerRole.Commander;
         _battleGuide?.SetRole(role, team);
@@ -1220,10 +1220,10 @@ public partial class Main : Node3D
             Commands.ZoneRequested -= BeginZonePlacement;
         }
         if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
-        if (GodotObject.IsInstanceValid(Minions))
+        if (GodotObject.IsInstanceValid(Gears))
         {
-            Minions.CommandRequested -= SendMinionCommand;
-            Minions.ViewChanged -= OnMinionViewChanged;
+            Gears.CommandRequested -= SendGearCommand;
+            Gears.ViewChanged -= OnGearViewChanged;
         }
         if (_playerInput != null && GodotObject.IsInstanceValid(Units))
         {

@@ -2,29 +2,29 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// 태엽 미니언(docs/art-direction.md#유닛): every lane minion is the same mass-produced wind-up automaton.
+// 태엽 기어(docs/art-direction.md#유닛): every lane gear is the same mass-produced wind-up automaton.
 // A team-painted tin barrel body with chipped paint and a stencilled serial plate, brass ball joints,
 // a steel can head with two gas-lamp eyes, and a big brass key in the back that ticks round a quarter
 // turn at a time (a gear behind the chest porthole turns with it). Each kind only bolts its own gear
 // onto that body. The key starts at rest and winds down when the unit dies.
 //
-// At match zoom a minion is only about 40 pixels tall, so each kind keeps one mass of its own colour and
-// shape that survives that size (docs/minions.md): a dark shako and a silver blade, a long bow, a white
+// At match zoom a gear is only about 40 pixels tall, so each kind keeps one mass of its own colour and
+// shape that survives that size (docs/gears.md): a dark shako and a silver blade, a long bow, a white
 // enamel body, a black stove with glowing vents, a big brass diver behind a slab, a teal rod on top.
 // The shared key stays small, or it would be the one shape they all show.
 //
-// Meshes and materials are shared by every minion, so block graphics convert each kind once and
+// Meshes and materials are shared by every gear, so block graphics convert each kind once and
 // TeamMaterials tints only its own copies of the "team_cloth" paint. Animation scripts find the parts
-// by name: NailerAnimation (Rig/LeftArm, Rig/RightArm, Rig/Body, LeftArm/Bow), MinionHealerAnimation
-// (Rig/Body/LeftArm, Rig/Body/RightArm/Staff/Crystal) and ClockworkMinionAnimation; UnitBreakupEffect
+// by name: NailerAnimation (Rig/LeftArm, Rig/RightArm, Rig/Body, LeftArm/Bow), GearHealerAnimation
+// (Rig/Body/LeftArm, Rig/Body/RightArm/Staff/Crystal) and ClockworkGearAnimation; UnitBreakupEffect
 // lists the same parts.
-public partial class ClockworkMinionRig : Node3D
+public partial class ClockworkGearRig : Node3D
 {
     public enum Model { Melee, Ranged, Healer, Furnace, Warden, Arc }
 
     [Export] public Model Kind { get; set; }
 
-    // Shoulders and the ranged left hand stay where the conscript minions had them: NailerAnimation
+    // Shoulders and the ranged left hand stay where the conscript gears had them: NailerAnimation
     // aims from these.
     public static readonly Vector3 Shoulder = new(.36f, 1.28f, 0);
     private static readonly Vector3 BowGrip = new(-.23f, -.45f, -.16f);
@@ -307,7 +307,7 @@ public partial class ClockworkMinionRig : Node3D
                 var bow = GD.Load<PackedScene>("res://units/models/ArcherBow.tscn").Instantiate<Node3D>();
                 bow.Name = "Bow";
                 bow.Position = BowGrip;
-                // The ranged minion's long bow is its silhouette; the arc minion's rod is its own.
+                // The ranged gear's long bow is its silhouette; the arc gear's rod is its own.
                 bow.Scale = Vector3.One * (Kind == Model.Ranged ? .95f : .7f);
                 left.AddChild(bow);
                 if (Kind == Model.Ranged)
@@ -331,7 +331,7 @@ public partial class ClockworkMinionRig : Node3D
                 vials.Rotation = new(0, -.45f, 0);
                 Part(vials, "Strap", Box(new(.2f, .04f, .03f), Leather), new(0, -.03f, 0));
                 for (int i = 0; i < 3; i++) Part(vials, $"Vial{i}", Box(new(.04f, .1f, .04f), Teal), new((i - 1) * .06f, .03f, -.02f));
-                // The sprayer: brass shaft, copper nozzle and the teal ampoule MinionHealerAnimation spins.
+                // The sprayer: brass shaft, copper nozzle and the teal ampoule GearHealerAnimation spins.
                 Node3D staff = Pivot(right, "Staff", hand + new Vector3(0, 0, -.06f));
                 Part(staff, "Shaft", Cylinder(.03f, .7f, Brass), new(0, .12f, 0));
                 Part(staff, "Grip", Box(new(.08f, .12f, .08f), Leather), Vector3.Zero);
@@ -392,13 +392,13 @@ public partial class ClockworkMinionRig : Node3D
             Part(lantern, side < 0 ? "BarLeft" : "BarRight", Box(new(.025f, .22f, .025f), Brass), new(side * .065f, 0, -.04f));
     }
 
-    // The furnace minion burns coal behind a firebox door in its chest and vents through a chimney.
+    // The furnace gear burns coal behind a firebox door in its chest and vents through a chimney.
     private static void Firebox(Node3D body)
     {
         Part(body, "Firebox", Box(new(.3f, .26f, .06f), Iron), new(0, .32f, -.24f));
         Part(body, "Grate", Box(new(.22f, .15f, .02f), Fire), new(0, .3f, -.272f));
         for (int i = 0; i < 3; i++) Part(body, $"GrateBar{i}", Box(new(.03f, .17f, .02f), Iron), new((i - 1) * .065f, .3f, -.285f));
-        // Glowing vents down both flanks: a lane minion is mostly seen side-on.
+        // Glowing vents down both flanks: a lane gear is mostly seen side-on.
         foreach (int side in new[] { -1, 1 })
             Part(body, side < 0 ? "VentLeft" : "VentRight", Box(new(.04f, .24f, .2f), Coals), new(side * .3f, .3f, 0));
         Part(body, "Chimney", Cylinder(.08f, .09f, .56f, Iron, 8), new(.17f, .81f, .16f));

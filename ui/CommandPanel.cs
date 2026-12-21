@@ -24,7 +24,7 @@ public partial class CommandPanel : PanelContainer
     // 한 패널(2026-12-14 사용자 결정으로 생산·명령 패널 나누기를 취소): 유닛이나 건물을 고르면 그 명령을, 아무것도 고르지
     // 않았거나 F1~F4를 누르면 지휘관의 쪽(크루·병력 생산, 건물, 업그레이드, 구역)을 보여 줍니다. 쪽을 보는 중에 무엇이든
     // 고르면(클릭·끌기·부대 호출, 이미 고른 것을 다시 골라도) 바로 그 명령으로 돌아옵니다. ProductionView는 쪽을 보는 중이라는 뜻입니다.
-    // TAB은 이 패널이 아니라 미니언 배치(MinionPanel)를 엽니다.
+    // TAB은 이 패널이 아니라 기어 배치(GearPanel)를 엽니다.
     public bool ProductionView { get; private set; }
     private bool _wasCommander;
     // 생산 패널의 네 쪽: F1 유닛 생산, F2 건물, F3 업그레이드, F4 구역(2026-12-14 사용자 결정). 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
@@ -674,24 +674,24 @@ public partial class CommandPanel : PanelContainer
         slot.Status = research.Researching ? Lang.F("{0}단계 {1}초", research.TargetLevel, research.Remaining) :
             state.MaxLevel > 0 && level >= state.MaxLevel ? Lang.T("최고 단계") : Lang.F("{0}단계", level + 1);
         slot.Terms = research.NextSeconds > 0 ? new CommandTerms(research.NextWood, research.NextOil, research.NextSeconds) : null;
-        var minionGains = new List<string>();
-        foreach (var step in Buildings.MinionUpgradeSteps)
-            minionGains.Add($"{MinionShortName(step.UnitType)} +{(attack ? step.Attack : step.Hp):0.##}");
+        var gearGains = new List<string>();
+        foreach (var step in Buildings.GearUpgradeSteps)
+            gearGains.Add($"{GearShortName(step.UnitType)} +{(attack ? step.Attack : step.Hp):0.##}");
         var points = new List<string>();
-        if (minionGains.Count > 0) points.Add(Lang.F("미니언 {0} 단계당 {1}", name, string.Join(" · ", minionGains)));
+        if (gearGains.Count > 0) points.Add(Lang.F("미니언 {0} 단계당 {1}", name, string.Join(" · ", gearGains)));
         points.Add(Lang.F("병력 기본 {0} +{1}% (노동자·영웅 제외) · 현재 {2}/{3}단계", name, state.StepPercent, level, state.MaxLevel));
         slot.Points = points.ToArray();
         slot.Warning = reason ?? "";
     }
 
-    private static string MinionShortName(uint type) => type switch
+    private static string GearShortName(uint type) => type switch
     {
-        UnitCatalog.MinionMelee => Lang.T("근접"),
-        UnitCatalog.MinionRanged => Lang.T("원거리"),
-        UnitCatalog.MinionHealer => Lang.T("치유"),
-        UnitCatalog.MinionFurnace => Lang.T("화로"),
-        UnitCatalog.MinionWarden => Lang.T("호위"),
-        UnitCatalog.MinionArc => Lang.T("전격"),
+        UnitCatalog.GearMelee => Lang.T("근접"),
+        UnitCatalog.GearRanged => Lang.T("원거리"),
+        UnitCatalog.GearHealer => Lang.T("치유"),
+        UnitCatalog.GearFurnace => Lang.T("화로"),
+        UnitCatalog.GearWarden => Lang.T("호위"),
+        UnitCatalog.GearArc => Lang.T("전격"),
         _ => UnitCatalog.Name(type)
     };
 

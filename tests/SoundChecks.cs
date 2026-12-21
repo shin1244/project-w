@@ -33,9 +33,9 @@ public partial class SoundChecks : Node3D
 
     private static void CheckWhoMakesSound()
     {
-        uint[] minions = { UnitCatalog.MinionMelee, UnitCatalog.MinionRanged, UnitCatalog.MinionHealer,
-            UnitCatalog.MinionFurnace, UnitCatalog.MinionWarden, UnitCatalog.MinionArc };
-        Check(minions.All(type => SoundBank.Death(type) == null && SoundBank.Swing(type, UnitActivity.Attack) == null),
+        uint[] gears = { UnitCatalog.GearMelee, UnitCatalog.GearRanged, UnitCatalog.GearHealer,
+            UnitCatalog.GearFurnace, UnitCatalog.GearWarden, UnitCatalog.GearArc };
+        Check(gears.All(type => SoundBank.Death(type) == null && SoundBank.Swing(type, UnitActivity.Attack) == null),
             "Minions neither die nor strike with a sound");
         Check(SoundBank.Swing(UnitCatalog.Crew, UnitActivity.Attack) == null &&
             SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Gather) == null, "Only attacks by fighting units strike with a sound");

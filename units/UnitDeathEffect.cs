@@ -7,13 +7,13 @@ public static class UnitDeathEffect
 {
     public const double FallSeconds = 0.45;
     public const double FadeSeconds = 0.45;
-    // 쓰러지거나 흩어진 뒤 흐려지기 전까지 그대로 남는 시간입니다. 미니언은 대량 징집병이라 금방 사라집니다.
-    public const double HoldSeconds = 0.3, MinionHoldSeconds = 0.1;
-    // 베기는 잘린 부위가 바닥을 굴러가는 모습이 보이도록 조금 더 머뭅니다(미니언은 그대로 짧게).
+    // 쓰러지거나 흩어진 뒤 흐려지기 전까지 그대로 남는 시간입니다. 기어는 대량 징집병이라 금방 사라집니다.
+    public const double HoldSeconds = 0.3, GearHoldSeconds = 0.1;
+    // 베기는 잘린 부위가 바닥을 굴러가는 모습이 보이도록 조금 더 머뭅니다(기어는 그대로 짧게).
     public const double SeverHoldSeconds = 0.4;
 
-    public static double Hold(Unit unit) => UnitCatalog.IsMinion(unit.UnitType) ? MinionHoldSeconds : HoldSeconds;
-    public static double SeverHold(Unit unit) => UnitCatalog.IsMinion(unit.UnitType) ? MinionHoldSeconds : SeverHoldSeconds;
+    public static double Hold(Unit unit) => UnitCatalog.IsGear(unit.UnitType) ? GearHoldSeconds : HoldSeconds;
+    public static double SeverHold(Unit unit) => UnitCatalog.IsGear(unit.UnitType) ? GearHoldSeconds : SeverHoldSeconds;
     // 분해·재 연출이 동시에 이만큼이면 넘어지는 연출로 대신해 큰 교전에서도 화면과 비용을 지킵니다.
     private const int MaxActive = 16;
     private static int _active;

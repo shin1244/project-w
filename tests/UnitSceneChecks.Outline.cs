@@ -21,14 +21,14 @@ public partial class UnitSceneChecks
             return unit;
         }
 
-        Unit own = Spawn(1, 9700, 7, -12, 1), enemy = Spawn(1, 9701, 8, -9, 2), minion = Spawn(100, 9702, 0, -6, 2);
+        Unit own = Spawn(1, 9700, 7, -12, 1), enemy = Spawn(1, 9701, 8, -9, 2), gear = Spawn(100, 9702, 0, -6, 2);
         Check(Outlined(own, ModelOutline.UnitMaterial) && Outlined(enemy, ModelOutline.UnitMaterial) &&
-            Outlined(minion, ModelOutline.UnitMaterial), "Units of either side, machines included, share one black outline");
-        Check(own.HasNode("MachineWeight") && enemy.HasNode("MachineWeight") && !minion.HasNode("MachineWeight"),
+            Outlined(gear, ModelOutline.UnitMaterial), "Units of either side, machines included, share one black outline");
+        Check(own.HasNode("MachineWeight") && enemy.HasNode("MachineWeight") && !gear.HasNode("MachineWeight"),
             "Machines kick up footstep dust; minions do not");
         static int Shadows(Unit unit) => unit.FindChildren("ContactShadow", nameof(MeshInstance3D), true, false)
             .Cast<MeshInstance3D>().Count(mesh => mesh.IsVisibleInTree());
-        Check(Shadows(own) == 1 && Shadows(minion) == 1, "Machines and minions stand on one contact shadow each");
+        Check(Shadows(own) == 1 && Shadows(gear) == 1, "Machines and minions stand on one contact shadow each");
         Check(Meshes(own).Concat(Meshes(enemy)).Where(mesh => mesh.MaterialOverlay != null).All(ModelOutlineAccepts),
             "Only opaque lit model parts carry an outline, never effects or flat decals");
         Check(own.GetNode<MeshInstance3D>("SelectionRing").MaterialOverlay == null, "Selection rings stay unoutlined");
@@ -54,10 +54,10 @@ public partial class UnitSceneChecks
         Check(mine.HealthBar.Fill == Unit.OwnHealth && ally.HealthBar.Fill == Unit.AllyHealth &&
             rival.HealthBar.Fill == Unit.EnemyHealth, "Hero health bars show my hero, allies and enemies apart");
         Check(mine.AlwaysShowHealth && rival.AlwaysShowHealth && !own.AlwaysShowHealth, "Hero health bars show at full health");
-        // Every unit's bar carries its side the same way; minions belong to no player, so they read as allies or enemies.
-        Unit troop = Spawn(1, 9708, 7, 6, 1), allyMinion = Spawn(100, 9706, 0, -3, 1), boar = Spawn(UnitCatalog.JungleBoar, 9707, 0, 0, 0);
-        Check(troop.HealthBar.Fill == Unit.OwnHealth && allyMinion.HealthBar.Fill == Unit.AllyHealth &&
-            enemy.HealthBar.Fill == Unit.EnemyHealth && minion.HealthBar.Fill == Unit.EnemyHealth,
+        // Every unit's bar carries its side the same way; gears belong to no player, so they read as allies or enemies.
+        Unit troop = Spawn(1, 9708, 7, 6, 1), allyGear = Spawn(100, 9706, 0, -3, 1), boar = Spawn(UnitCatalog.JungleBoar, 9707, 0, 0, 0);
+        Check(troop.HealthBar.Fill == Unit.OwnHealth && allyGear.HealthBar.Fill == Unit.AllyHealth &&
+            enemy.HealthBar.Fill == Unit.EnemyHealth && gear.HealthBar.Fill == Unit.EnemyHealth,
             "Troop and minion health bars show mine, allies and enemies apart");
         Check(boar.HealthBar.Fill == null, "Neutral jungle monsters keep their remaining-health colours");
         Units.SetSpectator(true);
@@ -73,8 +73,8 @@ public partial class UnitSceneChecks
         Receive("REMOVE 9701");
         Receive("REMOVE 9702");
         Check(Plain(enemy) && Overlays(enemy).Length > 0, "Burning replaces the outline instead of fighting over the overlay");
-        Check(Plain(minion), "Dying units drop their outline");
-        Check(Shadows(enemy) == 0 && Shadows(minion) == 0, "Dying units leave no contact shadow behind");
+        Check(Plain(gear), "Dying units drop their outline");
+        Check(Shadows(enemy) == 0 && Shadows(gear) == 0, "Dying units leave no contact shadow behind");
         Receive("REMOVE 9700");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }

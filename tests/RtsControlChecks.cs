@@ -280,7 +280,7 @@ public partial class RtsControlChecks : Main
             await CheckBattleClarity();
             await CheckAttackRangeIndicators();
             await CheckWolfWE();
-            await CheckMinionFormation(wire);
+            await CheckGearFormation(wire);
 
             GD.Print("PASS: RTS selection/groups/minimap/tree inspection; edge pan and Space hero/base focus; AOS control/inspection, ownership/death/respawn/resync and role changes");
             GetTree().Quit();

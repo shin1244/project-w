@@ -1,6 +1,6 @@
 using Godot;
 
-// The ranged and arc minions' bow (ClockworkMinionRig). STATE is the only shot trigger.
+// The ranged and arc gears' bow (ClockworkGearRig). STATE is the only shot trigger.
 public partial class NailerAnimation : Node
 {
     private Unit _unit;
@@ -15,7 +15,7 @@ public partial class NailerAnimation : Node
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
-        bool minion = _unit.UnitType is UnitCatalog.MinionRanged or UnitCatalog.MinionArc;
+        bool gear = _unit.UnitType is UnitCatalog.GearRanged or UnitCatalog.GearArc;
         _root = _unit.GetNode<Node3D>("Visual/Rig");
         _leftArm = _root.GetNode<Node3D>("LeftArm");
         _rightArm = _root.GetNode<Node3D>("RightArm");
@@ -27,8 +27,8 @@ public partial class NailerAnimation : Node
         _lowerString = _bow.GetNode<Node3D>("LowerString");
         _nockedArrow = _bow.GetNode<Node3D>("NockedArrow");
         _leftGrip = _bow.Position;
-        _rightGrip = minion ? new Vector3(0, -.50f, 0) : new Vector3(0, -.66f, -.08f);
-        _aimGrip = minion ? new Vector3(-.12f, 1.30f, -.50f) : new Vector3(-.18f, 1.82f, -.72f);
+        _rightGrip = gear ? new Vector3(0, -.50f, 0) : new Vector3(0, -.66f, -.08f);
+        _aimGrip = gear ? new Vector3(-.12f, 1.30f, -.50f) : new Vector3(-.18f, 1.82f, -.72f);
         _arrowScene = GD.Load<PackedScene>("res://units/ArrowFlight.tscn");
         _unit.StateChanged += OnStateChanged;
     }

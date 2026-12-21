@@ -96,7 +96,7 @@ public partial class SpectatorChecks : Main
             await Flush(); Fog.RefreshVision();
             Check(LocalRole == PlayerRole.Spectator && Units.LocalTeam == 0 && Units.Spectating && Units.DisplayTeam == 1, "Observer identity and rendering perspective");
             Check(!Fog.Visible && Fog.IsVisibleAt(new Vector3(60,0,60)) && Buildings.LiveBuildings.All(Fog.IsBuildingVisible), "Whole map visible for observer");
-            Check(Spectator.Visible && Details.Visible && !Commands.Visible && !Minions.Visible && !Stock.Visible && !Shop.Visible, "Read-only observer HUD");
+            Check(Spectator.Visible && Details.Visible && !Commands.Visible && !Gears.Visible && !Stock.Visible && !Shop.Visible, "Read-only observer HUD");
             Check(GetViewport().GetVisibleRect().Encloses(guide.GetGlobalRect()), "Shared team progress stays inside the viewport");
             var tributePanel = GetNode<TributeEventPanel>("SelectionUI/TributeEventPanel");
             Check(tributePanel.IsVisibleInTree() && !guide.GetGlobalRect().Intersects(tributePanel.GetGlobalRect()),

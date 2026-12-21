@@ -1,11 +1,11 @@
 using System.Globalization;
 
 // 조합과 가격은 서버 스냅샷만 사용한다. 클라이언트는 구매 요청 후 새 리비전을 기다린다.
-public readonly record struct MinionRulesSnapshot(int MaxSlots, int IntervalSeconds)
+public readonly record struct GearRulesSnapshot(int MaxSlots, int IntervalSeconds)
 {
     public const int SupportedSlotLimit = 64;
 
-    public static bool TryParse(string[] parts, out MinionRulesSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearRulesSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length != 3 || parts[0] != "MINION_RULES" ||
@@ -17,16 +17,16 @@ public readonly record struct MinionRulesSnapshot(int MaxSlots, int IntervalSeco
     }
 }
 
-public readonly record struct MinionExperienceRuleSnapshot(int BaseSlots, int ReductionPerSlot)
+public readonly record struct GearExperienceRuleSnapshot(int BaseSlots, int ReductionPerSlot)
 {
     public int PercentForCount(int count) => System.Math.Max(0, 100 - System.Math.Max(0, count - BaseSlots) * ReductionPerSlot);
 
-    public static bool TryParse(string[] parts, out MinionExperienceRuleSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearExperienceRuleSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length != 3 || parts[0] != "MINION_XP_RULE" ||
             !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int baseline) ||
-            baseline is < 1 or > MinionRulesSnapshot.SupportedSlotLimit ||
+            baseline is < 1 or > GearRulesSnapshot.SupportedSlotLimit ||
             !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int reduction) ||
             reduction is < 0 or > 100) return false;
         snapshot = new(baseline, reduction);
@@ -34,9 +34,9 @@ public readonly record struct MinionExperienceRuleSnapshot(int BaseSlots, int Re
     }
 }
 
-public readonly record struct MinionOptionSnapshot(uint UnitType, uint ResourceId, long ReplaceCost, long AddCost)
+public readonly record struct GearOptionSnapshot(uint UnitType, uint ResourceId, long ReplaceCost, long AddCost)
 {
-    public static bool TryParse(string[] parts, out MinionOptionSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearOptionSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length != 5 || parts[0] != "MINION_OPTION" ||
@@ -52,12 +52,12 @@ public readonly record struct MinionOptionSnapshot(uint UnitType, uint ResourceI
 // MINION_UPGRADE type fromType tier radius percent resourceId amount [resourceId amount...]:
 // what a slot of fromType becomes, once, after the HQ reaches tier. Never a new slot.
 // Radius and percent only describe the effect; the server applies it.
-public readonly record struct MinionCost(uint Resource, long Amount);
+public readonly record struct GearCost(uint Resource, long Amount);
 
-public readonly record struct MinionUpgradeSnapshot(uint UnitType, uint FromType, int Tier, double Radius, double Percent,
-    MinionCost[] Costs)
+public readonly record struct GearUpgradeSnapshot(uint UnitType, uint FromType, int Tier, double Radius, double Percent,
+    GearCost[] Costs)
 {
-    public static bool TryParse(string[] parts, out MinionUpgradeSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearUpgradeSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length < 8 || (parts.Length - 6) % 2 != 0 || parts[0] != "MINION_UPGRADE" ||
@@ -66,7 +66,7 @@ public readonly record struct MinionUpgradeSnapshot(uint UnitType, uint FromType
             !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int tier) || tier is < 1 or > 3 ||
             !double.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out double radius) || !double.IsFinite(radius) || radius < 0 ||
             !double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double percent) || !double.IsFinite(percent) || percent < 0) return false;
-        var costs = new MinionCost[(parts.Length - 6) / 2];
+        var costs = new GearCost[(parts.Length - 6) / 2];
         for (int i = 0; i < costs.Length; i++)
         {
             if (!uint.TryParse(parts[6 + 2 * i], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
@@ -80,9 +80,9 @@ public readonly record struct MinionUpgradeSnapshot(uint UnitType, uint FromType
 }
 
 // MINION_ADD_COST resource amount: what one extra slot costs (에테르 today). Commanders only.
-public readonly record struct MinionAddCostSnapshot(uint ResourceId, long Amount)
+public readonly record struct GearAddCostSnapshot(uint ResourceId, long Amount)
 {
-    public static bool TryParse(string[] parts, out MinionAddCostSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearAddCostSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length != 3 || parts[0] != "MINION_ADD_COST" ||
@@ -93,16 +93,16 @@ public readonly record struct MinionAddCostSnapshot(uint ResourceId, long Amount
     }
 }
 
-public readonly record struct MinionLaneSnapshot(int LaneIndex, uint Revision, uint[] UnitTypes)
+public readonly record struct GearLaneSnapshot(int LaneIndex, uint Revision, uint[] UnitTypes)
 {
-    public static bool TryParse(string[] parts, out MinionLaneSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearLaneSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length < 4 || parts[0] != "MINION_LANE" ||
             !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int lane) ||
             !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint revision) ||
             !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int count) ||
-            count > MinionRulesSnapshot.SupportedSlotLimit || parts.Length != 4 + count) return false;
+            count > GearRulesSnapshot.SupportedSlotLimit || parts.Length != 4 + count) return false;
         var types = new uint[count];
         for (int i = 0; i < count; i++)
             if (!uint.TryParse(parts[4 + i], NumberStyles.None, CultureInfo.InvariantCulture, out types[i]) ||
@@ -112,9 +112,9 @@ public readonly record struct MinionLaneSnapshot(int LaneIndex, uint Revision, u
     }
 }
 
-public readonly record struct MinionWaveSnapshot(uint NextWaveTick)
+public readonly record struct GearWaveSnapshot(uint NextWaveTick)
 {
-    public static bool TryParse(string[] parts, out MinionWaveSnapshot snapshot)
+    public static bool TryParse(string[] parts, out GearWaveSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length != 2 || parts[0] != "MINION_WAVE" ||

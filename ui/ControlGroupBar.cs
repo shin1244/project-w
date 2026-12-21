@@ -63,7 +63,7 @@ public partial class ControlGroupBar : HBoxContainer
 
     private bool Available => GodotObject.IsInstanceValid(Units) && Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating;
 
-    // Selection details may grow for paging. The minion editor has its own height.
+    // Selection details may grow for paging. The gear editor has its own height.
     private void AlignToPanel()
     {
         if (!GodotObject.IsInstanceValid(AttachedPanel)) return;

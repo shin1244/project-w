@@ -5,7 +5,7 @@ public partial class BuildingManager
 {
     private readonly Dictionary<uint, TeamTierSnapshot> _teamTiers = new();
     private readonly Dictionary<uint, ArmyUpgradeSnapshot> _armyUpgrades = new();
-    private readonly SortedDictionary<uint, MinionUpgradeStep> _minionUpgradeSteps = new();
+    private readonly SortedDictionary<uint, GearUpgradeStep> _gearUpgradeSteps = new();
     public long CommanderWood { get; private set; }
     public long CommanderOil { get; private set; }
     public TeamTierSnapshot TeamTier(uint team) => _teamTiers.GetValueOrDefault(team, new(team, 1, 0, 0, 0, 0));
@@ -32,13 +32,13 @@ public partial class BuildingManager
         ProductionChanged?.Invoke();
     }
 
-    // Fixed per-level forge research gains of each lane minion type, in type order.
-    public IEnumerable<MinionUpgradeStep> MinionUpgradeSteps => _minionUpgradeSteps.Values;
+    // Fixed per-level forge research gains of each lane gear type, in type order.
+    public IEnumerable<GearUpgradeStep> GearUpgradeSteps => _gearUpgradeSteps.Values;
 
-    public void HandleMinionUpgradeStep(string[] parts)
+    public void HandleGearUpgradeStep(string[] parts)
     {
-        if (!MinionUpgradeStep.TryParse(parts, out var step)) return;
-        _minionUpgradeSteps[step.UnitType] = step;
+        if (!GearUpgradeStep.TryParse(parts, out var step)) return;
+        _gearUpgradeSteps[step.UnitType] = step;
         ProductionChanged?.Invoke();
     }
 
@@ -55,7 +55,7 @@ public partial class BuildingManager
     {
         _teamTiers.Clear();
         _armyUpgrades.Clear();
-        _minionUpgradeSteps.Clear();
+        _gearUpgradeSteps.Clear();
         _rammerPlate.Clear();
         _itemResearch.Clear();
         CommanderWood = 0;

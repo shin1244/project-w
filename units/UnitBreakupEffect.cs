@@ -31,19 +31,19 @@ public static class UnitBreakupEffect
             "Rig/RammerRig/Body/Boiler", "Rig/RammerRig/Body/Torso", "Rig/RammerRig/Body")),
         [UnitCatalog.Nailer] = new(false, 5, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Rifle", "Rig/Hose", "Rig/Body")),
-        // Clockwork minions (ClockworkMinionRig): weapons go with the arm that holds them, and a shell
+        // Clockwork gears (ClockworkGearRig): weapons go with the arm that holds them, and a shell
         // also pops the wind-up key out of the back.
-        [UnitCatalog.MinionMelee] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearMelee] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body")),
-        [UnitCatalog.MinionFurnace] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearFurnace] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Chimney", "Rig/Body")),
-        [UnitCatalog.MinionWarden] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearWarden] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body")),
-        [UnitCatalog.MinionArc] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+        [UnitCatalog.GearArc] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Body/Key", "Rig/Body")),
-        [UnitCatalog.MinionRanged] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+        [UnitCatalog.GearRanged] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Body/Key", "Rig/Body/Quiver", "Rig/Body")),
-        [UnitCatalog.MinionHealer] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearHealer] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Satchel", "Rig/Body")),
         // The walking pourCannon loses legs to a blade; a shell also strips the guns and gears off the hull.
         [UnitCatalog.PourCannon] = new(true, 9, Each("Rig/Legs/Left0", "Rig/Legs/Left1", "Rig/Legs/Left2", "Rig/Legs/Left3",

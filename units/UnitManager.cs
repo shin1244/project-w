@@ -14,10 +14,10 @@ public partial class UnitManager : Node3D
     [Export] public PackedScene PourCannonScene;
     [Export] public PackedScene GearMeleeScene;
     [Export] public PackedScene GearRangedScene;
-    [Export] public PackedScene MinionHealerScene;
-    [Export] public PackedScene MinionFurnaceScene;
-    [Export] public PackedScene MinionWardenScene;
-    [Export] public PackedScene MinionArcScene;
+    [Export] public PackedScene GearHealerScene;
+    [Export] public PackedScene GearFurnaceScene;
+    [Export] public PackedScene GearWardenScene;
+    [Export] public PackedScene GearArcScene;
     [Export] public PackedScene HeroTestScene;
     [Export] public PackedScene HeroGolemScene;
     [Export] public PackedScene HeroMarshalScene;
@@ -56,12 +56,12 @@ public partial class UnitManager : Node3D
         UnitCatalog.Nailer => NailerScene,
         UnitCatalog.PourCannon => PourCannonScene ??= GD.Load<PackedScene>("res://units/SteamArtillery.tscn"),
         UnitCatalog.Ash => AshScene ??= GD.Load<PackedScene>("res://units/Medic.tscn"),
-        UnitCatalog.MinionMelee => GearMeleeScene ??= GD.Load<PackedScene>("res://units/MinionKnight.tscn"),
-        UnitCatalog.MinionRanged => GearRangedScene ??= GD.Load<PackedScene>("res://units/MinionArcher.tscn"),
-        UnitCatalog.MinionHealer => MinionHealerScene ??= GD.Load<PackedScene>("res://units/MinionHealer.tscn"),
-        UnitCatalog.MinionFurnace => MinionFurnaceScene ??= GD.Load<PackedScene>("res://units/MinionFurnace.tscn"),
-        UnitCatalog.MinionWarden => MinionWardenScene ??= GD.Load<PackedScene>("res://units/MinionWarden.tscn"),
-        UnitCatalog.MinionArc => MinionArcScene ??= GD.Load<PackedScene>("res://units/MinionArc.tscn"),
+        UnitCatalog.GearMelee => GearMeleeScene ??= GD.Load<PackedScene>("res://units/MinionKnight.tscn"),
+        UnitCatalog.GearRanged => GearRangedScene ??= GD.Load<PackedScene>("res://units/MinionArcher.tscn"),
+        UnitCatalog.GearHealer => GearHealerScene ??= GD.Load<PackedScene>("res://units/MinionHealer.tscn"),
+        UnitCatalog.GearFurnace => GearFurnaceScene ??= GD.Load<PackedScene>("res://units/MinionFurnace.tscn"),
+        UnitCatalog.GearWarden => GearWardenScene ??= GD.Load<PackedScene>("res://units/MinionWarden.tscn"),
+        UnitCatalog.GearArc => GearArcScene ??= GD.Load<PackedScene>("res://units/MinionArc.tscn"),
         UnitCatalog.HeroTest => HeroTestScene ??= GD.Load<PackedScene>("res://units/HeroTest.tscn"),
         UnitCatalog.HeroGolem => HeroGolemScene ??= GD.Load<PackedScene>("res://units/HeroGolem.tscn"),
         UnitCatalog.HeroMarshal => HeroMarshalScene ??= GD.Load<PackedScene>("res://units/HeroMarshal.tscn"),
@@ -109,7 +109,7 @@ public partial class UnitManager : Node3D
         // 사망 연출 중인 유닛은 이미 사전에서 빠졌으므로 씬 자식도 함께 정리합니다.
         foreach (Node child in GetChildren())
         {
-            if (child is not Unit && child is not MinionHealPulse && child is not SiegeRamImpact) continue;
+            if (child is not Unit && child is not GearHealPulse && child is not SiegeRamImpact) continue;
             RemoveChild(child);
             child.QueueFree();
         }
@@ -770,7 +770,7 @@ public partial class UnitManager : Node3D
     }
 
     // Only explicit server healing events create effects. Neither changes local HP.
-    public void HandleMinionHeal(string[] parts)
+    public void HandleGearHeal(string[] parts)
     {
         if (parts.Length != 5 || parts[0] != "MINION_HEAL" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
@@ -779,10 +779,10 @@ public partial class UnitManager : Node3D
             !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float radius) ||
             !float.IsFinite(x) || !float.IsFinite(z) || !float.IsFinite(radius) || radius <= 0 ||
             !_units.TryGetValue(id, out Unit source) ||
-            source.UnitType != UnitCatalog.MinionHealer ||
+            source.UnitType != UnitCatalog.GearHealer ||
             !CanInspect(source) || HasNode($"MinionHeal_{id}")) return;
 
-        var pulse = new MinionHealPulse {
+        var pulse = new GearHealPulse {
             Name = $"MinionHeal_{id}", Radius = radius,
             VisibilityCheck = EffectVisibilityCheck
         };
@@ -790,9 +790,9 @@ public partial class UnitManager : Node3D
         pulse.GlobalPosition = new Vector3(x, .08f, z);
     }
 
-    // MINION_ARC sourceId fromX fromZ toX toZ: one bounce of an arc minion's attack, sent to
+    // MINION_ARC sourceId fromX fromZ toX toZ: one bounce of an arc gear's attack, sent to
     // teams that know the enemy it jumped to. The source may be out of sight.
-    public void HandleMinionArc(string[] parts)
+    public void HandleGearArc(string[] parts)
     {
         if (parts.Length != 6 || parts[0] != "MINION_ARC" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
@@ -803,7 +803,7 @@ public partial class UnitManager : Node3D
         Vector3 from = new(fromX, 0, fromZ), to = new(toX, 0, toZ);
         // The chain starts when the arrow lands (ArrowFlight takes distance / 32 seconds).
         float delay = _units.TryGetValue(id, out Unit source) ? Mathf.Clamp(source.GlobalPosition.DistanceTo(from) / 32, .10f, .30f) : 0;
-        AddChild(new MinionArcBolt { Name = $"MinionArc_{id}_{GetChildCount()}", From = from, To = to, Delay = delay,
+        AddChild(new GearArcBolt { Name = $"MinionArc_{id}_{GetChildCount()}", From = from, To = to, Delay = delay,
             VisibilityCheck = EffectVisibilityCheck });
     }
 
@@ -857,7 +857,7 @@ public partial class UnitManager : Node3D
 
     public void HandleSpawn(string[] parts)
     {
-        // UNIT type id owner x z team. 하수인·이벤트 유닛은 owner 0으로 자동 행동한다.
+        // UNIT type id owner x z team. 기어·이벤트 유닛은 owner 0으로 자동 행동한다.
         if (parts.Length != 7)
             return;
 
@@ -982,7 +982,7 @@ public partial class UnitManager : Node3D
     public void HandleHide(string[] parts)
     {
         if (parts.Length != 2 || !uint.TryParse(parts[1], out uint id)) return;
-        if (GetNodeOrNull<MinionHealPulse>($"MinionHeal_{id}") is MinionHealPulse pulse)
+        if (GetNodeOrNull<GearHealPulse>($"MinionHeal_{id}") is GearHealPulse pulse)
         {
             RemoveChild(pulse);
             pulse.QueueFree();

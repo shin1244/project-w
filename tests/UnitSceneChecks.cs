@@ -102,11 +102,11 @@ public partial class UnitSceneChecks : Main
     private async Task CheckRangedFeedback(Unit nailer)
     {
         Receive("UNIT 101 930 0 3 2 1");
-        Unit minion = Units.GetNode<Unit>("Unit_930");
+        Unit gear = Units.GetNode<Unit>("Unit_930");
         int Shots(Unit unit) => unit.GetChildren().Count(child => child is ArrowFlight or PneumaticPelletFlight);
-        foreach (Unit shooter in new[] { nailer, minion })
+        foreach (Unit shooter in new[] { nailer, gear })
         {
-            uint target = shooter == nailer ? minion.UnitId : 101u;
+            uint target = shooter == nailer ? gear.UnitId : 101u;
             Receive($"STATE {shooter.UnitId} ATTACK 0 {target} 7");
             Check(Shots(shooter) == 0, "Initial attack snapshots never replay historical ranged shots");
             Receive($"STATE {shooter.UnitId} ATTACK 0 {target} 8");
@@ -118,9 +118,9 @@ public partial class UnitSceneChecks : Main
             !nailer.GetChildren().OfType<ArrowFlight>().Any(), "Barracks walker fires rebar while the ranged minion keeps its arrow");
         CheckPneumaticReload(nailer);
         CheckHunterReload(nailer);
-        ArrowFlight minionShot = minion.GetChildren().OfType<ArrowFlight>().Single();
+        ArrowFlight gearShot = gear.GetChildren().OfType<ArrowFlight>().Single();
         Receive("HIDE 930");
-        Check(!minionShot.IsInsideTree(), "Hiding the shooter also removes its visual projectile");
+        Check(!gearShot.IsInsideTree(), "Hiding the shooter also removes its visual projectile");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(Shots(nailer) == 0, "Hiding the target cancels the flight without following it through fog");

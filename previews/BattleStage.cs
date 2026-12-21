@@ -168,7 +168,7 @@ public partial class BattleStage : Main
         float length;
         switch (scene)
         {
-            case 1: // Top lane: minions and heavies meet head on mid-lane while the two heroes duel on its north edge.
+            case 1: // Top lane: gears and heavies meet head on mid-lane while the two heroes duel on its north edge.
                 Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 200 }, heroShift: new Vector2(0, -4.5f));
                 Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
@@ -212,7 +212,7 @@ public partial class BattleStage : Main
     }
 
     // The blue hero buys an item mid-fight: the crate drops at the blue spawn, a crew carries it
-    // across the base to the hero, and the hero, armed with it, finishes the red minions.
+    // across the base to the hero, and the hero, armed with it, finishes the red gears.
     private (Shot[], float) ItemDelivery()
     {
         Fighter hero = Spawn(UnitCatalog.HeroTest, 1, new Vector2(-66f, -10.5f));
@@ -334,9 +334,9 @@ public partial class BattleStage : Main
 
     // One army as an attack-move in formation: every unit heads for its own spot of the same block,
     // shifted toward the enemy, at the pace of the slowest so the block keeps its shape. Rows from the
-    // front: melee minions, ranged minions, heavies, heroes.
+    // front: melee gears, ranged gears, heavies, heroes.
     // heroShift moves the hero row across the field (world units), so heroes can duel off to one side.
-    private void Army(uint team, Vector2 at, Vector2 forward, uint[] minions, uint[] mercs, uint[] heroes, Vector2 heroShift = default)
+    private void Army(uint team, Vector2 at, Vector2 forward, uint[] gears, uint[] mercs, uint[] heroes, Vector2 heroShift = default)
     {
         Vector2 side = new(-forward.Y, forward.X);
         var army = new List<Fighter>();
@@ -347,8 +347,8 @@ public partial class BattleStage : Main
                 army.Add(Spawn(row[i], team, at + shift + forward * ahead + side * (i - (row.Length - 1) / 2f) * spacing + Jitter()));
         }
         // Wide rows: each unit meets the enemy across from it instead of the whole front closing on one knot.
-        Row(minions.Where(type => type == 100), 2.5f, 3.4f);
-        Row(minions.Where(type => type != 100), 0, 3.4f);
+        Row(gears.Where(type => type == 100), 2.5f, 3.4f);
+        Row(gears.Where(type => type != 100), 0, 3.4f);
         Row(mercs, -2.8f, 3.8f);
         Row(heroes, -5.6f, 5f, heroShift);
         float pace = army.Min(f => f.Speed);
@@ -543,7 +543,7 @@ public partial class BattleStage : Main
             if (u.Target != null && (u.Passive || !u.Target.Alive || Gap(u, u.Target) > Math.Max(ChaseRadius, u.Range)))
                 u.Target = null;
             if (u.Passive) continue;
-            // Like meets like first (hero to hero, minion to minion), so a front breaks into separate fights
+            // Like meets like first (hero to hero, gear to gear), so a front breaks into separate fights
             // instead of every melee unit closing on the first big body it sees.
             if (u.Target == null)
                 u.Target = NearestEnemy(u, alive, t => Kind(t) == Kind(u) && (!u.Melee || HasRoom(u, t, false)))
@@ -563,7 +563,7 @@ public partial class BattleStage : Main
             .OrderByDescending(o => alive.Count(n => n.Team == o.Team && n.Alive && n.Pos.DistanceTo(o.Pos) <= BlastRadius + n.Radius))
             .ThenBy(o => Gap(gun, o)).ThenBy(o => o.Id).FirstOrDefault();
 
-    private static int Kind(Fighter f) => f.Building ? 0 : UnitCatalog.IsHero(f.Type) ? 1 : f.Type >= UnitCatalog.MinionMelee ? 2 : 3;
+    private static int Kind(Fighter f) => f.Building ? 0 : UnitCatalog.IsHero(f.Type) ? 1 : f.Type >= UnitCatalog.GearMelee ? 2 : 3;
 
     private static Fighter NearestEnemy(Fighter u, List<Fighter> alive, Func<Fighter, bool> accept)
     {
@@ -936,7 +936,7 @@ public partial class BattleStage : Main
     {
         UnitCatalog.PourCannon => f.Deployed ? "BLAST" : "SHOT",
         UnitCatalog.HeroGolem => "BLAST",
-        UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.MinionRanged or UnitCatalog.MinionHealer or UnitCatalog.MinionArc or UnitCatalog.HeroRanger => "SHOT",
+        UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.GearRanged or UnitCatalog.GearHealer or UnitCatalog.GearArc or UnitCatalog.HeroRanger => "SHOT",
         _ => "BLADE"
     };
 

@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: the actual pneumatic rifleman and bow minion repeatedly fire. No server connection.
+// F6: the actual pneumatic rifleman and bow gear repeatedly fire. No server connection.
 public partial class NailerAttackPreview : Node3D
 {
     private readonly List<Unit> _nailers = new();
