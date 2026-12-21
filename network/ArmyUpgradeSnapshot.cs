@@ -8,7 +8,7 @@ public readonly record struct ArmyResearchState(uint ForgeId, int TargetLevel, i
 }
 
 // MINION_UPGRADE_STEP unitType hpPerLevel attackPerLevel: lane minions gain these fixed amounts per
-// forge research level; stepPercent in ARMY_UPGRADE applies to mercenaries only.
+// forge research level; stepPercent in ARMY_UPGRADE applies to heavies only.
 public readonly record struct MinionUpgradeStep(uint UnitType, float Hp, float Attack)
 {
     public static bool TryParse(string[] p, out MinionUpgradeStep step)

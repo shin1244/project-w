@@ -3,7 +3,7 @@ using System;
 
 public partial class Unit : Node3D
 {
-    // UnitCatalog의 서버 타입 번호. 용병·미니언·영웅은 각자 별도 타입을 사용한다.
+    // UnitCatalog의 서버 타입 번호. 헤비·미니언·영웅은 각자 별도 타입을 사용한다.
     [Export] public uint UnitType { get; set; }
     [Export] public float HealthBarHeight { get; set; } = 2.4f;
     [Export] public bool AlwaysShowHealth { get; set; }

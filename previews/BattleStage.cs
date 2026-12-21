@@ -168,7 +168,7 @@ public partial class BattleStage : Main
         float length;
         switch (scene)
         {
-            case 1: // Top lane: minions and mercenaries meet head on mid-lane while the two heroes duel on its north edge.
+            case 1: // Top lane: minions and heavies meet head on mid-lane while the two heroes duel on its north edge.
                 Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 200 }, heroShift: new Vector2(0, -4.5f));
                 Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
@@ -177,7 +177,7 @@ public partial class BattleStage : Main
                 length = 6.5f;
                 break;
             case 2: // Centre plaza: the blue gun unfolds at the plaza's west mouth, then both guns shell the clash;
-                // the heroes fight on the plaza's north half, mercenaries and machines on the south.
+                // the heroes fight on the plaza's north half, heavies and machines on the south.
                 Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 202 }, heroShift: new Vector2(0, -5.5f));
                 Army(2, new Vector2(7, 1), Vector2.Left, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
@@ -334,7 +334,7 @@ public partial class BattleStage : Main
 
     // One army as an attack-move in formation: every unit heads for its own spot of the same block,
     // shifted toward the enemy, at the pace of the slowest so the block keeps its shape. Rows from the
-    // front: melee minions, ranged minions, mercenaries, heroes.
+    // front: melee minions, ranged minions, heavies, heroes.
     // heroShift moves the hero row across the field (world units), so heroes can duel off to one side.
     private void Army(uint team, Vector2 at, Vector2 forward, uint[] minions, uint[] mercs, uint[] heroes, Vector2 heroShift = default)
     {

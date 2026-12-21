@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // One room: four seats per team. Each row picks its role on the left (대표 = commander, one per
-// team; 용병 = hero) and, on hero rows, which hero on the right. The host's server and AI difficulty
+// team; 헤비 = hero) and, on hero rows, which hero on the right. The host's server and AI difficulty
 // sit on top; chat and start below. Seats nobody took are played by the AI.
 public partial class Room : Control
 {
@@ -334,7 +334,7 @@ public partial class Room : Control
     private static bool TakenByOther(RoomState room, uint team, uint hero) =>
         room.Seats.Any(s => s.Team == team && s.Role == "HERO" && s.PlayerId != null && s.PlayerId != room.You && s.Hero == hero);
 
-    // The hero a guest gets by choosing 용병 on a row: the one they already play in this team,
+    // The hero a guest gets by choosing 헤비 on a row: the one they already play in this team,
     // else the first nobody else in the team holds. 0 when the team has no hero seat left for them.
     private static uint FreeHero(RoomState room, uint team)
     {
