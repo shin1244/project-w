@@ -23,7 +23,15 @@ public partial class Unit : Node3D
     public WolfEffectSnapshot WolfEffects { get; set; }
     public GolemEffectSnapshot GolemEffects { get; set; }
     public MarshalEffectSnapshot MarshalEffects { get; set; }
-    public uint EffectTick { get; set; }
+    private uint _effectTick;
+    private bool _hasRenderTick;
+    public uint EffectTick
+    {
+        get => _effectTick;
+        set { _effectTick = value; if (!_hasRenderTick) RenderTick = value; }
+    }
+    // Smooth fractional render tick updated each display frame by UnitManager interpolation.
+    public double RenderTick { get; private set; }
     public SiegeSnapshot? Siege { get; private set; }
     public event Action<Unit> SiegeChanged;
     // HEALING: the ally a quack doctor mends now (0: nobody).
@@ -277,6 +285,8 @@ public partial class Unit : Node3D
     public bool RenderPosition(double tick, double delta = 0)
     {
         if (IsDying) return false;
+        _hasRenderTick = true;
+        RenderTick = tick;
         Vector3 next = _positions.Sample(tick, _serverPosition);
         if (next == GlobalPosition) return false;
         ApplyDisplayPosition(next, delta);

@@ -18,6 +18,13 @@ public static class SoundBank
         new("artillery-mobile-hit", -9, 2, .10f, 2, .07f),
         new("artillery-siege", -3, 2, .22f, 4, .04f),
         new("artillery-siege-hit", -2, 2, .22f, 4, .05f),
+        new("rammer-swing", -10, 2, .12f, 1, .07f),
+        new("rammer-slam", -5, 2, .10f, 3, .06f),
+        new("rammer-drop", -9, 2, .14f, 2, .05f),
+        new("rammer-drop-hit", -3, 2, .16f, 4, .05f),
+        new("ash-weld", -11, 2, .25f, 1, .06f),
+        new("ash-crane-tether", -8, 2, .25f, 2, .05f),
+        new("ash-deploy", -9, 1, .40f, 2, .04f),
         new("death-soldier", -10, 1, .25f, 2),
         new("death-machine", -6, 2, .2f, 3, .04f),
         new("ram-impact", -2, 1, .3f, 5, .02f),
@@ -40,8 +47,9 @@ public static class SoundBank
     {
         UnitCatalog.Nailer => deployed ? "taka-mortar" : "taka-rebar",
         UnitCatalog.PourCannon => deployed ? "artillery-siege" : "artillery-mobile",
+        UnitCatalog.Rammer => deployed ? "rammer-drop" : "rammer-swing",
         UnitCatalog.PilotMarshal or UnitCatalog.PilotRanger => "hit-ranged",
-        UnitCatalog.Rammer or UnitCatalog.PilotWolf or UnitCatalog.PilotGolem or
+        UnitCatalog.PilotWolf or UnitCatalog.PilotGolem or
             UnitCatalog.JungleBoar or UnitCatalog.JungleTreant => "hit-melee",
         _ => null
     };

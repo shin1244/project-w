@@ -138,7 +138,6 @@ public partial class PneumaticPelletFlight : Node3D
         if (_trail != null) _trail.Recording = false;
 
         Sfx.At(_mortar ? "taka-mortar-hit" : "taka-rebar-hit", _end);
-        CameraShake.Kick(this, _end, _mortar ? .26f : .06f);
 
         _blastCoreMat = new StandardMaterial3D
         {
