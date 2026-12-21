@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Purchases update only after HERO_ITEMS. The catalog and prices come from the server.
+// Purchases update only after PILOT_ITEMS. The catalog and prices come from the server.
 public partial class PilotShopPanel : Control
 {
     public PilotInventorySnapshot Inventory { get; private set; }

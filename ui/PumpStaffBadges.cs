@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 // 지휘관 화면에서 우리 편 완성된 시추탑·석탄 시추기 위에 [-] [N] [+]를 띄웁니다. N은 서버 PUMP_STAFF의
-// 목표 인원이고, 누르면 선택하지 않아도 PUMP_WORKERS를 보냅니다(UnitManager.CanSetPumpStaffOnMap).
+// 목표 인원이고, 누르면 선택하지 않아도 PUMP_CREWS를 보냅니다(UnitManager.CanSetPumpStaffOnMap).
 // 전장 위 표식이라 HUD 판에 가리는 곳에서는 숨깁니다(AttackAlerts.Covered).
 public partial class PumpStaffBadges : Control
 {

@@ -142,7 +142,7 @@ public partial class SelectionDetailsChecks : Main
             Check(!Single.Visible, "Building destruction clears details");
             await CheckTreeInspection();
             InvokeMain("SelectBuilding", Buildings.LiveBuildings.Single());
-            Receive("WELCOME 7 2 HERO 200");
+            Receive("WELCOME 7 2 PILOT 200");
             Receive("EXP 3 40 200");
             Receive($"MAP 2 {Map.MapHash}");
             Check(!Single.Visible && !Grid.Visible, "Map resynchronization clears details");
@@ -156,7 +156,7 @@ public partial class SelectionDetailsChecks : Main
             Check(!Single.Visible, "Ownership changes clear the previous unit details");
             Receive("UNIT 0 301 7 0 0 1");
             InvokeMain("SelectUnit", Unit(301));
-            Receive("WELCOME 7 1 HERO 201");
+            Receive("WELCOME 7 1 PILOT 201");
             Receive("EXP 2 10 150");
             InvokeMain("OnConnectionClosed", "Selection details test disconnect");
             Check(!Single.Visible && !Grid.Visible, "Disconnect clears details");
@@ -178,10 +178,10 @@ public partial class SelectionDetailsChecks : Main
             "COMMANDER welcome retains the RTS information panel");
         InvokeMain("SelectUnit", Unit(101));
         Rect2 commandsRect = Commands.GetGlobalRect();
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         await Layout();
         Check(LocalRole == PlayerRole.Pilot && LocalPilotType == 200 && Skills.PilotType == 200 && Skills.Visible && !_details.Visible,
-            "HERO welcome stores the hero type and replaces only the middle panel");
+            "PILOT welcome stores the hero type and replaces only the middle panel");
         Check(Skills.GetNode("Content/Slots").GetChildren().OfType<Control>().Count(slot => slot.Visible) == 5 &&
             Skills.GetNode("Content/Slots").FindChildren("Key", "Label", true, false).OfType<Label>().Where(label => label.IsVisibleInTree()).Select(label => label.Text).SequenceEqual(new[] { "P", "Q", "W", "E", "R" }) &&
             Skills.GetNode("Content/Slots/QSlot/Q") is Button,
@@ -189,7 +189,7 @@ public partial class SelectionDetailsChecks : Main
         Check(!Commands.Visible && UnitInfo.Visible && UnitInfo.Size == new Vector2(208, 160) &&
             UnitInfo.GetGlobalRect().End == commandsRect.End && UnitInfo.FindChildren("*", "Button", true, false).Count == 0,
             "AOS replaces commands with a smaller read-only information panel at the same bottom-right corner");
-        foreach (string invalid in new[] { "WELCOME 8 2", "WELCOME 8 2 HERO", "WELCOME 8 2 HERO nope", "WELCOME 8 2 HERO -1", "WELCOME 8 2 HERO 4294967296", "WELCOME 8 2 COMMANDER 200", "WELCOME 8 2 OTHER", "WELCOME 0 2 HERO 200", "WELCOME 8 0 HERO 200" }) Receive(invalid);
+        foreach (string invalid in new[] { "WELCOME 8 2", "WELCOME 8 2 PILOT", "WELCOME 8 2 PILOT nope", "WELCOME 8 2 PILOT -1", "WELCOME 8 2 PILOT 4294967296", "WELCOME 8 2 COMMANDER 200", "WELCOME 8 2 OTHER", "WELCOME 0 2 PILOT 200", "WELCOME 8 0 PILOT 200" }) Receive(invalid);
         Check(LocalRole == PlayerRole.Pilot && LocalPilotType == 200 && Units.LocalTeam == 1 && Skills.Visible,
             "Invalid welcome messages cannot partially change team, ownership or HUD");
         CheckPilotVitals();
@@ -243,7 +243,7 @@ public partial class SelectionDetailsChecks : Main
             Info(key).GetParent() is StatIcon cell && cell.MouseFilter == Control.MouseFilterEnum.Stop &&
             cell.TooltipText.Contains(Info(key).Text)),
             "Stat icons keep authoritative values and provide hover descriptions on the whole cell");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         foreach (string invalid in new[] { "EXP 0 0 100", "EXP 1 -1 100", "EXP 1 100 100", "EXP 1 1 0", "EXP 1 0 -1",
             "EXP 1 NaN 100", "EXP 1 2", "EXP 1 2 100 extra", "EXP 2147483648 0 100", "EXP 1 9223372036854775808 100" }) Receive(invalid);
         Check(UnitInfo.Experience == new PilotExperienceSnapshot(1, 35, 100), "Repeated WELCOME and malformed EXP preserve valid progress");
@@ -330,9 +330,9 @@ public partial class SelectionDetailsChecks : Main
         Receive("EXP 10 0 0");
         Check(Info("Level").Text == "Lv.10" && Info("ExperienceText").Text == "MAX" && experience.Value == 100,
             "Server zero threshold displays a full max-level bar without hardcoding a cap");
-        Receive("WELCOME 7 2 HERO 200");
+        Receive("WELCOME 7 2 PILOT 200");
         Check(UnitInfo.Experience == null && UnitInfo.DisplayedUnit == null, "Changing team resets owner progress and the displayed hero");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("HIDE 8006");
     }
 
@@ -362,7 +362,7 @@ public partial class SelectionDetailsChecks : Main
         Check(health.Value == 75 && mana.Value == 50 && hpText.Text == "450 / 600" && mpText.Text == "45 / 90",
             "Health and authoritative mana update independently and ignore invalid/foreign values");
         Receive("UNIT 200 8001 7 1 0 1");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Check(health.Value == 75 && mana.Value == 50, "Repeated snapshots retain current vitals");
         Receive("REMOVE 8001");
         Receive("HP 8001 600 600");

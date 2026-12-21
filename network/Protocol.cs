@@ -8,7 +8,7 @@ public static class Protocol
     public static string BuildUpgradeArmy(uint forgeId, bool attack)
         => FormattableString.Invariant($"UPGRADE_ARMY {forgeId} {(attack ? ArmyUpgradeSnapshot.AttackKind : ArmyUpgradeSnapshot.HpKind)}");
     public static string BuildItemDiscountResearch(uint labId) => FormattableString.Invariant($"RESEARCH_ITEM_DISCOUNT {labId}");
-    public static string BuildRammerPlateResearch(uint forgeId) => FormattableString.Invariant($"RESEARCH_KNIGHT_PLATE {forgeId}");
+    public static string BuildRammerPlateResearch(uint forgeId) => FormattableString.Invariant($"RESEARCH_RAMMER_PLATE {forgeId}");
     public static string BuildBuyItem(uint itemId) => FormattableString.Invariant($"BUY_ITEM {itemId}");
     public static string BuildSellItem(int slot) => FormattableString.Invariant($"SELL_ITEM {slot}");
     public static string BuildRecall(uint pilotId) => FormattableString.Invariant($"RECALL {pilotId}");
@@ -36,7 +36,7 @@ public static class Protocol
     public static string BuildMapReady(string hash, PlayerRole role, uint pilotType) => role switch
     {
         PlayerRole.Commander => $"MAP_READY {hash} COMMANDER",
-        PlayerRole.Pilot => FormattableString.Invariant($"MAP_READY {hash} HERO {pilotType}"),
+        PlayerRole.Pilot => FormattableString.Invariant($"MAP_READY {hash} PILOT {pilotType}"),
         _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
 
@@ -74,8 +74,8 @@ public static class Protocol
 
     // GATHER_IDLE: 쉬는 크루 전부 벌목 구역으로
     public const string GatherIdle = "GATHER_IDLE";
-    // WORKER_TARGET n: 크루가 n보다 적으면 서버가 HQ에서 크루를 자동 생산합니다(0이면 끔).
-    public static string BuildCrewTarget(int target) => FormattableString.Invariant($"WORKER_TARGET {target}");
+    // CREW_TARGET n: 크루가 n보다 적으면 서버가 HQ에서 크루를 자동 생산합니다(0이면 끔).
+    public static string BuildCrewTarget(int target) => FormattableString.Invariant($"CREW_TARGET {target}");
 
     // TRAIN 건물ID 유닛타입. 요청자의 ID는 서버 접속 정보로 판별합니다.
     public static string BuildTrain(uint buildingId, uint unitType)
@@ -111,7 +111,7 @@ public static class Protocol
     public static string BuildFollow(uint pilotUnitId, IEnumerable<uint> unitIds)
         => FormattableString.Invariant($"FOLLOW {pilotUnitId} {string.Join(" ", unitIds)}");
     public const string EscortRelease = "ESCORT_RELEASE";
-    public static string BuildPumpCrews(uint buildingId, int count) => FormattableString.Invariant($"PUMP_WORKERS {buildingId} {count}");
+    public static string BuildPumpCrews(uint buildingId, int count) => FormattableString.Invariant($"PUMP_CREWS {buildingId} {count}");
     public static string BuildTunnelExit(uint tunnelId, float x, float z)
         => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");
 

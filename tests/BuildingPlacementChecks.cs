@@ -454,7 +454,7 @@ public partial class BuildingPlacementChecks : Main
         Receive("JOB 900 1 6 -16 10 101 503 0 0");
         Check(!Buildings.HasJobGhost(900), "A placed building drops its ghost for the construction site");
 
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Units.ClearSelection();
         Check(!Placement.Begin(BuildingCatalog.Tower) && !Placement.BeginJobCancel() && !Units.RequestGatherIdle() &&
             !Units.RequestBuild(BuildingCatalog.Tower, new Vector3(-16, 0, 10), 0), "Only the commander uses the work board");

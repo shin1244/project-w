@@ -94,7 +94,7 @@ public partial class Main : Node3D
         if (match != null)
         {
             if (Spectator != null) Spectator.AIName = match.AI ?? "AI";
-            RequestedRole = match.Role == "SPECTATOR" ? PlayerRole.Spectator : match.Role == "HERO" ? PlayerRole.Pilot : PlayerRole.Commander;
+            RequestedRole = match.Role == "SPECTATOR" ? PlayerRole.Spectator : match.Role == "PILOT" ? PlayerRole.Pilot : PlayerRole.Commander;
             RequestedPilotType = match.Pilot;
         }
         _net.ConnectToServer(match?.Host ?? "127.0.0.1", match?.Port ?? 7777);
@@ -653,16 +653,16 @@ public partial class Main : Node3D
             case "ARMY_UPGRADE":
                 Buildings?.HandleArmyUpgrade(parts);
                 break;
-            case "MINION_UPGRADE_STEP":
+            case "GEAR_UPGRADE_STEP":
                 Buildings?.HandleGearUpgradeStep(parts);
                 break;
-            case "KNIGHT_PLATE":
+            case "RAMMER_PLATE":
                 Buildings?.HandleRammerPlate(parts);
                 break;
             case "ITEM_RESEARCH":
                 Buildings?.HandleItemResearch(parts);
                 break;
-            case "HERO_ITEMS":
+            case "PILOT_ITEMS":
                 if (LocalRole==PlayerRole.Pilot && PilotInventorySnapshot.TryParse(parts,out var inventory)) Shop?.ApplyInventory(inventory);
                 break;
             case "ITEM_CRATE":
@@ -779,8 +779,8 @@ public partial class Main : Node3D
             case "RALLY":
                 Buildings?.HandleRally(parts);
                 break;
-            case "WORKER_TARGET":
-                if (ArmyCount != null && !ArmyCount.HandleCrewTarget(parts)) GD.PushWarning("잘못된 WORKER_TARGET 메시지: " + message);
+            case "CREW_TARGET":
+                if (ArmyCount != null && !ArmyCount.HandleCrewTarget(parts)) GD.PushWarning("잘못된 CREW_TARGET 메시지: " + message);
                 break;
             case "ARMY_RALLY":
                 if (Buildings != null && !Buildings.HandleArmyRally(parts)) GD.PushWarning("잘못된 ARMY_RALLY 메시지: " + message);
@@ -842,10 +842,10 @@ public partial class Main : Node3D
                     Fog?.Invalidate();
                 }
                 break;
-            case "HERO_SKILLS":
+            case "PILOT_SKILLS":
                 if (LocalRole == PlayerRole.Pilot && PilotSkillProgressSnapshot.TryParse(parts, out var progress)) Skills?.HandleProgress(progress);
                 break;
-            case "HERO_ABILITY":
+            case "PILOT_ABILITY":
                 if (LocalRole == PlayerRole.Pilot)
                 {
                     var abilityParts = (string[])parts.Clone(); abilityParts[0] = "ABILITY";
@@ -924,19 +924,19 @@ public partial class Main : Node3D
                     Units.TryGetUnit(marshal.UnitId,out Unit marshalUnit) && marshalUnit.UnitType==UnitCatalog.PilotMarshal && Units.CanInspect(marshalUnit))
                 { marshalUnit.MarshalEffects=marshal;marshalUnit.EffectTick=_serverTick;Skills?.HandleMarshalEffects(marshal); }
                 break;
-            case "MINION_RULES":
-            case "MINION_XP_RULE":
-            case "MINION_ADD_COST":
-            case "MINION_OPTION":
-            case "MINION_UPGRADE":
-            case "MINION_LANE":
-            case "MINION_WAVE":
+            case "GEAR_RULES":
+            case "GEAR_XP_RULE":
+            case "GEAR_ADD_COST":
+            case "GEAR_OPTION":
+            case "GEAR_UPGRADE":
+            case "GEAR_LANE":
+            case "GEAR_WAVE":
                 if (LocalRole == PlayerRole.Commander) Gears?.HandleMessage(parts);
                 break;
-            case "MINION_HEAL":
+            case "GEAR_HEAL":
                 Units.HandleGearHeal(parts);
                 break;
-            case "MINION_ARC":
+            case "GEAR_ARC":
                 Units.HandleGearArc(parts);
                 break;
             case "DEATH":

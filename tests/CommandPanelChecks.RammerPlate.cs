@@ -4,10 +4,10 @@ using System.Linq;
 
 public partial class CommandPanelChecks
 {
-    // The forge's E research: terms and progress come from KNIGHT_PLATE, and it shares the forge with the level research.
+    // The forge's E research: terms and progress come from RAMMER_PLATE, and it shares the forge with the level research.
     private void CheckRammerPlate()
     {
-        const string idle = "KNIGHT_PLATE 1 0 0 0 0 43 19 27 20 1";
+        const string idle = "RAMMER_PLATE 1 0 0 0 0 43 19 27 20 1";
         const string levels = "ARMY_UPGRADE 1 5 0 15 5 0 0 0 0 0 0 0 0 0 0 0 300 120 45";
         PlayerInput input = GetNode<PlayerInput>("PlayerInput");
         var details = GetNode<SelectionDetails>("SelectionUI/SelectionDetails");
@@ -37,24 +37,24 @@ public partial class CommandPanelChecks
 
         RammerPlateSnapshot accepted = Buildings.RammerPlate(1).Value;
         foreach (string invalid in new[] {
-            "KNIGHT_PLATE 0 0 0 0 0 43 19 27 20 1",
-            "KNIGHT_PLATE 1 2 0 0 0 43 19 27 20 1",
-            "KNIGHT_PLATE 1 0 0 1 2 43 19 27 20 1",
-            "KNIGHT_PLATE 1 1 9710 1 2 43 19 27 20 1",
-            "KNIGHT_PLATE 1 0 9710 3 2 43 19 27 20 1",
-            "KNIGHT_PLATE 1 0 0 0 0 -1 19 27 20 1",
-            "KNIGHT_PLATE 1 0 0 0 0 43 19 0 20 1",
-            "KNIGHT_PLATE 1 0 0 0 0 43 19 27 NaN 1",
-            "KNIGHT_PLATE 1 0 0 0 0 43 19 27 0 0",
-            idle + " extra", "KNIGHT_PLATE 1 0"
+            "RAMMER_PLATE 0 0 0 0 0 43 19 27 20 1",
+            "RAMMER_PLATE 1 2 0 0 0 43 19 27 20 1",
+            "RAMMER_PLATE 1 0 0 1 2 43 19 27 20 1",
+            "RAMMER_PLATE 1 1 9710 1 2 43 19 27 20 1",
+            "RAMMER_PLATE 1 0 9710 3 2 43 19 27 20 1",
+            "RAMMER_PLATE 1 0 0 0 0 -1 19 27 20 1",
+            "RAMMER_PLATE 1 0 0 0 0 43 19 0 20 1",
+            "RAMMER_PLATE 1 0 0 0 0 43 19 27 NaN 1",
+            "RAMMER_PLATE 1 0 0 0 0 43 19 27 0 0",
+            idle + " extra", "RAMMER_PLATE 1 0"
         }) Receive(invalid);
         Check(Buildings.RammerPlate(1) == accepted && !_slots[9].Disabled,
             "Malformed snapshots never replace accepted knight plate terms");
 
         KeyStroke(input, Key.E);
-        Check(_commands.Count == before + 1 && _commands[^1] == "RESEARCH_KNIGHT_PLATE 9710" && Buildings.RammerPlate(1) == accepted,
+        Check(_commands.Count == before + 1 && _commands[^1] == "RESEARCH_RAMMER_PLATE 9710" && Buildings.RammerPlate(1) == accepted,
             "E sends one research command and awaits authoritative progress");
-        Receive("KNIGHT_PLATE 1 0 9710 9 27 43 19 27 20 1");
+        Receive("RAMMER_PLATE 1 0 9710 9 27 43 19 27 20 1");
         details._Process(0);
         Check(_slots[9].Disabled && Caption(9) == plate + " " + Lang.F("{0:0}초", 9) && progress.IsVisibleInTree() &&
             Math.Abs(progress.Value - 100.0 * 18 / 27) < .01, "Forge progress shows the knight plate from server seconds");
@@ -76,10 +76,10 @@ public partial class CommandPanelChecks
             "A forge busy with health research cannot start the knight plate");
         Receive(levels);
 
-        Receive("KNIGHT_PLATE 2 1 0 0 0 43 19 27 20 1");
+        Receive("RAMMER_PLATE 2 1 0 0 0 43 19 27 20 1");
         Check(Buildings.RammerPlate(1) is { Unlocked: false } && Buildings.RammerPlate(2) is { Unlocked: true },
             "Enemy completion does not touch the local research");
-        Receive("KNIGHT_PLATE 1 1 0 0 0 43 19 27 20 1");
+        Receive("RAMMER_PLATE 1 1 0 0 0 43 19 27 20 1");
         KeyStroke(input, Key.E);
         Check(_slots[9].Disabled && Caption(9) == plate + " " + Lang.T("완료") && _commands.Count == before,
             "A completed knight plate stays unavailable");

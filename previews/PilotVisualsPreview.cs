@@ -16,7 +16,7 @@ public partial class PilotVisualsPreview : Control
         AddChild(new ColorRect { Color = new Color("101b28"), Size = new Vector2(1440, 900), MouseFilter = MouseFilterEnum.Ignore });
         _layout = new Control();
         AddChild(_layout);
-        Label("BURN QUARTER / HERO PRESENTATION", new Vector2(28, 22), 26);
+        Label("BURN QUARTER / PILOT PRESENTATION", new Vector2(28, 22), 26);
         Label("Space walk   A attack   Q/W/E/R skills   T team colors", new Vector2(28, 840), 21);
         string[] scenes = { "HeroTest", "HeroGolem", "HeroMarshal", "HeroRanger" };
         string[] names = { "MUTANT WOLF", "STEAM GOLEM", "MARSHAL", "BOUNTY HUNTER" };

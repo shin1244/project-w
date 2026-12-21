@@ -47,7 +47,7 @@ public partial class MatchFlowChecks : Node
     {
         int seat = _practice ? (_cycles == 0 ? 1 : 0) : _client - 1;
         _team = (uint)(seat / 3 + 1); // The server's 3v3 seats: a commander and two pilots per team.
-        _role = seat % 3 == 0 ? "COMMANDER" : "HERO";
+        _role = seat % 3 == 0 ? "COMMANDER" : "PILOT";
         _pilot = seat % 3 == 0 ? 0 : new[] { UnitCatalog.PilotMarshal, UnitCatalog.PilotGolem }[seat % 3 - 1];
     }
 
@@ -112,7 +112,7 @@ public partial class MatchFlowChecks : Node
             var match = _session.Match;
             if (!_sawLoading || !game.Map.IsSynchronized || !_session.Started ||
                 game.Units.LocalTeam != match.Team ||
-                (game.LocalRole == PlayerRole.Pilot) != (match.Role == "HERO")) throw new Exception("Invalid game transition");
+                (game.LocalRole == PlayerRole.Pilot) != (match.Role == "PILOT")) throw new Exception("Invalid game transition");
             if (_cycles == 1 && _firstMatch == match.MatchId) throw new Exception("Reused previous world");
             // MATCH_START follows every admitted client's completed snapshot. Keep
             // this initial roster proof after faster test clients return to the lobby.
@@ -124,7 +124,7 @@ public partial class MatchFlowChecks : Node
                     return pilots.Length == 3 && pilots.Select(unit => unit.UnitType).Distinct().Count() == 3;
                 });
             _played += delta;
-            if (match.Role=="HERO" && !_requestedEquipment && game.Shop?.Inventory!=null && game.Skills.Definition(1).HasValue)
+            if (match.Role=="PILOT" && !_requestedEquipment && game.Shop?.Inventory!=null && game.Skills.Definition(1).HasValue)
             {
                 var tiers = game.Shop.Catalog.Values.GroupBy(item => item.Tier).OrderBy(group => group.Key).ToArray();
                 if (tiers.Length == 0 || tiers.Any(group => group.Count() != 6) || !tiers.Select(group => group.Key).SequenceEqual(Enumerable.Range(1, tiers.Length)))
@@ -154,11 +154,11 @@ public partial class MatchFlowChecks : Node
             if (match.Players != 6 || match.Bots != 6 - (_spectate ? 0 : _players) || (!_spectate && (match.Team != _team || match.Role != _role)))
                 throw new Exception("Invalid bot-filled match");
             if (!_rosterVerified) throw new Exception("Initial team roster did not contain exactly one wolf, golem and marshal");
-            if (match.Role == "HERO" && (match.Pilot != _pilot ||
+            if (match.Role == "PILOT" && (match.Pilot != _pilot ||
                 !game.Units.LiveUnits.Any(unit => unit.UnitType == match.Pilot && game.Units.CanControl(unit)) ||
                 game.UnitInfo.Experience is not { Level: 1, Current: 0 }))
                 throw new Exception("Selected hero or initial experience missing");
-            if (match.Role=="HERO" && (!_requestedEquipment || !game.Shop.Inventory.Items.Contains(1u) || game.Shop.Inventory.Pending.Any(p=>p)))
+            if (match.Role=="PILOT" && (!_requestedEquipment || !game.Shop.Inventory.Items.Contains(1u) || game.Shop.Inventory.Pending.Any(p=>p)))
                 throw new Exception("Real server did not equip purchased item");
             GD.Print($"PASS: cycle {_cycles+1}, {match.Players - match.Bots} players, team {match.Team}, {match.Role}, AI {match.Bots}, lobby/room/loading/game");
             _firstMatch = match.MatchId;

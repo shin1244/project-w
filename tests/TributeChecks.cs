@@ -109,7 +109,7 @@ public partial class TributeChecks : Main
             Receive("TRIBUTE 9 ACTIVE 0 0 0 0 0 0 0 9 9");
             Check(Tribute == null, "Snapshots during resynchronization cannot resurrect an old tribute");
             Receive("WORLD_READY");
-            Receive("WELCOME 7 1 HERO 200");
+            Receive("WELCOME 7 1 PILOT 200");
             Receive("UNIT 200 701 7 -4 0 1");
             Receive("TRIBUTE 3 ACTIVE 0 0 0 0 0 0 0 1 0");
             InvokeMain("OnConnectionClosed", "tribute test disconnect");
@@ -161,7 +161,7 @@ public partial class TributeChecks : Main
             Check(_commands.Count == before, $"Commander selection {id} cannot collect tribute or fall back to MOVE");
         }
 
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         _tributeView.Hide();
         int beforeHidden = _commands.Count;
         Units.RequestContextOrder(_tributeView, Vector3.Zero);
@@ -238,7 +238,7 @@ public partial class TributeChecks : Main
     {
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("SIGHT UNIT 200 14");
         Receive("UNIT 200 701 7 -4 0 1");
         Receive("HP 701 300 300");

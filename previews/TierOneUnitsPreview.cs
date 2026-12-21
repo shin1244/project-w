@@ -93,7 +93,7 @@ public partial class TierOneUnitsPreview : Node3D
         {
             float x = 64 + i * 368;
             bool rts = i is 1 or 2;
-            Text(rts ? "RTS  /  TIER 01" : "MINION", x, 700, 368, 17, rts ? "c5aa79" : "8a9fa9", HorizontalAlignment.Center);
+            Text(rts ? "RTS  /  TIER 01" : "GEAR", x, 700, 368, 17, rts ? "c5aa79" : "8a9fa9", HorizontalAlignment.Center);
             Text(names[i], x, 730, 368, rts ? 32 : 25, rts ? "f0e8d5" : "b0bec3", HorizontalAlignment.Center);
             Text(roles[i], x, 779, 368, 18, "a8b9c0", HorizontalAlignment.Center);
         }

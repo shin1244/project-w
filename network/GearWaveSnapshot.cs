@@ -8,7 +8,7 @@ public readonly record struct GearRulesSnapshot(int MaxSlots, int IntervalSecond
     public static bool TryParse(string[] parts, out GearRulesSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length != 3 || parts[0] != "MINION_RULES" ||
+        if (parts.Length != 3 || parts[0] != "GEAR_RULES" ||
             !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int maximum) ||
             maximum is < 1 or > SupportedSlotLimit ||
             !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int interval) || interval < 1) return false;
@@ -24,7 +24,7 @@ public readonly record struct GearExperienceRuleSnapshot(int BaseSlots, int Redu
     public static bool TryParse(string[] parts, out GearExperienceRuleSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length != 3 || parts[0] != "MINION_XP_RULE" ||
+        if (parts.Length != 3 || parts[0] != "GEAR_XP_RULE" ||
             !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int baseline) ||
             baseline is < 1 or > GearRulesSnapshot.SupportedSlotLimit ||
             !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int reduction) ||
@@ -39,7 +39,7 @@ public readonly record struct GearOptionSnapshot(uint UnitType, uint ResourceId,
     public static bool TryParse(string[] parts, out GearOptionSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length != 5 || parts[0] != "MINION_OPTION" ||
+        if (parts.Length != 5 || parts[0] != "GEAR_OPTION" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) || type is < 100 or >= 200 ||
             !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
             !long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out long replace) ||
@@ -49,7 +49,7 @@ public readonly record struct GearOptionSnapshot(uint UnitType, uint ResourceId,
     }
 }
 
-// MINION_UPGRADE type fromType tier radius percent resourceId amount [resourceId amount...]:
+// GEAR_UPGRADE type fromType tier radius percent resourceId amount [resourceId amount...]:
 // what a slot of fromType becomes, once, after the HQ reaches tier. Never a new slot.
 // Radius and percent only describe the effect; the server applies it.
 public readonly record struct GearCost(uint Resource, long Amount);
@@ -60,7 +60,7 @@ public readonly record struct GearUpgradeSnapshot(uint UnitType, uint FromType, 
     public static bool TryParse(string[] parts, out GearUpgradeSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length < 8 || (parts.Length - 6) % 2 != 0 || parts[0] != "MINION_UPGRADE" ||
+        if (parts.Length < 8 || (parts.Length - 6) % 2 != 0 || parts[0] != "GEAR_UPGRADE" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) || type is < 100 or >= 200 ||
             !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint from) || from is < 100 or >= 200 || from == type ||
             !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int tier) || tier is < 1 or > 3 ||
@@ -79,13 +79,13 @@ public readonly record struct GearUpgradeSnapshot(uint UnitType, uint FromType, 
     }
 }
 
-// MINION_ADD_COST resource amount: what one extra slot costs (에테르 today). Commanders only.
+// GEAR_ADD_COST resource amount: what one extra slot costs (에테르 today). Commanders only.
 public readonly record struct GearAddCostSnapshot(uint ResourceId, long Amount)
 {
     public static bool TryParse(string[] parts, out GearAddCostSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length != 3 || parts[0] != "MINION_ADD_COST" ||
+        if (parts.Length != 3 || parts[0] != "GEAR_ADD_COST" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
             !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long amount)) return false;
         snapshot = new(resource, amount);
@@ -98,7 +98,7 @@ public readonly record struct GearLaneSnapshot(int LaneIndex, uint Revision, uin
     public static bool TryParse(string[] parts, out GearLaneSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length < 4 || parts[0] != "MINION_LANE" ||
+        if (parts.Length < 4 || parts[0] != "GEAR_LANE" ||
             !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int lane) ||
             !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint revision) ||
             !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int count) ||
@@ -117,7 +117,7 @@ public readonly record struct GearWaveSnapshot(uint NextWaveTick)
     public static bool TryParse(string[] parts, out GearWaveSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length != 2 || parts[0] != "MINION_WAVE" ||
+        if (parts.Length != 2 || parts[0] != "GEAR_WAVE" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint tick)) return false;
         snapshot = new(tick);
         return true;

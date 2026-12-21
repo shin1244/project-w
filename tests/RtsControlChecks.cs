@@ -291,7 +291,7 @@ public partial class RtsControlChecks : Main
     private async Task CheckWolfWE()
     {
         BeginSession();
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("ABILITY UNIT 200 1 wolf-drain SELF 0 8 0");
         Receive("ABILITY UNIT 200 2 wolf-aura SELF 0 12 0");
         Receive("UNIT 200 1400 7 -6 -8 1");
@@ -427,7 +427,7 @@ public partial class RtsControlChecks : Main
         foreach (uint type in new[] { UnitCatalog.PilotWolf, UnitCatalog.PilotGolem })
         {
             BeginSession();
-            Receive($"WELCOME 7 1 HERO {type}");
+            Receive($"WELCOME 7 1 PILOT {type}");
             Receive($"UNIT {type} 1310 7 -6 -8 1");
             Receive($"UNIT {type} 1311 9 6 -8 1");
             Receive("STATS 1310 24 1 1.2 5 10 0");
@@ -466,7 +466,7 @@ public partial class RtsControlChecks : Main
     private async Task CheckAosControls()
     {
         BeginSession();
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Units.Camera.Size = 60;
         CameraNavigation.FocusGround(Units.Camera, Vector3.Zero);
         await Flush();
@@ -554,7 +554,7 @@ public partial class RtsControlChecks : Main
         Click(MiniPoint(destination), MouseButton.Right);
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("UNIT 200 506 7 0 -8 1");
         await Flush();
         Expect(506);
@@ -685,7 +685,7 @@ public partial class RtsControlChecks : Main
         ClickUnit(950);
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("ABILITY UNIT 200 0 wolf-bite ENEMY 6 6 1");
         Receive("UNIT 200 953 7 0 -8 1");
         await Flush();
@@ -698,7 +698,7 @@ public partial class RtsControlChecks : Main
         Receive("ABILITY UNIT 200 1 blessing ALLY 9 12 0");
         Receive("ABILITY UNIT 200 2 ground-burst POINT 8 4 0");
         Receive("ABILITY UNIT 200 3 haste SELF 0 10 0");
-        Receive("HERO_SKILLS 200 5 3 1 0 0 0 0 0");
+        Receive("PILOT_SKILLS 200 5 3 1 0 0 0 0 0");
         Receive("UNIT 1 960 8 3 -8 2");
         Receive("UNIT 1 961 9 -4 -8 1");
         await Flush();
@@ -741,7 +741,7 @@ public partial class RtsControlChecks : Main
     private async Task CheckGolemSkills()
     {
         BeginSession();
-        Receive("WELCOME 7 1 HERO 201");
+        Receive("WELCOME 7 1 PILOT 201");
         foreach (string message in new[] {
             "ABILITY UNIT 201 0 golem-slam SELF 0 6 0", "ABILITY UNIT 201 1 golem-shell SELF 0 12 0",
             "ABILITY UNIT 201 2 golem-charge ENEMY 7 10 1", "ABILITY UNIT 201 3 golem-quake SELF 0 30 0",
@@ -750,7 +750,7 @@ public partial class RtsControlChecks : Main
         Expect(970);
         Check(Unit(970).GetNodeOrNull<GolemAnimation>("GolemAnimation") != null &&
             UnitInfo.Experience is { Level: 1, Current: 0 }, "Golem binds its model and initial experience");
-        Receive("HERO_SKILLS 201 5 3 1 0 0 0 0 0");
+        Receive("PILOT_SKILLS 201 5 3 1 0 0 0 0 0");
         int before = _commands.Count;
         KeyPress(Key.Q); KeyPress(Key.W); KeyPress(Key.R);
         Check(_commands.Skip(before).SequenceEqual(new[] { "SKILL 0", "SKILL 1", "SKILL 3" }),
@@ -921,7 +921,7 @@ public partial class RtsControlChecks : Main
         foreach (uint type in new uint[] { UnitCatalog.PilotWolf, UnitCatalog.PilotGolem })
         {
             BeginSession();
-            Receive($"WELCOME 7 2 HERO {type}");
+            Receive($"WELCOME 7 2 PILOT {type}");
             Receive($"UNIT {type} 1001 8 12 8 2"); // 같은 편 다른 플레이어의 파일럿.
             Receive($"UNIT {type} 1002 7 -12 -8 2");
             UnitInfo.Inspect(Unit(1001));
@@ -954,13 +954,13 @@ public partial class RtsControlChecks : Main
             return camera.Get("target_size").AsSingle();
         }
         float whole = camera.Get("home_size").AsSingle();
-        float pilot = ZoomedOut("WELCOME 7 1 HERO 200");
+        float pilot = ZoomedOut("WELCOME 7 1 PILOT 200");
         float commander = ZoomedOut("WELCOME 7 1 COMMANDER");
         Check(Mathf.IsEqualApprox(pilot, commander) && Mathf.IsEqualApprox(commander, CameraMaxSize) && commander < whole, $"Zoom-out limits: hero {pilot}, commander {commander}, whole map {whole}");
         using (var home = new InputEventKey { Keycode = Key.Home, Pressed = true })
             camera.Call("_unhandled_input", home);
         Check(Mathf.IsEqualApprox(camera.Size, commander), "Home cannot open the whole map past the limit");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Check(Mathf.IsEqualApprox(camera.Size, pilot), "Changing roles preserves the shared zoom limit");
         Check(Mathf.IsEqualApprox(ZoomedOut("WELCOME 7 0 SPECTATOR"), CameraMaxSize),
             "Spectators use the same zoom cap");
@@ -973,7 +973,7 @@ public partial class RtsControlChecks : Main
         InvokeMain("FrameStartingView");
         Check(Units.Camera.Size == CameraStartSize && Map.TryGetBasePosition(1, out Vector3 home) && GroundCenter().DistanceTo(home) < .02f,
             "Commander begins with a readable view of its own base");
-        Receive("WELCOME 7 1 HERO 201");
+        Receive("WELCOME 7 1 PILOT 201");
         Check(!Stock.Visible && GetNode<BattleGuide>("SelectionUI/BattleGuide").Visible,
             "Heroes see role/objective guidance without a misleading 0/0 economy");
         Receive("UNIT 201 1200 7 -12 -8 1");

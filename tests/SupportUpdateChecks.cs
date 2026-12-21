@@ -65,9 +65,9 @@ public partial class SupportUpdateChecks : Main
 
             ConfigureGears();
             CheckLaneExperience(0,100);CheckLaneExperience(1,100);
-            foreach (string malformed in new[]{"MINION_XP_RULE 0 5","MINION_XP_RULE 6 -1","MINION_XP_RULE 6 101","MINION_XP_RULE 6 10 extra","MINION_XP_RULE 99999999999 5"}) Receive(malformed);
-            Receive("MINION_ADD_COST 4 100");Receive("STOCK 0 0");Receive("STOCK 4 200");
-            foreach (string malformed in new[]{"MINION_ADD_COST 4 -1","MINION_ADD_COST 4 100 extra","MINION_ADD_COST x 100","MINION_ADD_COST 4 99999999999999999999"}) Receive(malformed);
+            foreach (string malformed in new[]{"GEAR_XP_RULE 0 5","GEAR_XP_RULE 6 -1","GEAR_XP_RULE 6 101","GEAR_XP_RULE 6 10 extra","GEAR_XP_RULE 99999999999 5"}) Receive(malformed);
+            Receive("GEAR_ADD_COST 4 100");Receive("STOCK 0 0");Receive("STOCK 4 200");
+            foreach (string malformed in new[]{"GEAR_ADD_COST 4 -1","GEAR_ADD_COST 4 100 extra","GEAR_ADD_COST x 100","GEAR_ADD_COST 4 99999999999999999999"}) Receive(malformed);
             Check(Gears.AddCost==new GearAddCostSnapshot(4,100) && Gears.SlotFunds==200 && Gears.CanAffordAdd,
                 "Malformed slot prices cannot replace the server's 에테르 price");
             Gears.SwitchView(true);await Flush();
@@ -80,9 +80,9 @@ public partial class SupportUpdateChecks : Main
             Check(!option.Disabled && option.FindChildren("Cost","Label",true,false).OfType<Label>().Single().Text.Contains(Lang.T("에테르")+" 100"),
                 "The + picker shows the server's 에테르 price instead of wood");
             before=wire.Length;option.EmitSignal(BaseButton.SignalName.Pressed);
-            Check(After(wire,before)=="MINION_ADD 0 0 102\n" && Gears.IsRequestPending && Gears.SlotFunds==200,
+            Check(After(wire,before)=="GEAR_ADD 0 0 102\n" && Gears.IsRequestPending && Gears.SlotFunds==200,
                 "An add sends once and waits for the authoritative balance and lane");
-            Receive("STOCK 4 100");Receive("MINION_LANE 0 1 7 100 100 100 101 101 101 102");await Flush();
+            Receive("STOCK 4 100");Receive("GEAR_LANE 0 1 7 100 100 100 101 101 101 102");await Flush();
             Check(!Gears.IsRequestPending && Gears.SlotFunds==100,"The server's STOCK spends the 에테르");
             CheckLaneExperience(0,95);CheckLaneExperience(1,100);
             var laneLabel=Gears.GetNode<Label>("Body/Content/Lanes/Rows/Lane0/Name");
@@ -94,16 +94,16 @@ public partial class SupportUpdateChecks : Main
             Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").EmitSignal(BaseButton.SignalName.Pressed);
             Check(!Gears.CanAffordAdd && Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").Disabled,
                 "Less 에테르 than one slot locks the + button");
-            Receive("MINION_LANE 0 2 8 100 100 100 101 101 101 102 100");CheckLaneExperience(0,90);
-            Receive("MINION_LANE 0 3 12 100 100 100 101 101 101 102 100 100 100 100 100");CheckLaneExperience(0,70);
+            Receive("GEAR_LANE 0 2 8 100 100 100 101 101 101 102 100");CheckLaneExperience(0,90);
+            Receive("GEAR_LANE 0 3 12 100 100 100 101 101 101 102 100 100 100 100 100");CheckLaneExperience(0,70);
             Receive("STOCK 4 200");Receive($"MAP 2 {Map.MapHash}");
             Check(Gears.AddCost==null && Gears.SlotFunds==0 && !Gears.IsPickerOpen,"Map reset drops the old price, 에테르 and picker");
             Begin();ConfigureGears(false);
             Check(!Gears.GetNode<Label>("Body/Content/Lanes/Rows/Lane0/Name").Text.Contains(Lang.T("경험치 {0}%").Split("{0}")[0]),
                 "Map reset clears old experience rule; old servers do not display an assumed rate");
-            Receive("MINION_XP_RULE 6 5");CheckLaneExperience(0,100);Receive("MINION_ADD_COST 4 100");Receive("STOCK 4 100");
+            Receive("GEAR_XP_RULE 6 5");CheckLaneExperience(0,100);Receive("GEAR_ADD_COST 4 100");Receive("STOCK 4 100");
             if (OS.GetCmdlineUserArgs().Contains("--capture-xp")) await Capture();
-            Receive("WELCOME 7 1 HERO 202");
+            Receive("WELCOME 7 1 PILOT 202");
             Check(Gears.AddCost==null && Gears.SlotFunds==0 && !Gears.Visible,"Hero role cannot keep commander 에테르 UI");
             GD.Print("PASS: quack doctor at the barracks with its lab, HEALING and mana; 에테르 + choice; lane XP 100/95/90/70%, rule validation, HUD fit and lifecycle reset");
             GetTree().Quit();
@@ -113,11 +113,11 @@ public partial class SupportUpdateChecks : Main
     private void Begin() { Receive($"MAP 2 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 COMMANDER"); }
     private void ConfigureGears(bool experienceRule=true)
     {
-        Receive("MINION_RULES 12 30");
-        if (experienceRule) Receive("MINION_XP_RULE 6 5");
-        Receive("MINION_OPTION 100 0 60 460");Receive("MINION_OPTION 101 0 80 480");Receive("MINION_OPTION 102 0 140 540");
-        Receive("MINION_LANE 0 0 6 100 100 100 101 101 101");
-        Receive("MINION_LANE 1 0 6 100 100 100 101 101 101");
+        Receive("GEAR_RULES 12 30");
+        if (experienceRule) Receive("GEAR_XP_RULE 6 5");
+        Receive("GEAR_OPTION 100 0 60 460");Receive("GEAR_OPTION 101 0 80 480");Receive("GEAR_OPTION 102 0 140 540");
+        Receive("GEAR_LANE 0 0 6 100 100 100 101 101 101");
+        Receive("GEAR_LANE 1 0 6 100 100 100 101 101 101");
     }
     private void CheckLaneExperience(int lane,int percent) => Check(
         Gears.GetNode<Label>($"Body/Content/Lanes/Rows/Lane{lane}/Name").Text.EndsWith(Lang.F("경험치 {0}%",percent)),
@@ -129,8 +129,8 @@ public partial class SupportUpdateChecks : Main
         Receive("BUILDING 4 901 1 -5 -4 0");Receive("BUILDING 5 902 1 5 -4 0");
         Receive("UNIT 1 701 7 -3 2 1");Receive("HP 701 600 1100");
         Receive("UNIT 202 702 8 3 2 1");Receive("HP 702 2200 3200");
-        Receive("TICK 600");Receive("MINION_WAVE 900");Receive("STOCK 0 500");
-        Receive("MINION_LANE 0 1 7 100 100 100 101 101 101 102");
+        Receive("TICK 600");Receive("GEAR_WAVE 900");Receive("STOCK 0 500");
+        Receive("GEAR_LANE 0 1 7 100 100 100 101 101 101 102");
         Units.Camera.Size=23;CameraNavigation.FocusGround(Units.Camera,new Vector3(0,0,-1));
         Invoke("SelectBuilding",Buildings.GetChildren().OfType<Building>().Single(b=>b.BuildingId==901));
         Gears.SwitchView(true);await Flush();

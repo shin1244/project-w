@@ -82,7 +82,7 @@
 
 ```text
 WELCOME 플레이어ID 진영 COMMANDER
-WELCOME 플레이어ID 진영 HERO 파일럿종류
+WELCOME 플레이어ID 진영 PILOT 파일럿종류
 TICK 틱번호
 UNIT 타입 유닛ID 소유자ID X Z 진영
 POS 유닛ID X Z

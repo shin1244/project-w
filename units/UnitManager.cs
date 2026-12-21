@@ -412,7 +412,7 @@ public partial class UnitManager : Node3D
     public bool CanOpenTunnelExit(Building tunnel) => CommanderControl && !Spectating && CanUseSelectedBuilding(tunnel) &&
         tunnel.BuildingType == BuildingCatalog.Tunnel && !tunnel.IsUnderConstruction && Buildings.TunnelPartner(tunnel) == null;
 
-    // PUMP_WORKERS: 선택한 우리 시추탑·석탄 시추기의 일할 크루 수. 서버가 보낸 최대 안에서만 보냅니다.
+    // PUMP_CREWS: 선택한 우리 시추탑·석탄 시추기의 일할 크루 수. 서버가 보낸 최대 안에서만 보냅니다.
     public bool CanSetPumpStaff(Building pump, int count) => CommanderControl && !Spectating && CanUseSelectedBuilding(pump) &&
         PumpStaffInRange(pump, count);
 
@@ -772,7 +772,7 @@ public partial class UnitManager : Node3D
     // Only explicit server healing events create effects. Neither changes local HP.
     public void HandleGearHeal(string[] parts)
     {
-        if (parts.Length != 5 || parts[0] != "MINION_HEAL" ||
+        if (parts.Length != 5 || parts[0] != "GEAR_HEAL" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
             !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) ||
             !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) ||
@@ -790,11 +790,11 @@ public partial class UnitManager : Node3D
         pulse.GlobalPosition = new Vector3(x, .08f, z);
     }
 
-    // MINION_ARC sourceId fromX fromZ toX toZ: one bounce of an arc gear's attack, sent to
+    // GEAR_ARC sourceId fromX fromZ toX toZ: one bounce of an arc gear's attack, sent to
     // teams that know the enemy it jumped to. The source may be out of sight.
     public void HandleGearArc(string[] parts)
     {
-        if (parts.Length != 6 || parts[0] != "MINION_ARC" ||
+        if (parts.Length != 6 || parts[0] != "GEAR_ARC" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
             !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float fromX) || !float.IsFinite(fromX) ||
             !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float fromZ) || !float.IsFinite(fromZ) ||

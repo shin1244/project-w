@@ -168,7 +168,7 @@ public partial class Room : Control
         seat.Ping.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         uint rowTeam = team;
         seat.RoleBox.GetPopup().IdPressed += id => OnRoleChosen(rowTeam, (int)id);
-        seat.PilotBox.GetPopup().IdPressed += id => _session.ChooseRole(rowTeam, "HERO", (uint)id);
+        seat.PilotBox.GetPopup().IdPressed += id => _session.ChooseRole(rowTeam, "PILOT", (uint)id);
         foreach (var cell in new Control[] { seat.RoleBox, seat.Role, seat.Name, seat.Ping, seat.PilotBox, seat.Pilot }) row.AddChild(cell);
         _teamRows[team - 1].AddChild(row);
         _seatRows[team - 1].Add(seat);
@@ -291,7 +291,7 @@ public partial class Room : Control
     {
         var row = SeatRowAt(room, seat);
         var member = seat.PlayerId != null ? room.Member(seat.PlayerId) : null;
-        bool mine = seat.PlayerId == room.You, pilot = seat.Role == "HERO";
+        bool mine = seat.PlayerId == room.You, pilot = seat.Role == "PILOT";
         bool open = canChoose && (member == null || mine);
         row.Name.Text = member == null ? "AI" : member.Name + (member.Id == room.HostId ? Lang.T(" (방장)") : "");
         row.Name.AddThemeColorOverride("font_color", member == null ? Faint : mine ? Accent : LobbyPalette.Text);
@@ -332,13 +332,13 @@ public partial class Room : Control
     }
 
     private static bool TakenByOther(RoomState room, uint team, uint pilot) =>
-        room.Seats.Any(s => s.Team == team && s.Role == "HERO" && s.PlayerId != null && s.PlayerId != room.You && s.Pilot == pilot);
+        room.Seats.Any(s => s.Team == team && s.Role == "PILOT" && s.PlayerId != null && s.PlayerId != room.You && s.Pilot == pilot);
 
     // The pilot a guest gets by choosing 파일럿 on a row: the one they already play in this team,
     // else the first nobody else in the team holds. 0 when the team has no pilot seat left for them.
     private static uint FreePilot(RoomState room, uint team)
     {
-        var pilotSeats = room.Seats.Where(s => s.Team == team && s.Role == "HERO").ToArray();
+        var pilotSeats = room.Seats.Where(s => s.Team == team && s.Role == "PILOT").ToArray();
         var mine = pilotSeats.FirstOrDefault(s => s.PlayerId == room.You);
         if (mine != null) return mine.Pilot;
         if (pilotSeats.All(s => s.PlayerId != null)) return 0;
@@ -351,7 +351,7 @@ public partial class Room : Control
         if (room == null) return;
         if (id == StandItem) _session.ChooseRole(0, "", 0);
         else if (id == CommanderItem) _session.ChooseRole(team, "COMMANDER", 0);
-        else if (FreePilot(room, team) is uint pilot and not 0) _session.ChooseRole(team, "HERO", pilot);
+        else if (FreePilot(room, team) is uint pilot and not 0) _session.ChooseRole(team, "PILOT", pilot);
     }
 
     private void RenderChat()

@@ -380,7 +380,7 @@ public partial class CommandPanel : PanelContainer
         Key.Z => 1, Key.X => 2, Key.C => 3, Key.V => 12, _ => 0
     };
 
-    // 시추탑·석탄 시추기: Q는 일할 크루 하나 더, W는 하나 덜(PUMP_WORKERS). 아래 띠에 지금/목표 인원을 보여 줍니다.
+    // 시추탑·석탄 시추기: Q는 일할 크루 하나 더, W는 하나 덜(PUMP_CREWS). 아래 띠에 지금/목표 인원을 보여 줍니다.
     private void RefreshPumpStaff(Building pump)
     {
         PumpStaff? staff = pump.Staff;
@@ -714,7 +714,7 @@ public partial class CommandPanel : PanelContainer
         slot.Warning = reason ?? "";
     }
 
-    // Terms and progress come from KNIGHT_PLATE; the client copies no research numbers.
+    // Terms and progress come from RAMMER_PLATE; the client copies no research numbers.
     private void RefreshRammerPlate(CommandSlot slot, Building forge)
     {
         if (!GodotObject.IsInstanceValid(forge)) return;

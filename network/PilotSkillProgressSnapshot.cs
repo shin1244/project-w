@@ -9,7 +9,7 @@ public readonly record struct PilotSkillProgressSnapshot(uint PilotType, int Lev
     public static bool TryParse(string[] parts, out PilotSkillProgressSnapshot snapshot)
     {
         snapshot = default;
-        if (parts.Length != 10 || parts[0] != "HERO_SKILLS" ||
+        if (parts.Length != 10 || parts[0] != "PILOT_SKILLS" ||
             !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) ||
             !UnitCatalog.IsPilot(type)) return false;
         int[] values = new int[8];

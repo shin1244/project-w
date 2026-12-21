@@ -87,11 +87,11 @@ public partial class GearSyncChecks : Main
                 "Commanders cannot directly order purchased healing minions");
             Receive("HP 402 25 50");
             Check(healer.HealthBar.CurrentHP == 25, "Healing minions use normal server health snapshots");
-            foreach (string invalid in new[] { "MINION_HEAL 9999 3 -2 4", "MINION_HEAL 101 3 -2 4",
-                "MINION_HEAL 402 NaN -2 4", "MINION_HEAL 402 3 -2 0", "MINION_HEAL 402 3 -2 4 extra" }) Receive(invalid);
+            foreach (string invalid in new[] { "GEAR_HEAL 9999 3 -2 4", "GEAR_HEAL 101 3 -2 4",
+                "GEAR_HEAL 402 NaN -2 4", "GEAR_HEAL 402 3 -2 0", "GEAR_HEAL 402 3 -2 4 extra" }) Receive(invalid);
             Check(!Units.GetChildren().OfType<GearHealPulse>().Any(), "Invalid or unknown-source healing events cannot create a pulse");
-            Receive("MINION_HEAL 402 3 -2 4");
-            Receive("MINION_HEAL 402 3 -2 4");
+            Receive("GEAR_HEAL 402 3 -2 4");
+            Receive("GEAR_HEAL 402 3 -2 4");
             Check(Units.GetChildren().OfType<GearHealPulse>().Count() == 1 && healer.HealthBar.CurrentHP == 25,
                 "A server healing event creates one visual pulse without predicting any health changes");
             Receive("REMOVE 402");

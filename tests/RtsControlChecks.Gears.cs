@@ -13,9 +13,9 @@ public partial class RtsControlChecks
         Receive("UNIT 0 1800 7 -8 -10 1");
         Units.SelectSingle(Unit(1800));
         foreach (string message in new[] {
-            "MINION_RULES 12 30", "MINION_XP_RULE 6 5", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480",
-            "MINION_OPTION 102 0 140 540", "MINION_UPGRADE 103 100 2 3 1 0 150 2 150", "MINION_UPGRADE 104 100 2 5 9 0 150 2 150",
-            "MINION_LANE 0 0 6 100 100 100 101 101 101", "MINION_LANE 1 0 6 100 100 100 101 101 101", "MINION_WAVE 900",
+            "GEAR_RULES 12 30", "GEAR_XP_RULE 6 5", "GEAR_OPTION 100 0 60 460", "GEAR_OPTION 101 0 80 480",
+            "GEAR_OPTION 102 0 140 540", "GEAR_UPGRADE 103 100 2 3 1 0 150 2 150", "GEAR_UPGRADE 104 100 2 5 9 0 150 2 150",
+            "GEAR_LANE 0 0 6 100 100 100 101 101 101", "GEAR_LANE 1 0 6 100 100 100 101 101 101", "GEAR_WAVE 900",
             "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 2 0 0 0 0", "TICK 300"
         }) Receive(message);
         await Flush();
@@ -39,27 +39,27 @@ public partial class RtsControlChecks
             "Clicking a melee slot lists only its two tier-two upgrades, never another type");
         Click(GearControl("Picker/Content/Options/Option103").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Flush();
-        Check(GearWire(wire).Last() == "MINION_SET 0 0 0 103" && Gears.IsRequestPending &&
+        Check(GearWire(wire).Last() == "GEAR_SET 0 0 0 103" && Gears.IsRequestPending &&
             _commands.Count == before, "An upgrade sends the slot, lane and expected revision without leaking a world order");
         Expect(1800);
         Receive("STOCK 0 850");
         Receive("STOCK 2 850");
-        Receive("MINION_LANE 0 1 6 103 100 100 101 101 101");
+        Receive("GEAR_LANE 0 1 6 103 100 100 101 101 101");
         await Flush();
         Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 기어")),
             "Only the authoritative lane snapshot confirms an upgrade");
         Check(((Button)GearControl("Body/Content/Lanes/Rows/Lane1/Add")).Disabled,
             "Plus needs 에테르; wood never buys a slot");
-        Receive("MINION_ADD_COST 4 100");
+        Receive("GEAR_ADD_COST 4 100");
         Receive("STOCK 4 100");
         await Flush();
         Click(GearControl("Body/Content/Lanes/Rows/Lane1/Add").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Flush();
         Click(GearControl("Picker/Content/Options/Option102").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Flush();
-        Check(GearWire(wire).Last() == "MINION_ADD 1 0 102", "Plus requests a permanent slot on the selected lane");
+        Check(GearWire(wire).Last() == "GEAR_ADD 1 0 102", "Plus requests a permanent slot on the selected lane");
         Receive("ERR 편성이 변경되었습니다");
-        Receive("MINION_LANE 1 1 7 100 100 100 101 101 101 102");
+        Receive("GEAR_LANE 1 1 7 100 100 100 101 101 101 102");
         await Flush();
         Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane1/Slot6").IsVisibleInTree(),
             "A stale purchase rejection recovers from the current server composition");
@@ -78,19 +78,19 @@ public partial class RtsControlChecks
         Click(new Vector2(600, 250), MouseButton.Right);
         await Flush();
         Check(!Gears.IsPickerOpen && _commands.Count == before, "Closing the picker with a world click cannot move selected units");
-        Receive("MINION_LANE 0 2 12 102 100 100 101 101 101 100 101 102 100 101 102");
+        Receive("GEAR_LANE 0 2 12 102 100 100 101 101 101 100 101 102 100 101 102");
         await Flush();
         Check(Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").Disabled,
             "The server slot limit disables further permanent additions");
-        Check(!GearLaneSnapshot.TryParse("MINION_LANE 0 3 2 100".Split(' '), out _) &&
-            !GearOptionSnapshot.TryParse("MINION_OPTION 102 0 -1 540".Split(' '), out _) &&
-            !GearWaveSnapshot.TryParse("MINION_WAVE nope".Split(' '), out _), "Malformed composition and cost snapshots are rejected");
+        Check(!GearLaneSnapshot.TryParse("GEAR_LANE 0 3 2 100".Split(' '), out _) &&
+            !GearOptionSnapshot.TryParse("GEAR_OPTION 102 0 -1 540".Split(' '), out _) &&
+            !GearWaveSnapshot.TryParse("GEAR_WAVE nope".Split(' '), out _), "Malformed composition and cost snapshots are rejected");
         Gears.SwitchView(false);
         await Flush();
         Check(!Gears.IsGearView && Details.Visible, "Existing UI restores without changing the selected army");
         Expect(1800);
-        Receive("WELCOME 7 1 HERO 201");
-        Receive("MINION_LANE 0 10 1 102");
+        Receive("WELCOME 7 1 PILOT 201");
+        Receive("GEAR_LANE 0 10 1 102");
         Check(!Gears.Visible && !Gears.IsGearView && !Gears.IsRequestPending,
             "Hero mode cannot retain or edit the commander wave panel");
         BeginSession();
@@ -100,15 +100,15 @@ public partial class RtsControlChecks
         await CheckGearUpgrades(wire);
     }
 
-    // Tier-two choices come only from MINION_UPGRADE, unlock with the team's own HQ tier and
+    // Tier-two choices come only from GEAR_UPGRADE, unlock with the team's own HQ tier and
     // replace a melee slot once. Other slots never change type. The server validates every request.
     private async Task CheckGearUpgrades(MemoryStream wire)
     {
         BeginSession();
         foreach (string message in new[] {
-            "MINION_RULES 12 30", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480", "MINION_OPTION 102 0 140 540",
-            "MINION_UPGRADE 103 100 2 3 1 0 150 2 150", "MINION_UPGRADE 104 100 2 5 9 0 150 2 150",
-            "MINION_LANE 0 4 3 100 101 104", "MINION_LANE 1 0 1 100", "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 1 0 0 0 0"
+            "GEAR_RULES 12 30", "GEAR_OPTION 100 0 60 460", "GEAR_OPTION 101 0 80 480", "GEAR_OPTION 102 0 140 540",
+            "GEAR_UPGRADE 103 100 2 3 1 0 150 2 150", "GEAR_UPGRADE 104 100 2 5 9 0 150 2 150",
+            "GEAR_LANE 0 4 3 100 101 104", "GEAR_LANE 1 0 1 100", "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 1 0 0 0 0"
         }) Receive(message);
         await Flush();
         Gears.SwitchView(true);
@@ -132,8 +132,8 @@ public partial class RtsControlChecks
         await Flush();
         Click(GearControl("Picker/Content/Options/Option103").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Flush();
-        Check(GearWire(wire).Last() == "MINION_SET 0 4 0 103", "An unlocked upgrade replaces the clicked melee slot");
-        Receive("MINION_LANE 0 5 3 103 101 104");
+        Check(GearWire(wire).Last() == "GEAR_SET 0 4 0 103", "An unlocked upgrade replaces the clicked melee slot");
+        Receive("GEAR_LANE 0 5 3 103 101 104");
         await Flush();
         int sent = GearWire(wire).Length;
         foreach (int slot in new[] { 0, 1, 2 })
@@ -144,7 +144,7 @@ public partial class RtsControlChecks
         }
         Check(GearWire(wire).Length == sent && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 기어")),
             "Clicking a slot that cannot change sends nothing");
-        Receive("MINION_ADD_COST 4 100");
+        Receive("GEAR_ADD_COST 4 100");
         Receive("STOCK 4 100");
         await Flush();
         Click(GearControl("Body/Content/Lanes/Rows/Lane1/Add").GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -153,13 +153,13 @@ public partial class RtsControlChecks
             Gears.GetNodeOrNull("Picker/Content/Options/Option103") == null, "A new slot starts as a base minion, never an upgrade");
         KeyPress(Key.Escape);
         await Flush();
-        Check(GearUpgradeSnapshot.TryParse("MINION_UPGRADE 103 100 2 3 1 0 150 2 150".Split(' '), out var rule) &&
+        Check(GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0 150 2 150".Split(' '), out var rule) &&
             rule.Costs.Length == 2 && rule.Costs[1] == new GearCost(2, 150) &&
-            !GearUpgradeSnapshot.TryParse("MINION_UPGRADE 103 103 2 3 1 0 150".Split(' '), out _) &&
-            !GearUpgradeSnapshot.TryParse("MINION_UPGRADE 103 100 2 3 1 0 -5".Split(' '), out _) &&
-            !GearUpgradeSnapshot.TryParse("MINION_UPGRADE 103 100 2 3 1 0 150 0 150".Split(' '), out _) &&
-            !GearUpgradeSnapshot.TryParse("MINION_UPGRADE 103 100 2 3 1 0".Split(' '), out _), "Malformed upgrade rules are rejected");
-        Receive("MINION_UPGRADE 105 101 2 3 33.3333 0 200 2 200");
+            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 103 2 3 1 0 150".Split(' '), out _) &&
+            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0 -5".Split(' '), out _) &&
+            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0 150 0 150".Split(' '), out _) &&
+            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0".Split(' '), out _), "Malformed upgrade rules are rejected");
+        Receive("GEAR_UPGRADE 105 101 2 3 33.3333 0 200 2 200");
         await Flush();
         Click(SlotCenter(0, 1), MouseButton.Left);
         await Flush();
@@ -168,9 +168,9 @@ public partial class RtsControlChecks
         KeyPress(Key.Escape);
         await Flush();
         int bolts = Units.GetChildren().OfType<GearArcBolt>().Count();
-        foreach (string malformed in new[] { "MINION_ARC 0 0 0 3 0", "MINION_ARC 9 0 0 3", "MINION_ARC 9 nan 0 3 0" }) Receive(malformed);
+        foreach (string malformed in new[] { "GEAR_ARC 0 0 0 3 0", "GEAR_ARC 9 0 0 3", "GEAR_ARC 9 nan 0 3 0" }) Receive(malformed);
         Check(Units.GetChildren().OfType<GearArcBolt>().Count() == bolts, "Malformed arc bounces draw nothing");
-        Receive("MINION_ARC 9 0 0 3 0"); // The source may be out of sight.
+        Receive("GEAR_ARC 9 0 0 3 0"); // The source may be out of sight.
         Check(Units.GetChildren().OfType<GearArcBolt>().Count() == bolts + 1, "Each arc bounce draws one bolt");
         Gears.SwitchView(false);
         await Flush();
@@ -181,9 +181,9 @@ public partial class RtsControlChecks
         Receive("UNIT 0 1800 7 -8 -10 1");
         Units.SelectSingle(Unit(1800));
         foreach (string message in new[] {
-            "MINION_RULES 12 30", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480",
-            "MINION_OPTION 102 0 140 540", "MINION_LANE 0 7 4 100 101 102 100",
-            "MINION_LANE 1 2 4 100 101 102 100", "STOCK 0 0"
+            "GEAR_RULES 12 30", "GEAR_OPTION 100 0 60 460", "GEAR_OPTION 101 0 80 480",
+            "GEAR_OPTION 102 0 140 540", "GEAR_LANE 0 7 4 100 101 102 100",
+            "GEAR_LANE 1 2 4 100 101 102 100", "STOCK 0 0"
         }) Receive(message);
         await Flush();
         Gears.SwitchView(true);
@@ -192,21 +192,21 @@ public partial class RtsControlChecks
         int before = GearWire(wire).Length;
         await BeginGearDrag(0, 0);
         await EndGearDrag(SlotCenter(0, 2));
-        Check(GearWire(wire).Length == before + 1 && GearWire(wire).Last() == "MINION_MOVE 0 7 0 2" &&
+        Check(GearWire(wire).Length == before + 1 && GearWire(wire).Last() == "GEAR_MOVE 0 7 0 2" &&
             Gears.IsRequestPending && !Gears.IsPickerOpen, "Native drag sends one revisioned move without opening the purchase picker");
         Check(GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("근접 기어")) &&
             Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot2").Disabled,
             "Reordering works with zero wood, waits for the server and blocks overlapping requests");
-        Receive("MINION_LANE 0 8 4 101 102 100 100");
+        Receive("GEAR_LANE 0 8 4 101 102 100 100");
         await Flush();
         Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("원거리 기어")) &&
             GearControl("Body/Content/Lanes/Rows/Lane0/Slot1").TooltipText.StartsWith(Lang.T("생명의 기어")),
             "Only the authoritative inserted order updates the portraits");
         await BeginGearDrag(0, 2);
         await EndGearDrag(SlotCenter(0, 0));
-        Check(GearWire(wire).Last() == "MINION_MOVE 0 8 2 0", "Dragging backwards uses the final destination slot");
+        Check(GearWire(wire).Last() == "GEAR_MOVE 0 8 2 0", "Dragging backwards uses the final destination slot");
         Receive("ERR 기어 편성이 변경되었습니다");
-        Receive("MINION_LANE 0 9 4 100 101 102 100");
+        Receive("GEAR_LANE 0 9 4 100 101 102 100");
         await Flush();
         Check(!Gears.IsRequestPending, "Rejected/stale reorder recovers from the current lane snapshot");
 
@@ -232,12 +232,12 @@ public partial class RtsControlChecks
 
         await BeginGearDrag(0, 0);
         Vector2 destination = SlotCenter(0, 2);
-        Receive("MINION_LANE 0 10 4 102 101 100 100");
+        Receive("GEAR_LANE 0 10 4 102 101 100 100");
         await EndGearDrag(destination);
         Check(!GetViewport().GuiIsDragging() && GearWire(wire).Length == before,
             "A new server revision cancels the captured drag instead of moving a different minion");
         await BeginGearDrag(0, 0);
-        Receive("WELCOME 7 1 HERO 201");
+        Receive("WELCOME 7 1 PILOT 201");
         await EndGearDrag(destination);
         Check(!Gears.Visible && !GetViewport().GuiIsDragging() && GearWire(wire).Length == before,
             "Role changes cancel drag and prevent commander commands");
@@ -273,5 +273,5 @@ public partial class RtsControlChecks
     private Control GearControl(string path) => Gears.GetNode<Control>(path);
     private static string[] GearWire(MemoryStream wire) => Encoding.UTF8.GetString(wire.ToArray())
         .Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r'))
-        .Where(line => line.StartsWith("MINION_")).ToArray();
+        .Where(line => line.StartsWith("GEAR_")).ToArray();
 }

@@ -106,12 +106,12 @@ public partial class MapSyncChecks : Node3D
         aos.Free();
         sent.SetLength(0);
         Receive($"MAP 2 {map.MapHash}");
-        Check(Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} HERO 200" }) && main.LocalRole == PlayerRole.None,
+        Check(Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} PILOT 200" }) && main.LocalRole == PlayerRole.None,
             "Hero request includes its type and waits for the server to confirm the role");
         Receive("UNIT 200 16000 7 0 0 2");
         Check(!units.LiveUnits.Any(), "Hero spawns also wait for snapshot completion");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 2 HERO 200");
+        Receive("WELCOME 7 2 PILOT 200");
         Receive("UNIT 200 16000 7 0 0 2");
         Receive("STATE 16000 GUARD 0 0 0");
         Receive("HP 16000 300 300");
@@ -145,7 +145,7 @@ public partial class MapSyncChecks : Node3D
         sent.SetLength(0);
         Receive($"MAP 2 {map.MapHash}");
         Check(!units.LiveUnits.Any() && main.LocalRole == PlayerRole.None && main.LocalPilotType == null &&
-            Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} HERO 200" }), "Reconnect clears the hero and retains the requested role");
+            Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} PILOT 200" }), "Reconnect clears the hero and retains the requested role");
         main.Free();
         net.Free();
     }

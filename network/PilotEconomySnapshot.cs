@@ -86,7 +86,7 @@ public sealed record PilotInventorySnapshot(int Gold, bool CanShop, bool HasForg
     public static bool TryParse(string[] p, out PilotInventorySnapshot snapshot)
     {
         snapshot = null;
-        if (p.Length is not (12 or 13) || p[0] != "HERO_ITEMS" ||
+        if (p.Length is not (12 or 13) || p[0] != "PILOT_ITEMS" ||
             !int.TryParse(p[1], NumberStyles.None, CultureInfo.InvariantCulture, out int gold) || gold < 0 ||
             p[2] is not ("0" or "1") || p[3] is not ("0" or "1")) return false;
         int tier = 1;

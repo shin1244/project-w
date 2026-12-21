@@ -21,7 +21,7 @@ public readonly record struct WelcomeSnapshot(uint PlayerId, uint Team, PlayerRo
             snapshot = new(playerId, team, PlayerRole.Commander, null);
             return true;
         }
-        if (parts.Length == 5 && parts[3] == "HERO" &&
+        if (parts.Length == 5 && parts[3] == "PILOT" &&
             uint.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out uint pilotType))
         {
             snapshot = new(playerId, team, PlayerRole.Pilot, pilotType);

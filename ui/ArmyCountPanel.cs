@@ -3,7 +3,7 @@ using System.Linq;
 
 // 왼쪽 위(지휘관만, '방으로 나가기' 위): 지금 가진 유닛 수를 종류마다 그림과 숫자로 보여 줍니다.
 // 크루(크루) 아래의 [-] [n] [+]는 크루 목표 수입니다. 크루가 n보다 적으면 서버가 HQ에서 알아서 만듭니다
-// (서버 WORKER_TARGET, 0이면 끔). 목표 수는 서버가 돌려준 값을 보여 주고, 누른 순간에는 보낸 값을 먼저 보여 줍니다.
+// (서버 CREW_TARGET, 0이면 끔). 목표 수는 서버가 돌려준 값을 보여 주고, 누른 순간에는 보낸 값을 먼저 보여 줍니다.
 public partial class ArmyCountPanel : PanelContainer
 {
     public UnitManager Units;
@@ -103,7 +103,7 @@ public partial class ArmyCountPanel : PanelContainer
         SetTarget(next);
     }
 
-    // WORKER_TARGET n (그 지휘관에게만, 바뀔 때와 접속·재접속 때)
+    // CREW_TARGET n (그 지휘관에게만, 바뀔 때와 접속·재접속 때)
     public bool HandleCrewTarget(string[] parts)
     {
         if (parts.Length != 2 || !int.TryParse(parts[1], out int target) || target < 0 || target > MaxTarget) return false;

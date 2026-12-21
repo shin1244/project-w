@@ -89,7 +89,7 @@ public partial class TierTwoGearsPreview : Node3D
 
         if (!Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture")) return;
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); // Let embers and smoke rise.
-        // One bounce from in front of the arc gear to the side, as MINION_ARC would draw it.
+        // One bounce from in front of the arc gear to the side, as GEAR_ARC would draw it.
         AddChild(new GearArcBolt { From = new Vector3(1.5f * spacing - .4f, 0, 2.6f), To = new Vector3(1.5f * spacing + 1.6f, 0, 3.6f) });
         for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

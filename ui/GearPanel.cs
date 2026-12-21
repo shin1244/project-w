@@ -420,8 +420,8 @@ public partial class GearPanel : Control
         // 슬롯 추가는 에테르, 2티어 강화는 서버가 보낸 비용(목재·기름)으로 한다.
         if (choice is not { } option || option.Upgrade is { } upgrade && upgrade.Tier > _teamTier || !Affordable(option)) return;
         string command = _pickerSlot < 0
-            ? FormattableString.Invariant($"MINION_ADD {_pickerLane} {lane.Revision} {type}")
-            : FormattableString.Invariant($"MINION_SET {_pickerLane} {lane.Revision} {_pickerSlot} {type}");
+            ? FormattableString.Invariant($"GEAR_ADD {_pickerLane} {lane.Revision} {type}")
+            : FormattableString.Invariant($"GEAR_SET {_pickerLane} {lane.Revision} {_pickerSlot} {type}");
         _pendingLane = _pickerLane;
         _pendingRevision = lane.Revision;
         ClosePicker();
@@ -509,7 +509,7 @@ public partial class GearPanel : Control
         ClosePicker();
         SetHint(Lang.T("순서 변경 요청 중…"));
         RefreshPurchases();
-        CommandRequested?.Invoke(FormattableString.Invariant($"MINION_MOVE {laneIndex} {lane.Revision} {source} {destination}"));
+        CommandRequested?.Invoke(FormattableString.Invariant($"GEAR_MOVE {laneIndex} {lane.Revision} {source} {destination}"));
     }
 
     private void CancelSlotDrag()
@@ -610,7 +610,7 @@ public partial class GearPanel : Control
         105 => Lang.T("맞힌 화살의 전기가 주변 적에게 튕기는 원거리 전투원"), _ => Lang.T("라인을 따라 전진하는 기어")
     };
 
-    // Effect numbers come from MINION_UPGRADE; the server applies the effect.
+    // Effect numbers come from GEAR_UPGRADE; the server applies the effect.
     private static string Effect(GearUpgradeSnapshot upgrade) => upgrade.UnitType switch
     {
         103 => Lang.F("주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·크루·정글몹 제외)", upgrade.Radius, upgrade.Percent),

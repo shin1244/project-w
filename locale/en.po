@@ -750,7 +750,7 @@ msgstr "Being researched at another Research Lab"
 msgid "연구 조건 수신 대기"
 msgstr "Waiting for research requirements"
 
-# The forge's one-time rammer plate research (KNIGHT_PLATE). {0} is the rammer's name.
+# The forge's one-time rammer plate research (RAMMER_PLATE). {0} is the rammer's name.
 msgid "{0} 강화"
 msgstr "{0} Plating"
 

@@ -368,7 +368,7 @@ public partial class CommandPanelChecks : Main
         CheckGatherIdleKey();
         CheckArmyCount();
 
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Check(!CommanderIdle && !Commands.ProductionView && !Commands.ToggleProductionView() &&
             !Gears.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
             "A hero player has no production pages or minion lineup");
@@ -426,25 +426,25 @@ public partial class CommandPanelChecks : Main
             Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
     }
 
-    // 왼쪽 위 보유 유닛 수와 크루 목표 수 [-] [n] [+]: 서버 WORKER_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
+    // 왼쪽 위 보유 유닛 수와 크루 목표 수 [-] [n] [+]: 서버 CREW_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
     private void CheckArmyCount()
     {
         ArmyCount.Refresh();
         int crews = Units.LiveUnits.Count(u => u.OwnerId == Units.LocalPlayerId && u.UnitType == UnitCatalog.Crew && !u.IsDying);
         Check(ArmyCount.Visible && ArmyCount.CountOf(UnitCatalog.Crew) == crews, $"The commander sees their worker count ({crews})");
-        Receive("WORKER_TARGET 12");
-        Check(ArmyCount.CrewTarget == 12 && ArmyCount.TargetText == "12", "WORKER_TARGET shows the server's target");
+        Receive("CREW_TARGET 12");
+        Check(ArmyCount.CrewTarget == 12 && ArmyCount.TargetText == "12", "CREW_TARGET shows the server's target");
         int sent = _commands.Count;
         ArmyCount.Step(+1);
-        Check(_commands.Count == sent + 1 && _commands[^1] == "WORKER_TARGET 13" && ArmyCount.TargetText == "13", "[+] sends the next target and shows it");
+        Check(_commands.Count == sent + 1 && _commands[^1] == "CREW_TARGET 13" && ArmyCount.TargetText == "13", "[+] sends the next target and shows it");
         ArmyCount.Step(-1);
-        Check(_commands[^1] == "WORKER_TARGET 12", "[-] sends one less");
-        Receive("WORKER_TARGET 0");
+        Check(_commands[^1] == "CREW_TARGET 12", "[-] sends one less");
+        Receive("CREW_TARGET 0");
         sent = _commands.Count;
         ArmyCount.Step(-1);
         Check(_commands.Count == sent && ArmyCount.CrewTarget == 0, "The target never goes below 0");
-        Receive("WORKER_TARGET x");
-        Check(ArmyCount.CrewTarget == 0, "A malformed WORKER_TARGET is ignored");
+        Receive("CREW_TARGET x");
+        Check(ArmyCount.CrewTarget == 0, "A malformed CREW_TARGET is ignored");
     }
 
     // ` 키: 어느 패널을 보든 쉬는 크루를 보냅니다. F 칸 키는 더 이상 이 명령을 부르지 않습니다.
@@ -745,7 +745,7 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(203);
         Units.RequestUpgradeTownHall();
         Check(_commands.Count == sent, "Enemy hall cannot be upgraded");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         SelectBuilding(201);
         Receive("STOCK 0 37");
         Receive("STOCK 2 11");
@@ -766,8 +766,8 @@ public partial class CommandPanelChecks : Main
         Check(Caption(7) == Cap("공격력 연구", "Q") + " " + Lang.F("{0}단계", 1) && Caption(8) == Cap("체력 연구", "W") + " " + Lang.F("{0}단계", 1) && _slots[7].Disabled && _slots[8].Disabled,
             "A forge shows both researches, locked until the server sends terms");
         Receive("ARMY_UPGRADE 1 0 0 15 5 0 0 0 0 300 120 45 0 0 0 0 300 120 45");
-        foreach (string line in new[] { "MINION_UPGRADE_STEP 100 40 4", "MINION_UPGRADE_STEP 102 20 1.5",
-                     "MINION_UPGRADE_STEP 1 99 99", "MINION_UPGRADE_STEP 101 -1 2", "MINION_UPGRADE_STEP 101 nan 2", "MINION_UPGRADE_STEP 101 30" })
+        foreach (string line in new[] { "GEAR_UPGRADE_STEP 100 40 4", "GEAR_UPGRADE_STEP 102 20 1.5",
+                     "GEAR_UPGRADE_STEP 1 99 99", "GEAR_UPGRADE_STEP 101 -1 2", "GEAR_UPGRADE_STEP 101 nan 2", "GEAR_UPGRADE_STEP 101 30" })
             Receive(line);
         Receive("STOCK 0 299");
         Receive("STOCK 2 120");
@@ -779,7 +779,7 @@ public partial class CommandPanelChecks : Main
         string melee = Lang.T("근접"), healing = Lang.T("치유");
         Check(_slots[7].TooltipText.Contains($"{melee} +4 · {healing} +1.5") && _slots[8].TooltipText.Contains($"{melee} +40 · {healing} +20") &&
             !_slots[7].TooltipText.Contains(Lang.T("원거리")) && !_slots[7].TooltipText.Contains("+99"),
-            "Minion per-level gains come from valid MINION_UPGRADE_STEP lines only");
+            "Minion per-level gains come from valid GEAR_UPGRADE_STEP lines only");
         Receive("STOCK 0 300");
         Receive("STOCK 2 119");
         KeyStroke(GetNode<PlayerInput>("PlayerInput"), Key.Q);

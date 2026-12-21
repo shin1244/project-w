@@ -46,9 +46,9 @@ public partial class CommanderHud : Main
             Commands.SetProductionPage(CommandPanel.ProductionPage.Upgrades);
             await Capture("pages");
             foreach (string message in new[] {
-                "MINION_RULES 12 30", "MINION_XP_RULE 6 5", "MINION_OPTION 100 0 60 460", "MINION_OPTION 101 0 80 480",
-                "MINION_OPTION 102 0 140 540", "MINION_LANE 0 0 7 100 100 100 102 101 101 101",
-                "MINION_LANE 1 0 7 100 100 100 102 101 101 101", "MINION_WAVE 5700" }) Receive(message);
+                "GEAR_RULES 12 30", "GEAR_XP_RULE 6 5", "GEAR_OPTION 100 0 60 460", "GEAR_OPTION 101 0 80 480",
+                "GEAR_OPTION 102 0 140 540", "GEAR_LANE 0 0 7 100 100 100 102 101 101 101",
+                "GEAR_LANE 1 0 7 100 100 100 102 101 101 101", "GEAR_WAVE 5700" }) Receive(message);
             GetNode<GearPanel>("SelectionUI/MinionPanel").SwitchView(true);
             await Capture("minions");
             // Building placement on the first open spot found: the footprint grid and edge colours.

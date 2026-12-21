@@ -5,7 +5,8 @@
 
 ## 2026-12-21
 
-- 사용자 요청으로 **유닛 호칭을 화면과 코드 모두 새 이름으로 바꿨습니다**(서버와 함께 병합). 화면 글자의 노동자·일꾼은 **크루**, 미니언은 **기어**, 영웅과 방의 역할 이름 용병은 **파일럿**입니다. 영어 번역도 Crew·Gear·Pilot으로 맞추고, 기어와 겹치는 파일럿 아이템의 영어 gear는 equipment로 바꿨습니다. 코드에서는 `UnitCatalog.Worker`·`Knight`·`Archer`·`Medic`·`SteamArtillery`·`Minion*`·`Hero*`가 `Crew`·`Rammer`·`Nailer`·`Ash`·`PourCannon`·`Gear*`·`Pilot*`(늑대는 `PilotWolf`)가 되었고 이 이름이 든 C# 파일 이름도 바뀌었습니다(`GearPanel.cs`, `PilotShopPanel.cs` 등). 장면·모델·그림 파일 이름과 장면 안 노드 이름, 통신 메시지 이름은 그대로입니다.
+- 사용자 요청으로 **유닛 호칭을 화면과 코드 모두 새 이름으로 바꿨습니다**(서버와 함께 병합). 화면 글자의 노동자·일꾼은 **크루**, 미니언은 **기어**, 영웅과 방의 역할 이름 용병은 **파일럿**입니다. 영어 번역도 Crew·Gear·Pilot으로 맞추고, 기어와 겹치는 파일럿 아이템의 영어 gear는 equipment로 바꿨습니다. 코드에서는 `UnitCatalog.Worker`·`Knight`·`Archer`·`Medic`·`SteamArtillery`·`Minion*`·`Hero*`가 `Crew`·`Rammer`·`Nailer`·`Ash`·`PourCannon`·`Gear*`·`Pilot*`(늑대는 `PilotWolf`)가 되었고 이 이름이 든 C# 파일 이름도 바뀌었습니다(`GearPanel.cs`, `PilotShopPanel.cs` 등). 장면·모델·그림 파일 이름과 장면 안 노드 이름은 그대로입니다.
+  - **[메시지 형식]** 같은 날 사용자 요청으로 통신 메시지 이름도 서버와 함께 바꿨습니다: `HERO`→`PILOT`, `HERO_*`→`PILOT_*`, `MINION_*`→`GEAR_*`, `WORKER_TARGET`→`CREW_TARGET`, `PUMP_WORKERS`→`PUMP_CREWS`, `(RESEARCH_)KNIGHT_PLATE`→`(RESEARCH_)RAMMER_PLATE`. 로비 JSON의 `hero` 키는 `pilot`, 역할 값 `HERO`는 `PILOT`입니다. 옛 서버와는 접속하지 못합니다.
 - **ASH도 현장 모드(Z)를 씁니다**(서버와 함께 병합). ASH를 고르면 Z로 크레인을 펴고 접으며, 서버가 보내는 ASH의 `SIEGE_STATE`를 받아 크레인 전개 모습과 선택 창의 모드 표시가 바뀝니다(`UnitCatalog.HasSiteMode`). 현장 모드의 수리 사거리·버프는 서버 규칙입니다.
 - **화염기계를 지웠습니다**(사용자 결정, 서버와 함께 병합). 공장은 W 타설포만 만들고 Q 칸은 비었습니다. 생산 패널 F1의 A, F3의 D(화염기계 가속), 기술연구소의 E(화염기계 가속)도 비었습니다. 보유 유닛 수·생산 진행 패널에서 화염기계 줄이 빠졌습니다. 모델(`FlameAutomaton.tscn`·`FlameAutomatonRig.tscn`)·초상화·번역과 `FLAME_RESEARCH`·`RESEARCH_FLAME_BOOST` 처리를 지웠고, `WorkshopMachineVisual`은 타설포 전용으로 줄였습니다. README의 사망 연출 GIF와 헤비 대표 그림은 다시 굽기 전까지 옛 화염기계가 나옵니다.
 

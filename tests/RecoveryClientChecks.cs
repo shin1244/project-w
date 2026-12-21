@@ -35,22 +35,22 @@ public partial class RecoveryClientChecks : Main
             Check(LocalPilotType==202 && Units.TryGetUnit(701,out _) && Skills.PilotUnitId==701 &&
                 Skills.Definition(0)?.Id=="marshal-shot", "Marshal must be spawned and controllable with server abilities");
             Receive(CatalogLine);
-            Receive("HERO_ITEMS 400 1 0 0 0 0 0 0 0 0 0");
+            Receive("PILOT_ITEMS 400 1 0 0 0 0 0 0 0 0 0");
             var sword=Shop.Catalog[1];
             Check(((Button)Shop.FindChild("Item1",true,false)).Text==$"{sword.DisplayName}   400 G\n{sword.EffectText}" && sword.EffectText==Lang.F("공격력 +{0:0.##}",40),
                 "The shop shows the item's name and the effect worded from the catalog's numbers");
             long before=wire.Length;Shop.RequestBuy(1);
             Check(After(wire,before)=="BUY_ITEM 1\n" && Shop.Inventory.Gold==400 && Shop.Inventory.Items[0]==0,
                 "Purchase sends one request, without optimistic gold or equipment changes");
-            Receive("HERO_ITEMS 0 1 0 1 0 0 0 0 0 0 0");
+            Receive("PILOT_ITEMS 0 1 0 1 0 0 0 0 0 0 0");
             Check(Shop.Inventory.Items[0]==1 && Shop.BuyBlockReason(1)!=null && Shop.BuyBlockReason(7)!=null,
                 "Server equipment, duplicate family and team tier restrictions");
             before=wire.Length;Shop.RequestBuy(3);Check(wire.Length==before,"Insufficient gold is blocked");
             Shop.RequestSell(0);Check(After(wire,before)=="SELL_ITEM 0\n","Selling uses zero-based slot");
-            Receive("HERO_ITEMS 900 0 0 1 0 0 0 0 0 0 0 2");
+            Receive("PILOT_ITEMS 900 0 0 1 0 0 0 0 0 0 0 2");
             before=wire.Length;Shop.RequestBuy(7);Shop.RequestSell(0);
             Check(After(wire,before)=="BUY_ITEM 7\n","Remote upgrade works; remote selling is blocked");
-            Receive("HERO_ITEMS 300 0 1 7 1 0 0 0 0 0 0");
+            Receive("PILOT_ITEMS 300 0 1 7 1 0 0 0 0 0 0");
             Receive("ITEM_CRATE 900 7 7 0 0 0");await Flush();
             Check(Crates.Count==1 && Crates[900].Available,"Crate appears only from snapshot");
             before=wire.Length;RightClick(Crates[900]);await Flush();
@@ -84,10 +84,10 @@ public partial class RecoveryClientChecks : Main
             Check(!Crates.ContainsKey(900) && wire.Length==before,"Removed crate cannot issue commands through stale references");
             Receive($"MAP 2 {Map.MapHash}");Check(Crates.Count==0 && !Shop.Visible && Shop.Inventory==null,"Map reset clears economy UI and crates");
             Receive("ITEM_CRATE 999 7 1 0 0 0");Check(Crates.Count==0,"Unsynchronized snapshots are ignored");
-            Begin();Receive(CatalogLine);Receive("HERO_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 902 7 3 0 0 0");
+            Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 902 7 3 0 0 0");
             InvokeMain("OnConnectionClosed","recovery check");Check(Crates.Count==0 && !Shop.Visible && Shop.Catalog.Count==0,"Disconnect clears all new state");
             typeof(NetClient).GetField("_writer",Private).SetValue(net,writer);
-            Begin();Receive(CatalogLine);Receive("HERO_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 903 7 3 0 0 0");
+            Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 903 7 3 0 0 0");
             if (OS.GetCmdlineUserArgs().Contains("--capture")) await CapturePreview();
             Receive("MATCH_END 1 BASE_DESTROYED 120");before=wire.Length;
             Shop.RequestBuy(7);InvokeMain("RequestRecall");
@@ -186,24 +186,24 @@ public partial class RecoveryClientChecks : Main
         Receive(catalog);
         Check(Shop.Catalog.Count == 4 && Shop.Catalog[13].Tier == 3 && Shop.Catalog[7].Tier == 2,
             "Catalog parses three tiers and infers legacy item tiers from ancestry");
-        Receive("HERO_ITEMS 1000 1 1 7 0 0 0 0 0 0 0 2");
+        Receive("PILOT_ITEMS 1000 1 1 7 0 0 0 0 0 0 0 2");
         long sent = wire.Length;
         Shop.RequestBuy(13);
         Check(wire.Length == sent && Shop.BuyBlockReason(13) == Lang.F("아군 HQ {0}티어 필요", 3), "Forge cannot bypass tier-three town hall requirement");
-        Receive("HERO_ITEMS 1000 1 0 7 0 0 0 0 0 0 0 3");
+        Receive("PILOT_ITEMS 1000 1 0 7 0 0 0 0 0 0 0 3");
         Shop.RequestBuy(13);
         Check(After(wire,sent) == "BUY_ITEM 13\n" && Shop.Inventory.Items[0] == 7 && Shop.Inventory.Gold == 1000,
             "Tier-three purchase needs no forge and awaits server inventory confirmation");
-        Receive("HERO_ITEMS 1000 1 0 13 0 0 0 0 0 0 0 3");
+        Receive("PILOT_ITEMS 1000 1 0 13 0 0 0 0 0 0 0 3");
         Check(Shop.BuyBlockReason(1) == Lang.T("보유한 계열") && Shop.BuyBlockReason(7) != null &&
             ((Button)Shop.FindChild("Slot0",true,false)).TooltipText.Contains("950 G"),
             "Tier-three ownership blocks base duplicates and sale value includes both ancestors");
-        Receive("HERO_ITEMS 1000 1 0 7 1 0 0 0 0 0 0 3");
+        Receive("PILOT_ITEMS 1000 1 0 7 1 0 0 0 0 0 0 3");
         Check(Shop.BuyBlockReason(13) == Lang.T("이전 단계 장비 수령 필요"), "Pending tier-two delivery cannot be upgraded");
         var inventory = Shop.Inventory;
-        Receive("HERO_ITEMS 1000 1 0 7 0 0 0 0 0 0 0 4");
+        Receive("PILOT_ITEMS 1000 1 0 7 0 0 0 0 0 0 0 4");
         Check(Shop.Inventory == inventory, "Invalid appended team tier cannot replace inventory");
-        Receive("HERO_ITEMS 1000 1 1 7 0 0 0 0 0 0 0");
+        Receive("PILOT_ITEMS 1000 1 1 7 0 0 0 0 0 0 0");
         Check(Shop.Inventory.TeamTier == 1 && Shop.BuyBlockReason(13) != null, "Legacy inventory is parsed conservatively without unlocking tiers");
         Check(!PilotItemDefinition.TryParseCatalog(catalog.Replace("\"from\":7", "\"from\":13"),out _) &&
             !PilotItemDefinition.TryParseCatalog(catalog.Replace("\"tier\":3", "\"tier\":2"),out _),
@@ -211,35 +211,35 @@ public partial class RecoveryClientChecks : Main
     }
     private void CheckSkillProgression(MemoryStream wire)
     {
-        Receive("HERO_SKILLS 202 1 0 0 0 0 0 0 0");
+        Receive("PILOT_SKILLS 202 1 0 0 0 0 0 0 0");
         Check(Skills.CanUse(0) && Skills.CanUse(1) && Skills.CanUse(2) && !Skills.CanUse(3),"QWE available, R locked at level 1");
         long start=wire.Length;Skills.RequestUpgrade(3);Check(wire.Length==start,"Level 1 cannot learn R");
-        Receive("HERO_SKILLS 202 5 4 0 0 0 0 0 0");
+        Receive("PILOT_SKILLS 202 5 4 0 0 0 0 0 0");
         Check(Skills.CanUpgrade(3),"R can be learned at level 5");
         using var learn=new InputEventKey { Pressed=true,Keycode=Key.R,CtrlPressed=true };
         Check(Skills.TryHandleShortcut(learn) && After(wire,start)=="UPGRADE_SKILL 3\n","Ctrl+R sends exactly one learn command");
         Check(!Skills.CanUse(3) && Skills.Progress?.Points==4,"UI waits for server confirmation");
         start=wire.Length;learn.Echo=true;Skills.TryHandleShortcut(learn);Check(wire.Length==start,"Repeat key does not spend twice");
-        Receive("HERO_SKILLS 202 5 3 1 0 0 0 0 0");
+        Receive("PILOT_SKILLS 202 5 3 1 0 0 0 0 0");
         var ultimateButton=Skills.GetNode<Button>("Content/Slots/RSlot/Upgrade");
         for (int level=5;level<10;level++)
         {
-            Receive($"HERO_SKILLS 202 {level} {level-2} 1 0 0 0 0 0");
+            Receive($"PILOT_SKILLS 202 {level} {level-2} 1 0 0 0 0 0");
             Check(Skills.CanUse(3) && !Skills.CanUpgrade(3) && ultimateButton.Disabled &&
                 ultimateButton.TooltipText.Contains(Lang.T("10레벨부터 1포인트로 궁극기 강화")),"Learned R usable but upgrade locked before level 10");
             start=wire.Length;learn.Echo=false;Skills.TryHandleShortcut(learn);ultimateButton.EmitSignal(Button.SignalName.Pressed);
             Check(wire.Length==start,"Locked R upgrade sends no command by shortcut or button");
         }
-        Receive("HERO_SKILLS 202 10 8 1 0 0 0 0 0");
+        Receive("PILOT_SKILLS 202 10 8 1 0 0 0 0 0");
         Check(Skills.CanUpgrade(3) && !ultimateButton.Disabled,"R upgrade unlocks at level 10");
         start=wire.Length;Skills.TryHandleShortcut(learn);
         Check(After(wire,start)=="UPGRADE_SKILL 3\n","Ctrl+R upgrades at level 10");
-        Receive("HERO_SKILLS 202 10 7 1 0 0 0 1 0");
+        Receive("PILOT_SKILLS 202 10 7 1 0 0 0 1 0");
         Check(!Skills.CanUpgrade(3),"R upgrade cap is one");
         var progress=Skills.Progress;
-        Receive("HERO_SKILLS 202 5 1 1 0 0 0 2 0");Receive("HERO_SKILLS 202 5 99 1 0 0 0 1 0");Receive("HERO_SKILLS 200 5 4 0 0 0 0 0 0");
+        Receive("PILOT_SKILLS 202 5 1 1 0 0 0 2 0");Receive("PILOT_SKILLS 202 5 99 1 0 0 0 1 0");Receive("PILOT_SKILLS 200 5 4 0 0 0 0 0 0");
         Check(Skills.Progress==progress,"Malformed and foreign progression rejected");
-        Receive("HERO_SKILLS 202 10 1 1 4 2 0 1 0");
+        Receive("PILOT_SKILLS 202 10 1 1 4 2 0 1 0");
         Check(!Skills.CanUpgrade(0) && Skills.CanUpgrade(1),"Basic skill caps at four");
         var button=Skills.GetNode<Button>("Content/Slots/WSlot/Upgrade");
         start=wire.Length;button.EmitSignal(Button.SignalName.Pressed);
@@ -247,9 +247,9 @@ public partial class RecoveryClientChecks : Main
         Receive("SKILL_ACTIVE 701 1 1");Check(!Skills.CanUpgrade(1),"Running skill cannot be upgraded");
         Receive("RESPAWN 900");Receive("REMOVE 701");Receive("UNIT 202 702 7 -4 0 1");Receive("HP 702 3200 3200");
         Check(Skills.Progress?.Q==4 && Skills.Progress?.R==1 && Skills.CanUse(3),"Respawn preserves learned ranks");
-        Receive("WELCOME 7 1 HERO 200");Receive("UNIT 200 802 7 -4 0 1");Receive("HP 802 3000 3000");
-        Receive("ABILITY UNIT 200 3 wolf-devour ALLY 8 40 0");Receive("HERO_SKILLS 200 10 7 1 0 0 0 1 0");
-        Receive("HERO_ABILITY UNIT 200 3 wolf-devour SELF 0 40 0");
+        Receive("WELCOME 7 1 PILOT 200");Receive("UNIT 200 802 7 -4 0 1");Receive("HP 802 3000 3000");
+        Receive("ABILITY UNIT 200 3 wolf-devour ALLY 8 40 0");Receive("PILOT_SKILLS 200 10 7 1 0 0 0 1 0");
+        Receive("PILOT_ABILITY UNIT 200 3 wolf-devour SELF 0 40 0");
         Receive("ABILITY UNIT 200 3 wolf-devour ALLY 8 40 0");
         Check(Skills.Definition(3)?.Target==SkillTargetMode.Self,"Own upgraded definition overrides global catalog");
         Receive("WOLF 802 0 0 3");Check(Skills.StatusText.Contains(Lang.F("R · 강화 공격 {0}회",3)),"Remaining devour attacks displayed");
@@ -261,27 +261,27 @@ public partial class RecoveryClientChecks : Main
         start=wire.Length;passiveKey.Echo=true;Skills.TryHandleShortcut(passiveKey);Check(wire.Length==start,"Holding Ctrl+P does not repeat spend");
         using var plainP=new InputEventKey { Pressed=true,Keycode=Key.P };
         Check(!Skills.TryHandleShortcut(plainP),"Passive cannot be cast with P");
-        Receive("HERO_SKILLS 200 10 6 1 0 0 0 1 1");
+        Receive("PILOT_SKILLS 200 10 6 1 0 0 0 1 1");
         var passivePanel=Skills.GetNode<Control>("Content/Slots/PassiveSlot/Passive");
         Check(passivePanel.TooltipText.Contains("+6%") && passivePanel.TooltipText.Contains("+60%"),"Wolf passive tooltip follows server rank");
         var passiveButton=Skills.GetNode<Button>("Content/Slots/PassiveSlot/Upgrade");
         start=wire.Length;passiveButton.EmitSignal(Button.SignalName.Pressed);
         Check(After(wire,start)=="UPGRADE_SKILL 4\n","Passive button uses same command as shortcut");
-        Receive("HERO_SKILLS 200 10 3 1 0 0 0 1 4");
+        Receive("PILOT_SKILLS 200 10 3 1 0 0 0 1 4");
         Check(!Skills.CanUpgrade(4) && passiveButton.Disabled && passivePanel.TooltipText.Contains("+14%") &&
             passivePanel.TooltipText.Contains(Lang.T("최대 중첩 명중 시 대상 최대 체력 10% 추가 피해.\nQ 배율은 추가 피해에 곱하지 않으며, 대상 피해 감소·보호막이 적용됩니다.")),"Passive caps at four and displays full-charge talent");
         progress=Skills.Progress;
-        Receive("HERO_SKILLS 200 10 2 1 0 0 0 1 5");Receive("HERO_SKILLS 200 10 4 1 0 0 0 1 4");
+        Receive("PILOT_SKILLS 200 10 2 1 0 0 0 1 5");Receive("PILOT_SKILLS 200 10 4 1 0 0 0 1 4");
         Check(Skills.Progress==progress,"Invalid passive rank/budget rejected");
         Receive("RESPAWN 900");Receive("REMOVE 802");Receive("UNIT 200 803 7 -4 0 1");Receive("HP 803 3000 3000");
         Check(Skills.Progress?.Passive==4,"Passive persists across death and respawn");
         Receive("WELCOME 7 1 COMMANDER");
         Check(Skills.Progress==null && !Skills.CanUpgrade(0),"Role change clears progression");
-        Check(!PilotSkillProgressSnapshot.TryParse("HERO_SKILLS 200 4 2 1 0 0 0 0 0".Split(' '),out _) &&
-            !PilotSkillProgressSnapshot.TryParse("HERO_SKILLS 200 9 6 1 0 0 0 1 0".Split(' '),out _) &&
-            !PilotSkillProgressSnapshot.TryParse("HERO_SKILLS 200 5 -1 0 0 0 0 0 0".Split(' '),out _) &&
-            !PilotSkillProgressSnapshot.TryParse($"HERO_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel+1} {PilotSkillProgressSnapshot.MaxPilotLevel} 0 0 0 0 0 0".Split(' '),out _) &&
-            PilotSkillProgressSnapshot.TryParse($"HERO_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel} {PilotSkillProgressSnapshot.MaxPilotLevel-1} 0 0 0 0 0 0".Split(' '),out _),"Invalid progression levels/points rejected; max level accepted");
+        Check(!PilotSkillProgressSnapshot.TryParse("PILOT_SKILLS 200 4 2 1 0 0 0 0 0".Split(' '),out _) &&
+            !PilotSkillProgressSnapshot.TryParse("PILOT_SKILLS 200 9 6 1 0 0 0 1 0".Split(' '),out _) &&
+            !PilotSkillProgressSnapshot.TryParse("PILOT_SKILLS 200 5 -1 0 0 0 0 0 0".Split(' '),out _) &&
+            !PilotSkillProgressSnapshot.TryParse($"PILOT_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel+1} {PilotSkillProgressSnapshot.MaxPilotLevel} 0 0 0 0 0 0".Split(' '),out _) &&
+            PilotSkillProgressSnapshot.TryParse($"PILOT_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel} {PilotSkillProgressSnapshot.MaxPilotLevel-1} 0 0 0 0 0 0".Split(' '),out _),"Invalid progression levels/points rejected; max level accepted");
     }
     private void CheckManaSync(MemoryStream wire)
     {
@@ -325,7 +325,7 @@ public partial class RecoveryClientChecks : Main
 
     private void Begin()
     {
-        Receive($"MAP 2 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 HERO 202");
+        Receive($"MAP 2 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 PILOT 202");
         Receive("SIGHT UNIT 202 10");Receive("UNIT 202 701 7 -4 0 1");Receive("HP 701 3200 3200");Receive("TICK 300");
         Receive("ABILITY UNIT 202 0 marshal-shot ENEMY 7 7 0");
         Receive("ABILITY UNIT 202 1 marshal-bulwark SELF 0 12 0");
@@ -339,7 +339,7 @@ public partial class RecoveryClientChecks : Main
         Receive("UNIT 202 720 8 -1 -3 2");Receive("HP 720 3200 3200");
         Receive("UNIT 0 721 7 1 3 1");Receive("HP 721 500 500");
         Receive("ITEM_CRATE 904 7 1 721 1 3");Receive("MARSHAL 701 420 1200");
-        Receive("HERO_SKILLS 202 10 3 1 1 1 0 0 3");
+        Receive("PILOT_SKILLS 202 10 3 1 1 1 0 0 3");
         Shop.Toggle();await Flush();
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         using Image image=GetViewport().GetTexture().GetImage();
@@ -357,8 +357,8 @@ public partial class RecoveryClientChecks : Main
             Check(!SkillActivationSnapshot.TryParse(invalid.Split(' '),out _),"Invalid skill target or coordinates are rejected");
         Check(PilotItemDefinition.TryParseCatalog(CatalogLine,out var defs) && defs.Length==3 && defs[2].From==1,"Catalog with Korean names and upgrade lineage");
         Check(!PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [null]",out _) &&
-            !PilotInventorySnapshot.TryParse("HERO_ITEMS 5 0 0 0 1 0 0 0 0 0 0".Split(' '),out _) &&
-            !PilotInventorySnapshot.TryParse("HERO_ITEMS -1 0 0 0 0 0 0 0 0 0 0".Split(' '),out _) &&
+            !PilotInventorySnapshot.TryParse("PILOT_ITEMS 5 0 0 0 1 0 0 0 0 0 0".Split(' '),out _) &&
+            !PilotInventorySnapshot.TryParse("PILOT_ITEMS -1 0 0 0 0 0 0 0 0 0 0".Split(' '),out _) &&
             !ItemCrateSnapshot.TryParse("ITEM_CRATE 9 7 1 0 NaN 0".Split(' '),out _) &&
             !RecallSnapshot.TryParse("RECALL 7 300 200".Split(' '),out _) &&
             !MarshalEffectSnapshot.TryParse("MARSHAL 0 0 0".Split(' '),out _),"Reject invalid wire data");

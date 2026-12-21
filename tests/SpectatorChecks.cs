@@ -19,7 +19,7 @@ public partial class SpectatorChecks : Main
         try
         {
             Check(WelcomeSnapshot.TryParse("WELCOME 7 0 SPECTATOR".Split(' '), out var welcome) && welcome.Role == PlayerRole.Spectator, "Neutral spectator welcome");
-            foreach (string line in new[] { "WELCOME 7 1 SPECTATOR", "WELCOME 7 0 COMMANDER", "WELCOME 7 0 HERO 202", "WELCOME 0 0 SPECTATOR", "WELCOME 7 0 SPECTATOR 202" })
+            foreach (string line in new[] { "WELCOME 7 1 SPECTATOR", "WELCOME 7 0 COMMANDER", "WELCOME 7 0 PILOT 202", "WELCOME 0 0 SPECTATOR", "WELCOME 7 0 SPECTATOR 202" })
                 Check(!WelcomeSnapshot.TryParse(line.Split(' '), out _), "Invalid spectator/playing role accepted");
             var assignment = new MatchAssignment { MatchId = "watch", Host = "localhost", Port = 7777, Ticket = new string('a',32), Role = "SPECTATOR", Team = 0, Players = 6, Bots = 6 };
             Check(assignment.IsValid, "Four hero AI and two commander AI plus spectator is a valid 3v3 match");
@@ -27,7 +27,7 @@ public partial class SpectatorChecks : Main
             Check(!assignment.IsValid, "Uneven teams are not a valid match");
             assignment.Players = assignment.Bots = 6;
             assignment.Team = 1; Check(!assignment.IsValid, "Observer cannot claim a team");
-            assignment.Role = "HERO"; assignment.Pilot = UnitCatalog.PilotMarshal; assignment.Bots = 5;
+            assignment.Role = "PILOT"; assignment.Pilot = UnitCatalog.PilotMarshal; assignment.Bots = 5;
             Check(assignment.IsValid, "One human and five AI fill a six-seat practice match");
             assignment.Bots = 0;
             Check(assignment.IsValid, "Six humans can fill the same match");
@@ -143,13 +143,13 @@ public partial class SpectatorChecks : Main
             Receive("WELCOME 7 1 COMMANDER");
             Check(TeamProgress(1).TooltipText.Contains(Lang.F("누적 경험치 {0}", "135.25")) && TeamProgress(2).Text == "Lv.9",
                 "Repeated welcome preserves valid public levels and own progress");
-            Receive("WELCOME 7 1 HERO 200");
+            Receive("WELCOME 7 1 PILOT 200");
             Check(TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Text.Contains("Lv.—") &&
                 !TeamBar(1).Visible && !TeamBar(2).Visible, "Role change clears prior public levels and private progress");
             Receive("TEAM_EXP 1 3 40 200 29025"); Receive("EXP 3 40 200");
             Check(TeamProgress(1).Text.Contains("Lv.3") && UnitInfo.Experience == new PilotExperienceSnapshot(3, 40, 200),
                 "Hero's owner EXP and team progress HUD agree");
-            Receive("WELCOME 7 2 HERO 200"); Receive("TEAM_EXP 1 10 0 0 600000");
+            Receive("WELCOME 7 2 PILOT 200"); Receive("TEAM_EXP 1 10 0 0 600000");
             Check(TeamProgress(1).Visible && TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Visible &&
                 TeamProgress(2).Text.Contains("Lv.—") && !TeamBar(1).Visible && !TeamBar(2).Visible &&
                 TeamIsLeft(2) && !TeamIsLeft(1), "Team changes clear progress, reject enemy XP, and keep the local team on the left");
