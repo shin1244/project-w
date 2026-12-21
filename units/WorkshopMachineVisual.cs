@@ -173,7 +173,7 @@ public partial class WorkshopMachineVisual : Node3D
     {
         Node3D target = _unit.ActionTarget;
         bool mobileAttacking = _unit.State.Activity == UnitActivity.Attack && _unit.Siege?.Mode is null or SiegeMode.Mobile;
-        _artilleryPose.Apply(_unit.Siege?.DeploymentAt(_unit.EffectTick) ?? 0, _gait, Recoil, _siegeShot, SiegeTravel, dt,
+        _artilleryPose.Apply(_unit.Siege?.DeploymentAt(_unit.RenderTick) ?? 0, _gait, Recoil, _siegeShot, SiegeTravel, dt,
             _unit.State.FocusId == 0 && _walk > .1f, mobileAttacking, VisibleTarget(target) ? target.GlobalPosition : null);
     }
 

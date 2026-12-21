@@ -204,7 +204,7 @@ public partial class RammerAnimation : Node
     {
         float k = Scale;
         SiegeSnapshot? siege = _unit.Siege;
-        float deploy = siege?.DeploymentAt(_unit.EffectTick) ?? 0;
+        float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? 0;
         SiegeMode mode = siege?.Mode ?? SiegeMode.Mobile;
         // Unfolding sinks a little past the stance and springs back; folding eases out.
         float site = mode == SiegeMode.Deploying ? Settle(deploy) : Mathf.SmoothStep(0, 1, deploy);

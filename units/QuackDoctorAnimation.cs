@@ -77,7 +77,7 @@ public partial class QuackDoctorAnimation : Node
         _time += dt;
 
         SiegeSnapshot? siege = _unit.Siege;
-        float deploy = siege?.DeploymentAt(_unit.EffectTick) ?? 0;
+        float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? 0;
         float site = Mathf.SmoothStep(0, 1, deploy);
         bool deployed = siege?.Mode == SiegeMode.Deployed;
 

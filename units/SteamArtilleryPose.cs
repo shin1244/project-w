@@ -138,17 +138,19 @@ internal sealed class SteamArtilleryPose
         _drum.Basis = _drumRest * new Basis(Vector3.Back, _drumAngle);
         _pinion.Basis = _drumPinionRest * new Basis(Vector3.Back, -_drumAngle * PinionRatio);
         if (returnAim) _aim.Rotation = new Vector3(0, Mathf.LerpAngle(_aim.Rotation.Y, 0, Mathf.Min(1, dt * 8)), 0);
+        float wantMobileYaw = 0, wantMainYaw = _mainAimYaw;
         if (target is Vector3 point)
         {
             // The guns have different pivots, offset from Unit/Aim. Aim each horizontal bore through the actual target.
-            _mobileAimYaw = mobileAttacking ? YawTo(_mobileTurret, point, _mobileAimYaw) : 0;
-            _mainAimYaw = YawTo(_mainTurret, point, _mainAimYaw);
+            wantMobileYaw = mobileAttacking ? YawTo(_mobileTurret, point, _mobileAimYaw) : 0;
+            wantMainYaw = YawTo(_mainTurret, point, _mainAimYaw);
         }
-        else
+        else if (returnAim)
         {
-            _mobileAimYaw = 0;
-            if (returnAim) _mainAimYaw = _aim.Rotation.Y;
+            wantMainYaw = _aim.Rotation.Y;
         }
+        _mobileAimYaw = dt > 0 ? Mathf.LerpAngle(_mobileAimYaw, wantMobileYaw, Mathf.Min(1, dt * 12)) : wantMobileYaw;
+        _mainAimYaw = dt > 0 ? Mathf.LerpAngle(_mainAimYaw, wantMainYaw, Mathf.Min(1, dt * 7.5f)) : wantMainYaw;
         _mobileTurret.Rotation = new Vector3(0, _mobileAimYaw, 0);
         float mainYaw = Mathf.LerpAngle(0, _mainAimYaw, gun);
         _mainTurret.Rotation = new Vector3(0, mainYaw, 0);

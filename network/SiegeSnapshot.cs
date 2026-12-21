@@ -6,10 +6,10 @@ public enum SiegeMode { Mobile, Deploying, Deployed, Packing }
 public readonly record struct SiegeSnapshot(uint UnitId, SiegeMode Mode, uint StartTick, uint EndTick)
 {
     public bool Transitioning => Mode is SiegeMode.Deploying or SiegeMode.Packing;
-    public float DeploymentAt(uint tick)
+    public float DeploymentAt(double tick)
     {
         if (!Transitioning) return Mode == SiegeMode.Deployed ? 1 : 0;
-        float progress = tick <= StartTick ? 0 : tick >= EndTick ? 1 : (float)(tick - StartTick) / (EndTick - StartTick);
+        float progress = tick <= StartTick ? 0 : tick >= EndTick ? 1 : (float)((tick - StartTick) / (EndTick - StartTick));
         return Mode == SiegeMode.Deploying ? progress : 1 - progress;
     }
 

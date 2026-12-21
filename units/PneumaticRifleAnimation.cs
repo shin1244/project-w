@@ -142,9 +142,9 @@ public partial class PneumaticRifleAnimation : Node
         _shotAge = Mathf.Min(10, _shotAge + dt);
         Node3D target = VisibleTarget();
         if (_shotTarget != null && !Available(_shotTarget)) ClearShot();
-        _aim = Mathf.MoveToward(_aim, _unit.State.Activity == UnitActivity.Attack && target != null ? 1 : 0, dt * 8);
+        _aim = Mathf.MoveToward(_aim, _unit.State.Activity == UnitActivity.Attack && target != null ? 1 : 0, dt * 6);
         // The stance follows the server's site mode (SIEGE_STATE); the client never deploys on its own.
-        float deploy = _unit.Siege?.DeploymentAt(_unit.EffectTick) ?? 0;
+        float deploy = _unit.Siege?.DeploymentAt(_unit.RenderTick) ?? 0;
         float reach = _unit.Stats is { Range: > 0 } stats ? stats.Range : 7;
         _walker?.Track(dt, deploy, target != null ? AimPoint(target) : null, reach);
         Pose();
@@ -247,7 +247,7 @@ public partial class PneumaticRifleAnimation : Node
         if (!_ready || _unit.IsDying) return;
         if (state.Activity != UnitActivity.Attack || state.FocusId == 0)
         {
-            ClearShot(); _aim = 0; Pose(); return;
+            ClearShot(); Pose(); return;
         }
         Node3D target = VisibleTarget();
         if (!swung || target == null || !_unit.IsVisibleInTree()) return;
