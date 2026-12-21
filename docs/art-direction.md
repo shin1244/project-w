@@ -321,4 +321,4 @@
 
 ### 헤비 외장 제작
 
-Blender 4.3에서 `blender -b -t 2 --python-exit-code 1 --python tools/build_heavy_foundry.py`로 관절별 GLB를 다시 만듭니다. `tools/import_foundry.gd`가 마모 색을 활성화합니다. ASH 본체는 `python3 tools/build_ash_walker.py`로 만듭니다. 기둥은 세 단을 이동하고 붐은 축에서 회전합니다. 와이어만 길이를 바꿉니다. 상체와 하체에 같은 원본 재질을 쓰더라도 어깨와 조종석이 먼저 읽히도록 하부 명도를 낮춥니다.
+Blender 4.3에서 `blender -b -t 2 --python-exit-code 1 --python tools/build_heavy_foundry.py`로 관절별 GLB를 다시 만듭니다. `tools/import_foundry.gd`가 마모 색을 활성화합니다. ASH 본체는 `python3 tools/build_ash_walker.py`로 만듭니다. 기둥은 세 단을 이동하고 붐은 축에서 회전합니다. 와이어만 길이를 바꿉니다. 상체와 하체에 같은 원본 재질을 쓰더라도 어깨와 조종석이 먼저 읽히도록 하부 명도를 낮춥니다. 램머는 어두운 주철과 둥근 도장면, 타카는 밝은 금속과 각진 지붕, ASH는 상아색 외장과 노란 크레인, 타설포는 어두운 차체 위의 길쭉한 진영색 드럼으로 구별합니다.

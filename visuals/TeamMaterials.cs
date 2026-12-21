@@ -11,6 +11,14 @@ public sealed class TeamMaterials : IDisposable
     // 아군 도장만 채도를 더 남겨, 같은 밀집 장면에서 보이는 진영색 면적이 빨강의 약 1/3에서 비슷한 수준이 되게 한다.
     private const float FriendlyEnamelSaturation = 1.4f;
 
+    // Painted steel on the upper hull should retain its hue under the warm rim light.
+    public static void FinishUpperEnamel(BaseMaterial3D material)
+    {
+        material.Metallic = .28f;
+        material.SetMeta("enamel_value", 1.32f);
+        material.SetMeta("enamel_saturation", 1.6f);
+    }
+
     private sealed class TintMaterial
     {
         public StandardMaterial3D Material;

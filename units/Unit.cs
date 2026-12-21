@@ -127,9 +127,9 @@ public partial class Unit : Node3D
     // Rammer shades its merged surfaces in RammerAnimation. The other rigs share
     // original materials across joints, so keep upper and lower variants separate.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<StandardMaterial3D,
-        System.Collections.Generic.Dictionary<bool, StandardMaterial3D>> HeavyFinishes = new();
+        System.Collections.Generic.Dictionary<uint, StandardMaterial3D>> HeavyFinishes = new();
 
-    private static void ShadeHeavyRig(Node3D rig)
+    private void ShadeHeavyRig(Node3D rig)
     {
         foreach (MeshInstance3D mesh in rig.FindChildren("*", "MeshInstance3D", true, false))
         {
@@ -137,22 +137,32 @@ public partial class Unit : Node3D
             string path = rig.GetPathTo(mesh).ToString();
             bool low = path.Contains("Leg") || path.StartsWith("Undercarriage") ||
                 path.StartsWith("Stakes") || path.StartsWith("Hull/Jack") || path == "Hull/Mesh";
+            uint finishKey = low ? 0 : UnitType;
             for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
             {
                 if (mesh.GetActiveMaterial(i) is not StandardMaterial3D source ||
                     source.Transparency != BaseMaterial3D.TransparencyEnum.Disabled ||
                     source.EmissionEnabled || source.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded) continue;
                 var variants = HeavyFinishes.GetOrCreateValue(source);
-                if (!variants.TryGetValue(low, out var finish))
+                if (!variants.TryGetValue(finishKey, out var finish))
                 {
                     finish = (StandardMaterial3D)source.Duplicate();
                     finish.ResourceName = source.ResourceName;
-                    float light = low ? .65f : 1.08f;
+                    float light = finishKey switch
+                    {
+                        UnitCatalog.Nailer => 1.12f,
+                        UnitCatalog.Ash => 1.08f,
+                        UnitCatalog.PourCannon => .89f,
+                        _ => .58f
+                    };
                     finish.AlbedoColor *= new Color(light, light, light);
                     finish.Roughness = Mathf.Max(.55f, finish.Roughness);
                     if (source.ResourceName == "team_enamel")
-                        finish.SetMeta("enamel_value", low ? .85f : 1.14f);
-                    variants[low] = finish;
+                    {
+                        if (low) finish.SetMeta("enamel_value", .85f);
+                        else TeamMaterials.FinishUpperEnamel(finish);
+                    }
+                    variants[finishKey] = finish;
                 }
                 if (mesh.MaterialOverride != null) { mesh.MaterialOverride = finish; break; }
                 mesh.SetSurfaceOverrideMaterial(i, finish);

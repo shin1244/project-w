@@ -31,7 +31,7 @@
 
 `previews/SteamKnight.tscn`은 예전 램머용 미리보기라 지금 모델에서는 실제 유닛 표시 코드를 돌려 보는 용도로만 씁니다. 예전 모델 굽기 스크립트(`tools/build_tier_one_units.gd -- --knight-only`)와 `units/models/KnightRig.tscn`은 더 쓰지 않습니다.
 
-위에서 볼 때 램머는 견갑, 타카는 지붕과 탄창, 정비 워커는 크레인 균형추, 타설포는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
+위에서 볼 때 램머는 둥근 견갑과 후면 탱크, 타카는 지붕과 탄창, 정비 워커는 크레인 균형추, 타설포는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
 
 ![네 기체의 상부 도장 비교. 위는 아군, 아래는 적군](images/walker-teams.jpg)
 

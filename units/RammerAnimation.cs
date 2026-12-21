@@ -120,7 +120,7 @@ public partial class RammerAnimation : Node
         // Give each silhouette one bright center, even where adjacent legs and boilers overlap.
         bool upper = path.EndsWith("/Chest") || path.Contains("/Chest/") &&
             !path.Contains("Elbow") && !path.Contains("Fore") && !path.Contains("Hand");
-        float light = upper ? 1.12f : .55f;
+        float light = upper ? .82f : .55f;
         var merged = new ArrayMesh();
         foreach (MeshInstance3D mesh in meshes)
         {
@@ -157,8 +157,14 @@ public partial class RammerAnimation : Node
                     copy.ResourceName = standard.ResourceName;
                     copy.AlbedoColor *= new Color(light, light, light);
                     copy.Roughness = Mathf.Max(.59f, copy.Roughness);
+                    // One continuous crown per rammer. Keep the brass straps and end caps separate.
+                    if (mesh.Name == "RearTank" || (mesh.Name == "ArmLPlating" && standard.ResourceName == "Rust_aged"))
+                    {
+                        copy.ResourceName = "team_enamel";
+                        copy.AlbedoColor = TeamMaterials.FriendlyColor;
+                    }
                     if (upper && copy.ResourceName == "team_enamel")
-                        copy.SetMeta("enamel_value", 1.16f);
+                        TeamMaterials.FinishUpperEnamel(copy);
                     source = copy;
                 }
                 merged.SurfaceSetMaterial(merged.GetSurfaceCount() - 1, source);
