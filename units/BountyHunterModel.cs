@@ -1,6 +1,6 @@
 using Godot;
 
-// 현상금 사냥꾼 고유 모델. 인간형 ArcherRig 뼈대(팔·다리·총·호스 위치)를 그대로 써서 PneumaticRifleAnimation이
+// 현상금 사냥꾼 고유 모델. 인간형 NailerRig 뼈대(팔·다리·총·호스 위치)를 그대로 써서 PneumaticRifleAnimation이
 // 움직이고, 원본 몸·머리·팔다리 메시는 숨긴 뒤 긴 기름 가죽 외투, 진영색 조끼와 얼굴 수건,
 // 챙 넓은 모자, 탄띠, 금박 현상금 명판, 등의 압축 공기통, 결정 조준경을 단 긴 총을 덧붙인다.
 // Visual 아래에 두어 초상화 굽기에도 들어가고, Unit._Ready보다 먼저 만들어져 TeamMaterials가 진영색 천을 찾는다.

@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 
 // 실제 게임 HUD를 사용하는 서버 없는 편성 미리보기. 가격/편성 응답만 로컬에서 흉내 낸다.
-public partial class MinionFormationPreview : Main
+public partial class GearFormationPreview : Main
 {
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly uint[][] _lanes = {
@@ -25,18 +25,18 @@ public partial class MinionFormationPreview : Main
             Map.CompleteSync();
             Fog.Configure(Map);
             Receive("WELCOME 7 1 COMMANDER");
-            Receive("MINION_RULES 12 30");
-            Receive("MINION_OPTION 100 0 60 460");
-            Receive("MINION_OPTION 101 0 80 480");
-            Receive("MINION_OPTION 102 0 140 540");
-            Receive("MINION_UPGRADE 103 100 2 3 1 0 200 2 200");
-            Receive("MINION_UPGRADE 104 100 2 5 9 0 200 2 200");
+            Receive("GEAR_RULES 12 30");
+            Receive("GEAR_OPTION 100 0 60 460");
+            Receive("GEAR_OPTION 101 0 80 480");
+            Receive("GEAR_OPTION 102 0 140 540");
+            Receive("GEAR_UPGRADE 103 100 2 3 1 0 200 2 200");
+            Receive("GEAR_UPGRADE 104 100 2 5 9 0 200 2 200");
             Receive("TEAM_TIER 1 2 0 0 0 0");
             for (int lane = 0; lane < _lanes.Length; lane++) SendLane(lane);
             Receive($"STOCK 0 {_wood}");
             Receive("STOCK 2 600");
             Receive("TICK 390");
-            Receive("MINION_WAVE 900");
+            Receive("GEAR_WAVE 900");
             Receive("UNIT 0 1800 7 -50 -5 1");
             Receive("UNIT 100 1801 0 -48 2 1");
             Receive("UNIT 101 1802 0 -48 4 1");
@@ -48,13 +48,13 @@ public partial class MinionFormationPreview : Main
             Units.Camera.Size = 38;
             CameraNavigation.FocusGround(Units.Camera, new Vector3(-50, 0, 0));
             SyncStatus.Hide();
-            Minions.CommandRequested += PurchasePreview;
+            Gears.CommandRequested += PurchasePreview;
             await Frames();
-            Minions.SwitchView(true);
+            Gears.SwitchView(true);
             await Frames();
             if (OS.GetCmdlineUserArgs().Contains("--picker"))
             {
-                Minions.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot0").EmitSignal(BaseButton.SignalName.Pressed);
+                Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot0").EmitSignal(BaseButton.SignalName.Pressed);
                 await Frames();
             }
             if (OS.GetCmdlineUserArgs().Contains("--capture"))
@@ -74,7 +74,7 @@ public partial class MinionFormationPreview : Main
     {
         string[] parts = command.Split(' ');
         int lane = int.Parse(parts[1]);
-        if (parts[0] == "MINION_MOVE")
+        if (parts[0] == "GEAR_MOVE")
         {
             int from = int.Parse(parts[3]), to = int.Parse(parts[4]);
             var reordered = _lanes[lane].ToList();
@@ -88,16 +88,16 @@ public partial class MinionFormationPreview : Main
         }
         uint type = uint.Parse(parts[^1]);
         int price = type switch { 100 => 60, 101 => 80, 103 or 104 => 200, _ => 140 };
-        if (parts[0] == "MINION_ADD") price += 400;
+        if (parts[0] == "GEAR_ADD") price += 400;
         _wood -= price;
-        if (parts[0] == "MINION_ADD") _lanes[lane] = _lanes[lane].Append(type).ToArray();
+        if (parts[0] == "GEAR_ADD") _lanes[lane] = _lanes[lane].Append(type).ToArray();
         else _lanes[lane][int.Parse(parts[3])] = type;
         _revisions[lane]++;
         Receive($"STOCK 0 {_wood}");
         SendLane(lane);
     }
 
-    private void SendLane(int lane) => Receive($"MINION_LANE {lane} {_revisions[lane]} {_lanes[lane].Length} {string.Join(' ', _lanes[lane])}");
+    private void SendLane(int lane) => Receive($"GEAR_LANE {lane} {_revisions[lane]} {_lanes[lane].Length} {string.Join(' ', _lanes[lane])}");
     private void Receive(string line) => typeof(Main).GetMethod("OnMessage", Private).Invoke(this, new object[] { line });
     private async Task Frames()
     {

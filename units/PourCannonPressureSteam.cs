@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 // One fixed multimesh pool per machine. During a mode change both chimneys puff a thin rising column; every cloud is
 // reconstructed from the current server transition tick.
-internal sealed class ArtilleryPressureSteam
+internal sealed class PourCannonPressureSteam
 {
     private const int CloudsPerVent = 8;
     private readonly Node3D _owner;
@@ -39,7 +39,7 @@ void fragment() {
 }" }
     };
 
-    public ArtilleryPressureSteam(Node3D owner, Node3D vents)
+    public PourCannonPressureSteam(Node3D owner, Node3D vents)
     {
         _owner = owner;
         foreach (Node child in vents.GetChildren()) if (child is Node3D vent) _vents.Add(vent);

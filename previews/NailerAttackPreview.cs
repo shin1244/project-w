@@ -2,10 +2,10 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: the actual pneumatic rifleman and bow minion repeatedly fire. No server connection.
-public partial class ArcherAttackPreview : Node3D
+// F6: the actual pneumatic rifleman and bow gear repeatedly fire. No server connection.
+public partial class NailerAttackPreview : Node3D
 {
-    private readonly List<Unit> _archers = new();
+    private readonly List<Unit> _nailers = new();
     private uint _sequence;
     private double _clock;
 
@@ -33,16 +33,16 @@ public partial class ArcherAttackPreview : Node3D
             AddChild(target);
             target.ApplyServerPosition(x, -4.8f);
             target.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, 180, 0);
-            var archer = GD.Load<PackedScene>($"res://units/{(i == 0 ? "Archer" : "MinionArcher")}.tscn").Instantiate<Unit>();
-            archer.Initialize((uint)(10 + i), i == 0 ? 7u : 0u, 1);
-            archer.SetLocalTeam(1);
-            archer.ResolveFocus = id => id == target.UnitId ? target : null;
-            AddChild(archer);
-            archer.ApplyServerPosition(x, 1.6f);
-            archer.Stats = new StatsSnapshot(archer.UnitId, 1, 8, i == 0 ? 1.4f : 1.2f, 4, 10);
-            archer.ApplyServerState(new UnitState(UnitActivity.Attack, 0, target.UnitId, 0));
-            _archers.Add(archer);
-            AddChild(new Label3D { Text = i == 0 ? "타카" : "원거리 미니언", Position = new Vector3(x, .1f, 2.7f),
+            var nailer = GD.Load<PackedScene>($"res://units/{(i == 0 ? "Archer" : "MinionArcher")}.tscn").Instantiate<Unit>();
+            nailer.Initialize((uint)(10 + i), i == 0 ? 7u : 0u, 1);
+            nailer.SetLocalTeam(1);
+            nailer.ResolveFocus = id => id == target.UnitId ? target : null;
+            AddChild(nailer);
+            nailer.ApplyServerPosition(x, 1.6f);
+            nailer.Stats = new StatsSnapshot(nailer.UnitId, 1, 8, i == 0 ? 1.4f : 1.2f, 4, 10);
+            nailer.ApplyServerState(new UnitState(UnitActivity.Attack, 0, target.UnitId, 0));
+            _nailers.Add(nailer);
+            AddChild(new Label3D { Text = i == 0 ? "타카" : "원거리 기어", Position = new Vector3(x, .1f, 2.7f),
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, PixelSize = .009f, OutlineSize = 6 });
         }
         var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 10.5f,
@@ -52,7 +52,7 @@ public partial class ArcherAttackPreview : Node3D
         GetViewport().Msaa3D = Viewport.Msaa.Msaa4X;
         var canvas = new CanvasLayer();
         AddChild(canvas);
-        var title = new Label { Text = "타카 · 원거리 미니언 발사 연출", Position = new Vector2(28, 22) };
+        var title = new Label { Text = "타카 · 원거리 기어 발사 연출", Position = new Vector2(28, 22) };
         title.AddThemeFontSizeOverride("font_size", 28);
         canvas.AddChild(title);
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--capture") < 0) return;
@@ -64,10 +64,10 @@ public partial class ArcherAttackPreview : Node3D
             Shoot();
             await ToSignal(GetTree().CreateTimer(.10), SceneTreeTimer.SignalName.Timeout);
         }
-        foreach (Unit archer in _archers)
+        foreach (Unit nailer in _nailers)
         {
-            archer.GetNode(archer.UnitType == UnitCatalog.Archer ? "PneumaticRifleAnimation" : "ArcherAnimation").SetProcess(false);
-            foreach (Node child in archer.GetChildren()) if (child is ArrowFlight or PneumaticPelletFlight) child.SetProcess(false);
+            nailer.GetNode(nailer.UnitType == UnitCatalog.Nailer ? "PneumaticRifleAnimation" : "ArcherAnimation").SetProcess(false);
+            foreach (Node child in nailer.GetChildren()) if (child is ArrowFlight or PneumaticPelletFlight) child.SetProcess(false);
         }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
@@ -88,7 +88,7 @@ public partial class ArcherAttackPreview : Node3D
     private void Shoot()
     {
         _sequence++;
-        foreach (Unit archer in _archers)
-            archer.ApplyServerState(new UnitState(UnitActivity.Attack, 0, archer.State.FocusId, _sequence));
+        foreach (Unit nailer in _nailers)
+            nailer.ApplyServerState(new UnitState(UnitActivity.Attack, 0, nailer.State.FocusId, _sequence));
     }
 }

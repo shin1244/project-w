@@ -280,7 +280,7 @@ public partial class RtsControlChecks : Main
             await CheckBattleClarity();
             await CheckAttackRangeIndicators();
             await CheckWolfWE();
-            await CheckMinionFormation(wire);
+            await CheckGearFormation(wire);
 
             GD.Print("PASS: RTS selection/groups/minimap/tree inspection; edge pan and Space hero/base focus; AOS control/inspection, ownership/death/respawn/resync and role changes");
             GetTree().Quit();
@@ -291,7 +291,7 @@ public partial class RtsControlChecks : Main
     private async Task CheckWolfWE()
     {
         BeginSession();
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("ABILITY UNIT 200 1 wolf-drain SELF 0 8 0");
         Receive("ABILITY UNIT 200 2 wolf-aura SELF 0 12 0");
         Receive("UNIT 200 1400 7 -6 -8 1");
@@ -424,10 +424,10 @@ public partial class RtsControlChecks : Main
         Receive("HIDE 1301");
         Check(hidden.GetNodeOrNull<MeshInstance3D>("AttackRangeRing") == null, "HIDE removes a stale preview immediately");
 
-        foreach (uint type in new[] { UnitCatalog.HeroTest, UnitCatalog.HeroGolem })
+        foreach (uint type in new[] { UnitCatalog.PilotWolf, UnitCatalog.PilotGolem })
         {
             BeginSession();
-            Receive($"WELCOME 7 1 HERO {type}");
+            Receive($"WELCOME 7 1 PILOT {type}");
             Receive($"UNIT {type} 1310 7 -6 -8 1");
             Receive($"UNIT {type} 1311 9 6 -8 1");
             Receive("STATS 1310 24 1 1.2 5 10 0");
@@ -466,7 +466,7 @@ public partial class RtsControlChecks : Main
     private async Task CheckAosControls()
     {
         BeginSession();
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Units.Camera.Size = 60;
         CameraNavigation.FocusGround(Units.Camera, Vector3.Zero);
         await Flush();
@@ -554,7 +554,7 @@ public partial class RtsControlChecks : Main
         Click(MiniPoint(destination), MouseButton.Right);
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("UNIT 200 506 7 0 -8 1");
         await Flush();
         Expect(506);
@@ -678,14 +678,14 @@ public partial class RtsControlChecks : Main
         Receive("REMOVE 506");
         KeyPress(Key.Q);
         Receive("UNIT 200 952 7 0 -8 1");
-        Check(!Skills.CanUse(0) && Skills.HeroUnitId == 952 && Skills.RemainingSeconds(0) == 4,
+        Check(!Skills.CanUse(0) && Skills.PilotUnitId == 952 && Skills.RemainingSeconds(0) == 4,
             "Cooldown belongs to the player and survives hero death and a new unit ID");
         Receive("TICK 340");
         KeyPress(Key.Q);
         ClickUnit(950);
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("ABILITY UNIT 200 0 wolf-bite ENEMY 6 6 1");
         Receive("UNIT 200 953 7 0 -8 1");
         await Flush();
@@ -698,7 +698,7 @@ public partial class RtsControlChecks : Main
         Receive("ABILITY UNIT 200 1 blessing ALLY 9 12 0");
         Receive("ABILITY UNIT 200 2 ground-burst POINT 8 4 0");
         Receive("ABILITY UNIT 200 3 haste SELF 0 10 0");
-        Receive("HERO_SKILLS 200 5 3 1 0 0 0 0 0");
+        Receive("PILOT_SKILLS 200 5 3 1 0 0 0 0 0");
         Receive("UNIT 1 960 8 3 -8 2");
         Receive("UNIT 1 961 9 -4 -8 1");
         await Flush();
@@ -711,7 +711,7 @@ public partial class RtsControlChecks : Main
         await Flush();
         Check(_commands.Count == before + 1 && _commands.Last() == "SKILL 1 961", "W targets another player's ally using its server definition");
         KeyPress(Key.E);
-        // The hero camera zooms out no further than Main.CameraMaxSize, so bring the target point on screen first.
+        // The pilot camera zooms out no further than Main.CameraMaxSize, so bring the target point on screen first.
         CameraNavigation.FocusGround(Units.Camera, new Vector3(10, 0, -8));
         Click(Units.Camera.UnprojectPosition(new Vector3(10, 0, -8)), MouseButton.Left);
         await Flush();
@@ -731,7 +731,7 @@ public partial class RtsControlChecks : Main
         Receive("COOLDOWN 960 1 900");
         foreach (string invalid in new[] { "ABILITY UNIT 200 1 blessing ALLY NaN 12 0", "ABILITY UNIT 200 1 ../bad ALLY 9 12 0",
             "ABILITY UNIT 200 1 blessing ALLY 9 12 2", "CONTROL 953 16", "UNIT 200 962 7 NaN -8 1" }) Receive(invalid);
-        Check(Skills.Definition(1)?.Range == 9 && Skills.CanUse(1) && Skills.HeroUnitId == 953,
+        Check(Skills.Definition(1)?.Range == 9 && Skills.CanUse(1) && Skills.PilotUnitId == 953,
             "Malformed definitions, controls, unit positions and another caster's cooldown do not change the skill state");
         foreach (string valid in new[] { "SKILL 953 1 961", "SKILL 953 2 10 -8", "SKILL 953 3" })
             Check(SkillActivationSnapshot.TryParse(valid.Split(' '), out _), "All activation forms support presentation");
@@ -741,7 +741,7 @@ public partial class RtsControlChecks : Main
     private async Task CheckGolemSkills()
     {
         BeginSession();
-        Receive("WELCOME 7 1 HERO 201");
+        Receive("WELCOME 7 1 PILOT 201");
         foreach (string message in new[] {
             "ABILITY UNIT 201 0 golem-slam SELF 0 6 0", "ABILITY UNIT 201 1 golem-shell SELF 0 12 0",
             "ABILITY UNIT 201 2 golem-charge ENEMY 7 10 1", "ABILITY UNIT 201 3 golem-quake SELF 0 30 0",
@@ -750,7 +750,7 @@ public partial class RtsControlChecks : Main
         Expect(970);
         Check(Unit(970).GetNodeOrNull<GolemAnimation>("GolemAnimation") != null &&
             UnitInfo.Experience is { Level: 1, Current: 0 }, "Golem binds its model and initial experience");
-        Receive("HERO_SKILLS 201 5 3 1 0 0 0 0 0");
+        Receive("PILOT_SKILLS 201 5 3 1 0 0 0 0 0");
         int before = _commands.Count;
         KeyPress(Key.Q); KeyPress(Key.W); KeyPress(Key.R);
         Check(_commands.Skip(before).SequenceEqual(new[] { "SKILL 0", "SKILL 1", "SKILL 3" }),
@@ -918,11 +918,11 @@ public partial class RtsControlChecks : Main
             Expect(1000);
             Check(Mathf.IsEqualApprox(camera.Size, beforeSpace), "Space preserves camera zoom");
         }
-        foreach (uint type in new uint[] { UnitCatalog.HeroTest, UnitCatalog.HeroGolem })
+        foreach (uint type in new uint[] { UnitCatalog.PilotWolf, UnitCatalog.PilotGolem })
         {
             BeginSession();
-            Receive($"WELCOME 7 2 HERO {type}");
-            Receive($"UNIT {type} 1001 8 12 8 2"); // 같은 편 다른 플레이어의 영웅.
+            Receive($"WELCOME 7 2 PILOT {type}");
+            Receive($"UNIT {type} 1001 8 12 8 2"); // 같은 편 다른 플레이어의 파일럿.
             Receive($"UNIT {type} 1002 7 -12 -8 2");
             UnitInfo.Inspect(Unit(1001));
             KeyPress(Key.Space);
@@ -954,14 +954,14 @@ public partial class RtsControlChecks : Main
             return camera.Get("target_size").AsSingle();
         }
         float whole = camera.Get("home_size").AsSingle();
-        float hero = ZoomedOut("WELCOME 7 1 HERO 200");
+        float pilot = ZoomedOut("WELCOME 7 1 PILOT 200");
         float commander = ZoomedOut("WELCOME 7 1 COMMANDER");
-        Check(Mathf.IsEqualApprox(hero, commander) && Mathf.IsEqualApprox(commander, CameraMaxSize) && commander < whole, $"Zoom-out limits: hero {hero}, commander {commander}, whole map {whole}");
+        Check(Mathf.IsEqualApprox(pilot, commander) && Mathf.IsEqualApprox(commander, CameraMaxSize) && commander < whole, $"Zoom-out limits: hero {pilot}, commander {commander}, whole map {whole}");
         using (var home = new InputEventKey { Keycode = Key.Home, Pressed = true })
             camera.Call("_unhandled_input", home);
         Check(Mathf.IsEqualApprox(camera.Size, commander), "Home cannot open the whole map past the limit");
-        Receive("WELCOME 7 1 HERO 200");
-        Check(Mathf.IsEqualApprox(camera.Size, hero), "Changing roles preserves the shared zoom limit");
+        Receive("WELCOME 7 1 PILOT 200");
+        Check(Mathf.IsEqualApprox(camera.Size, pilot), "Changing roles preserves the shared zoom limit");
         Check(Mathf.IsEqualApprox(ZoomedOut("WELCOME 7 0 SPECTATOR"), CameraMaxSize),
             "Spectators use the same zoom cap");
     }
@@ -973,7 +973,7 @@ public partial class RtsControlChecks : Main
         InvokeMain("FrameStartingView");
         Check(Units.Camera.Size == CameraStartSize && Map.TryGetBasePosition(1, out Vector3 home) && GroundCenter().DistanceTo(home) < .02f,
             "Commander begins with a readable view of its own base");
-        Receive("WELCOME 7 1 HERO 201");
+        Receive("WELCOME 7 1 PILOT 201");
         Check(!Stock.Visible && GetNode<BattleGuide>("SelectionUI/BattleGuide").Visible,
             "Heroes see role/objective guidance without a misleading 0/0 economy");
         Receive("UNIT 201 1200 7 -12 -8 1");

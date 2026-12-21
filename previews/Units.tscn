@@ -73,7 +73,7 @@ outline_size = 4
 [node name="WorkerLabel" type="Label3D" parent="."]
 position = Vector3(-2.6, 2.5, 0)
 billboard = 1
-text = "WORKER  /  0"
+text = "CREW  /  0"
 font_size = 42
 pixel_size = 0.004
 outline_size = 4

@@ -37,7 +37,7 @@ public partial class Settings : Node
     public static float EdgeScrollSpeedNow => Instance?.EdgeScrollSpeed ?? 1f;
 
     private string _path = DefaultPath;
-    // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "hero".
+    // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "pilot".
     private readonly System.Collections.Generic.HashSet<string> _guidesDone = new();
 
     public bool GuideDone(string role) => _guidesDone.Contains(role);

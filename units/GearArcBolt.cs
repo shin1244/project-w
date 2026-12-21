@@ -1,9 +1,9 @@
 using Godot;
 using System;
 
-// A short server-authorized lightning arc for one bounce (MINION_ARC); it never changes HP.
+// A short server-authorized lightning arc for one bounce (GEAR_ARC); it never changes HP.
 // It waits until the arrow that started the chain would land, then flickers and fades.
-public partial class MinionArcBolt : Node3D
+public partial class GearArcBolt : Node3D
 {
     private const int Segments = 6;
     private const float Height = 1.1f, Jitter = .22f, Lifetime = .28f;

@@ -1,8 +1,8 @@
 # English for Burn Quarter's interface (docs/settings.md).
 # Each msgid is the Korean the code passes to Lang.T or Lang.F (settings/Lang.cs); Korean is the
 # source language, so there is no ko.po. A msgid left out here shows in Korean.
-# Use the store page's terms: 대표 = Director, 용병 = Mercenary, 마석 = Mana Stone.
-# 용병 is only the player role; what the Director trains is 병력 = troops.
+# Use the game's terms: 대표 = Director, 파일럿 = Pilot, 크루 = Crew, 기어 = Gear, 헤비 = Heavy, 마석 = Mana Stone.
+# 파일럿 is the player role; what the Director trains is 병력 = troops.
 msgid ""
 msgstr ""
 "Project-Id-Version: Burn Quarter\n"
@@ -16,8 +16,8 @@ msgstr ""
 msgid "대표"
 msgstr "Director"
 
-msgid "용병"
-msgstr "Mercenary"
+msgid "파일럿"
+msgstr "Pilot"
 
 msgid "{0}팀"
 msgstr "Team {0}"
@@ -148,13 +148,13 @@ msgstr "Easy"
 msgid "대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다."
 msgstr "Each team has one Director. Anyone who has not picked takes a remaining seat at the start."
 
-msgid "같은 팀에서 한 용병은 한 명만 고를 수 있습니다."
-msgstr "Each mercenary can be picked by only one player per team."
+msgid "같은 팀에서 한 파일럿은 한 명만 고를 수 있습니다."
+msgstr "Each pilot can be picked by only one player per team."
 
 msgid "비우기"
 msgstr "Leave seat"
 
-msgid "용병 선택"
+msgid "파일럿 선택"
 msgstr "Choose"
 
 msgid " (방장)"
@@ -228,8 +228,8 @@ msgstr "Preparing the battlefield. Please wait a moment."
 msgid "전장을 확인하고 있어요"
 msgstr "Checking the battlefield"
 
-msgid "AI {0} vs {0} · 대표 1명 + 용병 {1}명씩 · 전체 맵 관전"
-msgstr "AI {0} vs {0} · one Director + {1} mercenaries each · full-map spectating"
+msgid "AI {0} vs {0} · 대표 1명 + 파일럿 {1}명씩 · 전체 맵 관전"
+msgstr "AI {0} vs {0} · one Director + {1} pilots each · full-map spectating"
 
 msgid "{0}팀 · {1} · 플레이어 {2}명 + AI {3}명"
 msgstr "Team {0} · {1} · {2} players + {3} AI"
@@ -380,8 +380,8 @@ msgstr "You are sending messages too fast"
 msgid "이미 다른 사람이 고른 역할입니다"
 msgstr "Someone else already picked that role"
 
-msgid "이 팀의 영웅 자리가 모두 찼습니다"
-msgstr "This team's mercenary seats are all taken"
+msgid "이 팀의 파일럿 자리가 모두 찼습니다"
+msgstr "This team's pilot seats are all taken"
 
 # ---------------------------------------------------------------- game connection (network/NetClient.cs)
 
@@ -405,8 +405,8 @@ msgstr "Send failed: {0}"
 
 # ---------------------------------------------------------------- unit and building names (units/UnitCatalog.cs, buildings/BuildingCatalog.cs)
 
-msgid "노동자"
-msgstr "Worker"
+msgid "크루"
+msgstr "Crew"
 
 msgid "램머"
 msgstr "Rammer"
@@ -423,23 +423,23 @@ msgstr "ASH"
 msgid "타설포"
 msgstr "Pour Cannon"
 
-msgid "근접 미니언"
-msgstr "Melee Minion"
+msgid "근접 기어"
+msgstr "Melee Gear"
 
-msgid "원거리 미니언"
-msgstr "Ranged Minion"
+msgid "원거리 기어"
+msgstr "Ranged Gear"
 
-msgid "생명의 미니언"
-msgstr "Life Minion"
+msgid "생명의 기어"
+msgstr "Life Gear"
 
-msgid "화로 미니언"
-msgstr "Furnace Minion"
+msgid "화로 기어"
+msgstr "Furnace Gear"
 
-msgid "호위 미니언"
-msgstr "Warden Minion"
+msgid "호위 기어"
+msgstr "Warden Gear"
 
-msgid "전격 미니언"
-msgstr "Arc Minion"
+msgid "전격 기어"
+msgstr "Arc Gear"
 
 msgid "돌연변이 늑대"
 msgstr "Mutant Wolf"
@@ -468,29 +468,29 @@ msgstr "Unit"
 msgid "윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"
 msgstr "Melee walker that swings a winch wrecking ball\nIn site mode it drops the ball from its boom, gaining range but unable to move"
 
-msgid "정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 기계도 고침, 노동자는 못 고침 · 비허가 실험실 필요"
-msgstr "An unlicensed mechanic in a repair walker · spends mana to fix one ally in range and attacks too\nHeroes > troops > minions · fixes machines too, but not workers · requires a Forge"
+msgid "정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n파일럿 > 병력 > 기어 순 · 기계도 고침, 크루는 못 고침 · 비허가 실험실 필요"
+msgstr "An unlicensed mechanic in a repair walker · spends mana to fix one ally in range and attacks too\nPilots > troops > gears · fixes machines too, but not crews · requires a Forge"
 
 msgid "일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"
 msgstr "Single-target attack in normal mode · long-range area bombardment when deployed\nDeployed: cannot move or hit close targets · switching: cannot move or attack\nShells also hit your own units · automatic fire skips enemies next to them"
 
-msgid "2티어 근접 미니언 · 등에 진 화로로 주변 적 유닛을 계속 태움"
-msgstr "Tier 2 melee minion · the furnace on its back keeps burning nearby enemy units"
+msgid "2티어 근접 기어 · 등에 진 화로로 주변 적 유닛을 계속 태움"
+msgstr "Tier 2 melee gear · the furnace on its back keeps burning nearby enemy units"
 
-msgid "2티어 근접 미니언 · 주변 아군 영웅·병력이 받는 피해 일부를 대신 받음\n여러 기가 있어도 가장 가까운 한 기만 받음"
-msgstr "Tier 2 melee minion · takes part of the damage dealt to nearby allied heroes and troops\nWith several around, only the closest one takes it"
+msgid "2티어 근접 기어 · 주변 아군 파일럿·병력이 받는 피해 일부를 대신 받음\n여러 기가 있어도 가장 가까운 한 기만 받음"
+msgstr "Tier 2 melee gear · takes part of the damage dealt to nearby allied pilots and troops\nWith several around, only the closest one takes it"
 
-msgid "2티어 원거리 미니언 · 맞힌 공격이 주변의 다른 적에게 줄어든 피해로 튕김"
-msgstr "Tier 2 ranged minion · its hits bounce to other nearby enemies for reduced damage"
+msgid "2티어 원거리 기어 · 맞힌 공격이 주변의 다른 적에게 줄어든 피해로 튕김"
+msgstr "Tier 2 ranged gear · its hits bounce to other nearby enemies for reduced damage"
 
 msgid "자동 행군 · 마석 수집 횟수에 따른 건물 충돌 피해\n기절·넉백 면역 · 치유·보호막·포식 불가"
 msgstr "Marches on its own · its impact damage on buildings grows with each Mana Stone captured\nImmune to stun and knockback · cannot be healed, shielded or devoured"
 
-msgid "중립 정글몹 · 먼저 공격받으면 반격\n처치 시 작은 금덩어리(수집한 영웅에게 골드·경험치) · 수집 2분 20초 뒤 더 강해져 부활"
-msgstr "Neutral jungle monster · fights back once attacked\nDrops a small gold nugget (gold and experience for the hero who collects it) · respawns stronger 2 min 20 s after collection"
+msgid "중립 정글몹 · 먼저 공격받으면 반격\n처치 시 작은 금덩어리(수집한 파일럿에게 골드·경험치) · 수집 2분 20초 뒤 더 강해져 부활"
+msgstr "Neutral jungle monster · fights back once attacked\nDrops a small gold nugget (gold and experience for the pilot who collects it) · respawns stronger 2 min 20 s after collection"
 
-msgid "강한 중립 정글몹 · 먼저 공격받으면 반격\n처치 시 큰 금덩어리(골드·경험치 + 팀에 미니언 무료권) · 수집 2분 20초 뒤 더 강해져 부활"
-msgstr "Strong neutral jungle monster · fights back once attacked\nDrops a large gold nugget (gold and experience + a free minion for the team) · respawns stronger 2 min 20 s after collection"
+msgid "강한 중립 정글몹 · 먼저 공격받으면 반격\n처치 시 큰 금덩어리(골드·경험치 + 팀에 기어 무료권) · 수집 2분 20초 뒤 더 강해져 부활"
+msgstr "Strong neutral jungle monster · fights back once attacked\nDrops a large gold nugget (gold and experience + a free gear for the team) · respawns stronger 2 min 20 s after collection"
 
 # Building names; HQ stays HQ in both languages.
 msgid "요새"
@@ -615,8 +615,8 @@ msgstr "{0:0}s"
 msgid "최고 단계"
 msgstr "Max level"
 
-msgid "HQ 업그레이드 중에는 노동자를 생산할 수 없습니다."
-msgstr "Workers cannot be trained while the HQ upgrades."
+msgid "HQ 업그레이드 중에는 크루를 생산할 수 없습니다."
+msgstr "Crews cannot be trained while the HQ upgrades."
 
 msgid "지휘관만 생산할 수 있습니다"
 msgstr "Only the Director can train units"
@@ -624,11 +624,11 @@ msgstr "Only the Director can train units"
 msgid "생산 대기열 가득 참"
 msgstr "Training queue full"
 
-msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초"
-msgstr "Wood {0:N0} · Oil {1:N0} · Workers {2} · {3:0.##}s"
+msgid "목재 {0:N0} · 기름 {1:N0} · 크루 {2} · {3:0.##}초"
+msgstr "Wood {0:N0} · Oil {1:N0} · Crews {2} · {3:0.##}s"
 
-msgid "목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · 즉시"
-msgstr "Wood {0:N0} · Oil {1:N0} · Workers {2} · Instant"
+msgid "목재 {0:N0} · 기름 {1:N0} · 크루 {2} · 즉시"
+msgstr "Wood {0:N0} · Oil {1:N0} · Crews {2} · Instant"
 
 msgid "목재 {0:N0} · 기름 {1:N0} · 즉시"
 msgstr "Wood {0:N0} · Oil {1:N0} · Instant"
@@ -636,20 +636,20 @@ msgstr "Wood {0:N0} · Oil {1:N0} · Instant"
 msgid "즉시"
 msgstr "Instant"
 
-msgid "노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)"
-msgstr "+{0:0.##}s for each worker or troop (now {1})"
+msgid "크루·병력 1명당 +{0:0.##}초 (지금 {1}명)"
+msgstr "+{0:0.##}s for each crew or troop (now {1})"
 
-msgid "노동자·병력 1명당 +{0:0.##}초"
-msgstr "+{0:0.##}s for each worker or troop"
+msgid "크루·병력 1명당 +{0:0.##}초"
+msgstr "+{0:0.##}s for each crew or troop"
 
-msgid "노동자 1명당 목재 +{0:N0}"
-msgstr "+{0:N0} wood for each worker"
+msgid "크루 1명당 목재 +{0:N0}"
+msgstr "+{0:N0} wood for each crew"
 
-msgid "노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비"
-msgstr "Transforms as soon as the worker and resources arrive · building rests {0:0.##}s"
+msgid "크루와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비"
+msgstr "Transforms as soon as the crew and resources arrive · building rests {0:0.##}s"
 
-msgid "노동자 {0}명이 함께 조종"
-msgstr "Crewed by {0} workers"
+msgid "크루 {0}명이 함께 조종"
+msgstr "Piloted by {0} crews"
 
 msgid "공격력"
 msgstr "Attack"
@@ -663,11 +663,11 @@ msgstr "Level {0} {1}s"
 msgid "{0}단계"
 msgstr "Level {0}"
 
-msgid "미니언 {0} 단계당 {1}"
-msgstr "Minion {0} per level: {1}"
+msgid "기어 {0} 단계당 {1}"
+msgstr "Gear {0} per level: {1}"
 
-msgid "병력 기본 {0} +{1}% (노동자·영웅 제외) · 현재 {2}/{3}단계"
-msgstr "Troops: base {0} +{1}% (not workers or heroes) · level {2}/{3}"
+msgid "병력 기본 {0} +{1}% (크루·파일럿 제외) · 현재 {2}/{3}단계"
+msgstr "Troops: base {0} +{1}% (not crews or pilots) · level {2}/{3}"
 
 msgid "근접"
 msgstr "Melee"
@@ -704,8 +704,8 @@ msgstr "HQ under construction"
 msgid "HQ 업그레이드 중"
 msgstr "HQ upgrading"
 
-msgid "노동자 생산 대기열을 비워주세요"
-msgstr "Empty the worker training queue first"
+msgid "크루 생산 대기열을 비워주세요"
+msgstr "Empty the crew training queue first"
 
 msgid "업그레이드 정보 수신 대기"
 msgstr "Waiting for upgrade info"
@@ -750,7 +750,7 @@ msgstr "Being researched at another Research Lab"
 msgid "연구 조건 수신 대기"
 msgstr "Waiting for research requirements"
 
-# The forge's one-time knight plate research (KNIGHT_PLATE). {0} is the knight's name.
+# The forge's one-time rammer plate research (RAMMER_PLATE). {0} is the rammer's name.
 msgid "{0} 강화"
 msgstr "{0} Plating"
 
@@ -969,8 +969,8 @@ msgstr "Item Discount"
 msgid "이 기술연구소는 다른 연구 중"
 msgstr "This lab is busy with another research"
 
-msgid "우리 팀 영웅의 아이템 가격 {0}% 할인"
-msgstr "Your team's heroes pay {0}% less for items"
+msgid "우리 팀 파일럿의 아이템 가격 {0}% 할인"
+msgstr "Your team's pilots pay {0}% less for items"
 
 msgid "연구가 끝나면 상점 가격에 바로 반영 · 기술연구소를 잃어도 유지"
 msgstr "Shop prices drop as soon as it finishes · kept if the lab is lost"
@@ -1038,7 +1038,7 @@ msgstr "Each attack hit deals this much less · skill damage is unchanged"
 msgid "방어력 {0}"
 msgstr "Armor {0}"
 
-# ---------------------------------------------------------------- minion lineup (ui/MinionPanel.cs, ui/StockDisplay.cs)
+# ---------------------------------------------------------------- gear lineup (ui/GearPanel.cs, ui/StockDisplay.cs)
 
 msgid "목재"
 msgstr "Wood"
@@ -1055,17 +1055,17 @@ msgstr "Resource {0}"
 msgid "부대"
 msgstr "Army"
 
-msgid "미니언"
-msgstr "Minions"
+msgid "기어"
+msgstr "Gears"
 
-msgid "미니언 편성"
-msgstr "Minion lineup"
+msgid "기어 편성"
+msgstr "Gear lineup"
 
 msgid "웨이브 정보 대기 중"
 msgstr "Waiting for wave info"
 
-msgid "미니언 변경"
-msgstr "Change minion"
+msgid "기어 변경"
+msgstr "Change gear"
 
 msgid "닫기 (Esc)"
 msgstr "Close (Esc)"
@@ -1079,26 +1079,26 @@ msgstr "Could not process the purchase"
 msgid "웨이브 {0:0}초"
 msgstr "Wave in {0:0}s"
 
-msgid "라인별 미니언 편성을 불러오는 중…"
-msgstr "Loading each lane's minion lineup…"
+msgid "라인별 기어 편성을 불러오는 중…"
+msgstr "Loading each lane's gear lineup…"
 
 msgid "경험치 {0}%"
 msgstr "XP {0}%"
 
-msgid "상대 영웅이 미니언 한 기에서 받는 경험치\n기본 {0}칸에서 추가 1칸마다 {1}%p 감소\n다음 웨이브의 이 라인 모든 미니언에 적용"
-msgstr "Experience an enemy hero gets from one minion\n{1} percentage points less for each slot beyond {0}\nApplies to every minion of this lane from the next wave"
+msgid "상대 파일럿이 기어 한 기에서 받는 경험치\n기본 {0}칸에서 추가 1칸마다 {1}%p 감소\n다음 웨이브의 이 라인 모든 기어에 적용"
+msgstr "Experience an enemy pilot gets from one gear\n{1} percentage points less for each slot beyond {0}\nApplies to every gear of this lane from the next wave"
 
 msgid "{0} · {1}번째 생성"
 msgstr "{0} · spawns #{1}"
 
 msgid "최대 {0}명까지 편성할 수 있습니다"
-msgstr "A lane holds at most {0} minions"
+msgstr "A lane holds at most {0} gears"
 
-msgid "미니언 영구 추가\n한 번 구매하면 이후 매 웨이브마다 생성됩니다"
-msgstr "Add a minion for good\nOnce bought, it spawns every wave"
+msgid "기어 영구 추가\n한 번 구매하면 이후 매 웨이브마다 생성됩니다"
+msgstr "Add a gear for good\nOnce bought, it spawns every wave"
 
-msgid "{0} · 미니언 추가"
-msgstr "{0} · add a minion"
+msgid "{0} · 기어 추가"
+msgstr "{0} · add a gear"
 
 msgid "{0} · {1}번 2티어 강화"
 msgstr "{0} · tier 2 upgrade for #{1}"
@@ -1115,8 +1115,8 @@ msgstr "Requesting the lineup change…"
 msgid "슬롯 추가 가격을 받는 중"
 msgstr "Waiting for the slot price"
 
-msgid "{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}"
-msgstr "Adds a minion of your choice to this lane for good for {0} {1:N0}\nYou have: {0} {2:N0}"
+msgid "{0} {1:N0}으로 원하는 기어를 이 라인에 영구 추가합니다\n보유 {0} {2:N0}"
+msgstr "Adds a gear of your choice to this lane for good for {0} {1:N0}\nYou have: {0} {2:N0}"
 
 msgid "{0} {1:N0}이 필요합니다 (보유 {2:N0})"
 msgstr "Needs {0} {1:N0} (you have {2:N0})"
@@ -1145,8 +1145,8 @@ msgstr "Top lane"
 msgid "아랫길"
 msgstr "Bottom lane"
 
-msgid "미니언 {0}"
-msgstr "Minion {0}"
+msgid "기어 {0}"
+msgstr "Gear {0}"
 
 msgid "앞에서 적을 막는 근접 전투원"
 msgstr "Melee fighter that holds enemies at the front"
@@ -1160,20 +1160,20 @@ msgstr "Restores 10% max HP to nearby allies when it dies"
 msgid "등에 진 화로로 주변 적 유닛을 계속 태우는 근접 전투원"
 msgstr "Melee fighter whose back-mounted furnace keeps burning nearby enemy units"
 
-msgid "주변 아군 영웅·병력이 받는 피해 일부를 대신 받는 근접 전투원"
-msgstr "Melee fighter that takes part of the damage dealt to nearby allied heroes and troops"
+msgid "주변 아군 파일럿·병력이 받는 피해 일부를 대신 받는 근접 전투원"
+msgstr "Melee fighter that takes part of the damage dealt to nearby allied pilots and troops"
 
 msgid "맞힌 화살의 전기가 주변 적에게 튕기는 원거리 전투원"
 msgstr "Ranged fighter whose arrows bounce electricity to nearby enemies"
 
-msgid "라인을 따라 전진하는 미니언"
-msgstr "A minion that advances along its lane"
+msgid "라인을 따라 전진하는 기어"
+msgstr "A gear that advances along its lane"
 
-msgid "주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·노동자·정글몹 제외)"
-msgstr "Every second, deals {1:0.#}% of its own max HP to enemy units within {0:0.#}m (not buildings, workers or jungle monsters)"
+msgid "주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·크루·정글몹 제외)"
+msgstr "Every second, deals {1:0.#}% of its own max HP to enemy units within {0:0.#}m (not buildings, crews or jungle monsters)"
 
-msgid "주변 {0:0.#}m 아군 영웅·병력이 받는 피해의 {1:0.#}%를 대신 받음 (여러 기여도 가장 가까운 한 기만)"
-msgstr "Takes {1:0.#}% of the damage dealt to allied heroes and troops within {0:0.#}m (only the closest one when there are several)"
+msgid "주변 {0:0.#}m 아군 파일럿·병력이 받는 피해의 {1:0.#}%를 대신 받음 (여러 기여도 가장 가까운 한 기만)"
+msgstr "Takes {1:0.#}% of the damage dealt to allied pilots and troops within {0:0.#}m (only the closest one when there are several)"
 
 msgid "공격이 맞으면 {0:0.#}m 안의 다른 적에게 공격력의 {1:0.#}%, 다시 {2:0.#}%로 튕김 (소수점 내림·최소 1, 이미 맞은 적 제외, 건물·정글몹 제외)"
 msgstr "On hit, bounces to another enemy within {0:0.#}m for {1:0.#}% of its attack, then again for {2:0.#}% (rounded down, at least 1; skips enemies already hit, buildings and jungle monsters)"
@@ -1184,7 +1184,7 @@ msgstr "From HQ tier {0}, click: upgrade to {1} (tier 2)"
 msgid "클릭: {0}으로 2티어 강화"
 msgstr "Click: upgrade to {0} (tier 2)"
 
-# ---------------------------------------------------------------- hero shop (ui/HeroShopPanel.cs, network/HeroEconomySnapshot.cs)
+# ---------------------------------------------------------------- pilot shop (ui/PilotShopPanel.cs, network/PilotEconomySnapshot.cs)
 
 msgid "골드 —"
 msgstr "Gold —"
@@ -1212,26 +1212,26 @@ msgid "{0} 필요"
 msgstr "Needs {0}"
 
 msgid "이전 단계 장비"
-msgstr "the previous gear"
+msgstr "the previous equipment"
 
 msgid "이전 단계 장비 수령 필요"
-msgstr "Pick up the previous gear first"
+msgstr "Pick up the previous equipment first"
 
 msgid "보유한 계열"
 msgstr "You own this line"
 
 msgid "장비 칸 부족"
-msgstr "No free gear slot"
+msgstr "No free equipment slot"
 
 msgid "골드 부족"
 msgstr "Not enough gold"
 
 
 msgid "기본 장비"
-msgstr "Base gear"
+msgstr "Base equipment"
 
 msgid "이전 단계 장비를 교체 · 표시 가격은 추가 비용"
-msgstr "Replaces the previous gear · the price shown is the extra cost"
+msgstr "Replaces the previous equipment · the price shown is the extra cost"
 
 msgid "귀환 {0:0.0}초"
 msgstr "Recall {0:0.0}s"
@@ -1245,7 +1245,7 @@ msgstr "Escort {0} · Release [N]"
 
 
 msgid "장비"
-msgstr "Gear"
+msgstr "Equipment"
 
 msgid "배송 / 장착 중"
 msgstr "Pending"
@@ -1257,7 +1257,7 @@ msgstr "Equips once picked up."
 msgid "부활 구역에서 클릭하여 {0} G에 판매"
 msgstr "Click in the respawn zone to sell for {0} G"
 
-# Item effects, worded from the numbers in ITEM_CATALOG's effects (network/HeroEconomySnapshot.cs).
+# Item effects, worded from the numbers in ITEM_CATALOG's effects (network/PilotEconomySnapshot.cs).
 
 msgid "공격력 +{0:0.##}"
 msgstr "Attack +{0:0.##}"
@@ -1275,7 +1275,7 @@ msgid "받는 피해 {0:0.##}% 감소 (고정 피해 제외)"
 msgstr "{0:0.##}% less damage taken (not true damage)"
 
 # Item names by the key ITEM_CATALOG sends, with the server's Korean name above each
-# (project-w-server hero_item_defs.go). A key left out here shows the server's Korean name.
+# (project-w-server pilot_item_defs.go). A key left out here shows the server's Korean name.
 # The equipment slot shows only the last word, so end each name with what the item is.
 
 # 강철 장검
@@ -1368,7 +1368,7 @@ msgctxt "item"
 msgid "sovereign_crest"
 msgstr "Sovereign Crest"
 
-# ---------------------------------------------------------------- hero skills (ui/HeroSkillPanel.cs)
+# ---------------------------------------------------------------- pilot skills (ui/PilotSkillPanel.cs)
 
 msgid "스킬 강화 포인트 · Ctrl + P/Q/W/E/R"
 msgstr "Skill upgrade points · Ctrl + P/Q/W/E/R"
@@ -1382,8 +1382,8 @@ msgstr "Respawn · {0:0}s"
 msgid "부활 위치 확보 중"
 msgstr "Finding a respawn spot"
 
-msgid "영웅 대기 중"
-msgstr "Waiting for the hero"
+msgid "파일럿 대기 중"
+msgstr "Waiting for the pilot"
 
 msgid "아군 대상 지정"
 msgstr "Pick an ally"
@@ -1485,8 +1485,8 @@ msgstr "While not attacking, attack rises +{0}% per second, up to +{1}%.\nResets
 msgid "최대 중첩 명중 시 대상 최대 체력 10% 추가 피해.\nQ 배율은 추가 피해에 곱하지 않으며, 대상 피해 감소·보호막이 적용됩니다."
 msgstr "A hit at full stacks deals extra damage equal to 10% of the target's max HP.\nThe Q multiplier does not apply to it; the target's damage reduction and shields do."
 
-msgid "노동자 공격에는 적용되지 않으며 중첩을 소모하지 않습니다."
-msgstr "Attacks on workers neither get it nor spend the stacks."
+msgid "크루 공격에는 적용되지 않으며 중첩을 소모하지 않습니다."
+msgstr "Attacks on crews neither get it nor spend the stacks."
 
 msgid "P · 리벳 장갑"
 msgstr "P · Riveted Plating"
@@ -1503,20 +1503,20 @@ msgstr "At 30% HP or less, damage reduction rises to 25% in total."
 msgid "P · 전선 지휘"
 msgstr "P · Frontline Command"
 
-msgid "주변 5m 아군 미니언·병력·영웅에게 공격 피해 +{0}, 받는 피해 −{0}."
-msgstr "Allied minions, troops and heroes within 5m deal +{0} damage and take −{0} damage."
+msgid "주변 5m 아군 기어·병력·파일럿에게 공격 피해 +{0}, 받는 피해 −{0}."
+msgstr "Allied gears, troops and pilots within 5m deal +{0} damage and take −{0} damage."
 
-msgid "주변 5m 아군 미니언·병력에게 공격 피해 +{0}, 받는 피해 −{0}."
-msgstr "Allied minions and troops within 5m deal +{0} damage and take −{0} damage."
+msgid "주변 5m 아군 기어·병력에게 공격 피해 +{0}, 받는 피해 −{0}."
+msgstr "Allied gears and troops within 5m deal +{0} damage and take −{0} damage."
 
 msgid "오라 대상 이동 속도 +10%."
 msgstr "Aura targets move 10% faster."
 
-msgid "자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다."
-msgstr "Does not affect the Marshal or workers; the same aura does not stack."
+msgid "자신과 크루에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다."
+msgstr "Does not affect the Marshal or crews; the same aura does not stack."
 
-msgid "부대 지휘: 곁 6m의 아군 미니언·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기)."
-msgstr "Squad command: +5% attack and 5% less damage taken for each allied minion or troop within 6m (up to 5)."
+msgid "부대 지휘: 곁 6m의 아군 기어·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기)."
+msgstr "Squad command: +5% attack and 5% less damage taken for each allied gear or troop within 6m (up to 5)."
 
 msgid "P · 표적 고정"
 msgstr "P · Marked Quarry"
@@ -1563,8 +1563,8 @@ msgstr "Aura targets move 10% faster"
 msgid "오라 공격 피해 +1, 받는 피해 −1"
 msgstr "Aura: +1 damage dealt, −1 damage taken"
 
-msgid "주변 아군 영웅도 모든 패시브 오라 효과를 받음"
-msgstr "Nearby allied heroes also get every passive aura effect"
+msgid "주변 아군 파일럿도 모든 패시브 오라 효과를 받음"
+msgstr "Nearby allied pilots also get every passive aura effect"
 
 msgid "중첩당 피해 +6% → +7%"
 msgstr "Damage per stack +6% → +7%"
@@ -1599,14 +1599,14 @@ msgstr "Hits enemies within 3.5m once right away, then 10 times every 0.5s.\nEac
 msgid "R · 무리 포식"
 msgstr "R · Pack Devour"
 
-msgid "주변 8m 아군 미니언·병력을 모두 먹습니다.\n가장 높은 최대 체력 ×1 보호막, 가장 높은 기본 공격력 ×2 추가 공격력.\n먹은 유닛 수만큼 일반 공격·Q 명중에 적용. 마지막 명중 후 남은 보호막도 종료.\n재사용 40초 · 재시전 시 이전 효과 교체"
-msgstr "Devours all allied minions and troops within 8m.\nShield of the highest max HP ×1, bonus attack of the highest base attack ×2.\nApplies to as many basic attack or Q hits as units eaten. Any shield left ends after the last hit.\nCooldown 40s · recasting replaces the previous effect"
+msgid "주변 8m 아군 기어·병력을 모두 먹습니다.\n가장 높은 최대 체력 ×1 보호막, 가장 높은 기본 공격력 ×2 추가 공격력.\n먹은 유닛 수만큼 일반 공격·Q 명중에 적용. 마지막 명중 후 남은 보호막도 종료.\n재사용 40초 · 재시전 시 이전 효과 교체"
+msgstr "Devours all allied gears and troops within 8m.\nShield of the highest max HP ×1, bonus attack of the highest base attack ×2.\nApplies to as many basic attack or Q hits as units eaten. Any shield left ends after the last hit.\nCooldown 40s · recasting replaces the previous effect"
 
 msgid "R · 포식"
 msgstr "R · Devour"
 
-msgid "8m 안 아군 미니언·병력 중 1마리를 먹습니다.\n대상의 최대 체력 ×1 보호막, 기본 공격력 ×2 추가 공격력.\n다음 일반 공격·Q 명중 후 종료 · 재사용 40초"
-msgstr "Devours one allied minion or troop within 8m.\nShield of its max HP ×1, bonus attack of its base attack ×2.\nEnds after the next basic attack or Q hit · cooldown 40s"
+msgid "8m 안 아군 기어·병력 중 1마리를 먹습니다.\n대상의 최대 체력 ×1 보호막, 기본 공격력 ×2 추가 공격력.\n다음 일반 공격·Q 명중 후 종료 · 재사용 40초"
+msgstr "Devours one allied gear or troop within 8m.\nShield of its max HP ×1, bonus attack of its base attack ×2.\nEnds after the next basic attack or Q hit · cooldown 40s"
 
 msgid "Q · 강화 내려찍기"
 msgstr "Q · Empowered Slam"
@@ -1659,8 +1659,8 @@ msgstr "Shields itself for {0:0.#}% of its max HP and allies within 5m for {1:0.
 msgid "E · 돌격 나팔"
 msgstr "E · Charge Bugle"
 
-msgid "자신과 주변 5m 아군 미니언·병력에게 이동 속도 ×1.25, 공격 속도 ×1.2.\n{0}초 지속 · 재사용 12초"
-msgstr "Itself and allied minions and troops within 5m get move speed ×1.25 and attack speed ×1.2.\nLasts {0}s · cooldown 12s"
+msgid "자신과 주변 5m 아군 기어·병력에게 이동 속도 ×1.25, 공격 속도 ×1.2.\n{0}초 지속 · 재사용 12초"
+msgstr "Itself and allied gears and troops within 5m get move speed ×1.25 and attack speed ×1.2.\nLasts {0}s · cooldown 12s"
 
 msgid "Q · 고압탄"
 msgstr "Q · High-Pressure Round"
@@ -1683,17 +1683,17 @@ msgstr "Deals {1:0}% of attack to enemies within {0}m of the chosen spot and slo
 msgid "R · 현상금 사격"
 msgstr "R · Bounty Shot"
 
-msgid "지정한 적에게 공격력 {0:0}% 피해. 이 사격으로 적 영웅을 쓰러뜨리면 현상금 100골드를 더 받음.\n사거리 {1}m · 대상이 시야에 있어야 함 · 재사용 45초"
-msgstr "Deals {0:0}% of attack to the chosen enemy. Killing an enemy hero with it pays a 100 gold bounty.\nRange {1}m · the target must be in sight · cooldown 45s"
+msgid "지정한 적에게 공격력 {0:0}% 피해. 이 사격으로 적 파일럿을 쓰러뜨리면 현상금 100골드를 더 받음.\n사거리 {1}m · 대상이 시야에 있어야 함 · 재사용 45초"
+msgstr "Deals {0:0}% of attack to the chosen enemy. Killing an enemy pilot with it pays a 100 gold bounty.\nRange {1}m · the target must be in sight · cooldown 45s"
 
 msgid "R · 강제 징집"
 msgstr "R · Conscription"
 
-msgid "주변 6m의 아군 미니언·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 미니언은 소멸, 병력은 그 자리에 남음.\n재사용 60초"
-msgstr "Rallies allied minions and troops within 6m.\nFor 30s they follow and focus the chosen enemy. When it ends the minions vanish and the troops stay where they are.\nCooldown 60s"
+msgid "주변 6m의 아군 기어·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 기어는 소멸, 병력은 그 자리에 남음.\n재사용 60초"
+msgstr "Rallies allied gears and troops within 6m.\nFor 30s they follow and focus the chosen enemy. When it ends the gears vanish and the troops stay where they are.\nCooldown 60s"
 
-msgid "주변 6m의 아군 미니언을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초"
-msgstr "Rallies allied minions within 6m.\nFor 30s they follow and focus the chosen enemy. Rallied units vanish when it ends.\nCooldown 60s"
+msgid "주변 6m의 아군 기어를 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초"
+msgstr "Rallies allied gears within 6m.\nFor 30s they follow and focus the chosen enemy. Rallied units vanish when it ends.\nCooldown 60s"
 
 msgid "특성 2: {0}"
 msgstr "Talent 2: {0}"
@@ -1701,11 +1701,11 @@ msgstr "Talent 2: {0}"
 msgid "특성 4: {0}"
 msgstr "Talent 4: {0}"
 
-msgid "노동자는 영웅 스킬 효과의 대상에서 제외됩니다."
-msgstr "Workers are never affected by hero skills."
+msgid "크루는 파일럿 스킬 효과의 대상에서 제외됩니다."
+msgstr "Crews are never affected by pilot skills."
 
-msgid "주변 8m 아군 미니언·병력 전체 포식 (노동자 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"
-msgstr "Devours all allied minions and troops within 8m (not workers) · shield of the highest HP ×1, attack ×2 · as many empowered attacks as units eaten"
+msgid "주변 8m 아군 기어·병력 전체 포식 (크루 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"
+msgstr "Devours all allied gears and troops within 8m (not crews) · shield of the highest HP ×1, attack ×2 · as many empowered attacks as units eaten"
 
 msgid "다음 Q/W/E 2회 강화"
 msgstr "Empowers the next 2 Q/W/E casts"
@@ -1713,8 +1713,8 @@ msgstr "Empowers the next 2 Q/W/E casts"
 msgid "사거리 14m → 18m, 피해 20% 증가"
 msgstr "Range 14m → 18m, damage +20%"
 
-msgid "아군 병력도 소집 가능 (노동자 제외)"
-msgstr "Also rallies allied troops (not workers)"
+msgid "아군 병력도 소집 가능 (크루 제외)"
+msgstr "Also rallies allied troops (not crews)"
 
 msgid "흡혈 {0}%로 증가"
 msgstr "Lifesteal up to {0}%"
@@ -1885,8 +1885,8 @@ msgstr "Press F4, then W, and drag over a forest to paint a gathering zone"
 msgid "인력 사무소 짓기"
 msgstr "Build a Barracks"
 
-msgid "노동자 선택 → Z → A, 빈 땅을 클릭"
-msgstr "Select a worker → Z → A, then click open ground"
+msgid "크루 선택 → Z → A, 빈 땅을 클릭"
+msgstr "Select a crew → Z → A, then click open ground"
 
 msgid "병력 뽑기"
 msgstr "Train troops"
@@ -1894,8 +1894,8 @@ msgstr "Train troops"
 msgid "인력 사무소 선택 → Q"
 msgstr "Select the Barracks → Q"
 
-msgid "영웅 움직이기"
-msgstr "Move your hero"
+msgid "파일럿 움직이기"
+msgstr "Move your pilot"
 
 msgid "땅을 우클릭해 라인으로 이동"
 msgstr "Right-click the ground to walk to a lane"
@@ -1909,8 +1909,8 @@ msgstr "Learn with Ctrl+Q/W/E, use with Q/W/E"
 msgid "팀 레벨 3 만들기"
 msgstr "Reach team level 3"
 
-msgid "적 미니언과 영웅을 처치"
-msgstr "Defeat enemy minions and heroes"
+msgid "적 기어와 파일럿을 처치"
+msgstr "Defeat enemy gears and pilots"
 
 # ---------------------------------------------------------------- match screen and map checks (game/Main.cs, maps/MapWorld.cs)
 
@@ -1968,14 +1968,14 @@ msgstr "Amount change for a removed tree"
 msgid "맵 확인 전 동기화 완료 메시지"
 msgstr "Sync-complete message before the map check"
 
-msgid "나무 우클릭: 새 노동자 자동 채집"
-msgstr "Right-click a tree: new workers gather automatically"
+msgid "나무 우클릭: 새 크루 자동 채집"
+msgstr "Right-click a tree: new crews gather automatically"
 
 msgid "HQ·요새·감시탑 최대 체력과 공격력: 기본값의 +20%"
 msgstr "HQ, Fortress and Watchtower max HP and attack: +20% of base"
 
-msgid "팀의 다음 티어 영웅 장비 해금"
-msgstr "Unlocks the team's next tier of hero gear"
+msgid "팀의 다음 티어 파일럿 장비 해금"
+msgstr "Unlocks the team's next tier of pilot equipment"
 
 msgid "자원 채집"
 msgstr "Gathers resources"
@@ -2052,11 +2052,11 @@ msgstr "On my way"
 msgid "상자 배달 요청"
 msgstr "Deliver a crate"
 
-msgid "노동자 {0}"
-msgstr "Workers {0}"
+msgid "크루 {0}"
+msgstr "Crews {0}"
 
-msgid "노동자 오는 중"
-msgstr "Worker on the way"
+msgid "크루 오는 중"
+msgstr "Crew on the way"
 
 msgid "자원 오는 중"
 msgstr "Resources on the way"
@@ -2067,8 +2067,8 @@ msgstr "Wood {0} · Oil {1}"
 msgid "목재 {0}"
 msgstr "Wood {0}"
 
-msgid "노동자는 구역 안 나무만 벱니다 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄"
-msgstr "Workers fell only trees in the zone · drag to add, start inside the zone to clear · only your team sees it"
+msgid "크루는 구역 안 나무만 벱니다 · 끌어서 지정, 구역 안에서 시작하면 해제 · 우리 팀만 봄"
+msgstr "Crews fell only trees in the zone · drag to add, start inside the zone to clear · only your team sees it"
 
 msgid "전장에서 구역을 그을 곳을 선택하세요."
 msgstr "Pick where on the battlefield to draw the zone."
@@ -2086,26 +2086,26 @@ msgstr "Only the commander can cancel jobs."
 msgid "지휘관만 건설을 맡길 수 있습니다."
 msgstr "Only the commander can order construction."
 
-msgid "쉬는 노동자 채집"
-msgstr "Idle workers gather"
+msgid "쉬는 크루 채집"
+msgstr "Idle crews gather"
 
 msgid "작업 취소"
 msgstr "Cancel job"
 
-msgid "고른 노동자가 맡음"
-msgstr "the selected worker builds it"
+msgid "고른 크루가 맡음"
+msgstr "the selected crew builds it"
 
-msgid "가장 가까운 노동자가 맡음"
-msgstr "the nearest worker builds it"
+msgid "가장 가까운 크루가 맡음"
+msgstr "the nearest crew builds it"
 
 msgid "인원 늘리기"
-msgstr "More workers"
+msgstr "More crews"
 
 msgid "인원 줄이기"
-msgstr "Fewer workers"
+msgstr "Fewer crews"
 
-msgid "일하는 노동자 {0} / 목표 {1} (최대 {2})"
-msgstr "Workers here {0} / wanted {1} (max {2})"
+msgid "일하는 크루 {0} / 목표 {1} (최대 {2})"
+msgstr "Crews here {0} / wanted {1} (max {2})"
 
 msgid "인원 정보 수신 대기"
 msgstr "Waiting for staff info"
@@ -2113,11 +2113,11 @@ msgstr "Waiting for staff info"
 msgid "지휘관만 인원을 정할 수 있습니다"
 msgstr "Only the commander can set the staff"
 
-msgid "쉬는 노동자(없으면 벌목 중인 노동자)를 보내 {0} 채집"
-msgstr "Sends an idle worker (else one felling trees) to gather {0}"
+msgid "쉬는 크루(없으면 벌목 중인 크루)를 보내 {0} 채집"
+msgstr "Sends an idle crew (else one felling trees) to gather {0}"
 
-msgid "작업판이 보낸 노동자부터 짐을 반납한 뒤 벌목으로 돌려보냅니다"
-msgstr "Releases the workers the board sent first, after they drop off their load, to fell trees"
+msgid "작업판이 보낸 크루부터 짐을 반납한 뒤 벌목으로 돌려보냅니다"
+msgstr "Releases the crews the board sent first, after they drop off their load, to fell trees"
 
 msgid "명령"
 msgstr "Command"
@@ -2128,8 +2128,8 @@ msgstr "Production"
 msgid "대기열이 가장 짧은 건물에서 생산 · 건물을 골라 직접 생산할 수도 있음"
 msgstr "Trains at the building with the shortest queue · You can still select a building to train there"
 
-msgid "지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 노동자 랠리"
-msgstr "Right-click ground: shared army rally · Right-click a tree or Ctrl+right-click: worker rally"
+msgid "지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 크루 랠리"
+msgstr "Right-click ground: shared army rally · Right-click a tree or Ctrl+right-click: crew rally"
 
 msgid "작업 {0} · 위험 {1}"
 msgstr "Jobs {0} · Danger {1}"
@@ -2143,20 +2143,20 @@ msgstr "{0} more builds"
 msgid "위험 {0}"
 msgstr "Danger {0}"
 
-msgid "노동자 없음"
-msgstr "No workers"
+msgid "크루 없음"
+msgstr "No crews"
 
 msgid "짓는 중"
 msgstr "Building"
 
-msgid "노동자 가는 중"
-msgstr "Worker on the way"
+msgid "크루 가는 중"
+msgstr "Crew on the way"
 
 msgid "작업 취소 (세우기 전이면 비용을 모두 돌려받음)"
 msgstr "Cancel job (full refund before it is placed)"
 
-msgid "노동자 기다림"
-msgstr "Waiting for a worker"
+msgid "크루 기다림"
+msgstr "Waiting for a crew"
 
 msgid "건설"
 msgstr "Build"
@@ -2169,8 +2169,8 @@ msgstr "Uses a free building of ours · You can still select a building to do it
 
 
 
-msgid "할 일 없이 서 있는 노동자 전부를 채집 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음"
-msgstr "Sends every idle worker to the nearest tree in a gathering zone · construction and production may take them"
+msgid "할 일 없이 서 있는 크루 전부를 채집 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음"
+msgstr "Sends every idle crew to the nearest tree in a gathering zone · construction and production may take them"
 
 msgid "지휘관만 구역을 정할 수 있습니다."
 msgstr "Only the commander can set zones."
@@ -2196,8 +2196,8 @@ msgstr "Picking up"
 msgid "자재 {0} 기다림"
 msgstr "Waiting for {0} materials"
 
-msgid "쉬는 노동자를 채집 구역으로 보냈습니다."
-msgstr "Sent idle workers to the gathering zone."
+msgid "쉬는 크루를 채집 구역으로 보냈습니다."
+msgstr "Sent idle crews to the gathering zone."
 
 msgid "공격받는 중"
 msgstr "Under attack"
@@ -2237,8 +2237,8 @@ msgstr "Attack interval"
 msgid "자원 보관 · 나무 칸 제외\n빼기는 구역 지우기로"
 msgstr "Resource storage · Excludes trees\nUse the zone eraser to remove"
 
-msgid "쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n빼기는 구역 지우기로"
-msgstr "Idle workers gather automatically · Depleted trees disappear\nUse the zone eraser to remove"
+msgid "쉬는 크루 자동 채집 · 나무 소진 시 사라짐\n빼기는 구역 지우기로"
+msgstr "Idle crews gather automatically · Depleted trees disappear\nUse the zone eraser to remove"
 
 msgid "저장·채집 구역 모두 해제"
 msgstr "Erase storage and gathering zones"
@@ -2255,8 +2255,8 @@ msgstr "75% refund on cancellation"
 msgid "취소 시 75% 환불"
 msgstr "75% refund on cancellation"
 
-msgid "노동자 우클릭 · 이어 짓기"
-msgstr "Right-click with a worker to resume"
+msgid "크루 우클릭 · 이어 짓기"
+msgstr "Right-click with a crew to resume"
 
 msgid "무한 목재"
 msgstr "Unlimited wood"
@@ -2264,8 +2264,8 @@ msgstr "Unlimited wood"
 msgid "공성 모드"
 msgstr "Siege mode"
 
-msgid "영웅 아이템 {0}% 할인"
-msgstr "Hero items −{0}%"
+msgid "파일럿 아이템 {0}% 할인"
+msgstr "Pilot items −{0}%"
 
 msgid "Shift 제외 · Ctrl 같은 종류 선택\nCtrl+Shift 같은 종류 제외"
 msgstr "Shift deselect · Ctrl select type\nCtrl+Shift deselect type"
@@ -2273,14 +2273,14 @@ msgstr "Shift deselect · Ctrl select type\nCtrl+Shift deselect type"
 msgid "F4 → W → 숲 드래그"
 msgstr "F4 → W → Drag over trees"
 
-msgid "노동자 → Z → A"
-msgstr "Worker → Z → A"
+msgid "크루 → Z → A"
+msgstr "Crew → Z → A"
 
 msgid "라인 우클릭"
 msgstr "Right-click a lane"
 
-msgid "본진 배송 · 영웅 수령 또는 노동자 배달"
-msgstr "HQ delivery · Hero pickup or worker delivery"
+msgid "본진 배송 · 파일럿 수령 또는 크루 배달"
+msgstr "HQ delivery · Pilot pickup or crew delivery"
 
 msgid "배송 중"
 msgstr "In transit"
@@ -2291,8 +2291,8 @@ msgstr "Sell for {0} G in spawn"
 msgid "해산 후 현 위치 경계"
 msgstr "Guards current position after dismissal"
 
-msgid "영웅 수령 · 노동자 배달"
-msgstr "Hero pickup · Worker delivery"
+msgid "파일럿 수령 · 크루 배달"
+msgstr "Pilot pickup · Crew delivery"
 
 msgid "{0}골드 · 경험치 {1} · 3초"
 msgstr "{0} gold · {1} XP · 3s"
@@ -2312,8 +2312,8 @@ msgstr "Rejoining"
 msgid "다른 플레이어 대기 중"
 msgstr "Waiting for players"
 
-msgid "근접 미니언만 2티어 강화 가능"
-msgstr "Only melee minions can upgrade to tier 2"
+msgid "근접 기어만 2티어 강화 가능"
+msgstr "Only melee gears can upgrade to tier 2"
 
 msgid "라인 내 순서 변경 무료"
 msgstr "Free reordering within lane"
@@ -2324,11 +2324,11 @@ msgstr "Destroy the enemy HQ"
 msgid "{0}조각 · {1}"
 msgstr "{0} tiles · {1}"
 
-msgid "노동자 목표 수 · 0이면 자동 생산 안 함"
-msgstr "Worker target · 0 turns auto production off"
+msgid "크루 목표 수 · 0이면 자동 생산 안 함"
+msgstr "Crew target · 0 turns auto production off"
 
-msgid "노동자가 {0}명보다 적으면 HQ에서 자동 생산"
-msgstr "HQ trains workers while you have fewer than {0}"
+msgid "크루가 {0}명보다 적으면 HQ에서 자동 생산"
+msgstr "HQ trains crews while you have fewer than {0}"
 
 msgid "에테르"
 msgstr "Ether"

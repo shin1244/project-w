@@ -20,7 +20,7 @@ public partial class TowerSyncChecks : Main
             game.Free();
             Map = new MapWorld();
             typeof(MapWorld).GetField("<IsSynchronized>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Map, true);
-            Units = new UnitManager { WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn") };
+            Units = new UnitManager { CrewScene = GD.Load<PackedScene>("res://units/Worker.tscn") };
             Buildings = new BuildingManager
             {
                 TownHallScene = GD.Load<PackedScene>("res://buildings/TownHall.tscn"),

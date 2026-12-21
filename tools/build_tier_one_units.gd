@@ -17,11 +17,11 @@ var vertex_palette := PALETTE
 # (docs/art-direction.md "병과별 명도"): the melee walker is the darkest, blackened iron with dull
 # brass trim; the rail walker is mid-value polished brass. The repair walker (build_repair_walker.gd)
 # is the lightest, in chipped ivory and safety-yellow paint.
-const KNIGHT_TONES := {
+const RAMMER_TONES := {
 	"steel": Color("464c50"), "edge": Color("7a827f"), "iron": Color("262a2e"), "dark": Color("14181b"),
 	"gunmetal": Color("32373b"), "brass": Color("8a6a3e"), "bronze": Color("5c4331"), "gold": Color("87703f"),
 }
-const ARCHER_TONES := {
+const NAILER_TONES := {
 	"steel": Color("c2ccce"), "edge": Color("e9eee8"), "iron": Color("74818a"), "gunmetal": Color("8b959c"),
 	"brass": Color("f0c070"), "bronze": Color("cf9a63"), "gold": Color("f2c878"),
 	"dark": Color("4a5560"), "soot": Color("5a524a"),
@@ -264,7 +264,7 @@ func begin_walker(canopy: String) -> Dictionary:
 
 func build_knight() -> void:
 	var saved := begin_walker("res://visuals/SteamCanopy.gdshader")
-	vertex_palette = PALETTE.merged(KNIGHT_TONES, true)
+	vertex_palette = PALETTE.merged(RAMMER_TONES, true)
 	boiler()
 	cockpit()
 	for side in [-1.0, 1.0]:
@@ -696,7 +696,7 @@ const ARM_LOWER := .84
 
 func build_archer() -> void:
 	var saved := begin_walker("res://visuals/WalkerGlass.gdshader")
-	vertex_palette = PALETTE.merged(ARCHER_TONES, true)
+	vertex_palette = PALETTE.merged(NAILER_TONES, true)
 	walker_chassis()
 	walker_cab()
 	walker_rail()

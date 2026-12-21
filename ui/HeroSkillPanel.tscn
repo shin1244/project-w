@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/HeroSkillPanel.cs" id="1_skills"]
+[ext_resource type="Script" path="res://ui/PilotSkillPanel.cs" id="1_skills"]
 [ext_resource type="Theme" path="res://ui/HudTheme.tres" id="2_theme"]
 
 [node name="HeroSkillPanel" type="PanelContainer"]

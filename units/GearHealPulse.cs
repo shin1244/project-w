@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // A short server-authorized effect independent of the dying model; it never changes HP.
-public partial class MinionHealPulse : Node3D
+public partial class GearHealPulse : Node3D
 {
     public float Radius { get; set; } = 4;
     public Func<Vector3, bool> VisibilityCheck { get; set; }

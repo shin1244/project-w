@@ -3,7 +3,7 @@ using System;
 
 public partial class Unit : Node3D
 {
-    // UnitCatalog의 서버 타입 번호. 용병·미니언·영웅은 각자 별도 타입을 사용한다.
+    // UnitCatalog의 서버 타입 번호. 헤비·기어·파일럿은 각자 별도 타입을 사용한다.
     [Export] public uint UnitType { get; set; }
     [Export] public float HealthBarHeight { get; set; } = 2.4f;
     [Export] public bool AlwaysShowHealth { get; set; }
@@ -14,7 +14,7 @@ public partial class Unit : Node3D
 
     public uint UnitId { get; private set; }
     public uint OwnerId { get; private set; }
-    // 소유권은 조종 가능 여부, 진영은 아군/적군 판정에 사용합니다. 미니언의 OwnerId는 0입니다.
+    // 소유권은 조종 가능 여부, 진영은 아군/적군 판정에 사용합니다. 기어의 OwnerId는 0입니다.
     public uint Team { get; private set; }
     public UnitState State { get; private set; }
     public bool HasServerState { get; private set; }
@@ -48,16 +48,16 @@ public partial class Unit : Node3D
     private Tween _deathTween;
     private uint _localTeam;
     private TeamMaterials _teamMaterials;
-    private bool _hero;
+    private bool _pilot;
     private uint _localPlayer;
-    // 영웅 체력바 색: 내 영웅, 아군, 적.
+    // 파일럿 체력바 색: 내 파일럿, 아군, 적.
     // 머리 위 체력바 색은 편을 나타낸다(다른 AOS처럼): 내 것 초록, 아군 파랑, 적 빨강.
     public static readonly Color OwnHealth = new("7fd35b"), AllyHealth = new("4ea6ec"), EnemyHealth = new("e5544b");
     private ModelOutline _outline;
-    // 미니언 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
-    private MeshInstance3D _minionTeamDisc;
-    private StandardMaterial3D _minionTeamDiscMaterial;
-    // 노동자가 든 자원 표시: 손에 든 통나무·기름통은 줌아웃에서 작아 머리 위에 작은 마름모를 띄웁니다.
+    // 기어 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
+    private MeshInstance3D _gearTeamDisc;
+    private StandardMaterial3D _gearTeamDiscMaterial;
+    // 크루가 든 자원 표시: 손에 든 통나무·기름통은 줌아웃에서 작아 머리 위에 작은 마름모를 띄웁니다.
     private MeshInstance3D _carryIcon;
     private StandardMaterial3D _carryIconMaterial;
     // Main의 UnitRimLight가 비추는 렌더 층. 유닛 몸체 메시에만 켠다.
@@ -90,25 +90,25 @@ public partial class Unit : Node3D
             visual.Scale *= scale;
             HealthBarHeight *= scale;
         }
-        _hero = UnitCatalog.IsHero(UnitType);
-        // 체력바 위계: 영웅은 크고 늘 보이며, 수가 많은 미니언·병력은 작게.
-        if (_hero) AlwaysShowHealth = true;
-        HealthBar = _hero ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
-            : UnitCatalog.IsMinion(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
+        _pilot = UnitCatalog.IsPilot(UnitType);
+        // 체력바 위계: 파일럿은 크고 늘 보이며, 수가 많은 기어·병력은 작게.
+        if (_pilot) AlwaysShowHealth = true;
+        HealthBar = _pilot ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
+            : UnitCatalog.IsGear(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
             : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
             : HealthBar.Attach(this, HealthBarHeight);
-        if (UnitCatalog.IsMinion(UnitType)) AddMinionTeamDisc();
-        if (UnitType == UnitCatalog.Worker) AddCarryIcon();
+        if (UnitCatalog.IsGear(UnitType)) AddGearTeamDisc();
+        if (UnitType == UnitCatalog.Crew) AddCarryIcon();
         _teamMaterials = new TeamMaterials(visual);
-        // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
-        if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
+        // 파일럿은 다른 AOS처럼 진영색 없이 파일럿마다 고유색을 입는다.
+        if (_pilot) _teamMaterials.ApplyColor(UnitCatalog.PilotColor(UnitType));
         _outline = new ModelOutline(visual);
         // 뒤 위쪽에서 비추는 따뜻한 역광(Main의 UnitRimLight)은 이 층의 메시만 밝힌다. 경기 줌에서도 어깨·투구·포신
         // 가장자리가 옆 기체와 구분된다.
         foreach (MeshInstance3D mesh in _outline.Meshes) mesh.Layers |= RimLightLayer;
         bool machine = UnitCatalog.IsMechanical(UnitType);
-        // Clockwork minions are tin: hits throw sparks, but they keep the light squash of small units.
-        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsMinion(UnitType),
+        // Clockwork gears are tin: hits throw sparks, but they keep the light squash of small units.
+        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsGear(UnitType),
             machine ? .025f : .06f, HealthBarHeight * .5f);
         if (UnitCatalog.IsHeavyMachine(UnitType)) AddMachineWeight(scale);
         RefreshTeamPresentation();
@@ -119,22 +119,22 @@ public partial class Unit : Node3D
     {
         (float radius, float stride) = UnitType switch
         {
-            UnitCatalog.SteamArtillery => (1.6f, .55f),
-            UnitCatalog.Knight => (.95f, .45f),
+            UnitCatalog.PourCannon => (1.6f, .55f),
+            UnitCatalog.Rammer => (.95f, .45f),
             _ => (.8f, .4f)
         };
         AddChild(new MachineWeight { Name = "MachineWeight", Radius = radius * scale, Stride = stride });
     }
 
-    private void AddMinionTeamDisc()
+    private void AddGearTeamDisc()
     {
-        _minionTeamDiscMaterial = new StandardMaterial3D
+        _gearTeamDiscMaterial = new StandardMaterial3D
         {
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled
         };
-        _minionTeamDisc = new MeshInstance3D
+        _gearTeamDisc = new MeshInstance3D
         {
             Name = "MinionTeamDisc",
             Visible = false,
@@ -144,10 +144,10 @@ public partial class Unit : Node3D
                 TopRadius = .5f, BottomRadius = .5f, Height = .02f,
                 RadialSegments = 24, Rings = 1
             },
-            MaterialOverride = _minionTeamDiscMaterial,
+            MaterialOverride = _gearTeamDiscMaterial,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
         };
-        AddChild(_minionTeamDisc);
+        AddChild(_gearTeamDisc);
     }
 
     private void AddCarryIcon()
@@ -207,9 +207,9 @@ public partial class Unit : Node3D
         _teamMaterials = null;
         _outline?.Dispose();
         _outline = null;
-        _minionTeamDiscMaterial?.Dispose();
-        _minionTeamDiscMaterial = null;
-        _minionTeamDisc = null;
+        _gearTeamDiscMaterial?.Dispose();
+        _gearTeamDiscMaterial = null;
+        _gearTeamDisc = null;
         _carryIconMaterial?.Dispose();
         _carryIconMaterial = null;
         _carryIcon = null;
@@ -245,13 +245,13 @@ public partial class Unit : Node3D
         HealthBar?.SetFill(Team == 0 || _localTeam == 0 ? null
             : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHealth
             : Team == _localTeam ? AllyHealth : EnemyHealth);
-        if (!_hero) _teamMaterials?.Apply(Team, _localTeam);
-        if (_minionTeamDisc != null)
+        if (!_pilot) _teamMaterials?.Apply(Team, _localTeam);
+        if (_gearTeamDisc != null)
         {
             // 관전자는 DisplayTeam=1로 들어와 1팀 파랑·2팀 빨강이 된다.
-            _minionTeamDisc.Visible = !IsDying && Team != 0 && _localTeam != 0;
+            _gearTeamDisc.Visible = !IsDying && Team != 0 && _localTeam != 0;
             Color team = Team == _localTeam ? TeamMaterials.FriendlyColor : TeamMaterials.EnemyColor;
-            _minionTeamDiscMaterial.AlbedoColor = new Color(team.R, team.G, team.B, .32f);
+            _gearTeamDiscMaterial.AlbedoColor = new Color(team.R, team.G, team.B, .32f);
         }
         // 테두리는 진영과 무관하게 모든 유닛이 같은 검은 테두리다.
         if (IsDying) _outline?.Clear();
@@ -290,10 +290,10 @@ public partial class Unit : Node3D
         direction.Y = 0f;
         GlobalPosition = next;
 
-        // 이동식 포격차는 추적 중에도 보행 차체를 이동 방향으로 향하게 하고, 아래에서 포탑만 표적에 맞춥니다.
-        bool mobileArtillery = UnitType == UnitCatalog.SteamArtillery && Siege?.Mode is null or SiegeMode.Mobile;
+        // 이동식 타설포는 추적 중에도 보행 차체를 이동 방향으로 향하게 하고, 아래에서 포탑만 표적에 맞춥니다.
+        bool mobilePourCannon = UnitType == UnitCatalog.PourCannon && Siege?.Mode is null or SiegeMode.Mobile;
         // 첫 스폰은 제외하고, 움직였을 때만 모델의 정면(-Z)을 이동 방향으로 돌립니다.
-        if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobileArtillery)
+        if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobilePourCannon)
             && direction.LengthSquared() > 0.000001f)
         {
             TurnToward(GetNode<Node3D>("Visual"), direction, delta);
@@ -305,14 +305,14 @@ public partial class Unit : Node3D
 
     public void ApplyServerState(UnitState state)
     {
-        if (IsDying || (UnitType != UnitCatalog.Worker && state.CarryType != ResourceType.Wood)) return;
+        if (IsDying || (UnitType != UnitCatalog.Crew && state.CarryType != ResourceType.Wood)) return;
         // 첫 스냅샷의 과거 공격은 재생하지 않습니다. 이후 번호가 바뀔 때만 한 번 재생합니다.
         bool swung = HasServerState && state.SwingSequence != State.SwingSequence;
         if (state.FocusId != State.FocusId) _focusTarget = null;
         bool wasInside = State.Activity == UnitActivity.Inside;
         State = state;
         HasServerState = true;
-        // A worker inside a derrick leaves the world until it comes back out.
+        // A crew inside a derrick leaves the world until it comes back out.
         if ((state.Activity == UnitActivity.Inside) != wasInside) Visible = state.Activity != UnitActivity.Inside;
         UpdateCarryIcon();
         SetProcess(state.Activity != UnitActivity.Idle && state.FocusId != 0 || HealingTargetId != 0);
@@ -396,7 +396,7 @@ public partial class Unit : Node3D
         _positions.Clear();
         HealthBar.Clear();
         _contactShadow.Visible = false;
-        if (_minionTeamDisc != null) _minionTeamDisc.Visible = false;
+        if (_gearTeamDisc != null) _gearTeamDisc.Visible = false;
         if (_carryIcon != null) _carryIcon.Visible = false;
         SetProcess(false);
         _focusTarget = null;

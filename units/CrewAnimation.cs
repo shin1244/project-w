@@ -1,7 +1,7 @@
 using Godot;
 
-// 일꾼 외형 전용. 피해·채집량·이동은 계산하지 않습니다.
-public partial class WorkerAnimation : Node
+// 크루 외형 전용. 피해·채집량·이동은 계산하지 않습니다.
+public partial class CrewAnimation : Node
 {
     private Unit _unit;
     private AnimationPlayer _player;

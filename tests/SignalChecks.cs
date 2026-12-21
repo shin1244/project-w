@@ -66,10 +66,10 @@ public partial class SignalChecks : Main
             foreach (string invalid in new[] { "SIGNAL 7 HELLO 1 2 0", "SIGNAL 0 ATTACK 1 2 0", "SIGNAL 7 ATTACK NaN 2 0", "SIGNAL 7 ATTACK 1 2", "SIGNAL 7 ATTACK 1 2 0 9" })
                 Receive(invalid);
             Check(Signals.Active.Count == 1, "Malformed signals are ignored");
-            Receive("WELCOME 7 1 HERO 200");
+            Receive("WELCOME 7 1 PILOT 200");
             Check(Signals.Active.Count == 0, "A new role starts without old signals");
 
-            // A hero may ask for a crate.
+            // A pilot may ask for a crate.
             await Wheel(new Vector3(0, 0, -12), Vector2.Down * 50);
             Check((await Sent()).SingleOrDefault()?.StartsWith("SIGNAL CRATE ") == true, "A hero's crate request is sent");
 

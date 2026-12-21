@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 
 // 실제 서버 메시지 형식으로 소유권과 진영을 따로 검증합니다. 서버 연결은 필요 없습니다.
-public partial class MinionSyncChecks : Main
+public partial class GearSyncChecks : Main
 {
     private static readonly MethodInfo Handler = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -17,9 +17,9 @@ public partial class MinionSyncChecks : Main
             typeof(MapWorld).GetField("<IsSynchronized>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Map, true);
             Units = new UnitManager
             {
-                WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
-                KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
-                ArcherScene = GD.Load<PackedScene>("res://units/Archer.tscn")
+                CrewScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
+                RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
+                NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn")
             };
             AddChild(Units);
             var camera = new Camera3D { Position = new Vector3(0, 15, 0), RotationDegrees = new Vector3(-90, 0, 0), Current = true };
@@ -37,7 +37,7 @@ public partial class MinionSyncChecks : Main
             Unit ally = Units.GetNode<Unit>("Unit_201");
             Unit enemy = Units.GetNode<Unit>("Unit_202");
             Unit allyPlayer = Units.GetNode<Unit>("Unit_301");
-            Check(ally.OwnerId == 0 && ally.Team == 2 && ally.UnitType == UnitCatalog.MinionMelee && enemy.Team == 1 && enemy.UnitType == UnitCatalog.MinionRanged,
+            Check(ally.OwnerId == 0 && ally.Team == 2 && ally.UnitType == UnitCatalog.GearMelee && enemy.Team == 1 && enemy.UnitType == UnitCatalog.GearRanged,
                 "Minions use dedicated melee/ranged types with server team and no owner");
             foreach (Unit other in new[] { ally, enemy, allyPlayer })
             {
@@ -77,8 +77,8 @@ public partial class MinionSyncChecks : Main
             Check(Units.GetChildCount() == 4, "Old minion IDs are rejected; current mercenary and minion types retain their ownership rules");
             Receive("UNIT 102 402 0 3 -2 2");
             Unit healer = Units.GetNode<Unit>("Unit_402");
-            Check(healer.UnitType == UnitCatalog.MinionHealer && healer.OwnerId == 0 && healer.Team == 2 &&
-                UnitCatalog.IsMinion(healer.UnitType) && Units.SceneFor(healer.UnitType) != null,
+            Check(healer.UnitType == UnitCatalog.GearHealer && healer.OwnerId == 0 && healer.Team == 2 &&
+                UnitCatalog.IsGear(healer.UnitType) && Units.SceneFor(healer.UnitType) != null,
                 "Purchased healing minions have their own scene and remain autonomous lane units");
             Units.SelectSingle(healer);
             int beforeHealerOrder = sent.Count;
@@ -87,17 +87,17 @@ public partial class MinionSyncChecks : Main
                 "Commanders cannot directly order purchased healing minions");
             Receive("HP 402 25 50");
             Check(healer.HealthBar.CurrentHP == 25, "Healing minions use normal server health snapshots");
-            foreach (string invalid in new[] { "MINION_HEAL 9999 3 -2 4", "MINION_HEAL 101 3 -2 4",
-                "MINION_HEAL 402 NaN -2 4", "MINION_HEAL 402 3 -2 0", "MINION_HEAL 402 3 -2 4 extra" }) Receive(invalid);
-            Check(!Units.GetChildren().OfType<MinionHealPulse>().Any(), "Invalid or unknown-source healing events cannot create a pulse");
-            Receive("MINION_HEAL 402 3 -2 4");
-            Receive("MINION_HEAL 402 3 -2 4");
-            Check(Units.GetChildren().OfType<MinionHealPulse>().Count() == 1 && healer.HealthBar.CurrentHP == 25,
+            foreach (string invalid in new[] { "GEAR_HEAL 9999 3 -2 4", "GEAR_HEAL 101 3 -2 4",
+                "GEAR_HEAL 402 NaN -2 4", "GEAR_HEAL 402 3 -2 0", "GEAR_HEAL 402 3 -2 4 extra" }) Receive(invalid);
+            Check(!Units.GetChildren().OfType<GearHealPulse>().Any(), "Invalid or unknown-source healing events cannot create a pulse");
+            Receive("GEAR_HEAL 402 3 -2 4");
+            Receive("GEAR_HEAL 402 3 -2 4");
+            Check(Units.GetChildren().OfType<GearHealPulse>().Count() == 1 && healer.HealthBar.CurrentHP == 25,
                 "A server healing event creates one visual pulse without predicting any health changes");
             Receive("REMOVE 402");
-            Check(Units.GetChildren().OfType<MinionHealPulse>().Any(), "The healing pulse survives its source's normal death removal");
+            Check(Units.GetChildren().OfType<GearHealPulse>().Any(), "The healing pulse survives its source's normal death removal");
             Receive("HIDE 402");
-            Check(!Units.GetChildren().OfType<MinionHealPulse>().Any(), "Fog hiding cancels the pulse even after source removal");
+            Check(!Units.GetChildren().OfType<GearHealPulse>().Any(), "Fog hiding cancels the pulse even after source removal");
             Receive("UNIT 0 101 9 0 0 2");
             Check(Units.SelectedUnitIds.Count == 0, "Losing ownership clears selection even when team stays the same");
             Receive("REMOVE 202");

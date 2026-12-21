@@ -37,8 +37,8 @@ public partial class Loading : Control
         foreach (string name in new[] { "Background", "Header", "Center" }) GetNode(name).Reparent(frame);
         if (_session.Match == null) { Fail(Lang.T("경기 정보가 없습니다. 방에서 다시 시작해 주세요.")); return; }
         var match = _session.Match;
-        GetNode<Label>("%Description").Text = match.Role == "SPECTATOR" ? Lang.F("AI {0} vs {0} · 대표 1명 + 용병 {1}명씩 · 전체 맵 관전", match.Players / 2, match.Players / 2 - 1) :
-            Lang.F("{0}팀 · {1} · 플레이어 {2}명 + AI {3}명", match.Team, match.Role == "HERO" ? Lang.T("용병") : Lang.T("대표"), match.Players - match.Bots, match.Bots);
+        GetNode<Label>("%Description").Text = match.Role == "SPECTATOR" ? Lang.F("AI {0} vs {0} · 대표 1명 + 파일럿 {1}명씩 · 전체 맵 관전", match.Players / 2, match.Players / 2 - 1) :
+            Lang.F("{0}팀 · {1} · 플레이어 {2}명 + AI {3}명", match.Team, match.Role == "PILOT" ? Lang.T("파일럿") : Lang.T("대표"), match.Players - match.Bots, match.Bots);
         if (ResourceLoader.LoadThreadedRequest(GamePath) != Error.Ok) Fail(Lang.T("전장 리소스를 불러오지 못했습니다."));
     }
 

@@ -14,7 +14,7 @@ public partial class CommandPanelChecks
         SelectBuilding(9300);
         int before = _commands.Count;
         KeyStroke(input, Key.W);
-        Units.RequestTrain(UnitCatalog.SteamArtillery);
+        Units.RequestTrain(UnitCatalog.PourCannon);
         Check(_slots[8].Disabled && _commands.Count == before,
             "Workshop production waits for authoritative training definitions");
 
@@ -24,22 +24,22 @@ public partial class CommandPanelChecks
         Receive("STOCK 2 22");
         Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(TrainTerms(61, 23, 19.5, 3)),
             "Production shows server oil/time terms and locks insufficient oil");
-        // The crew is the server's too: a machine several workers become shows how many.
-        Check(_slots[8].TooltipText.Contains(Lang.F("노동자 {0}명이 함께 조종", 3)), "A crewed machine shows the server's worker count");
+        // The crew is the server's too: a machine several crews become shows how many.
+        Check(_slots[8].TooltipText.Contains(Lang.F("크루 {0}명이 함께 조종", 3)), "A crewed machine shows the server's worker count");
         KeyStroke(input, Key.W);
-        Units.RequestTrain(UnitCatalog.SteamArtillery);
+        Units.RequestTrain(UnitCatalog.PourCannon);
         Check(_commands.Count == before, "Insufficient oil blocks both shortcut and direct production requests");
         Receive("STOCK 2 23");
         Receive("STOCK 0 60");
         Check(_slots[8].Disabled, "Insufficient wood also blocks workshop production");
         Receive("STOCK 0 61");
-        TrainingDefinition accepted = Buildings.TrainingTerms(UnitCatalog.SteamArtillery).Value;
+        TrainingDefinition accepted = Buildings.TrainingTerms(UnitCatalog.PourCannon).Value;
         foreach (string invalid in new[] { "TRAIN_DEF 5 8 -1 0 1 1 0 0 0", "TRAIN_DEF 5 8 0 -1 1 1 0 0 0", "TRAIN_DEF 5 8 0 0 1 -1 0 0 0",
             "TRAIN_DEF 5 8 0 0 1 x 0 0 0", "TRAIN_DEF 5 8 0 0 1 99 0 0 0",
             "TRAIN_DEF 5 8 0 0 NaN 1 0 0 0", "TRAIN_DEF 5 8 0 0 Infinity 1 0 0 0", "TRAIN_DEF 5 8 0 0 -1 1 0 0 0", "TRAIN_DEF 5 8 0 0 1 1 -1 0 0",
             "TRAIN_DEF 5 8 0 0 1 1 0 NaN 0", "TRAIN_DEF 5 8 0 0 1 1", "TRAIN_DEF 5 8 0 0 1 1 0 0 0 extra", "TRAIN_DEF 5 8 0 0 1 1 0 0 -1", "TRAIN_DEF 5 9 0 0 1 1 0 0 0",
             "TRAIN_DEF 999 8 0 0 1 1 0 0 0" }) Receive(invalid);
-        Check(Buildings.TrainingTerms(UnitCatalog.SteamArtillery) == accepted && !_slots[8].Disabled,
+        Check(Buildings.TrainingTerms(UnitCatalog.PourCannon) == accepted && !_slots[8].Disabled,
             "Malformed training definitions cannot partially replace accepted terms");
         long wire = _wire.Length;
         KeyStroke(input, Key.W);
@@ -63,7 +63,7 @@ public partial class CommandPanelChecks
         Receive("QUEUE 9300 0");
         Receive("CONSTRUCTION 9300 50 7");
         before = _commands.Count;
-        Units.RequestTrain(UnitCatalog.SteamArtillery);
+        Units.RequestTrain(UnitCatalog.PourCannon);
         Check(_commands.Count == before, "An unfinished workshop cannot train machines");
         Receive("CONSTRUCTION 9300 100 7");
         Receive("QUEUE 9300 30 9401:5:7:1 9402:5:7:1 9403:5:7:1 9404:5:7:1 9405:5:7:1");
@@ -78,11 +78,11 @@ public partial class CommandPanelChecks
         Check(workshop.Rally is { Enabled: true }, "Workshop accepts the server rally snapshot");
         SelectBuilding(9301);
         before = _commands.Count;
-        Units.RequestTrain(UnitCatalog.SteamArtillery);
+        Units.RequestTrain(UnitCatalog.PourCannon);
         Check(_commands.Count == before && Caption(8) == "", "Enemy workshops expose no production controls");
         SelectBuilding(9300);
         Units.CommanderControl = false;
-        Units.RequestTrain(UnitCatalog.SteamArtillery);
+        Units.RequestTrain(UnitCatalog.PourCannon);
         Check(_commands.Count == before, "Non-commanders cannot request machine production directly");
         Units.CommanderControl = true;
 
@@ -92,11 +92,11 @@ public partial class CommandPanelChecks
         Receive("UNIT 5 9202 7 -6 4 1");
         Receive("UNIT 5 9203 9 -4 4 1");
         Receive("UNIT 5 9204 8 6 4 2");
-        Check(Units.TryGetUnit(9200, out Unit medic) && medic.UnitType == UnitCatalog.Medic &&
-            Units.TryGetUnit(9201, out Unit artillery) && artillery.UnitType == UnitCatalog.SteamArtillery &&
-            Units.SceneFor(artillery.UnitType).ResourcePath == "res://units/SteamArtillery.tscn",
+        Check(Units.TryGetUnit(9200, out Unit ash) && ash.UnitType == UnitCatalog.Ash &&
+            Units.TryGetUnit(9201, out Unit pourCannon) && pourCannon.UnitType == UnitCatalog.PourCannon &&
+            Units.SceneFor(pourCannon.UnitType).ResourcePath == "res://units/SteamArtillery.tscn",
             "Server unit IDs instantiate the artillery scene");
-        Units.TryGetUnit(9201, out artillery);
+        Units.TryGetUnit(9201, out pourCannon);
         SelectUnit(9201);
         before = _commands.Count;
         KeyStroke(input, Key.Z);
@@ -108,27 +108,27 @@ public partial class CommandPanelChecks
         Receive("SIEGE_STATE 9204 DEPLOYED 0 0");
         Receive("SIEGE_STATE 9200 DEPLOYED 0 0");
         Receive("SIEGE_STATE 9205 DEPLOYED 0 0");
-        Check(medic.Siege is { Mode: SiegeMode.Deployed }, "ASH follows its crane site mode");
-        Check(Units.TryGetUnit(9205, out Unit worker) && worker.Siege == null, "Unit types without a site mode ignore siege state");
+        Check(ash.Siege is { Mode: SiegeMode.Deployed }, "ASH follows its crane site mode");
+        Check(Units.TryGetUnit(9205, out Unit crew) && crew.Siege == null, "Unit types without a site mode ignore siege state");
         Receive("REMOVE 9205");
-        SiegeSnapshot acceptedSiege = artillery.Siege.Value;
+        SiegeSnapshot acceptedSiege = pourCannon.Siege.Value;
         foreach (string invalid in new[] { "SIEGE_STATE 9201 MOBILE 1 2", "SIEGE_STATE 9201 DEPLOYED 0 2",
             "SIEGE_STATE 9201 DEPLOYING 10 10", "SIEGE_STATE 9201 PACKING 20 10", "SIEGE_STATE 9201 UNKNOWN 0 0",
             "SIEGE_STATE 9201 MOBILE 0 0 extra", "SIEGE_STATE 9201 DEPLOYING -1 10" }) Receive(invalid);
-        Check(artillery.Siege == acceptedSiege, "Malformed siege state preserves the last valid mode");
+        Check(pourCannon.Siege == acceptedSiege, "Malformed siege state preserves the last valid mode");
         SelectUnit(9202);
-        Units.TryGetUnit(9201, out artillery);
-        Units.ToggleSelection(artillery);
-        Units.ToggleSelection(medic);
+        Units.TryGetUnit(9201, out pourCannon);
+        Units.ToggleSelection(pourCannon);
+        Units.ToggleSelection(ash);
         Units.TryGetUnit(9203, out Unit allied);
         Units.ToggleSelection(allied);
         // Inspecting another player's unit clears control selection; rebuild the intended mixed group.
         SelectUnit(9202);
-        Units.ToggleSelection(artillery);
-        Units.ToggleSelection(medic);
+        Units.ToggleSelection(pourCannon);
+        Units.ToggleSelection(ash);
         wire = _wire.Length;
         KeyStroke(input, Key.Z);
-        Check(_commands[^1] == "SIEGE 1 9201 9202" && artillery.Siege == acceptedSiege &&
+        Check(_commands[^1] == "SIEGE 1 9201 9202" && pourCannon.Siege == acceptedSiege &&
             System.Text.Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)wire)) == "SIEGE 1 9201 9202" + System.Environment.NewLine,
             "Mixed combat selection toggles only owned artillery once, with no optimistic mode change");
         SelectUnit(9201);
@@ -136,18 +136,18 @@ public partial class CommandPanelChecks
         before = _commands.Count;
         KeyStroke(input, Key.Z);
         Check(_slots[1].Disabled && !Units.RequestSiege(false) && !Units.RequestSiege(true) && _commands.Count == before &&
-            artillery.Siege.Value.DeploymentAt(90) == .5f,
+            pourCannon.Siege.Value.DeploymentAt(90) == .5f,
             "Transitioning artillery cannot be retoggled and progress follows server ticks");
         Receive("SIEGE_STATE 9201 DEPLOYED 0 0");
         Receive("STATS 9201 71 17 2.7 0 9 0");
         KeyStroke(input, Key.Z);
-        Check(_commands[^1] == "SIEGE 0 9201" && artillery.Siege.Value.Mode == SiegeMode.Deployed && artillery.Stats.Value.Range == 17,
+        Check(_commands[^1] == "SIEGE 0 9201" && pourCannon.Siege.Value.Mode == SiegeMode.Deployed && pourCannon.Stats.Value.Range == 17,
             "Deployed mode offers packing and displays authoritative changed stats");
         Receive("SIEGE_STATE 9201 PACKING 110 150");
-        Check(artillery.Siege.Value.DeploymentAt(130) == .5f && _slots[1].Disabled, "Packing follows its own server duration and locks toggling");
+        Check(pourCannon.Siege.Value.DeploymentAt(130) == .5f && _slots[1].Disabled, "Packing follows its own server duration and locks toggling");
         Receive("SIEGE_STATE 9201 MOBILE 0 0");
         SelectUnit(101);
-        Units.ToggleSelection(artillery);
+        Units.ToggleSelection(pourCannon);
         before = _commands.Count;
         KeyStroke(input, Key.Z);
         Check(Commands.IsBuildMenuOpen && _commands.Count == before,
@@ -169,11 +169,11 @@ public partial class CommandPanelChecks
         Receive("SIEGE_STATE 9201 DEPLOYED 0 0");
         Check(!Units.TryGetUnit(9201, out _), "Late hidden-unit siege state cannot recreate a unit");
         Receive("UNIT 5 9201 7 -8 4 1");
-        Units.TryGetUnit(9201, out artillery);
-        Check(artillery.Siege == null, "Rediscovery starts without the previous siege mode");
+        Units.TryGetUnit(9201, out pourCannon);
+        Check(pourCannon.Siege == null, "Rediscovery starts without the previous siege mode");
         Receive("SIEGE_STATE 9201 DEPLOYED 0 0");
         Receive("UNIT 5 9201 9 -8 4 1");
-        Check(artillery.Siege == null, "Changed ownership drops the previous siege state until a new snapshot");
+        Check(pourCannon.Siege == null, "Changed ownership drops the previous siege state until a new snapshot");
         foreach (uint id in new uint[] { 9200, 9201, 9202, 9203, 9204 }) Receive($"HIDE {id}");
         Receive("REMOVE 9300");
         Receive("REMOVE 9301");

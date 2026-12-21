@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 // 서버 없이 F6으로 세 자세를 나란히 확인합니다.
-public partial class WorkerAnimations : Node3D
+public partial class CrewAnimations : Node3D
 {
     public override async void _Ready()
     {

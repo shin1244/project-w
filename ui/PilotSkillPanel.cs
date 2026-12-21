@@ -3,22 +3,22 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// 서버의 ABILITY 정의와 SKILL_ACTIVE/COOLDOWN/CONTROL, 영웅 효과 상태로 표시한다.
-public partial class HeroSkillPanel : PanelContainer
+// 서버의 ABILITY 정의와 SKILL_ACTIVE/COOLDOWN/CONTROL, 파일럿 효과 상태로 표시한다.
+public partial class PilotSkillPanel : PanelContainer
 {
-    public uint? HeroType { get; private set; }
-    public uint? HeroUnitId { get; private set; }
+    public uint? PilotType { get; private set; }
+    public uint? PilotUnitId { get; private set; }
     public event Action<int> TargetingRequested;
     public event Action<int> UpgradeRequested;
-    public HeroSkillProgressSnapshot? Progress { get; private set; }
+    public PilotSkillProgressSnapshot? Progress { get; private set; }
     private Label _points;
-    private readonly Dictionary<int, SkillDefinitionSnapshot> _heroDefinitions = new();
+    private readonly Dictionary<int, SkillDefinitionSnapshot> _pilotDefinitions = new();
     public event Action AvailabilityChanged;
     private readonly Dictionary<(uint, int), SkillDefinitionSnapshot> _definitions = new();
     private readonly Dictionary<(uint, int), float> _manaCosts = new();
     public float? CurrentMana { get; private set; }
     public float? MaximumMana { get; private set; }
-    public float? ManaCost(int slot) => HeroType.HasValue && _manaCosts.TryGetValue((HeroType.Value, slot), out float cost) ? cost : null;
+    public float? ManaCost(int slot) => PilotType.HasValue && _manaCosts.TryGetValue((PilotType.Value, slot), out float cost) ? cost : null;
     public bool HasManaFor(int slot) => ManaCost(slot) is not float cost || cost == 0 || CurrentMana is float current && current >= cost;
     private readonly Dictionary<int, uint> _readyTicks = new();
     private readonly HashSet<int> _activeSkills = new();
@@ -45,7 +45,7 @@ public partial class HeroSkillPanel : PanelContainer
     private WolfEffectSnapshot _wolfEffects;
     private GolemEffectSnapshot _golemEffects;
     private MarshalEffectSnapshot _marshalEffects;
-    public bool CanRecall => HeroUnitId.HasValue && !IsRespawning && _currentHP>0 &&
+    public bool CanRecall => PilotUnitId.HasValue && !IsRespawning && _currentHP>0 &&
         (_restrictions & (ControlRestrictions.Stun | ControlRestrictions.Silence))==0 &&
         _activity is not (UnitActivity.Stun or UnitActivity.Dash);
 
@@ -61,26 +61,26 @@ public partial class HeroSkillPanel : PanelContainer
         public string IconId;
     }
 
-    public SkillDefinitionSnapshot? Definition(int slot) => HeroType.HasValue &&
-        (_heroDefinitions.TryGetValue(slot, out var definition) || _definitions.TryGetValue((HeroType.Value, slot), out definition)) ? definition : null;
+    public SkillDefinitionSnapshot? Definition(int slot) => PilotType.HasValue &&
+        (_pilotDefinitions.TryGetValue(slot, out var definition) || _definitions.TryGetValue((PilotType.Value, slot), out definition)) ? definition : null;
 
-    public bool CanUpgrade(int slot) => HeroType.HasValue && slot is >= 0 and <= 4 &&
-        Progress is HeroSkillProgressSnapshot p && p.Points > 0 && !IsActive(slot) &&
+    public bool CanUpgrade(int slot) => PilotType.HasValue && slot is >= 0 and <= 4 &&
+        Progress is PilotSkillProgressSnapshot p && p.Points > 0 && !IsActive(slot) &&
         _activity != UnitActivity.Dash && p.Rank(slot) < (slot == 3 ? 1 : 4) &&
         (slot != 3 || p.Level >= (p.UltimateLearned ? 10 : 5));
     public void RequestUpgrade(int slot) { if (CanUpgrade(slot)) UpgradeRequested?.Invoke(slot); }
-    public void HandleProgress(HeroSkillProgressSnapshot progress)
+    public void HandleProgress(PilotSkillProgressSnapshot progress)
     {
-        if (HeroType != progress.HeroType) return;
+        if (PilotType != progress.PilotType) return;
         Progress = progress; Refresh();
     }
-    public void HandleHeroDefinition(SkillDefinitionSnapshot definition)
+    public void HandlePilotDefinition(SkillDefinitionSnapshot definition)
     {
-        if (HeroType != definition.UnitType) return;
-        _heroDefinitions[definition.Slot] = definition; Refresh();
+        if (PilotType != definition.UnitType) return;
+        _pilotDefinitions[definition.Slot] = definition; Refresh();
     }
 
-    public bool CanUse(int slot) => Definition(slot) is SkillDefinitionSnapshot definition && HeroUnitId.HasValue && !IsRespawning && HasManaFor(slot) &&
+    public bool CanUse(int slot) => Definition(slot) is SkillDefinitionSnapshot definition && PilotUnitId.HasValue && !IsRespawning && HasManaFor(slot) &&
         (slot != 3 || Progress?.UltimateLearned == true) && !IsActive(slot) &&
         (_restrictions & (ControlRestrictions.Stun | ControlRestrictions.Silence)) == 0 &&
         (!definition.MovesCaster || (_restrictions & ControlRestrictions.Root) == 0) &&
@@ -205,50 +205,50 @@ public partial class HeroSkillPanel : PanelContainer
 
     public void HandleManaCost(ManaCostSnapshot cost)
     {
-        _manaCosts[(cost.HeroType, cost.Slot)] = cost.Cost;
+        _manaCosts[(cost.PilotType, cost.Slot)] = cost.Cost;
         Refresh();
     }
 
-    public void SetHero(uint? heroType, uint playerId = 0, uint team = 0)
+    public void SetPilot(uint? pilotType, uint playerId = 0, uint team = 0)
     {
-        if (HeroType != heroType || _playerId != playerId || _team != team || !heroType.HasValue)
+        if (PilotType != pilotType || _playerId != playerId || _team != team || !pilotType.HasValue)
         {
             _dead = false; _respawnTick = null;
-            Progress = null; _heroDefinitions.Clear();
+            Progress = null; _pilotDefinitions.Clear();
             ClearVitals(); _readyTicks.Clear(); _cooldownLengths.Clear();
-            if (!heroType.HasValue) { _definitions.Clear(); _manaCosts.Clear(); _hasTick = false; _tick = 0; }
+            if (!pilotType.HasValue) { _definitions.Clear(); _manaCosts.Clear(); _hasTick = false; _tick = 0; }
         }
-        HeroType = heroType; _playerId = playerId; _team = team;
-        Visible = heroType.HasValue;
+        PilotType = pilotType; _playerId = playerId; _team = team;
+        Visible = pilotType.HasValue;
         Refresh();
     }
 
     public void HandleUnit(string[] parts)
     {
-        if (!HeroType.HasValue || _playerId == 0 || parts.Length != 7 ||
+        if (!PilotType.HasValue || _playerId == 0 || parts.Length != 7 ||
             !uint.TryParse(parts[1], out uint type) || !uint.TryParse(parts[2], out uint id) || id == 0 ||
             !uint.TryParse(parts[3], out uint owner) || !uint.TryParse(parts[6], out uint team) ||
             !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) || !float.IsFinite(x) ||
             !float.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) || !float.IsFinite(z)) return;
-        if (owner != _playerId || team != _team || type != HeroType.Value)
+        if (owner != _playerId || team != _team || type != PilotType.Value)
         {
-            if (HeroUnitId == id) ClearVitals();
+            if (PilotUnitId == id) ClearVitals();
             return;
         }
-        if (HeroUnitId == id) return;
-        ClearVitals(); HeroUnitId = id; _dead = false; _respawnTick = null; Refresh();
+        if (PilotUnitId == id) return;
+        ClearVitals(); PilotUnitId = id; _dead = false; _respawnTick = null; Refresh();
     }
 
     public void HandleHealth(HealthSnapshot health)
     {
-        if (HeroUnitId != health.Id) return;
+        if (PilotUnitId != health.Id) return;
         _currentHP = Mathf.Min(health.Current, health.Maximum);
         _maxHP = health.Maximum;
         RefreshHealth();
     }
     public void HandleShield(ShieldSnapshot shield)
     {
-        if (HeroUnitId != shield.Id) return;
+        if (PilotUnitId != shield.Id) return;
         _shield = shield.Amount;
         RefreshHealth();
     }
@@ -259,9 +259,9 @@ public partial class HeroSkillPanel : PanelContainer
         _healthText.Text = HealthDisplay.Text(_currentHP, _maxHP, _shield);
     }
     public void HandleState(StateSnapshot state)
-    { if (HeroUnitId == state.Id) { _activity = state.State.Activity; Refresh(); } }
+    { if (PilotUnitId == state.Id) { _activity = state.State.Activity; Refresh(); } }
     public void HandleControl(ControlSnapshot control)
-    { if (HeroUnitId == control.Id) { _restrictions = control.Flags; Refresh(); } }
+    { if (PilotUnitId == control.Id) { _restrictions = control.Flags; Refresh(); } }
     public void HandleTick(string[] parts)
     {
         if (parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint tick) ||
@@ -273,7 +273,7 @@ public partial class HeroSkillPanel : PanelContainer
     }
     public void ApplyCooldown(SkillCooldownSnapshot cooldown)
     {
-        if (cooldown.CasterId != HeroUnitId || Definition(cooldown.Slot) == null ||
+        if (cooldown.CasterId != PilotUnitId || Definition(cooldown.Slot) == null ||
             _readyTicks.TryGetValue(cooldown.Slot, out uint previous) && unchecked((int)(cooldown.ReadyTick - previous)) <= 0) return;
         _readyTicks[cooldown.Slot] = cooldown.ReadyTick;
         _cooldownLengths[cooldown.Slot] = RemainingTicks(cooldown.Slot);
@@ -282,7 +282,7 @@ public partial class HeroSkillPanel : PanelContainer
 
     public void ApplyActive(SkillActiveSnapshot skill)
     {
-        if (skill.CasterId != HeroUnitId || Definition(skill.Slot) == null) return;
+        if (skill.CasterId != PilotUnitId || Definition(skill.Slot) == null) return;
         if (skill.Active)
         {
             _activeSkills.Add(skill.Slot);
@@ -295,7 +295,7 @@ public partial class HeroSkillPanel : PanelContainer
 
     public bool TryHandleShortcut(InputEvent input)
     {
-        if (!HeroType.HasValue || input is not InputEventKey { Pressed: true } key ||
+        if (!PilotType.HasValue || input is not InputEventKey { Pressed: true } key ||
             key.ShiftPressed || key.AltPressed || key.MetaPressed) return false;
         int slot = (key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode) switch
         { Key.Q => 0, Key.W => 1, Key.E => 2, Key.R => 3, Key.P when key.CtrlPressed => 4, _ => -1 };
@@ -308,7 +308,7 @@ public partial class HeroSkillPanel : PanelContainer
     {
         if (Definition(slot) is not SkillDefinitionSnapshot definition || !GodotObject.IsInstanceValid(target) ||
             !target.IsInsideTree() || target.IsQueuedForDeletion()) return false;
-        if (target is Unit { UnitType: UnitCatalog.Worker }) return false;
+        if (target is Unit { UnitType: UnitCatalog.Crew }) return false;
         uint? team = target switch { Unit u when !u.IsDying => u.Team, Building b => b.SideId, _ => null };
         return team.HasValue && (definition.Target switch
         { SkillTargetMode.Enemy => team != _team, SkillTargetMode.Ally => team == _team, _ => false });
@@ -316,24 +316,24 @@ public partial class HeroSkillPanel : PanelContainer
     public void SetTargeting(int? slot) { _targeting = slot; Refresh(); }
     public void HandleWolfEffects(WolfEffectSnapshot effects)
     {
-        if (HeroType != UnitCatalog.HeroTest || HeroUnitId != effects.UnitId) return;
+        if (PilotType != UnitCatalog.PilotWolf || PilotUnitId != effects.UnitId) return;
         _wolfEffects = effects;
         Refresh();
     }
     public void HandleGolemEffects(GolemEffectSnapshot effects)
     {
-        if (HeroType != UnitCatalog.HeroGolem || HeroUnitId != effects.UnitId) return;
+        if (PilotType != UnitCatalog.PilotGolem || PilotUnitId != effects.UnitId) return;
         _golemEffects = effects;
         Refresh();
     }
     public void HandleMarshalEffects(MarshalEffectSnapshot effects)
     {
-        if (HeroType!=UnitCatalog.HeroMarshal || HeroUnitId!=effects.UnitId) return;
+        if (PilotType!=UnitCatalog.PilotMarshal || PilotUnitId!=effects.UnitId) return;
         _marshalEffects=effects;Refresh();
     }
     public void HandleRespawn(string[] parts)
     {
-        if (!HeroType.HasValue || parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None,
+        if (!PilotType.HasValue || parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None,
             CultureInfo.InvariantCulture, out uint tick)) return;
         _respawnTick = tick;
         _dead = true;
@@ -350,7 +350,7 @@ public partial class HeroSkillPanel : PanelContainer
                 ? Lang.F("부활 · {0:0}초", Math.Ceiling(remaining / (double)InterpolationClock.TickRate))
                 : Lang.T("부활 위치 확보 중");
         }
-        else if (!HeroUnitId.HasValue) _status.Text = _dead ? Lang.T("부활 대기 중") : Lang.T("영웅 대기 중");
+        else if (!PilotUnitId.HasValue) _status.Text = _dead ? Lang.T("부활 대기 중") : Lang.T("파일럿 대기 중");
         else if (_targeting is int slot)
             _status.Text = Definition(slot)?.Target == SkillTargetMode.Ally ? Lang.T("아군 대상 지정") : Lang.T("적 대상 지정");
         else if ((_restrictions & ControlRestrictions.Stun) != 0) _status.Text = Lang.T("기절");
@@ -386,13 +386,13 @@ public partial class HeroSkillPanel : PanelContainer
             _points.Visible = pointsAvailable;
         }
         int passiveRank=Progress?.Passive ?? 0;
-        if (_passive != null) _passive.TooltipText = SkillDescriptions.Passive(HeroType,passiveRank);
+        if (_passive != null) _passive.TooltipText = SkillDescriptions.Passive(PilotType,passiveRank);
         if (_passiveRank != null) _passiveRank.Text = RankMarks(passiveRank, 4);
         if (_passiveUpgrade != null)
         {
             _passiveUpgrade.Disabled = !CanUpgrade(4);
             _passiveUpgrade.Visible = pointsAvailable;
-            _passiveUpgrade.TooltipText = SkillDescriptions.PassiveUpgrade(HeroType,passiveRank+1)+"\n"+Lang.T("1포인트 · Ctrl+P");
+            _passiveUpgrade.TooltipText = SkillDescriptions.PassiveUpgrade(PilotType,passiveRank+1)+"\n"+Lang.T("1포인트 · Ctrl+P");
         }
         if (_targeting.HasValue && !CanUse(_targeting.Value)) _targeting = null;
         for (int slot = 0; slot < _slots.Count; slot++)
@@ -411,7 +411,7 @@ public partial class HeroSkillPanel : PanelContainer
             view.Button.Disabled = !available;
             bool empowered = _golemEffects.EmpowerReady && slot < 3;
             bool armed = IsActive(slot);
-            view.Button.TooltipText = SkillDescriptions.Active(HeroType, slot, definition?.Id, empowered, rank);
+            view.Button.TooltipText = SkillDescriptions.Active(PilotType, slot, definition?.Id, empowered, rank);
             float? manaCost = ManaCost(slot);
             view.ManaCost.Text = manaCost is float shownCost ? shownCost.ToString("0.##", CultureInfo.InvariantCulture) : "";
             if (manaCost is float knownCost) view.Button.TooltipText += "\n" + Lang.F("마나 {0:0.##}", knownCost);
@@ -441,7 +441,7 @@ public partial class HeroSkillPanel : PanelContainer
     }
     public void ApplyMana(uint id, float current, float maximum)
     {
-        if (HeroUnitId != id || !float.IsFinite(current) || !float.IsFinite(maximum) || current < 0 || maximum <= 0 || current > maximum) return;
+        if (PilotUnitId != id || !float.IsFinite(current) || !float.IsFinite(maximum) || current < 0 || maximum <= 0 || current > maximum) return;
         CurrentMana = current; MaximumMana = maximum;
         ApplyVital(_mana, _manaText, current, maximum);
         _mana.GetParent<Control>().Show();
@@ -450,7 +450,7 @@ public partial class HeroSkillPanel : PanelContainer
     }
     public void HandleRemove(string[] parts)
     {
-        if (parts.Length == 2 && uint.TryParse(parts[1], out uint id) && HeroUnitId == id)
+        if (parts.Length == 2 && uint.TryParse(parts[1], out uint id) && PilotUnitId == id)
         { _dead = parts[0] == "REMOVE"; ClearVitals(); }
     }
     private void ClearVitals()
@@ -458,7 +458,7 @@ public partial class HeroSkillPanel : PanelContainer
         CurrentMana = MaximumMana = null;
         _activeSkills.Clear();
         _wolfEffects = default; _golemEffects = default; _marshalEffects=default;
-        HeroUnitId = null; _restrictions = ControlRestrictions.None; _activity = UnitActivity.Idle; _targeting = null;
+        PilotUnitId = null; _restrictions = ControlRestrictions.None; _activity = UnitActivity.Idle; _targeting = null;
         Refresh();
         _currentHP = _maxHP = _shield = 0;
         if (_health == null) return;

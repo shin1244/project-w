@@ -16,14 +16,14 @@ public partial class BuildingPlacement : Node3D
     public bool BoardWork { get; set; }
     private PlacementPreviewImage _preview;
     private Vector2 _footprint;
-    private uint _type, _worker, _tunnel; // _tunnel: the tunnel whose exit is being placed, or 0 for a worker's BUILD.
+    private uint _type, _crew, _tunnel; // _tunnel: the tunnel whose exit is being placed, or 0 for a crew's BUILD.
     private double _noticeTime;
     private static readonly Plane Ground = new(Vector3.Up, 0);
 
     public override void _Ready()
     {
-        Units.SelectionChanged += ValidateWorker;
-        if (GodotObject.IsInstanceValid(Buildings)) Buildings.SelectionChanged += ValidateWorker;
+        Units.SelectionChanged += ValidateCrew;
+        if (GodotObject.IsInstanceValid(Buildings)) Buildings.SelectionChanged += ValidateCrew;
         var canvas = new CanvasLayer { Name = "PreviewCanvas", Layer = 0 };
         AddChild(canvas);
         _preview = new PlacementPreviewImage { Name = "BuildPreview" };
@@ -41,11 +41,11 @@ public partial class BuildingPlacement : Node3D
         }
     }
 
-    // 노동자를 골랐으면 그 노동자가, 아니면 작업판이 가까운 노동자를 골라 짓습니다(지휘관만).
+    // 크루를 골랐으면 그 크루가, 아니면 작업판이 가까운 크루를 골라 짓습니다(지휘관만).
     public bool Begin(uint type)
     {
         Cancel();
-        if (!Map.IsSynchronized || !TryBoardWorker(out uint worker))
+        if (!Map.IsSynchronized || !TryBoardCrew(out uint crew))
         {
             Notice(Lang.T("지휘관만 건설을 맡길 수 있습니다."), true);
             return false;
@@ -58,13 +58,13 @@ public partial class BuildingPlacement : Node3D
         }
         Active = true;
         _type = type;
-        _worker = worker;
+        _crew = crew;
         _tunnel = 0;
         UpdatePreview(GetViewport().GetMousePosition());
         return true;
     }
 
-    // A tunnel's exit uses the same footprint preview, but no worker: the selected tunnel opens it (TUNNEL_EXIT).
+    // A tunnel's exit uses the same footprint preview, but no crew: the selected tunnel opens it (TUNNEL_EXIT).
     public bool BeginTunnelExit(Building tunnel)
     {
         Cancel();
@@ -72,7 +72,7 @@ public partial class BuildingPlacement : Node3D
             return false;
         Active = true;
         _type = BuildingCatalog.Tunnel;
-        _worker = 0;
+        _crew = 0;
         _tunnel = tunnel.BuildingId;
         UpdatePreview(GetViewport().GetMousePosition());
         return true;
@@ -126,7 +126,7 @@ public partial class BuildingPlacement : Node3D
         if (!CanPlace) return false;
         bool exit = _tunnel != 0;
         bool sent = exit ? Units.RequestTunnelExit(Buildings.SelectedBuilding, PlacementPosition) :
-            Units.RequestBuild(_type, PlacementPosition, _worker);
+            Units.RequestBuild(_type, PlacementPosition, _crew);
         if (!sent) { Cancel(); return false; }
         Cancel();
         return true;
@@ -134,24 +134,24 @@ public partial class BuildingPlacement : Node3D
 
     private bool SourceAvailable() => _zoneTool || _jobCancel ? Units.CommanderControl : _tunnel != 0
         ? Buildings.SelectedBuilding is Building tunnel && tunnel.BuildingId == _tunnel && Units.CanOpenTunnelExit(tunnel)
-        : WorkerAvailable();
+        : CrewAvailable();
 
-    private bool WorkerAvailable()
+    private bool CrewAvailable()
     {
-        if (_worker == 0) return Units.CommanderControl; // 작업판에 맡기는 중
-        if (!Units.TryGetUnit(_worker, out Unit worker) || worker.UnitType != 0 || !Units.CanControl(worker)) return false;
-        foreach (uint id in Units.SelectedUnitIds) if (id == _worker) return true;
+        if (_crew == 0) return Units.CommanderControl; // 작업판에 맡기는 중
+        if (!Units.TryGetUnit(_crew, out Unit crew) || crew.UnitType != 0 || !Units.CanControl(crew)) return false;
+        foreach (uint id in Units.SelectedUnitIds) if (id == _crew) return true;
         return false;
     }
 
-    // 고른 내 노동자, 없으면 0(작업판). 지휘관이 아니면 false
-    private bool TryBoardWorker(out uint worker)
+    // 고른 내 크루, 없으면 0(작업판). 지휘관이 아니면 false
+    private bool TryBoardCrew(out uint crew)
     {
-        // 노동자가 아닌 유닛만 골랐을 때는 열지 않습니다. 아무것도 고르지 않은 지휘관은 작업판(0)에 맡깁니다.
-        worker = 0;
+        // 크루가 아닌 유닛만 골랐을 때는 열지 않습니다. 아무것도 고르지 않은 지휘관은 작업판(0)에 맡깁니다.
+        crew = 0;
         if (BoardWork && Units.CommanderControl) return true;
-        worker = Units.TryGetSelectedWorker(out Unit selected) ? selected.UnitId : 0;
-        return worker != 0 || Units.CommanderControl && Units.SelectedUnitIds.Count == 0;
+        crew = Units.TryGetSelectedCrew(out Unit selected) ? selected.UnitId : 0;
+        return crew != 0 || Units.CommanderControl && Units.SelectedUnitIds.Count == 0;
     }
 
     private bool GroundPoint(Vector2 screenPosition, out Vector3 point)
@@ -165,7 +165,7 @@ public partial class BuildingPlacement : Node3D
         return true;
     }
 
-    private void ValidateWorker() { if (Active && !SourceAvailable()) Cancel(); }
+    private void ValidateCrew() { if (Active && !SourceAvailable()) Cancel(); }
 
     public void Cancel()
     {
@@ -195,7 +195,7 @@ public partial class BuildingPlacement : Node3D
 
     public override void _ExitTree()
     {
-        if (GodotObject.IsInstanceValid(Units)) Units.SelectionChanged -= ValidateWorker;
-        if (GodotObject.IsInstanceValid(Buildings)) Buildings.SelectionChanged -= ValidateWorker;
+        if (GodotObject.IsInstanceValid(Units)) Units.SelectionChanged -= ValidateCrew;
+        if (GodotObject.IsInstanceValid(Buildings)) Buildings.SelectionChanged -= ValidateCrew;
     }
 }

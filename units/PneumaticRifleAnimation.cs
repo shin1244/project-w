@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 // Barracks rifle presentation only. STATE triggers shots; STATS supplies the reload cadence.
-// The ranged lane minion deliberately keeps ArcherAnimation and its bow.
+// The ranged lane gear deliberately keeps NailerAnimation and its bow.
 public partial class PneumaticRifleAnimation : Node
 {
     private Unit _unit;
@@ -40,7 +40,7 @@ public partial class PneumaticRifleAnimation : Node
         _muzzle = _rifle.GetNode<Node3D>("Muzzle");
         _leftGrip = _rifle.GetNode<Node3D>("LeftGrip");
         _rightGrip = _rifle.GetNode<Node3D>("RightGrip");
-        if (_unit.UnitType == UnitCatalog.Archer)
+        if (_unit.UnitType == UnitCatalog.Nailer)
         {
             _walker = new WalkerPose(_rig, _rifle);
             _carryGrip = new Marker3D { Name = "CarryGrip", Position = CarryLeftHand };

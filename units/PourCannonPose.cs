@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 // A presentation rig, not a simulation: deployment comes from the server and walking from rendered distance.
-internal sealed class SteamArtilleryPose
+internal sealed class PourCannonPose
 {
     private readonly Node3D _aim, _hull, _mobileTurret, _mainTurret, _mobileBarrel, _mainBarrel;
     private readonly Node3D _elevationGear, _traversePinion, _sleeve, _tube;
@@ -49,7 +49,7 @@ internal sealed class SteamArtilleryPose
         ("LinkC", JansenLinkage.Fixed, JansenLinkage.Lower), ("LinkF", JansenLinkage.Back, JansenLinkage.Knee),
     };
 
-    public SteamArtilleryPose(Node3D rig)
+    public PourCannonPose(Node3D rig)
     {
         _aim = rig.GetNode<Node3D>("Aim");
         _hull = rig.GetNode<Node3D>("Hull");

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 영웅 모드에서 같은 편 다른 영웅의 초상화·이름·체력·마나와 부활까지 남은 시간을 왼쪽 위에 보여 준다.
+// 파일럿 모드에서 같은 편 다른 파일럿의 초상화·이름·체력·마나와 부활까지 남은 시간을 왼쪽 위에 보여 준다.
 // 아군은 늘 시야에 있으므로 서버의 UNIT/HP/MANA/REMOVE와 TEAM_RESPAWN만으로 그린다.
 public partial class TeamFrame : PanelContainer
 {
@@ -47,8 +47,8 @@ public partial class TeamFrame : PanelContainer
 
     public void SetLocal(PlayerRole role, uint playerId, uint team)
     {
-        if (role != PlayerRole.Hero || playerId != _localPlayer || team != _team) Clear();
-        _active = role == PlayerRole.Hero;
+        if (role != PlayerRole.Pilot || playerId != _localPlayer || team != _team) Clear();
+        _active = role == PlayerRole.Pilot;
         _localPlayer = playerId; _team = team;
         Refresh();
     }
@@ -58,7 +58,7 @@ public partial class TeamFrame : PanelContainer
         if (!_active || parts.Length != 7 ||
             !uint.TryParse(parts[1], out uint type) || !uint.TryParse(parts[2], out uint id) || id == 0 ||
             !uint.TryParse(parts[3], out uint owner) || !uint.TryParse(parts[6], out uint team)) return;
-        if (!UnitCatalog.IsHero(type) || team != _team || owner == 0 || owner == _localPlayer) return;
+        if (!UnitCatalog.IsPilot(type) || team != _team || owner == 0 || owner == _localPlayer) return;
         Mate mate = Get(owner);
         if (mate.UnitId == id && mate.Type == type) return;
         mate.UnitId = id; mate.Type = type; mate.Dead = false; mate.RespawnTick = null;
@@ -172,10 +172,10 @@ public partial class TeamFrame : PanelContainer
     {
         string path = type switch
         {
-            UnitCatalog.HeroTest => "res://ui/portraits/mutant-wolf.png",
-            UnitCatalog.HeroGolem => "res://ui/portraits/rune-golem.png",
-            UnitCatalog.HeroMarshal => "res://ui/icons/marshal.svg",
-            UnitCatalog.HeroRanger => "res://ui/portraits/bounty-hunter.png",
+            UnitCatalog.PilotWolf => "res://ui/portraits/mutant-wolf.png",
+            UnitCatalog.PilotGolem => "res://ui/portraits/rune-golem.png",
+            UnitCatalog.PilotMarshal => "res://ui/icons/marshal.svg",
+            UnitCatalog.PilotRanger => "res://ui/portraits/bounty-hunter.png",
             _ => null
         };
         return path != null && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;

@@ -2,10 +2,10 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: presentation-only samples using the live hero scenes; no server or game rules.
-public partial class HeroVisualsPreview : Control
+// F6: presentation-only samples using the live pilot scenes; no server or game rules.
+public partial class PilotVisualsPreview : Control
 {
-    private readonly List<Unit> _heroes = new();
+    private readonly List<Unit> _pilots = new();
     private Control _layout;
     private bool _walk, _enemy;
     private double _clock;
@@ -16,7 +16,7 @@ public partial class HeroVisualsPreview : Control
         AddChild(new ColorRect { Color = new Color("101b28"), Size = new Vector2(1440, 900), MouseFilter = MouseFilterEnum.Ignore });
         _layout = new Control();
         AddChild(_layout);
-        Label("BURN QUARTER / HERO PRESENTATION", new Vector2(28, 22), 26);
+        Label("BURN QUARTER / PILOT PRESENTATION", new Vector2(28, 22), 26);
         Label("Space walk   A attack   Q/W/E/R skills   T team colors", new Vector2(28, 840), 21);
         string[] scenes = { "HeroTest", "HeroGolem", "HeroMarshal", "HeroRanger" };
         string[] names = { "MUTANT WOLF", "STEAM GOLEM", "MARSHAL", "BOUNTY HUNTER" };
@@ -30,15 +30,15 @@ public partial class HeroVisualsPreview : Control
         if (!capture) return;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         // Deterministic samples show the selected effects without changing game state.
-        _heroes[0].WolfEffects = new WolfEffectSnapshot(1, true, 90);
-        _heroes[1].GolemEffects = new GolemEffectSnapshot(2, true);
-        _heroes[1].HealthBar.ApplyShield(25);
-        Play(_heroes[0], 2);
-        Play(_heroes[1], 1);
-        Play(_heroes[2], 0);
-        Play(_heroes[3], 3);
-        foreach (Unit hero in _heroes)
-            foreach (Node child in hero.GetChildren())
+        _pilots[0].WolfEffects = new WolfEffectSnapshot(1, true, 90);
+        _pilots[1].GolemEffects = new GolemEffectSnapshot(2, true);
+        _pilots[1].HealthBar.ApplyShield(25);
+        Play(_pilots[0], 2);
+        Play(_pilots[1], 1);
+        Play(_pilots[2], 0);
+        Play(_pilots[3], 3);
+        foreach (Unit pilot in _pilots)
+            foreach (Node child in pilot.GetChildren())
                 if (child is ISkillPresentation)
                 {
                     child.SetProcess(false);
@@ -71,18 +71,18 @@ public partial class HeroVisualsPreview : Control
         view.AddChild(new MeshInstance3D { Position = Vector3.Down * .035f,
             Mesh = new PlaneMesh { Size = new Vector2(200, 200), Material = new StandardMaterial3D {
                 AlbedoColor = new Color("21333e"), Roughness = .9f } } });
-        Unit hero = GD.Load<PackedScene>($"res://units/{scene}.tscn").Instantiate<Unit>();
-        hero.Initialize((uint)index + 1, 7, 1);
-        hero.SetLocalTeam(1);
-        view.AddChild(hero);
-        hero.ApplyServerPosition(0, 0);
-        hero.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
-        hero.HealthBar.Apply(100, 100);
+        Unit pilot = GD.Load<PackedScene>($"res://units/{scene}.tscn").Instantiate<Unit>();
+        pilot.Initialize((uint)index + 1, 7, 1);
+        pilot.SetLocalTeam(1);
+        view.AddChild(pilot);
+        pilot.ApplyServerPosition(0, 0);
+        pilot.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
+        pilot.HealthBar.Apply(100, 100);
         var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal,
             Size = index switch { 0 => 6.6f, 1 => 6.6f, 3 => 6.0f, _ => 5.4f }, Position = new Vector3(5, 4.2f, -7), Current = true };
         view.AddChild(camera);
         camera.LookAt(new Vector3(0, index is 2 or 3 ? 1.65f : 1.2f, 0));
-        _heroes.Add(hero);
+        _pilots.Add(pilot);
     }
 
     public override void _Process(double delta)
@@ -90,16 +90,16 @@ public partial class HeroVisualsPreview : Control
         if (_layout == null) return;
         _layout.Scale = GetViewportRect().Size / new Vector2(1440, 900);
         _clock += delta;
-        foreach (Unit hero in _heroes)
+        foreach (Unit pilot in _pilots)
         {
-            hero.EffectTick = (uint)(_clock * 30);
-            if (_walk) hero.ApplyServerPosition(0, Mathf.Sin((float)_clock * 2) * .6f);
+            pilot.EffectTick = (uint)(_clock * 30);
+            if (_walk) pilot.ApplyServerPosition(0, Mathf.Sin((float)_clock * 2) * .6f);
         }
     }
 
-    private static void Play(Unit hero, int slot)
+    private static void Play(Unit pilot, int slot)
     {
-        foreach (Node child in hero.GetChildren())
+        foreach (Node child in pilot.GetChildren())
             if (child is ISkillPresentation presentation) presentation.PlaySkill(slot);
     }
 
@@ -110,23 +110,23 @@ public partial class HeroVisualsPreview : Control
         if (key.Keycode == Key.T)
         {
             _enemy = !_enemy;
-            foreach (Unit hero in _heroes) hero.Initialize(hero.UnitId, 7, _enemy ? 2u : 1u);
+            foreach (Unit pilot in _pilots) pilot.Initialize(pilot.UnitId, 7, _enemy ? 2u : 1u);
         }
         if (key.Keycode == Key.A)
         {
             _swing++;
-            foreach (Unit hero in _heroes) hero.ApplyServerState(new UnitState(UnitActivity.Attack, 0, 0, _swing));
+            foreach (Unit pilot in _pilots) pilot.ApplyServerState(new UnitState(UnitActivity.Attack, 0, 0, _swing));
         }
         int slot = key.Keycode switch { Key.Q => 0, Key.W => 1, Key.E => 2, Key.R => 3, _ => -1 };
         if (slot < 0) return;
-        foreach (Unit hero in _heroes)
+        foreach (Unit pilot in _pilots)
         {
-            uint until = hero.EffectTick + 90;
-            hero.WolfEffects = new WolfEffectSnapshot(hero.UnitId, slot == 1, slot == 2 ? until : 0);
-            hero.GolemEffects = new GolemEffectSnapshot(hero.UnitId, slot == 3);
-            hero.MarshalEffects = new MarshalEffectSnapshot(hero.UnitId, slot == 2 ? until : 0, slot == 3 ? until : 0);
-            hero.HealthBar.ApplyShield(slot == 1 ? 25 : 0);
-            Play(hero, slot);
+            uint until = pilot.EffectTick + 90;
+            pilot.WolfEffects = new WolfEffectSnapshot(pilot.UnitId, slot == 1, slot == 2 ? until : 0);
+            pilot.GolemEffects = new GolemEffectSnapshot(pilot.UnitId, slot == 3);
+            pilot.MarshalEffects = new MarshalEffectSnapshot(pilot.UnitId, slot == 2 ? until : 0, slot == 3 ? until : 0);
+            pilot.HealthBar.ApplyShield(slot == 1 ? 25 : 0);
+            Play(pilot, slot);
         }
     }
 

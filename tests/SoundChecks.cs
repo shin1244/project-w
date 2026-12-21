@@ -33,18 +33,18 @@ public partial class SoundChecks : Node3D
 
     private static void CheckWhoMakesSound()
     {
-        uint[] minions = { UnitCatalog.MinionMelee, UnitCatalog.MinionRanged, UnitCatalog.MinionHealer,
-            UnitCatalog.MinionFurnace, UnitCatalog.MinionWarden, UnitCatalog.MinionArc };
-        Check(minions.All(type => SoundBank.Death(type) == null && SoundBank.Swing(type, UnitActivity.Attack) == null),
+        uint[] gears = { UnitCatalog.GearMelee, UnitCatalog.GearRanged, UnitCatalog.GearHealer,
+            UnitCatalog.GearFurnace, UnitCatalog.GearWarden, UnitCatalog.GearArc };
+        Check(gears.All(type => SoundBank.Death(type) == null && SoundBank.Swing(type, UnitActivity.Attack) == null),
             "Minions neither die nor strike with a sound");
-        Check(SoundBank.Swing(UnitCatalog.Worker, UnitActivity.Attack) == null &&
-            SoundBank.Swing(UnitCatalog.Knight, UnitActivity.Gather) == null, "Only attacks by fighting units strike with a sound");
-        Check(SoundBank.Swing(UnitCatalog.Knight, UnitActivity.Attack) == "hit-melee" &&
-            SoundBank.Swing(UnitCatalog.Archer, UnitActivity.Attack) == "hit-ranged" &&
-            SoundBank.Swing(UnitCatalog.HeroGolem, UnitActivity.Attack) == "hit-melee", "Troops and heroes strike with a sound");
-        Check(new[] { UnitCatalog.SteamArtillery, UnitCatalog.SiegeRam }
+        Check(SoundBank.Swing(UnitCatalog.Crew, UnitActivity.Attack) == null &&
+            SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Gather) == null, "Only attacks by fighting units strike with a sound");
+        Check(SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Attack) == "hit-melee" &&
+            SoundBank.Swing(UnitCatalog.Nailer, UnitActivity.Attack) == "hit-ranged" &&
+            SoundBank.Swing(UnitCatalog.PilotGolem, UnitActivity.Attack) == "hit-melee", "Troops and heroes strike with a sound");
+        Check(new[] { UnitCatalog.PourCannon, UnitCatalog.SiegeRam }
                 .All(type => SoundBank.Death(type) == "death-machine") &&
-            SoundBank.Death(UnitCatalog.Knight) == "death-soldier" && SoundBank.Death(UnitCatalog.HeroTest) == "death-soldier",
+            SoundBank.Death(UnitCatalog.Rammer) == "death-soldier" && SoundBank.Death(UnitCatalog.PilotWolf) == "death-soldier",
             "Machines and living units die with their own sound");
     }
 

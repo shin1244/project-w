@@ -66,7 +66,7 @@ public partial class EtherChecks : Main
             await Flush();
             Check(Ether.Count == 0, "Resynchronising the map clears vents and canisters");
 
-            Receive("WORLD_READY"); Receive("WELCOME 8 1 HERO 200");
+            Receive("WORLD_READY"); Receive("WELCOME 8 1 PILOT 200");
             Receive("UNIT 200 701 8 -4 0 1"); Receive("HP 701 300 300");
             Receive("ETHER 50 0 0.00 0.00 50 0");
             await Flush();

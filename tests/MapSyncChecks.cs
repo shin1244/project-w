@@ -73,7 +73,7 @@ public partial class MapSyncChecks : Node3D
         using var writer = new StreamWriter(sent, new UTF8Encoding(false), 1024, true) { AutoFlush = true };
         var net = new NetClient();
         typeof(NetClient).GetField("_writer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, writer);
-        var units = new UnitManager { KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn") };
+        var units = new UnitManager { RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn") };
         AddChild(units);
         var main = new Main { Map = map, Resources = resources, Units = units };
         typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(main, net);
@@ -98,35 +98,35 @@ public partial class MapSyncChecks : Node3D
         Check(units.GetChildCount() == 0 && !map.IsSynchronized && resources.TryGetResource(4412, out _), "Reconnect clears stale units and resets trees");
 
         var aos = GD.Load<PackedScene>("res://game/AOS.tscn").Instantiate<Main>();
-        Check(aos.RequestedRole == PlayerRole.Hero && aos.RequestedHeroType == UnitCatalog.HeroTest &&
-            aos.Units.HeroTestScene != null && aos.Skills != null && aos.Commands != null,
+        Check(aos.RequestedRole == PlayerRole.Pilot && aos.RequestedPilotType == UnitCatalog.PilotWolf &&
+            aos.Units.PilotWolfScene != null && aos.Skills != null && aos.Commands != null,
             "AOS entry scene shares the main world, hero resource and HUD wiring");
         main.RequestedRole = aos.RequestedRole;
-        main.RequestedHeroType = aos.RequestedHeroType;
+        main.RequestedPilotType = aos.RequestedPilotType;
         aos.Free();
         sent.SetLength(0);
         Receive($"MAP 2 {map.MapHash}");
-        Check(Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} HERO 200" }) && main.LocalRole == PlayerRole.None,
+        Check(Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} PILOT 200" }) && main.LocalRole == PlayerRole.None,
             "Hero request includes its type and waits for the server to confirm the role");
         Receive("UNIT 200 16000 7 0 0 2");
         Check(!units.LiveUnits.Any(), "Hero spawns also wait for snapshot completion");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 2 HERO 200");
+        Receive("WELCOME 7 2 PILOT 200");
         Receive("UNIT 200 16000 7 0 0 2");
         Receive("STATE 16000 GUARD 0 0 0");
         Receive("HP 16000 300 300");
         Receive("STATS 16000 20 0.7 1 6 10 0");
-        Check(units.TryGetUnit(16000, out Unit hero) && hero.UnitType == UnitCatalog.HeroTest &&
-            hero.OwnerId == 7 && hero.Team == 2 && hero.PlacementRadius == hero.BodyRadius && units.CanControl(hero) &&
-            hero.HealthBar.CurrentHP == 300 && hero.Stats?.Damage == 20 && hero.State.Activity == UnitActivity.Guard,
+        Check(units.TryGetUnit(16000, out Unit pilot) && pilot.UnitType == UnitCatalog.PilotWolf &&
+            pilot.OwnerId == 7 && pilot.Team == 2 && pilot.PlacementRadius == pilot.BodyRadius && units.CanControl(pilot) &&
+            pilot.HealthBar.CurrentHP == 300 && pilot.Stats?.Damage == 20 && pilot.State.Activity == UnitActivity.Guard,
             "Hero uses the server's identity, team, health, stats and activity with the registered model");
         Receive("UNIT 200 16000 7 1 2 2");
         Receive("POS 16000 3 4");
-        Check(units.LiveUnits.Count == 1 && units.TryGetUnit(16000, out var sameHero) && sameHero == hero &&
-            hero.GlobalPosition == new Vector3(3, 0, 4), "Hero snapshots update the same model and positions route normally");
+        Check(units.LiveUnits.Count == 1 && units.TryGetUnit(16000, out var samePilot) && samePilot == pilot &&
+            pilot.GlobalPosition == new Vector3(3, 0, 4), "Hero snapshots update the same model and positions route normally");
         Receive("UNIT 200 16001 8 5 4 1");
         Check(units.TryGetUnit(16001, out Unit enemy) && !units.CanControl(enemy), "Other players' heroes remain outside local control");
-        units.SelectSingle(hero);
+        units.SelectSingle(pilot);
         sent.SetLength(0);
         units.RequestMove(new Vector3(1, 0, 2));
         units.RequestStop();
@@ -139,13 +139,13 @@ public partial class MapSyncChecks : Node3D
         Check(!units.TryGetUnit(16000, out _) && units.SelectedUnitIds.Count == 0, "Hidden hero is removed from control and ignores late HP");
         Receive("UNIT 200 16000 7 3 4 2");
         Receive("HP 16000 220 300");
-        Check(units.TryGetUnit(16000, out hero) && hero.HealthBar.CurrentHP == 220, "Visible hero returns with fresh server health");
+        Check(units.TryGetUnit(16000, out pilot) && pilot.HealthBar.CurrentHP == 220, "Visible hero returns with fresh server health");
         Receive("REMOVE 16000");
-        Check(!units.TryGetUnit(16000, out _) && hero.IsDying, "Hero death uses the common removal flow");
+        Check(!units.TryGetUnit(16000, out _) && pilot.IsDying, "Hero death uses the common removal flow");
         sent.SetLength(0);
         Receive($"MAP 2 {map.MapHash}");
-        Check(!units.LiveUnits.Any() && main.LocalRole == PlayerRole.None && main.LocalHeroType == null &&
-            Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} HERO 200" }), "Reconnect clears the hero and retains the requested role");
+        Check(!units.LiveUnits.Any() && main.LocalRole == PlayerRole.None && main.LocalPilotType == null &&
+            Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} PILOT 200" }), "Reconnect clears the hero and retains the requested role");
         main.Free();
         net.Free();
     }

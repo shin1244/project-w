@@ -1,13 +1,13 @@
 using Godot;
 using System;
 
-// F6: the tier-one melee and ranged minions beside their tier-two upgrades, front and back,
+// F6: the tier-one melee and ranged gears beside their tier-two upgrades, front and back,
 // ally and enemy colors, with one arc bounce lit.
-// --capture saves docs/images/tier-two-minions.png; --blocks shows them in block graphics (BlockLook)
-// and saves docs/images/tier-two-minions-blocks.png instead. --game-view (with --blocks, at 420x140) looks
-// down at the match camera's angle and a hero's starting zoom on lane-brick ground, the size players
-// tell the kinds apart at, and saves docs/images/tier-two-minions-game.png blown up three times.
-public partial class TierTwoMinionsPreview : Node3D
+// --capture saves docs/images/tier-two-gears.png; --blocks shows them in block graphics (BlockLook)
+// and saves docs/images/tier-two-gears-blocks.png instead. --game-view (with --blocks, at 420x140) looks
+// down at the match camera's angle and a pilot's starting zoom on lane-brick ground, the size players
+// tell the kinds apart at, and saves docs/images/tier-two-gears-game.png blown up three times.
+public partial class TierTwoGearsPreview : Node3D
 {
     public override async void _Ready()
     {
@@ -44,7 +44,7 @@ public partial class TierTwoMinionsPreview : Node3D
         AddChild(stage);
         if (blocks) stage.AddChild(new BlockLook());
         string[] scenes = { "MinionKnight", "MinionFurnace", "MinionWarden", "MinionArcher", "MinionArc", "MinionHealer" };
-        string[] names = { "근접 미니언", "화로 미니언", "호위 미니언", "원거리 미니언", "전격 미니언", "치유 미니언" };
+        string[] names = { "근접 기어", "화로 기어", "호위 기어", "원거리 기어", "전격 기어", "치유 기어" };
         const float spacing = 2.6f;
         uint id = 1;
         for (int column = 0; column < scenes.Length; column++)
@@ -66,7 +66,7 @@ public partial class TierTwoMinionsPreview : Node3D
         camera.LookAtFromPosition(new Vector3(0, 9, 10), new Vector3(0, .9f, 0), Vector3.Up);
         if (gameView)
         {
-            // Main.tscn's camera pitch; a hero starts at size 38 on a 900-pixel-high window (Main.FrameStartingView).
+            // Main.tscn's camera pitch; a pilot starts at size 38 on a 900-pixel-high window (Main.FrameStartingView).
             camera.Size = 38f * GetWindow().Size.Y / 900f;
             camera.Rotation = new Vector3(-Mathf.Acos(.56552833f), 0, 0);
             camera.Position = new Vector3(0, 30.7f, 30 / Mathf.Tan(Mathf.Acos(.56552833f)));
@@ -89,8 +89,8 @@ public partial class TierTwoMinionsPreview : Node3D
 
         if (!Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture")) return;
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); // Let embers and smoke rise.
-        // One bounce from in front of the arc minion to the side, as MINION_ARC would draw it.
-        AddChild(new MinionArcBolt { From = new Vector3(1.5f * spacing - .4f, 0, 2.6f), To = new Vector3(1.5f * spacing + 1.6f, 0, 3.6f) });
+        // One bounce from in front of the arc gear to the side, as GEAR_ARC would draw it.
+        AddChild(new GearArcBolt { From = new Vector3(1.5f * spacing - .4f, 0, 2.6f), To = new Vector3(1.5f * spacing + 1.6f, 0, 3.6f) });
         for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();

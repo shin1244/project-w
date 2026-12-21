@@ -17,17 +17,17 @@ public partial class Main : Node3D
     [Export] public CommandPanel Commands;
     [Export] public BuildingPlacement Placement;
     [Export] public SelectionDetails Details;
-    [Export] public HeroSkillPanel Skills;
+    [Export] public PilotSkillPanel Skills;
     [Export] public UnitInfoPanel UnitInfo;
-    [Export] public MinionPanel Minions;
+    [Export] public GearPanel Gears;
     // 접속 요청값. 실제 역할과 진영은 서버의 WELCOME으로 확정한다.
     [Export] public PlayerRole RequestedRole { get; set; } = PlayerRole.Commander;
-    [Export] public uint RequestedHeroType { get; set; } = UnitCatalog.HeroTest;
+    [Export] public uint RequestedPilotType { get; set; } = UnitCatalog.PilotWolf;
     public PlayerRole LocalRole { get; private set; }
-    public uint? LocalHeroType { get; private set; }
+    public uint? LocalPilotType { get; private set; }
     public MatchResultSnapshot Result { get; private set; }
     public TributeSnapshot Tribute { get; private set; }
-    public HeroShopPanel Shop { get; private set; }
+    public PilotShopPanel Shop { get; private set; }
     public SpectatorPanel Spectator { get; private set; }
     public TeamFrame Teammates { get; private set; }
     // 자원 패널 아래 생산 대기·업그레이드 진행(지휘관), 선택 정보 위 부대 번호 줄
@@ -51,7 +51,7 @@ public partial class Main : Node3D
     private PlayerInput _playerInput;
     private BattleGuide _battleGuide;
     private FirstMatchGuide _firstGuide;
-    private Vector3? _guideHeroStart;
+    private Vector3? _guidePilotStart;
     private TributeEventView _tributeView;
     private TributeEventPanel _tributePanel;
     // Team signals (pings) on the battlefield and minimap (docs/signals.md).
@@ -94,8 +94,8 @@ public partial class Main : Node3D
         if (match != null)
         {
             if (Spectator != null) Spectator.AIName = match.AI ?? "AI";
-            RequestedRole = match.Role == "SPECTATOR" ? PlayerRole.Spectator : match.Role == "HERO" ? PlayerRole.Hero : PlayerRole.Commander;
-            RequestedHeroType = match.Hero;
+            RequestedRole = match.Role == "SPECTATOR" ? PlayerRole.Spectator : match.Role == "PILOT" ? PlayerRole.Pilot : PlayerRole.Commander;
+            RequestedPilotType = match.Pilot;
         }
         _net.ConnectToServer(match?.Host ?? "127.0.0.1", match?.Port ?? 7777);
     }
@@ -111,7 +111,7 @@ public partial class Main : Node3D
             _battleGuide = new BattleGuide { Name = "BattleGuide" };
             ui.AddChild(_battleGuide);
             // Pipes and gears between the bottom panels, under every panel.
-            var trim = new HudTrim { Name = "HudTrim", Panels = new Control[] { Minimap, Details, Commands, Minions, Skills, UnitInfo } };
+            var trim = new HudTrim { Name = "HudTrim", Panels = new Control[] { Minimap, Details, Commands, Gears, Skills, UnitInfo } };
             ui.AddChild(trim);
             ui.MoveChild(trim, 0);
             // Signal markers sort under the HUD panels by their own z index (TeamSignals); the feed and wheel stay on top.
@@ -136,7 +136,7 @@ public partial class Main : Node3D
             _tributePanel = new TributeEventPanel { Name = "TributeEventPanel" };
             ui.AddChild(_tributePanel);
             Signals.Banner = _tributePanel;
-            Shop=new HeroShopPanel { Name="HeroShop" };
+            Shop=new PilotShopPanel { Name="HeroShop" };
             ui.AddChild(Shop);
             Shop.CommandRequested+=SendCommand;
             Shop.RecallRequested+=RequestRecall;
@@ -161,7 +161,7 @@ public partial class Main : Node3D
             ui.AddChild(PumpBadges);
             ui.MoveChild(PumpBadges, 1);
             // Edge arrows keep off every match panel; a hit under a panel counts as off screen (docs/controls.md).
-            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Minions, _battleGuide, _tributePanel,
+            Alerts.Panels = new Control[] { Stock, Minimap, Details, Commands, Commands?.PageTabs, Skills, UnitInfo, Gears, _battleGuide, _tributePanel,
                 _firstGuide, Shop, Spectator, Teammates, JobList, ProductionQueue, ArmyCount, Groups }.Where(panel => panel != null).ToArray();
             // One look for every match panel (docs/hud-style.md); panels that set their own theme keep it.
             var hudTheme = GD.Load<Theme>("res://ui/HudTheme.tres");
@@ -169,7 +169,7 @@ public partial class Main : Node3D
                 if (child is Control control && control.Theme == null) control.Theme = hudTheme;
         }
         _playerInput = GetNode<PlayerInput>("PlayerInput");
-        _playerInput.Minions = Minions;
+        _playerInput.Gears = Gears;
         _playerInput.UnitClicked += SelectUnit;
         _playerInput.BuildingClicked += SelectBuilding;
         _playerInput.ResourceClicked += SelectResource;
@@ -180,8 +180,8 @@ public partial class Main : Node3D
         _playerInput.AttackGroundClicked += Units.RequestAttackMove;
         _playerInput.StopRequested += Units.RequestStop;
         _playerInput.HoldRequested += Units.RequestHold;
-        _playerInput.SkillRequested += CastHeroSkill;
-        if (Skills != null) Skills.UpgradeRequested += UpgradeHeroSkill;
+        _playerInput.SkillRequested += CastPilotSkill;
+        if (Skills != null) Skills.UpgradeRequested += UpgradePilotSkill;
         _playerInput.SkillTargetingChanged += ShowSkillRange;
         _playerInput.AttackTargetingChanged += OnAttackTargetingChanged;
         Units.SelectionChanged += RefreshAttackRanges;
@@ -203,10 +203,10 @@ public partial class Main : Node3D
             Commands.ZoneRequested += BeginZonePlacement;
             Commands.HeldZone = () => Placement is { PlacingZone: true } ? Placement.ZoneTool : null;
         }
-        if (Minions != null)
+        if (Gears != null)
         {
-            Minions.CommandRequested += SendMinionCommand;
-            Minions.ViewChanged += OnMinionViewChanged;
+            Gears.CommandRequested += SendGearCommand;
+            Gears.ViewChanged += OnGearViewChanged;
         }
         if (Minimap != null)
         {
@@ -240,7 +240,7 @@ public partial class Main : Node3D
 
     private void RequestGatherIdle()
     {
-        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 노동자를 채집 구역으로 보냈습니다."), false);
+        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 크루를 채집 구역으로 보냈습니다."), false);
     }
 
     private void BeginTunnelExit(Building tunnel)
@@ -249,12 +249,12 @@ public partial class Main : Node3D
         Placement?.BeginTunnelExit(tunnel);
     }
 
-    private void SendMinionCommand(string command)
+    private void SendGearCommand(string command)
     {
         if (LocalRole == PlayerRole.Commander) SendCommand(command);
     }
 
-    // 생산 패널에서는 우클릭이 랠리 지정입니다: 지형은 병력 공용 랠리, 나무나 Ctrl+우클릭은 노동자 랠리.
+    // 생산 패널에서는 우클릭이 랠리 지정입니다: 지형은 병력 공용 랠리, 나무나 Ctrl+우클릭은 크루 랠리.
     private void OnContextClicked(Node3D target, Vector3 point)
     {
         if (Commands is { ProductionView: true })
@@ -263,7 +263,7 @@ public partial class Main : Node3D
             Units.RequestContextOrder(target, point);
     }
 
-    // 명령 패널이 지휘관 쪽(F1~F4)을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(노동자 ID 없이)으로 보냅니다.
+    // 명령 패널이 지휘관 쪽(F1~F4)을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(크루 ID 없이)으로 보냅니다.
     private void OnProductionViewChanged(bool on)
     {
         Buildings?.SetRallyOverview(on);
@@ -271,26 +271,26 @@ public partial class Main : Node3D
         if (JobList != null) JobList.Shown = on;
     }
 
-    // 미니언 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
-    private void OnMinionViewChanged(bool showMinions)
+    // 기어 배치(TAB)는 선택 정보 패널 자리에 열립니다. 명령 패널과는 따로 움직입니다.
+    private void OnGearViewChanged(bool showGears)
     {
-        if (Groups != null) Groups.AttachedPanel = showMinions ? Minions : Details;
-        if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showMinions;
+        if (Groups != null) Groups.AttachedPanel = showGears ? Gears : Details;
+        if (Details != null) Details.Visible = LocalRole == PlayerRole.Spectator || LocalRole == PlayerRole.Commander && !showGears;
         _playerInput?.ResetInteraction();
         Placement?.Cancel();
         Commands?.CancelMenu();
     }
 
-    // 유닛·건물을 고르는 입력: 명령 패널은 그 명령으로 돌아오고, 열려 있던 미니언 배치는 닫혀 선택 정보가 보입니다.
+    // 유닛·건물을 고르는 입력: 명령 패널은 그 명령으로 돌아오고, 열려 있던 기어 배치는 닫혀 선택 정보가 보입니다.
     private void OnSelectionMade()
     {
         Commands?.ShowSelectionCommands();
-        if (Units.SelectedUnitIds.Count > 0 || Buildings?.SelectedBuilding != null) Minions?.SetView(false);
+        if (Units.SelectedUnitIds.Count > 0 || Buildings?.SelectedBuilding != null) Gears?.SetView(false);
     }
 
     private void ModifyUnitSelection(Unit unit, bool shift, bool sameType)
     {
-        if (LocalRole == PlayerRole.Hero) { UnitInfo?.Inspect(unit); return; }
+        if (LocalRole == PlayerRole.Pilot) { UnitInfo?.Inspect(unit); return; }
         if (!Units.CanControl(unit))
         {
             // 정보 확인은 일반 클릭으로만 전환하고 Shift 선택은 기존 부대를 유지합니다.
@@ -305,7 +305,7 @@ public partial class Main : Node3D
 
     private void ModifyBoxSelection(Rect2 rect)
     {
-        if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
+        if (LocalRole == PlayerRole.Pilot) { UnitInfo?.Clear(); return; }
         Units.SelectBoxWithMode(rect, true);
         if (Units.SelectedUnitIds.Count > 0) Buildings?.ClearSelection();
         OnSelectionMade();
@@ -326,7 +326,7 @@ public partial class Main : Node3D
         CameraNavigation.FocusGround(Units.Camera, point);
     }
 
-    // 화면 밖 아군 건물·영웅의 HP가 줄면 가장자리 알림을 띄웁니다. 첫 HP는 기준값으로만 저장합니다.
+    // 화면 밖 아군 건물·파일럿의 HP가 줄면 가장자리 알림을 띄웁니다. 첫 HP는 기준값으로만 저장합니다.
     private void NotifyAttackAlert(HealthSnapshot health)
     {
         bool known = _lastHealth.TryGetValue(health.Id, out float previous);
@@ -338,7 +338,7 @@ public partial class Main : Node3D
             building.SideId == team && !building.IsUnderConstruction)
             Alerts.Notify(health.Id, building.GlobalPosition, building: true);
         else if (Units.TryGetUnit(health.Id, out Unit unit) && unit.Team == team &&
-                 UnitCatalog.IsHero(unit.UnitType) && !unit.IsDying)
+                 UnitCatalog.IsPilot(unit.UnitType) && !unit.IsDying)
             Alerts.Notify(health.Id, unit.GlobalPosition, building: false);
     }
 
@@ -364,10 +364,10 @@ public partial class Main : Node3D
             home = new Vector3(center.X, 0, center.Y);
             return true;
         }
-        if (LocalRole == PlayerRole.Hero)
+        if (LocalRole == PlayerRole.Pilot)
         {
             foreach (Unit unit in Units.LiveUnits)
-                if (unit.UnitType == LocalHeroType && Units.CanControl(unit))
+                if (unit.UnitType == LocalPilotType && Units.CanControl(unit))
                 {
                     home = unit.GlobalPosition;
                     return true;
@@ -380,22 +380,22 @@ public partial class Main : Node3D
     public override void _Process(double delta)
     {
         if (_autoFrameStart && !_startingViewPlaced) FrameStartingView();
-        Shop?.SetHeroAvailability(Map.IsSynchronized && Result==null && LocalRole==PlayerRole.Hero &&
+        Shop?.SetPilotAvailability(Map.IsSynchronized && Result==null && LocalRole==PlayerRole.Pilot &&
             Skills?.CanRecall==true && Shop.Inventory?.CanShop==false);
     }
 
     private void RequestRecall()
     {
-        if (LocalRole!=PlayerRole.Hero || !Map.IsSynchronized || Result!=null ||
-            Skills?.CanRecall!=true || Shop?.Inventory?.CanShop!=false || Skills.HeroUnitId is not uint id) return;
+        if (LocalRole!=PlayerRole.Pilot || !Map.IsSynchronized || Result!=null ||
+            Skills?.CanRecall!=true || Shop?.Inventory?.CanShop!=false || Skills.PilotUnitId is not uint id) return;
         _playerInput?.ResetInteraction();
         SendCommand(Protocol.BuildRecall(id));
     }
 
-    // 죽어 있을 때도 해산할 수 있습니다. 서버가 호위대를 제자리 경계로 돌리고, 이 영웅을 가리키던 병력 랠리도 지웁니다.
+    // 죽어 있을 때도 해산할 수 있습니다. 서버가 호위대를 제자리 경계로 돌리고, 이 파일럿을 가리키던 병력 랠리도 지웁니다.
     private void RequestEscortRelease()
     {
-        if (LocalRole!=PlayerRole.Hero || !Map.IsSynchronized || Result!=null || Shop?.EscortCount is not >0) return;
+        if (LocalRole!=PlayerRole.Pilot || !Map.IsSynchronized || Result!=null || Shop?.EscortCount is not >0) return;
         SendCommand(Protocol.EscortRelease);
     }
 
@@ -414,38 +414,38 @@ public partial class Main : Node3D
 
     private void SelectUnit(Unit unit)
     {
-        if (LocalRole == PlayerRole.Hero) { UnitInfo?.Inspect(unit); return; }
+        if (LocalRole == PlayerRole.Pilot) { UnitInfo?.Inspect(unit); return; }
         Buildings?.ClearSelection();
         Units.SelectSingle(unit);
         OnSelectionMade();
     }
 
-    private void UpgradeHeroSkill(int slot)
+    private void UpgradePilotSkill(int slot)
     {
-        if (Map.IsSynchronized && LocalRole == PlayerRole.Hero && Skills?.CanUpgrade(slot) == true)
+        if (Map.IsSynchronized && LocalRole == PlayerRole.Pilot && Skills?.CanUpgrade(slot) == true)
             SendCommand(Protocol.BuildUpgradeSkill(slot));
     }
 
-    private void CastHeroSkill(SkillInput input)
+    private void CastPilotSkill(SkillInput input)
     {
-        if (Map.IsSynchronized && LocalRole == PlayerRole.Hero && Skills?.CanUse(input.Slot) == true &&
-            Skills.HeroUnitId is uint id && Skills.Definition(input.Slot) is SkillDefinitionSnapshot definition)
-            Units.RequestHeroSkill(definition, id, input);
+        if (Map.IsSynchronized && LocalRole == PlayerRole.Pilot && Skills?.CanUse(input.Slot) == true &&
+            Skills.PilotUnitId is uint id && Skills.Definition(input.Slot) is SkillDefinitionSnapshot definition)
+            Units.RequestPilotSkill(definition, id, input);
     }
 
     private void ShowSkillRange(int? slot)
     {
         _skillRange.Clear();
-        if (!slot.HasValue || !Map.IsSynchronized || LocalRole != PlayerRole.Hero ||
-            Skills?.CanUse(slot.Value) != true || Skills.HeroUnitId is not uint id ||
+        if (!slot.HasValue || !Map.IsSynchronized || LocalRole != PlayerRole.Pilot ||
+            Skills?.CanUse(slot.Value) != true || Skills.PilotUnitId is not uint id ||
             Skills.Definition(slot.Value) is not SkillDefinitionSnapshot definition ||
-            !Units.TryGetUnit(id, out Unit hero) || !Units.CanControl(hero)) return;
-        _skillRange.Show(hero, definition.Range, Fog?.UnitBodyRadius(hero) ?? hero.PlacementRadius);
+            !Units.TryGetUnit(id, out Unit pilot) || !Units.CanControl(pilot)) return;
+        _skillRange.Show(pilot, definition.Range, Fog?.UnitBodyRadius(pilot) ?? pilot.PlacementRadius);
     }
 
     private void SelectBuilding(Building building)
     {
-        if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
+        if (LocalRole == PlayerRole.Pilot) { UnitInfo?.Clear(); return; }
         Units.ClearSelection();
         Buildings?.SelectSingle(building);
         OnSelectionMade();
@@ -454,7 +454,7 @@ public partial class Main : Node3D
     // A tree is only inspected: it takes no commands and joins no group.
     private void SelectResource(ResourceNode tree)
     {
-        if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
+        if (LocalRole == PlayerRole.Pilot) { UnitInfo?.Clear(); return; }
         Units.ClearSelection();
         Buildings?.ClearSelection();
         Resources?.SelectSingle(tree);
@@ -479,7 +479,7 @@ public partial class Main : Node3D
     {
         ClearAttackRanges();
         if (_playerInput?.IsAttackTargeting != true || !Map.IsSynchronized || Result != null ||
-            LocalRole is not (PlayerRole.Hero or PlayerRole.Commander)) return;
+            LocalRole is not (PlayerRole.Pilot or PlayerRole.Commander)) return;
         foreach (uint id in Units.SelectedUnitIds)
         {
             if (!Units.TryGetUnit(id, out Unit unit) || !Units.CanControl(unit) ||
@@ -500,7 +500,7 @@ public partial class Main : Node3D
 
     private void SelectBox(Rect2 rect)
     {
-        if (LocalRole == PlayerRole.Hero) { UnitInfo?.Clear(); return; }
+        if (LocalRole == PlayerRole.Pilot) { UnitInfo?.Clear(); return; }
         Buildings?.ClearSelection();
         Resources?.ClearSelection();
         Units.SelectBox(rect);
@@ -527,7 +527,7 @@ public partial class Main : Node3D
                 if (!Map.AcceptMap(parts)) { RejectMap(); return; }
                 Units.Clear();
                 Buildings?.Clear();
-                if (RequestedRole is not (PlayerRole.Commander or PlayerRole.Hero) &&
+                if (RequestedRole is not (PlayerRole.Commander or PlayerRole.Pilot) &&
                     !(RequestedRole == PlayerRole.Spectator && _matchSession?.Match?.Role == "SPECTATOR"))
                 {
                     ShowStatus(Lang.T("접속 역할을 선택해 주세요."));
@@ -535,7 +535,7 @@ public partial class Main : Node3D
                 }
                 _net.Send(_matchSession?.Match is { } match
                     ? $"MAP_READY {Map.MapHash} TICKET {match.Ticket}"
-                    : Protocol.BuildMapReady(Map.MapHash, RequestedRole, RequestedHeroType));
+                    : Protocol.BuildMapReady(Map.MapHash, RequestedRole, RequestedPilotType));
                 return;
             case "TREE":
                 if (!Map.ApplyTree(parts)) RejectMap();
@@ -580,7 +580,7 @@ public partial class Main : Node3D
                     ResetTribute();
                     _playerInput?.ResetInteraction();
                     Placement?.Cancel();
-                    Minions?.SetRole(false);
+                    Gears?.SetRole(false);
                     _skillRange.Clear();
                     _firstGuide?.Finish();
                     ProcessMode = ProcessModeEnum.Disabled;
@@ -598,7 +598,7 @@ public partial class Main : Node3D
                     _serverTick = tick;
                     Shop?.SetTick(tick);
                     foreach (Unit unit in Units.LiveUnits) unit.EffectTick=tick;
-                    Minions?.SetTick(tick);
+                    Gears?.SetTick(tick);
                     _tributeView?.SetTick(tick);
                     _tributePanel?.SetTick(tick);
                     foreach (var nugget in _nuggets.Values) nugget.SetTick(tick);
@@ -644,26 +644,26 @@ public partial class Main : Node3D
                 }
                 break;
             case "ITEM_CATALOG":
-                if (HeroItemDefinition.TryParseCatalog(message,out var catalog)) Shop?.ApplyCatalog(catalog);
+                if (PilotItemDefinition.TryParseCatalog(message,out var catalog)) Shop?.ApplyCatalog(catalog);
                 break;
             case "TEAM_TIER":
                 Buildings?.HandleTeamTier(parts);
-                if (LocalRole == PlayerRole.Commander && Buildings != null) Minions?.SetTeamTier(Buildings.TeamTier(Units.LocalTeam).Tier);
+                if (LocalRole == PlayerRole.Commander && Buildings != null) Gears?.SetTeamTier(Buildings.TeamTier(Units.LocalTeam).Tier);
                 break;
             case "ARMY_UPGRADE":
                 Buildings?.HandleArmyUpgrade(parts);
                 break;
-            case "MINION_UPGRADE_STEP":
-                Buildings?.HandleMinionUpgradeStep(parts);
+            case "GEAR_UPGRADE_STEP":
+                Buildings?.HandleGearUpgradeStep(parts);
                 break;
-            case "KNIGHT_PLATE":
-                Buildings?.HandleKnightPlate(parts);
+            case "RAMMER_PLATE":
+                Buildings?.HandleRammerPlate(parts);
                 break;
             case "ITEM_RESEARCH":
                 Buildings?.HandleItemResearch(parts);
                 break;
-            case "HERO_ITEMS":
-                if (LocalRole==PlayerRole.Hero && HeroInventorySnapshot.TryParse(parts,out var inventory)) Shop?.ApplyInventory(inventory);
+            case "PILOT_ITEMS":
+                if (LocalRole==PlayerRole.Pilot && PilotInventorySnapshot.TryParse(parts,out var inventory)) Shop?.ApplyInventory(inventory);
                 break;
             case "ITEM_CRATE":
                 if ((Units.LocalTeam!=0 || LocalRole==PlayerRole.Spectator) && ItemCrateSnapshot.TryParse(parts,out var crate))
@@ -676,25 +676,25 @@ public partial class Main : Node3D
             case "ITEM_CRATE_REMOVE":
                 if (parts.Length==2 && WireNumber.UInt(parts[1],out uint crateId) && _crates.Remove(crateId,out var removedCrate))
                 {
-                    // The message has no reason; the owner's hero beside the crate means it was handed over.
+                    // The message has no reason; the owner's pilot beside the crate means it was handed over.
                     if (removedCrate.Visible && ItemCrateHandoff.Receiver(removedCrate,Units.LiveUnits) is { } receiver)
                         ItemCrateHandoff.Spawn(this,removedCrate,receiver);
                     removedCrate.Deactivate();removedCrate.QueueFree();
                 }
                 break;
             case "RECALL":
-                if (LocalRole==PlayerRole.Hero && RecallSnapshot.TryParse(parts,out var recall) && Skills?.HeroUnitId==recall.HeroId)
+                if (LocalRole==PlayerRole.Pilot && RecallSnapshot.TryParse(parts,out var recall) && Skills?.PilotUnitId==recall.PilotId)
                     Shop?.SetRecall(recall);
                 break;
-            case "ESCORT": // ESCORT 영웅플레이어ID 호위수: 내 영웅의 호위대 크기만 상점 줄에 보입니다.
-                if (parts.Length == 3 && WireNumber.UInt(parts[1], out uint escortHero) && int.TryParse(parts[2], out int escorts) && escorts >= 0)
+            case "ESCORT": // ESCORT 파일럿플레이어ID 호위수: 내 파일럿의 호위대 크기만 상점 줄에 보입니다.
+                if (parts.Length == 3 && WireNumber.UInt(parts[1], out uint escortPilot) && int.TryParse(parts[2], out int escorts) && escorts >= 0)
                 {
-                    if (LocalRole == PlayerRole.Hero && escortHero == Units.LocalPlayerId) Shop?.SetEscort(escorts);
+                    if (LocalRole == PlayerRole.Pilot && escortPilot == Units.LocalPlayerId) Shop?.SetEscort(escorts);
                 }
                 else GD.PushWarning("잘못된 ESCORT 메시지: " + message);
                 break;
             case "RESPAWN":
-                if (LocalRole == PlayerRole.Hero) Skills?.HandleRespawn(parts);
+                if (LocalRole == PlayerRole.Pilot) Skills?.HandleRespawn(parts);
                 break;
             case "AWAY":
                 if (parts.Length == 3 && WireNumber.UInt(parts[1], out uint awayPlayer) && parts[2] is "0" or "1")
@@ -721,7 +721,7 @@ public partial class Main : Node3D
                     Buildings?.SetLocalTeam(welcome.Team);
                     Fog?.SetTeam(welcome.Team);
                     Minimap?.SetTeam(welcome.Team);
-                    SetPlayerRole(welcome.Role, welcome.HeroType, welcome.PlayerId, welcome.Team);
+                    SetPlayerRole(welcome.Role, welcome.PilotType, welcome.PlayerId, welcome.Team);
                     ApplyTribute();
                 }
                 break;
@@ -779,8 +779,8 @@ public partial class Main : Node3D
             case "RALLY":
                 Buildings?.HandleRally(parts);
                 break;
-            case "WORKER_TARGET":
-                if (ArmyCount != null && !ArmyCount.HandleWorkerTarget(parts)) GD.PushWarning("잘못된 WORKER_TARGET 메시지: " + message);
+            case "CREW_TARGET":
+                if (ArmyCount != null && !ArmyCount.HandleCrewTarget(parts)) GD.PushWarning("잘못된 CREW_TARGET 메시지: " + message);
                 break;
             case "ARMY_RALLY":
                 if (Buildings != null && !Buildings.HandleArmyRally(parts)) GD.PushWarning("잘못된 ARMY_RALLY 메시지: " + message);
@@ -819,7 +819,7 @@ public partial class Main : Node3D
                     UnitCatalog.HasMana(manaUnit.UnitType) && Units.CanInspect(manaUnit))
                 {
                     manaUnit.Mana = mana;
-                    if (UnitCatalog.IsHero(manaUnit.UnitType))
+                    if (UnitCatalog.IsPilot(manaUnit.UnitType))
                     {
                         Skills?.ApplyMana(mana.Id, mana.Current, mana.Maximum);
                         Teammates?.HandleMana(mana);
@@ -842,18 +842,18 @@ public partial class Main : Node3D
                     Fog?.Invalidate();
                 }
                 break;
-            case "HERO_SKILLS":
-                if (LocalRole == PlayerRole.Hero && HeroSkillProgressSnapshot.TryParse(parts, out var progress)) Skills?.HandleProgress(progress);
+            case "PILOT_SKILLS":
+                if (LocalRole == PlayerRole.Pilot && PilotSkillProgressSnapshot.TryParse(parts, out var progress)) Skills?.HandleProgress(progress);
                 break;
-            case "HERO_ABILITY":
-                if (LocalRole == PlayerRole.Hero)
+            case "PILOT_ABILITY":
+                if (LocalRole == PlayerRole.Pilot)
                 {
                     var abilityParts = (string[])parts.Clone(); abilityParts[0] = "ABILITY";
-                    if (SkillDefinitionSnapshot.TryParse(abilityParts, out var ownAbility)) Skills?.HandleHeroDefinition(ownAbility);
+                    if (SkillDefinitionSnapshot.TryParse(abilityParts, out var ownAbility)) Skills?.HandlePilotDefinition(ownAbility);
                 }
                 break;
             case "EXP":
-                if (LocalRole == PlayerRole.Hero && HeroExperienceSnapshot.TryParse(parts, out var experience))
+                if (LocalRole == PlayerRole.Pilot && PilotExperienceSnapshot.TryParse(parts, out var experience))
                     UnitInfo?.ApplyExperience(experience);
                 break;
             case "TEAM_LEVEL":
@@ -862,15 +862,15 @@ public partial class Main : Node3D
             case "TEAM_EXP":
                 if (TeamExperienceSnapshot.TryParse(parts, out var teamExperience) &&
                     (LocalRole == PlayerRole.Spectator ||
-                     LocalRole is PlayerRole.Hero or PlayerRole.Commander && teamExperience.Team == Units.LocalTeam))
+                     LocalRole is PlayerRole.Pilot or PlayerRole.Commander && teamExperience.Team == Units.LocalTeam))
                     _battleGuide?.ApplyTeamExperience(teamExperience);
                 break;
             case "COOLDOWN":
-                if (LocalRole == PlayerRole.Hero && SkillCooldownSnapshot.TryParse(parts, out var cooldown))
+                if (LocalRole == PlayerRole.Pilot && SkillCooldownSnapshot.TryParse(parts, out var cooldown))
                     Skills?.ApplyCooldown(cooldown);
                 break;
             case "SKILL_ACTIVE":
-                if (LocalRole == PlayerRole.Hero && SkillActiveSnapshot.TryParse(parts, out var activeSkill))
+                if (LocalRole == PlayerRole.Pilot && SkillActiveSnapshot.TryParse(parts, out var activeSkill))
                     Skills?.ApplyActive(activeSkill);
                 break;
             case "ABILITY":
@@ -884,7 +884,7 @@ public partial class Main : Node3D
                     Units.CanInspect(caster))
                 {
                     Node3D shotTarget = null;
-                    if (caster.UnitType == UnitCatalog.HeroMarshal && skill.Slot == 0 && skill.TargetId is uint targetId)
+                    if (caster.UnitType == UnitCatalog.PilotMarshal && skill.Slot == 0 && skill.TargetId is uint targetId)
                     {
                         if (Units.TryGetUnit(targetId, out Unit targetUnit) && Units.CanInspect(targetUnit))
                             shotTarget = targetUnit;
@@ -903,7 +903,7 @@ public partial class Main : Node3D
                 break;
             case "WOLF":
                 if (WolfEffectSnapshot.TryParse(parts, out var wolf) &&
-                    Units.TryGetUnit(wolf.UnitId, out Unit wolfUnit) && wolfUnit.UnitType == UnitCatalog.HeroTest &&
+                    Units.TryGetUnit(wolf.UnitId, out Unit wolfUnit) && wolfUnit.UnitType == UnitCatalog.PilotWolf &&
                     Units.CanInspect(wolfUnit))
                 {
                     wolfUnit.WolfEffects = wolf;
@@ -912,7 +912,7 @@ public partial class Main : Node3D
                 break;
             case "GOLEM":
                 if (GolemEffectSnapshot.TryParse(parts, out var golem) &&
-                    Units.TryGetUnit(golem.UnitId, out Unit golemUnit) && golemUnit.UnitType == UnitCatalog.HeroGolem &&
+                    Units.TryGetUnit(golem.UnitId, out Unit golemUnit) && golemUnit.UnitType == UnitCatalog.PilotGolem &&
                     Units.CanInspect(golemUnit))
                 {
                     golemUnit.GolemEffects = golem;
@@ -921,23 +921,23 @@ public partial class Main : Node3D
                 break;
             case "MARSHAL":
                 if (MarshalEffectSnapshot.TryParse(parts,out var marshal) &&
-                    Units.TryGetUnit(marshal.UnitId,out Unit marshalUnit) && marshalUnit.UnitType==UnitCatalog.HeroMarshal && Units.CanInspect(marshalUnit))
+                    Units.TryGetUnit(marshal.UnitId,out Unit marshalUnit) && marshalUnit.UnitType==UnitCatalog.PilotMarshal && Units.CanInspect(marshalUnit))
                 { marshalUnit.MarshalEffects=marshal;marshalUnit.EffectTick=_serverTick;Skills?.HandleMarshalEffects(marshal); }
                 break;
-            case "MINION_RULES":
-            case "MINION_XP_RULE":
-            case "MINION_ADD_COST":
-            case "MINION_OPTION":
-            case "MINION_UPGRADE":
-            case "MINION_LANE":
-            case "MINION_WAVE":
-                if (LocalRole == PlayerRole.Commander) Minions?.HandleMessage(parts);
+            case "GEAR_RULES":
+            case "GEAR_XP_RULE":
+            case "GEAR_ADD_COST":
+            case "GEAR_OPTION":
+            case "GEAR_UPGRADE":
+            case "GEAR_LANE":
+            case "GEAR_WAVE":
+                if (LocalRole == PlayerRole.Commander) Gears?.HandleMessage(parts);
                 break;
-            case "MINION_HEAL":
-                Units.HandleMinionHeal(parts);
+            case "GEAR_HEAL":
+                Units.HandleGearHeal(parts);
                 break;
-            case "MINION_ARC":
-                Units.HandleMinionArc(parts);
+            case "GEAR_ARC":
+                Units.HandleGearArc(parts);
                 break;
             case "DEATH":
                 if (DeathSnapshot.TryParse(parts, out var death)) Units.HandleDeath(death);
@@ -962,10 +962,10 @@ public partial class Main : Node3D
             case "STOCK":
                 Stock?.HandleStock(parts);
                 if (LocalRole == PlayerRole.Commander) Buildings?.HandleCommanderStock(parts);
-                if (LocalRole == PlayerRole.Commander) Minions?.HandleStock(parts);
+                if (LocalRole == PlayerRole.Commander) Gears?.HandleStock(parts);
                 break;
             case "REMOVE":
-                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint removedHero) && Skills?.HeroUnitId==removedHero) Shop?.SetRecall(default);
+                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint removedPilot) && Skills?.PilotUnitId==removedPilot) Shop?.SetRecall(default);
                 if (parts.Length == 2 && uint.TryParse(parts[1], out uint removedBuilding)) Fog?.ForgetBuilding(removedBuilding);
                 Units.HandleRemove(parts);
                 Buildings?.HandleRemove(parts);
@@ -975,7 +975,7 @@ public partial class Main : Node3D
                 Minimap?.Invalidate();
                 break;
             case "HIDE":
-                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint hiddenHero) && Skills?.HeroUnitId==hiddenHero) Shop?.SetRecall(default);
+                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint hiddenPilot) && Skills?.PilotUnitId==hiddenPilot) Shop?.SetRecall(default);
                 Units.HandleHide(parts);
                 Skills?.HandleRemove(parts);
                 Fog?.Invalidate();
@@ -983,7 +983,7 @@ public partial class Main : Node3D
                 break;
             case "ERR":
                 Shop?.Notice(message.Length>4 ? message[4..] : Lang.T("요청을 처리할 수 없습니다."));
-                Minions?.HandleMessage(parts);
+                Gears?.HandleMessage(parts);
                 Placement?.Notice(message.Length > 4 ? message[4..] : Lang.T("요청을 처리할 수 없습니다."), true);
                 GD.Print($"서버 안내: {message}");
                 break;
@@ -1001,7 +1001,7 @@ public partial class Main : Node3D
         GD.Print($"전송 요청: {command}");
     }
 
-    private void SetPlayerRole(PlayerRole role, uint? heroType = null, uint playerId = 0, uint team = 0)
+    private void SetPlayerRole(PlayerRole role, uint? pilotType = null, uint playerId = 0, uint team = 0)
     {
         LocalRole = role;
         if (Units?.Camera is Camera3D camera && camera.HasMethod("limit_zoom")) // ArenaCamera.gd
@@ -1013,43 +1013,43 @@ public partial class Main : Node3D
         RefreshAwayNotice();
         Buildings?.ResetTeamTiers();
         if (Units != null) Units.CommanderControl = role == PlayerRole.Commander;
-        LocalHeroType = role == PlayerRole.Hero ? heroType : null;
-        if (role == PlayerRole.Hero)
+        LocalPilotType = role == PlayerRole.Pilot ? pilotType : null;
+        if (role == PlayerRole.Pilot)
         {
             Buildings?.ClearSelection();
             Resources?.ClearSelection();
             Placement?.Cancel();
         }
-        Units?.SetHeroControl(LocalHeroType);
+        Units?.SetPilotControl(LocalPilotType);
         Units?.SetSpectator(role == PlayerRole.Spectator);
         Fog?.SetSpectator(role == PlayerRole.Spectator);
         if (_playerInput != null) _playerInput.Spectating = role == PlayerRole.Spectator;
         if (Spectator != null) { Spectator.Visible = role == PlayerRole.Spectator; Spectator.StopFollowing(); }
         if (Details != null) Details.Visible = role is PlayerRole.Commander or PlayerRole.Spectator;
-        if (Minions != null)
+        if (Gears != null)
         {
-            Minions.Clear();
-            Minions.ConfigureLanes(Map?.LaneNames ?? Array.Empty<string>());
-            Minions.SetRole(role == PlayerRole.Commander);
+            Gears.Clear();
+            Gears.ConfigureLanes(Map?.LaneNames ?? Array.Empty<string>());
+            Gears.SetRole(role == PlayerRole.Commander);
             Commands?.RestartProductionView();
-            if (Buildings != null) Minions.SetTeamTier(Buildings.TeamTier(team).Tier);
+            if (Buildings != null) Gears.SetTeamTier(Buildings.TeamTier(team).Tier);
         }
         if (Stock != null) Stock.Visible = role == PlayerRole.Commander;
         _battleGuide?.SetRole(role, team);
-        _guideHeroStart = null;
+        _guidePilotStart = null;
         ArmyCount?.Clear();
         _firstGuide?.SetRole(role);
         // 숨겨진 명령 패널은 기존 A/S/D 입력 경로를 계속 제공한다.
         if (Commands != null) Commands.Visible = role == PlayerRole.Commander;
-        UnitInfo?.SetHero(LocalHeroType, playerId, team);
-        Skills?.SetHero(LocalHeroType, playerId, team);
+        UnitInfo?.SetPilot(LocalPilotType, playerId, team);
+        Skills?.SetPilot(LocalPilotType, playerId, team);
         Teammates?.SetLocal(role, playerId, team);
-        Shop?.SetRole(role==PlayerRole.Hero);
+        Shop?.SetRole(role==PlayerRole.Pilot);
         Map?.SetLocalTeam(team);
         Signals?.Clear(); // Signals are moments; a new role or snapshot starts without them.
         Alerts?.Clear();
         _lastHealth.Clear();
-        Signals?.SetCrateAllowed(role == PlayerRole.Hero);
+        Signals?.SetCrateAllowed(role == PlayerRole.Pilot);
     }
 
     // 첫 판 안내의 단계 i가 끝났는지, 이미 받은 상태로만 판단한다 (ui/FirstMatchGuide.cs).
@@ -1061,18 +1061,18 @@ public partial class Main : Node3D
             0 => Stock?.WoodGained == true,
             1 => Buildings != null && Buildings.LiveBuildings.Any(b => b.BuildingType == BuildingCatalog.Barracks && b.SideId == Units.LocalTeam),
             2 => Units.LiveUnits.Any(u => u.OwnerId == Units.LocalPlayerId &&
-                u.UnitType is UnitCatalog.Knight or UnitCatalog.Archer or UnitCatalog.Medic),
+                u.UnitType is UnitCatalog.Rammer or UnitCatalog.Nailer or UnitCatalog.Ash),
             _ => false,
         };
-        if (LocalRole != PlayerRole.Hero) return false;
+        if (LocalRole != PlayerRole.Pilot) return false;
         switch (step)
         {
             case 0:
-                if (Skills?.HeroUnitId is not uint id || !Units.TryGetUnit(id, out Unit hero) || hero.IsDying) return false;
-                _guideHeroStart ??= hero.ServerPosition;
-                return hero.ServerPosition.DistanceTo(_guideHeroStart.Value) > 6;
+                if (Skills?.PilotUnitId is not uint id || !Units.TryGetUnit(id, out Unit pilot) || pilot.IsDying) return false;
+                _guidePilotStart ??= pilot.ServerPosition;
+                return pilot.ServerPosition.DistanceTo(_guidePilotStart.Value) > 6;
             case 1:
-                return Skills?.Progress is HeroSkillProgressSnapshot progress && progress.Rank(0) + progress.Rank(1) + progress.Rank(2) > 0;
+                return Skills?.Progress is PilotSkillProgressSnapshot progress && progress.Rank(0) + progress.Rank(1) + progress.Rank(2) > 0;
             case 2:
                 return _battleGuide?.Level(Units.LocalTeam) >= 3;
         }
@@ -1091,10 +1091,10 @@ public partial class Main : Node3D
     private void RequestMinimapSignal(Vector3 point) => RequestSignal(null, point, null);
 
     // Kind null: attack an enemy or neutral, "going" to an objective or our own unit or building,
-    // otherwise danger. Only heroes ask for crates; the server checks the same rules.
+    // otherwise danger. Only pilots ask for crates; the server checks the same rules.
     private void RequestSignal(Node3D target, Vector3 point, TeamSignalKind? kind)
     {
-        if (LocalRole is not (PlayerRole.Commander or PlayerRole.Hero)) return;
+        if (LocalRole is not (PlayerRole.Commander or PlayerRole.Pilot)) return;
         uint team = Units?.LocalTeam ?? 0;
         uint targetId = target switch
         {
@@ -1109,7 +1109,7 @@ public partial class Main : Node3D
             Unit or Building or TributeEventView or GoldNuggetView or ItemCrateView or EtherSourceView => TeamSignalKind.Going,
             _ => TeamSignalKind.Danger,
         };
-        if (kind == TeamSignalKind.Crate && LocalRole != PlayerRole.Hero) return;
+        if (kind == TeamSignalKind.Crate && LocalRole != PlayerRole.Pilot) return;
         SendCommand(Protocol.BuildSignal(kind.Value, point.X, point.Z, targetId));
     }
 
@@ -1119,7 +1119,7 @@ public partial class Main : Node3D
         foreach (Unit unit in Units.LiveUnits)
         {
             if (unit.OwnerId != player) continue;
-            if (UnitCatalog.IsHero(unit.UnitType)) return UnitCatalog.Name(unit.UnitType);
+            if (UnitCatalog.IsPilot(unit.UnitType)) return UnitCatalog.Name(unit.UnitType);
             owns = true;
         }
         return Teammates?.NameOf(player) ?? (owns ? Lang.T("지휘관") : Lang.T("팀원"));
@@ -1220,10 +1220,10 @@ public partial class Main : Node3D
             Commands.ZoneRequested -= BeginZonePlacement;
         }
         if (GodotObject.IsInstanceValid(JobList)) JobList.FocusRequested -= FocusJob;
-        if (GodotObject.IsInstanceValid(Minions))
+        if (GodotObject.IsInstanceValid(Gears))
         {
-            Minions.CommandRequested -= SendMinionCommand;
-            Minions.ViewChanged -= OnMinionViewChanged;
+            Gears.CommandRequested -= SendGearCommand;
+            Gears.ViewChanged -= OnGearViewChanged;
         }
         if (_playerInput != null && GodotObject.IsInstanceValid(Units))
         {
@@ -1237,8 +1237,8 @@ public partial class Main : Node3D
             _playerInput.AttackGroundClicked -= Units.RequestAttackMove;
             _playerInput.StopRequested -= Units.RequestStop;
             _playerInput.HoldRequested -= Units.RequestHold;
-            _playerInput.SkillRequested -= CastHeroSkill;
-            if (Skills != null) Skills.UpgradeRequested -= UpgradeHeroSkill;
+            _playerInput.SkillRequested -= CastPilotSkill;
+            if (Skills != null) Skills.UpgradeRequested -= UpgradePilotSkill;
             _playerInput.SkillTargetingChanged -= ShowSkillRange;
             _playerInput.AttackTargetingChanged -= OnAttackTargetingChanged;
             _playerInput.ModifiedUnitSelectionRequested -= ModifyUnitSelection;

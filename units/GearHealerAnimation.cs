@@ -1,7 +1,7 @@
 using Godot;
 
 // Movement follows rendered server positions; staff strikes follow STATE swing numbers.
-public partial class MinionHealerAnimation : Node
+public partial class GearHealerAnimation : Node
 {
     private Unit _unit;
     private Node3D _body, _leftArm, _rightArm, _leftLeg, _rightLeg, _crystal;

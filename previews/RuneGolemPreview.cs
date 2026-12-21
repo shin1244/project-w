@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: 실제 영웅 씬의 세 시점과 보행·타격 연출. 서버 연결 없음.
+// F6: 실제 파일럿 씬의 세 시점과 보행·타격 연출. 서버 연결 없음.
 public partial class RuneGolemPreview : Control
 {
     private sealed record View(Unit Unit, Camera3D Camera, Vector3 Home);
@@ -19,7 +19,7 @@ public partial class RuneGolemPreview : Control
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _layout = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_layout);
-        Text("BURN QUARTER   /   HERO 02", new Vector2(26, 18), 650, 17, "92a8b2");
+        Text("BURN QUARTER   /   PILOT 02", new Vector2(26, 18), 650, 17, "92a8b2");
         Text("룬 골렘", new Vector2(24, 48), 950, 40, "e9e3d1");
         Text("가스등 머리 · 리벳 철판 · 결정 노심 · 보일러와 굴뚝", new Vector2(1000, 61), 576, 20, "b9a184", HorizontalAlignment.Right);
         AddView(new Rect2(24, 125, 1050, 735), new Vector3(5.8f, 3.5f, -6.2f), 4.2f);
