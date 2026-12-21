@@ -4,7 +4,7 @@ ASH (After-Sales Heavy) 4-legged spider-crane walker GLB generator.
 
 Generates `units/models/AshWalker.glb` directly with embedded PBR textures,
 clean UV coordinates, and articulated node hierarchy for both Mobile Mode
-(crane folded on back, legs gathered) and Site Mode (4 outrigger legs splayed,
+(rear-folded upright jib, legs gathered) and Site Mode (4 outrigger legs splayed,
 chassis lowered, tall truss crane erected and extended forward).
 
 Usage:
@@ -178,6 +178,7 @@ def generate_textures() -> Dict[str, bytes]:
     grit = _fbm(size, size, 211)
 
     # 1. Chipped Ivory Paint (brightest barracks walker tone, subtle dark brown/soot chips—no red clash)
+    patina = random.Random(103)
     ivory_img = Image.new("RGB", (size, size))
     iv_px = ivory_img.load()
     for y in range(size):
@@ -185,19 +186,19 @@ def generate_textures() -> Dict[str, bytes]:
             n = noise[y][x]
             g = grit[y][x]
             # Base warm ivory (#E2D7B8)
-            r, gr, b = 226.0, 215.0, 184.0
+            r, gr, b = 203.0, 205.0, 187.0
             # Subtle grime streaks & chipped dark iron specks (keep <15% area)
-            chip = 1.0 if (n > 0.72 and g > 0.58) else 0.0
+            chip = n + 0.19 * g + 0.16 * patina.random() > 0.878
             soot = max(0.0, (n - 0.56) * 1.4)
             shade = 1.0 - 0.18 * soot - 0.08 * (g - 0.5)
             r *= shade
             gr *= shade
             b *= shade
-            if chip > 0.5:
+            if chip:
                 # Dark weathered iron/brown undertone
-                r = r * 0.25 + 62 * 0.75
-                gr = gr * 0.25 + 52 * 0.75
-                b = b * 0.25 + 46 * 0.75
+                r = r * 0.25 + 110 * 0.75
+                gr = gr * 0.25 + 54 * 0.75
+                b = b * 0.25 + 26 * 0.75
             iv_px[x, y] = (int(max(0, min(255, r))), int(max(0, min(255, gr))), int(max(0, min(255, b))))
 
     # 2. Safety Yellow & Black Hazard Stripes (bold diagonal bands for crane boom)
@@ -542,7 +543,7 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
         ("team_enamel", {
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": tex_idx["team"]},
-                "baseColorFactor": [0.247, 0.478, 0.839, 1.0],  # #3F7AD6 Friendly cobalt default
+                "baseColorFactor": [0.039, 0.125, 0.375, 1.0],  # #3F7AD6 Friendly cobalt default
                 "metallicFactor": 0.35,
                 "roughnessFactor": 0.56,
             },
@@ -550,7 +551,7 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
         ("cast_iron", {
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": tex_idx["metal_albedo"]},
-                "baseColorFactor": [0.24, 0.26, 0.28, 1.0],
+                "baseColorFactor": [0.049, 0.042, 0.038, 1.0],
                 "metallicRoughnessTexture": {"index": tex_idx["metal_orm"]},
                 "metallicFactor": 0.76,
                 "roughnessFactor": 0.65,
@@ -568,7 +569,7 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
         ("brass", {
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": tex_idx["metal_albedo"]},
-                "baseColorFactor": [0.73, 0.56, 0.31, 1.0],
+                "baseColorFactor": [0.38, 0.183, 0.052, 1.0],
                 "metallicRoughnessTexture": {"index": tex_idx["metal_orm"]},
                 "metallicFactor": 0.80,
                 "roughnessFactor": 0.48,
@@ -577,7 +578,7 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
         ("bronze", {
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": tex_idx["metal_albedo"]},
-                "baseColorFactor": [0.62, 0.39, 0.24, 1.0],
+                "baseColorFactor": [0.32, 0.139, 0.064, 1.0],
                 "metallicRoughnessTexture": {"index": tex_idx["metal_orm"]},
                 "metallicFactor": 0.78,
                 "roughnessFactor": 0.54,
@@ -592,11 +593,11 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
         }),
         ("mint_glass", {
             "pbrMetallicRoughness": {
-                "baseColorFactor": [0.37, 0.89, 0.82, 1.0],
+                "baseColorFactor": [0.025, 0.43, 0.28, 1.0],
                 "metallicFactor": 0.05,
                 "roughnessFactor": 0.25,
             },
-            "emissiveFactor": [0.26, 0.72, 0.64],
+            "emissiveFactor": [0.025, 0.62, 0.36],
         }),
         ("amber_beacon", {
             "pbrMetallicRoughness": {
@@ -608,21 +609,21 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
         }),
         ("pilot_skin", {
             "pbrMetallicRoughness": {
-                "baseColorFactor": [0.79, 0.56, 0.40, 1.0],
+                "baseColorFactor": [0.57, 0.29, 0.16, 1.0],
                 "metallicFactor": 0.0,
                 "roughnessFactor": 0.85,
             },
         }),
         ("pilot_suit", {
             "pbrMetallicRoughness": {
-                "baseColorFactor": [0.54, 0.37, 0.26, 1.0],
+                "baseColorFactor": [0.21, 0.094, 0.045, 1.0],
                 "metallicFactor": 0.0,
                 "roughnessFactor": 0.88,
             },
         }),
         ("pilot_hat", {
             "pbrMetallicRoughness": {
-                "baseColorFactor": [0.92, 0.74, 0.26, 1.0],
+                "baseColorFactor": [0.61, 0.32, 0.031, 1.0],
                 "metallicFactor": 0.08,
                 "roughnessFactor": 0.55,
             },
@@ -769,7 +770,7 @@ def build_truss_section(pm: PartMesh, length: float, width: float, depth: float,
     # 4 corner chords (hazard striped)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            pm.box("hazard_stripe", (sx * hw, length * 0.5, sz * hd), (post, length, post), uv_scale=1.6)
+            pm.box("hazard_stripe", (sx * hw, length * 0.5, sz * hd), (post, length, post), uv_scale=.72)
     # Cross braces & end collars
     bay_h = length / bays
     for i in range(bays + 1):
@@ -783,10 +784,10 @@ def build_truss_section(pm: PartMesh, length: float, width: float, depth: float,
         y1 = (i + 1) * bay_h
         d = 1 if i % 2 == 0 else -1
         # Diagonal braces on all 4 faces
-        pm.beam("hazard_stripe", (-hw * d, y0, hd), (hw * d, y1, hd), 0.042, 0.036, uv_scale=1.6)
-        pm.beam("hazard_stripe", (hw * d, y0, -hd), (-hw * d, y1, -hd), 0.042, 0.036, uv_scale=1.6)
-        pm.beam("hazard_stripe", (hw, y0, -hd * d), (hw, y1, hd * d), 0.036, 0.042, uv_scale=1.6)
-        pm.beam("hazard_stripe", (-hw, y0, hd * d), (-hw, y1, -hd * d), 0.036, 0.042, uv_scale=1.6)
+        pm.beam("hazard_stripe", (-hw * d, y0, hd), (hw * d, y1, hd), 0.042, 0.036, uv_scale=.72)
+        pm.beam("hazard_stripe", (hw * d, y0, -hd), (-hw * d, y1, -hd), 0.042, 0.036, uv_scale=.72)
+        pm.beam("hazard_stripe", (hw, y0, -hd * d), (hw, y1, hd * d), 0.055, 0.055, uv_scale=.95)
+        pm.beam("hazard_stripe", (-hw, y0, hd * d), (-hw, y1, -hd * d), 0.055, 0.055, uv_scale=.95)
 
 
 def build_leg(name: str, sign_x: int, sign_z: int) -> SceneNode:
@@ -803,8 +804,8 @@ def build_leg(name: str, sign_x: int, sign_z: int) -> SceneNode:
     tm.cylinder("cast_iron", (0.0, 0.0, 0.0), 0.145, 0.145, 0.22, sides=12, basis=ax_x)
     tm.cylinder("brass", (0.0, 0.0, 0.0), 0.095, 0.095, 0.26, sides=10, basis=ax_x)
     # Main upper strut + chipped ivory armor plate
-    tm.box("cast_iron", (0.0, 0.0, -LEG_THIGH_LEN * 0.5), (0.14, 0.15, LEG_THIGH_LEN))
-    tm.box("ivory_paint", (0.0, 0.04, -LEG_THIGH_LEN * 0.48), (0.19, 0.14, LEG_THIGH_LEN * 0.66))
+    tm.box("cast_iron", (0.0, 0.0, -LEG_THIGH_LEN * 0.5), (0.22, 0.22, LEG_THIGH_LEN))
+    tm.box("ivory_paint", (0.0, 0.04, -LEG_THIGH_LEN * 0.48), (0.245, 0.19, LEG_THIGH_LEN * 0.66))
     # Hydraulic piston on top
     tm.rod("steel", (0.0, 0.13, -0.08), (0.0, 0.11, -LEG_THIGH_LEN + 0.08), 0.038, sides=8)
     tm.rod("bronze", (0.0, 0.13, -0.08), (0.0, 0.12, -LEG_THIGH_LEN * 0.52), 0.056, sides=8)
@@ -813,21 +814,23 @@ def build_leg(name: str, sign_x: int, sign_z: int) -> SceneNode:
     # Knee / Shin (0 -> -LEG_SHIN_LEN along -Z)
     km = PartMesh(f"{name}Knee")
     # Heavy brass/cast-iron knee joint housing
-    km.cylinder("cast_iron", (0.0, 0.0, 0.0), 0.14, 0.14, 0.22, sides=12, basis=ax_x)
-    km.cylinder("brass", (0.0, 0.0, 0.0), 0.088, 0.088, 0.26, sides=10, basis=ax_x)
+    km.cylinder("cast_iron", (0.0, 0.0, 0.0), 0.17, 0.17, 0.30, sides=12, basis=ax_x)
+    km.cylinder("brass", (0.0, 0.0, 0.0), 0.117, 0.117, 0.34, sides=10, basis=ax_x)
     # Shin beam + ivory shin guard + team stripe + hazard ankle band
-    km.box("cast_iron", (0.0, 0.0, -LEG_SHIN_LEN * 0.5), (0.13, 0.14, LEG_SHIN_LEN))
-    km.box("ivory_paint", (0.0, 0.03, -LEG_SHIN_LEN * 0.46), (0.20, 0.17, LEG_SHIN_LEN * 0.60))
-    km.box("team_enamel", (0.0, 0.035, -LEG_SHIN_LEN * 0.34), (0.212, 0.182, 0.12))
-    km.box("hazard_stripe", (0.0, 0.035, -LEG_SHIN_LEN * 0.68), (0.21, 0.175, 0.11), uv_scale=2.0)
+    km.box("cast_iron", (0.0, 0.0, -LEG_SHIN_LEN * 0.5), (0.21, 0.21, LEG_SHIN_LEN))
+    km.box("ivory_paint", (0.0, 0.03, -LEG_SHIN_LEN * 0.46), (0.303, 0.26, LEG_SHIN_LEN * 0.60))
+    km.box("team_enamel", (0.0, 0.035, -LEG_SHIN_LEN * 0.34), (0.315, 0.274, 0.104))
+    km.box("hazard_stripe", (0.0, 0.035, -LEG_SHIN_LEN * 0.68), (0.314, 0.273, 0.096), uv_scale=2.0)
+    km.cylinder("bronze", (0, 0, 0), .078, .078, .374, sides=8, basis=ax_x)
+    km.cylinder("brass", (0, 0, -LEG_SHIN_LEN + .045), .071, .071, .33, sides=8, basis=ax_x)
     # Side hydraulic rod
     km.rod("steel", (sign_x * 0.09, -0.07, -0.08), (sign_x * 0.08, -0.05, -LEG_SHIN_LEN + 0.08), 0.034, sides=8)
     knee_node = SceneNode(f"{name}Knee", pos=(0.0, 0.0, -LEG_THIGH_LEN), mesh=km)
 
     # Footpad (splayed industrial outrigger foot)
     fm = PartMesh(f"{name}Foot")
-    fm.cylinder("brass", (0.0, 0.05, 0.0), 0.08, 0.08, 0.15, sides=10, basis=ax_x)
-    fm.chamfered_box("cast_iron", (0.0, 0.05, 0.0), (0.34, 0.36), (0.22, 0.24), 0.10, bevel=0.05)
+    fm.cylinder("brass", (0.0, 0.05, 0.0), 0.098, 0.098, 0.32, sides=10, basis=ax_x)
+    fm.chamfered_box("cast_iron", (0.0, 0.05, 0.0), (0.413, 0.41), (0.285, 0.28), 0.10, bevel=0.05)
     # Two front stabilizing claws + rear heel
     fm.box("soot", (-0.11, 0.035, -0.17), (0.10, 0.07, 0.14))
     fm.box("soot", (0.11, 0.035, -0.17), (0.10, 0.07, 0.14))
@@ -848,9 +851,9 @@ def build_body_mesh() -> PartMesh:
     pm.box("hazard_stripe", (0.0, -0.13, 0.40), (0.72, 0.11, 0.08), uv_scale=1.8)
 
     # Upper chipped-ivory armored hull (brightest silhouette from above!)
-    pm.chamfered_box("ivory_paint", (0.0, 0.22, 0.02), (0.98, 0.88), (0.88, 0.80), 0.40, bevel=0.14)
+    pm.chamfered_box("ivory_paint", (0.0, 0.25, 0.02), (1.01, 0.96), (0.98, 0.87), 0.48, bevel=0.14)
     # Team-colored shoulder plates & rear collar (clearly readable from top-down camera)
-    pm.chamfered_box("team_enamel", (0.0, 0.44, 0.04), (0.76, 0.70), (0.64, 0.60), 0.09, bevel=0.10)
+    pm.chamfered_box("team_enamel", (0.0, 0.49, 0.04), (0.76, 0.70), (0.64, 0.60), 0.09, bevel=0.10)
     for sx in (-1, 1):
         # Side mechanical gear clusters & brass flywheel
         pm.gear("brass", (sx * 0.50, 0.22, 0.06), (sx * 1.0, 0.0, 0.0), 0.17, 0.07, teeth=10)
@@ -908,7 +911,7 @@ def build_basket_and_pilot() -> SceneNode:
     # Seat
     bm.box("pilot_suit", (0.0, 0.10, 0.12), (0.34, 0.24, 0.14))
 
-    basket_node = SceneNode("Basket", pos=(0.0, 0.04, -0.60), mesh=bm)
+    basket_node = SceneNode("Basket", pos=(0.0, 0.04, -0.67), mesh=bm)
 
     # Mechanic pilot
     pm = PartMesh("Pilot")
@@ -924,12 +927,12 @@ def build_basket_and_pilot() -> SceneNode:
     pm.cylinder("pilot_hat", (0.0, 0.41, -0.03), 0.14, 0.14, 0.028, sides=12)
     # Goggles
     for sx in (-1, 1):
-        pm.cylinder("brass", (sx * 0.045, 0.39, -0.10), 0.036, 0.036, 0.035, sides=8,
+        pm.cylinder("brass", (sx * 0.045, 0.379, -0.116), 0.036, 0.036, 0.035, sides=8,
                     basis=basis_from_y((0.0, 0.0, -1.0)))
-        pm.cylinder("mint_glass", (sx * 0.045, 0.39, -0.116), 0.025, 0.025, 0.018, sides=8,
+        pm.cylinder("mint_glass", (sx * 0.045, 0.379, -0.134), 0.031, 0.031, 0.022, sides=8,
                     basis=basis_from_y((0.0, 0.0, -1.0)))
 
-    pilot_node = SceneNode("Pilot", pos=(0.0, 0.10, 0.0), mesh=pm)
+    pilot_node = SceneNode("Pilot", pos=(0.0, 0.143, 0.0), mesh=pm)
 
     # Wrench (kept for QuackDoctorAnimation compatibility)
     wm = PartMesh("Wrench")
@@ -981,7 +984,7 @@ def build_repair_arms() -> Tuple[SceneNode, SceneNode]:
 def build_folding_crane() -> SceneNode:
     """
     Build the deployable truss jib crane mounted on top-back of Body.
-    - Mobile Mode (rest pose): CraneMast folded back (-62 deg X), CraneJib folded back (+140 deg X).
+    - Mobile Mode: rear-folded mast and upright jib.
     - Site Mode (deployed): CraneMast upright (0 deg), CraneJib extended forward (0 deg), Hook lowered!
     """
     turret_m = PartMesh("CraneTurret")
@@ -990,36 +993,38 @@ def build_folding_crane() -> SceneNode:
     turret_m.cylinder("brass", (0.0, 0.16, 0.0), 0.11, 0.11, 0.40, sides=10, basis=basis_from_y((1, 0, 0)))
     turret = SceneNode("CraneTurret", pos=(0.0, 0.54, 0.12), mesh=turret_m)
 
-    # Vertical Truss Mast (length 1.18 along +Y)
-    mast_len = 1.18
-    mast_m = PartMesh("CraneMast")
-    build_truss_section(mast_m, mast_len, 0.26, 0.26, bays=4)
-    # Top pivot housing & brass pulley hub
-    mast_m.box("cast_iron", (0.0, mast_len + 0.05, 0.0), (0.34, 0.16, 0.34))
-    mast_m.cylinder("brass", (0.0, mast_len + 0.06, 0.0), 0.12, 0.12, 0.42, sides=12, basis=basis_from_y((1, 0, 0)))
+    # Rigid nested stages. Each .47 rail retains .03 overlap at full travel.
+    mast = SceneNode("CraneMast", pos=(0.0, 0.16, 0.0))
+    for name, width in (("Sleeve", .36), ("Slide", .23), ("Lift", .10)):
+        stage = PartMesh(name)
+        if name == "Lift":
+            stage.box("steel", (0, .235, 0), (.15, .47, .15))
+            stage.box("hazard_stripe", (0, .35, 0), (.158, .14, .158))
+        else:
+            build_truss_section(stage, .47, width, width, bays=2)
+        mast.add(SceneNode(name, pos=(0, -.14, 0), mesh=stage))
 
-    # Brass Megaphone / Loudspeaker mounted on the front-left of the mast (After-Sales mental repair!)
-    mega_x, mega_y, mega_z = -0.22, mast_len * 0.72, -0.14
-    mast_m.rod("cast_iron", (-0.13, mega_y, -0.06), (mega_x, mega_y, mega_z + 0.06), 0.032, sides=6)
-    mast_m.cylinder("brass", (mega_x, mega_y, mega_z - 0.06), 0.045, 0.135, 0.20, sides=12,
-                    basis=basis_from_y((0.0, -0.18, -1.0)))
-    mast_m.cylinder("soot", (mega_x, mega_y - 0.02, mega_z - 0.14), 0.10, 0.10, 0.03, sides=12,
-                    basis=basis_from_y((0.0, -0.18, -1.0)))
+    # The speaker rides on the pivot, clear of the outer sleeve when retracted.
+    head = PartMesh("Headstock")
+    head.box("cast_iron", (0, -.01, 0), (.34, .16, .34))
+    head.cylinder("brass", (0, 0, 0), .12, .12, .42, sides=12, basis=basis_from_y((1, 0, 0)))
+    head.rod("cast_iron", (-.15, -.03, 0), (-.275, -.19, -.05), .035, sides=8)
+    axis = basis_from_y((0, -.18, -1))
+    head.cylinder("brass", (-.275, -.21, -.15), .045, .125, .21, sides=12, basis=axis)
+    head.cylinder("soot", (-.275, -.229, -.254), .098, .098, .012, sides=12, basis=axis)
+    mast.add(SceneNode("Headstock", pos=(0, .36, 0), mesh=head))
 
-    # Rest pose = folded backward onto back deck (Mobile Mode; +X rotates +Y toward +Z)
-    mast = SceneNode("CraneMast", pos=(0.0, 0.16, 0.0), rot_deg=(64.0, 0.0, 0.0), mesh=mast_m)
-
-    # Horizontal Jib Boom (extends forward to -Z = -1.24, counterweight tail to +Z = +0.52)
+    # Horizontal Jib Boom (extends forward to -Z = -1.77, counterweight tail to +Z = +0.52)
     jib_m = PartMesh("CraneJib")
     # Forward truss boom (rotated -90 deg X so +Y becomes -Z)
-    fwd_len = 1.24
+    fwd_len = 1.77
     # Build forward boom along -Z directly
     hw, hh = 0.12, 0.12
-    post = 0.05
+    post = 0.062
     for sx in (-1, 1):
         for sy in (-1, 1):
-            jib_m.box("hazard_stripe", (sx * hw, sy * hh, -fwd_len * 0.5), (post, post, fwd_len), uv_scale=1.6)
-    bays = 4
+            jib_m.box("hazard_stripe", (sx * hw, sy * hh, -fwd_len * 0.5), (post, post, fwd_len), uv_scale=.72)
+    bays = 7
     bay_z = fwd_len / bays
     for i in range(bays + 1):
         z = -i * bay_z
@@ -1031,12 +1036,9 @@ def build_folding_crane() -> SceneNode:
         z0 = -i * bay_z
         z1 = -(i + 1) * bay_z
         d = 1 if i % 2 == 0 else -1
-        jib_m.beam("hazard_stripe", (hw, -hh * d, z0), (hw, hh * d, z1), 0.036, 0.042, uv_scale=1.6)
-        jib_m.beam("hazard_stripe", (-hw, hh * d, z0), (-hw, -hh * d, z1), 0.036, 0.042, uv_scale=1.6)
-        jib_m.beam("hazard_stripe", (-hw * d, hh, z0), (hw * d, hh, z1), 0.042, 0.036, uv_scale=1.6)
-    # Solid yellow/black catwalk top strip (for crisp top-down visibility at RTS zoom!)
-    jib_m.box("hazard_stripe", (0.0, hh + 0.025, -fwd_len * 0.5), (0.28, 0.04, fwd_len), uv_scale=1.5)
-
+        jib_m.beam("pilot_hat", (hw, -hh * d, z0), (hw, hh * d, z1), 0.055, 0.055, uv_scale=.95)
+        jib_m.beam("pilot_hat", (-hw, hh * d, z0), (-hw, -hh * d, z1), 0.055, 0.055, uv_scale=.95)
+        jib_m.beam("pilot_hat", (-hw * d, hh, z0), (hw * d, hh, z1), 0.042, 0.036, uv_scale=.72)
     # Tip pulley head + glowing amber warning beacon
     jib_m.box("cast_iron", (0.0, 0.0, -fwd_len - 0.06), (0.28, 0.26, 0.16))
     jib_m.cylinder("steel", (0.0, -0.06, -fwd_len - 0.06), 0.11, 0.11, 0.12, sides=12, basis=basis_from_y((1, 0, 0)))
@@ -1045,19 +1047,19 @@ def build_folding_crane() -> SceneNode:
 
     # Rear counterweight arm + BIG TEAM-COLORED COUNTERWEIGHT BLOCK (primary top-down team landmark!)
     jib_m.box("cast_iron", (0.0, 0.0, 0.24), (0.24, 0.18, 0.44))
-    jib_m.chamfered_box("team_enamel", (0.0, 0.04, 0.44), (0.46, 0.34), (0.42, 0.30), 0.34, bevel=0.05)
+    jib_m.chamfered_box("team_enamel", (0.0, 0.04, 0.44), (0.602, 0.42), (0.56, 0.39), 0.34, bevel=0.05)
     jib_m.box("brass", (0.0, 0.04, 0.44), (0.48, 0.05, 0.36))
     # Tension cable from counterweight apex to tip
-    jib_m.rod("steel", (0.0, 0.24, 0.38), (0.0, 0.18, -fwd_len), 0.022, sides=6)
+    jib_m.rod("soot", (0.0, 0.24, 0.38), (0.0, 0.18, -fwd_len), 0.022, sides=6)
 
-    # Rest pose = folded flat back down along the mast (-X rotates -Z toward -Y)
-    jib = SceneNode("CraneJib", pos=(0.0, mast_len + 0.06, 0.0), rot_deg=(-92.0, 0.0, 0.0), mesh=jib_m)
+    # Neutral pose. QuackDoctorAnimation sets the travel and deployed angles.
+    jib = SceneNode("CraneJib", pos=(0.0, 0.36, 0.0), rot_deg=(-4.0, 0.0, 0.0), mesh=jib_m)
 
     # Hanging Hook & Pulley Block (at jib tip; animated to hang vertically and drop in Site Mode)
     hm = PartMesh("Hook")
-    # Cable segment (scaled vertically during deployment)
-    hm.rod("soot", (-0.05, 0.0, 0.0), (-0.05, -0.62, 0.0), 0.022, sides=6)
-    hm.rod("soot", (0.05, 0.0, 0.0), (0.05, -0.62, 0.0), 0.022, sides=6)
+    cable = PartMesh("Cable")
+    cable.rod("soot", (-0.05, 0.0, 0.0), (-0.05, -0.62, 0.0), 0.022, sides=6)
+    cable.rod("soot", (0.05, 0.0, 0.0), (0.05, -0.62, 0.0), 0.022, sides=6)
     # Pulley block
     hm.chamfered_box("bronze", (0.0, -0.68, 0.0), (0.18, 0.14), (0.14, 0.12), 0.22, bevel=0.03)
     hm.cylinder("brass", (0.0, -0.68, 0.0), 0.06, 0.06, 0.20, sides=10, basis=basis_from_y((1, 0, 0)))
@@ -1070,6 +1072,7 @@ def build_folding_crane() -> SceneNode:
     hook = SceneNode("Hook", pos=(0.0, -0.08, -fwd_len - 0.06), mesh=hm)
     hook.add(SceneNode("CraneBeamOrigin", pos=(0.0, -0.96, 0.0)))
 
+    jib.add(SceneNode("Cable", pos=hook.pos, mesh=cable))
     jib.add(hook)
     mast.add(jib)
     turret.add(mast)
@@ -1079,11 +1082,18 @@ def build_folding_crane() -> SceneNode:
 def build_overtime_pack() -> SceneNode:
     """Permanent back-left gas tank. Keep the original node name."""
     om = PartMesh("Overtime")
-    tx, ty, tz = -0.42, 0.30, 0.46
+    tx, ty, tz = 0.52, 0.38, 0.39
     om.box("cast_iron", (tx, ty - 0.22, tz), (0.28, 0.10, 0.28))
-    om.cylinder("amber_beacon", (tx, ty + 0.10, tz), 0.135, 0.135, 0.44, sides=12)
+    om.cylinder("mint_glass", (tx, ty + 0.10, tz), 0.135, 0.135, 0.44, sides=12)
     for ry in (-0.10, 0.10, 0.30):
         om.cylinder("brass", (tx, ty + ry, tz), 0.156, 0.156, 0.04, sides=12)
+    for dx in (-.1, .1):
+        for dz in (-.1, .1):
+            om.rod("bronze", (tx+dx,ty-.12,tz+dz), (tx+dx,ty+.32,tz+dz), .019)
+    om.cylinder("bronze", (tx,ty+.34,tz), .14, .085, .075)
+    om.rod("bronze", (tx,ty+.37,tz), (.31,.68,.4), .036)
+    om.cylinder("brass", (tx,ty+.26,tz-.15), .076, .076, .082, basis=basis_from_y((0,0,-1)))
+    om.cylinder("ivory_paint", (tx,ty+.26,tz-.2), .057, .057, .03, basis=basis_from_y((0,0,-1)))
     return SceneNode("Overtime", mesh=om)
 
 

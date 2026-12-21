@@ -95,8 +95,9 @@ public partial class BakeSelectionPortraits : Node
         AddChild(viewport);
         var model = new Node3D();
         viewport.AddChild(model);
-        // 루트 스크립트, 충돌, 체력바, 애니메이션은 초상화에서 실행하지 않습니다.
+        // 헤비는 리그와 재질을 초기화한 뒤 Visual만 남깁니다.
         Node source = scene.Instantiate();
+        if (source is Unit heavy && UnitCatalog.IsHeavyMachine(heavy.UnitType)) viewport.AddChild(source);
         bool pilot = source is Unit pilotSource && UnitCatalog.IsPilot(pilotSource.UnitType);
         float buildingHeight = building ? ((Building)source).HealthBarHeight : 0;
         float unitHeight = source is Unit unitSource ? unitSource.HealthBarHeight : 2.4f;
@@ -141,11 +142,11 @@ public partial class BakeSelectionPortraits : Node
         var camera = new Camera3D
         {
             Projection = Camera3D.ProjectionType.Orthogonal, Current = true,
-            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : ash ? 3.8f : walker ? 3.75f : rammer ? 4.22f : pourCannon ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
-            Position = building ? new Vector3(7, 6, -10) : ash ? new Vector3(-3.3f, 3.8f, -6) : pourCannon ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
+            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : ash ? 5.05f : walker ? 3.75f : rammer ? 5.05f : pourCannon ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
+            Position = building ? new Vector3(7, 6, -10) : ash ? new Vector3(-5f, 2.9f, -5) : pourCannon ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
         };
         viewport.AddChild(camera);
-        camera.LookAt(ash ? new Vector3(0,2.0f,-.37f) : walker ? new Vector3(0, 1.47f, -.24f) : rammer ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
+        camera.LookAt(ash ? new Vector3(0,2.09f,.22f) : walker ? new Vector3(0, 1.47f, -.24f) : rammer ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
         _cache.Add(key, viewport);
         return viewport.GetTexture();
     }

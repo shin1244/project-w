@@ -44,7 +44,7 @@ public partial class RammerAnimation : Node
     private StandardMaterial3D _impactFlashMat;
     private ProjectileTrail _ballTrail;
     private MachineWeight _weight;
-    private Vector3 _bodyRest, _lastPosition, _lastAnchor, _siteAnchor = SiteAnchor;
+    private Vector3 _bodyRest, _torsoRest, _lastPosition, _lastAnchor, _siteAnchor = SiteAnchor;
     private float _time, _gait, _walk, _dip, _rollLag, _ringAge = 10, _ringStrength = 1, _impactSteam;
     private float _swingAge = 10, _dropAge = 10, _swingSeconds = 1.15f, _dropSeconds = 1.2f;
     private bool _impactSeen = true, _ready;
@@ -58,6 +58,7 @@ public partial class RammerAnimation : Node
         _body = root.GetNode<Node3D>("Body");
         _bodyRest = _body.Position;
         _torso = _body.GetNode<Node3D>("Torso");
+        _torsoRest = _torso.Position;
         _ball = root.GetNode<Node3D>("Ball");
         foreach (Node link in root.GetNode("Chain").GetChildren()) _links.Add((Node3D)link);
         foreach (string name in LegNames)
@@ -108,14 +109,18 @@ public partial class RammerAnimation : Node
             if (meshes.Count == 0) continue;
             string key = rig.GetPathTo(part).ToString();
             if (!MergedParts.TryGetValue(key, out ArrayMesh merged))
-                MergedParts[key] = merged = Merge(meshes);
+                MergedParts[key] = merged = Merge(meshes, key);
             foreach (MeshInstance3D mesh in meshes) { part.RemoveChild(mesh); mesh.QueueFree(); }
             part.AddChild(new MeshInstance3D { Name = part.Name + "Mesh", Mesh = merged });
         }
     }
 
-    private static ArrayMesh Merge(List<MeshInstance3D> meshes)
+    private static ArrayMesh Merge(List<MeshInstance3D> meshes, string path)
     {
+        // Give each silhouette one bright center, even where adjacent legs and boilers overlap.
+        bool upper = path.EndsWith("/Chest") || path.Contains("/Chest/") &&
+            !path.Contains("Elbow") && !path.Contains("Fore") && !path.Contains("Hand");
+        float light = upper ? 1.12f : .55f;
         var merged = new ArrayMesh();
         foreach (MeshInstance3D mesh in meshes)
         {
@@ -149,6 +154,11 @@ public partial class RammerAnimation : Node
                 {
                     var copy = (BaseMaterial3D)standard.Duplicate();
                     copy.VertexColorUseAsAlbedo = true;
+                    copy.ResourceName = standard.ResourceName;
+                    copy.AlbedoColor *= new Color(light, light, light);
+                    copy.Roughness = Mathf.Max(.59f, copy.Roughness);
+                    if (upper && copy.ResourceName == "team_enamel")
+                        copy.SetMeta("enamel_value", 1.16f);
                     source = copy;
                 }
                 merged.SurfaceSetMaterial(merged.GetSurfaceCount() - 1, source);
@@ -265,7 +275,7 @@ public partial class RammerAnimation : Node
         var handR = new Vector3(1.4f, 1.7f, -2.1f);
         var handL = new Vector3(-1.4f, 1.8f, -1.9f);
         float yaw = w * .112f * Mathf.Sin(cycle - .52f);
-        float lean = w * (-.095f + .043f * Mathf.Cos(cycle * 2 - .8f));
+        float lean = w * (-.035f + .026f * Mathf.Cos(cycle * 2 - .8f));
         float lurch = 0;
         handR += w * new Vector3(.19f, -.05f + .11f * Mathf.Sin(cycle - .92f), Mathf.Sin(cycle) * .32f);
         handL += w * new Vector3(0, 0, -Mathf.Sin(cycle) * .2f);
@@ -297,6 +307,9 @@ public partial class RammerAnimation : Node
             leg.Foot.GlobalBasis = _rig.GlobalBasis;
         }
         // 상반신은 몸통보다 한 박자 늦게 따라온다.
+        // Centre the winch over the axles, releasing the offset for impact and deployment.
+        float balance = (1 - brace) * (1 - Mathf.SmoothStep(0, .3f, lurch));
+        _torso.Position = _torsoRest + Vector3.Back * (.27f * balance);
         _torso.Rotation = new Vector3(lean + _dip * .4f, yaw, -_rollLag * 3);
         _driver.Rotation = new Vector3(-.46f * _dip - .028f * Mathf.Sin(_time * 3), -yaw * .09f, -roll * .58f);
         float reach = ForearmRight + StageTravel * 2 * slide;

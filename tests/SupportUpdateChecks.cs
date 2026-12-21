@@ -49,6 +49,27 @@ public partial class SupportUpdateChecks : Main
             var basket = rig.GetNode<Node3D>("Body/Basket");
             var stowed = basket.Position;
             var motion = doctor.GetNode<QuackDoctorAnimation>("QuackDoctorAnimation");
+            var mast = rig.GetNode<Node3D>("Body/CraneTurret/CraneMast");
+            var pivot = mast.GetNode<Node3D>("Headstock");
+            var jib = mast.GetNode<Node3D>("CraneJib");
+            float travelHeight = pivot.Position.Y;
+            foreach (bool extend in new[] { true, false })
+            {
+                motion.PreviewSite = extend;
+                for (int step = 0; step < 4; step++)
+                {
+                    motion._Process(.25);
+                    Check(mast.GetChildren().OfType<Node3D>().All(part => part.Scale.IsEqualApprox(Vector3.One)),
+                        "ASH mast sections and speaker retain their shape");
+                    Check(pivot.Position.IsEqualApprox(jib.Position),
+                        "The jib stays seated on the pivot");
+                }
+                Vector3 direction = rig.GlobalBasis.Inverse() * -jib.GlobalBasis.Z;
+                Check(extend ? direction.Z < -.99f : direction.Y > .99f && mast.ToLocal(jib.GlobalPosition).Y > 0 &&
+                    rig.ToLocal(jib.GlobalPosition).Z > .6f, "ASH boom faces forward on site and stands behind the cab in transit");
+                Check(extend ? pivot.Position.Y > travelHeight : Mathf.IsEqualApprox(pivot.Position.Y, travelHeight),
+                    "The mast rises and returns to travel height");
+            }
             Receive("HEALING 951 952");
             motion._Process(.6);
             Check(basket.Position.Z < stowed.Z, "Healing extends the work platform");
