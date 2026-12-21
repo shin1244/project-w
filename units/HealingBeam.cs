@@ -7,7 +7,7 @@ using Godot;
 public partial class HealingBeam : Node3D
 {
     private Unit _unit;
-    private Node3D _origin;
+    private Node3D _origin, _craneOrigin;
     private MeshInstance3D _stream;
     private readonly MeshInstance3D[] _drops = new MeshInstance3D[5];
     private float _clock;
@@ -16,6 +16,7 @@ public partial class HealingBeam : Node3D
     {
         _unit = GetParent<Unit>();
         _origin = _unit.FindChild("BeamOrigin", true, false) as Node3D;
+        _craneOrigin = _unit.FindChild("CraneBeamOrigin", true, false) as Node3D;
         TopLevel = true;
         Color core = new("5fe3d0");
         var stream = new StandardMaterial3D
@@ -50,10 +51,11 @@ public partial class HealingBeam : Node3D
     public override void _Process(double delta)
     {
         _clock += (float)delta;
-        Node3D patient = _unit.IsDying || _origin == null ? null : _unit.HealingTarget;
+        Node3D source = _unit.Siege?.Mode == SiegeMode.Deployed && _craneOrigin != null ? _craneOrigin : _origin;
+        Node3D patient = _unit.IsDying || source == null ? null : _unit.HealingTarget;
         Visible = patient != null;
         if (patient == null) return;
-        Vector3 from = _origin.GlobalPosition;
+        Vector3 from = source.GlobalPosition;
         float chest = patient is Unit unit ? unit.HealthBarHeight * .45f : 1;
         Vector3 to = patient.GlobalPosition + Vector3.Up * chest;
         Vector3 along = to - from;

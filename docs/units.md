@@ -67,12 +67,12 @@
 
 ## 회복 유닛: ASH
 
-![ASH](images/healer-units-preview.png)
+![ASH](images/ash-walker-preview.png)
 
-- ASH(타입 3, `units/Medic.tscn`)는 `RepairWalkerRig.tscn`을 씁니다. 이동 거리에 맞춰 역관절 다리를 번갈아 딛고, 회복 중에는 작업 바구니를 내밀며 정비공이 몸을 숙입니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
-- 기본형에는 보일러와 작업용 가스통이 있습니다. 미리보기에서 G를 누르면 `QuackDoctorRig.Overtime`이 약품 탱크 두 개와 압력계, 어깨 노즐, 박하빛 증기를 함께 켜고 끕니다. 구매와 공격 속도 효과는 구현하지 않았습니다. 치유 대상과 판정은 기존 서버 규칙을 따릅니다.
-- [기본형과 활력 증기 강화형](images/repair-walker.png) · [등짐과 배관](images/repair-walker-rear.png) · [보행과 정비 동작](images/repair-walker-motion.gif)
-- 모델은 `godot --headless --path . --script res://tools/build_repair_walker.gd`로, 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다. 미리보기 장면에 `-- --models --capture`를 주면 두 형태를 나란히 촬영하고 `--rear`를 추가하면 뒤에서 봅니다.
+- ASH(타입 3, `units/Medic.tscn`)는 `AshWalker.glb`을 씁니다. 이동 거리에 맞춰 대각선 두 다리씩 번갈아 딛고, 회복 중에는 작업 바구니를 내밀며 정비공이 몸을 숙입니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
+- ASH의 등짐 가스통은 업그레이드 여부와 관계없이 항상 보입니다. 미리보기에서 G를 누르면 정비공의 렌치 자세만 바뀝니다. 구매와 공격 속도 효과는 구현하지 않았습니다. 치유 대상과 판정은 기존 서버 규칙을 따릅니다.
+- [4족 크레인 모델](images/ash-walker-preview.png)
+- 모델 생성기는 `tools/build_ash_walker.py`입니다. 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다.
 - `HEALING`이 정한 환자에게 [회복 줄기](combat-feedback.md#회복-줄기)를 그립니다. 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 표시만 합니다.
 - 기계를 고치던 급유 기계(타입 6)는 2026-12-10에 서버와 함께 지웠습니다. 모델(`Refueler.tscn`, `RefuelerRig`, `RefuelerVisual`)과 아이콘도 지웠습니다.
 - 미리보기: `previews/HealerUnits.tscn`(T 진영색, 1/2 시점, Space 공격, H 회복 켜기/끄기). `-- --capture`는 위 이미지를, `-- --capture --overhead`는 게임 카메라 높이의 확인용 이미지를 `.godot/`에 저장합니다.
