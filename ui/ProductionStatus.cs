@@ -13,7 +13,7 @@ public partial class ProductionStatus : PanelContainer
     private const double PollSeconds = .25;
     private static readonly uint[] UnitOrder =
     {
-        UnitCatalog.Worker, UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic, UnitCatalog.SteamArtillery
+        UnitCatalog.Worker, UnitCatalog.Rammer, UnitCatalog.Nailer, UnitCatalog.Ash, UnitCatalog.PourCannon
     };
     private VBoxContainer _rows;
     private SelectionPortraits _portraits;
@@ -103,9 +103,9 @@ public partial class ProductionStatus : PanelContainer
             entries.Add(Research("research-armor", Lang.F("체력 {0}단계", army.Hp.TargetLevel), army.Hp.Remaining));
         if (Buildings.ItemResearch(team) is { Researching: true, Unlocked: false } item)
             entries.Add(Research("research-discount", Lang.T("아이템 할인"), item.Remaining));
-        if (Buildings.KnightPlate(team) is { Researching: true, Unlocked: false } plate)
-            entries.Add(new Entry(_portraits.GetPortrait(Units.SceneFor(UnitCatalog.Knight)),
-                Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), Seconds(plate.Remaining)));
+        if (Buildings.RammerPlate(team) is { Researching: true, Unlocked: false } plate)
+            entries.Add(new Entry(_portraits.GetPortrait(Units.SceneFor(UnitCatalog.Rammer)),
+                Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Rammer)), Seconds(plate.Remaining)));
         return entries;
     }
 

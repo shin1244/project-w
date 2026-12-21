@@ -5,11 +5,11 @@ using Godot;
 public static class UnitCatalog
 {
     public const uint Worker = 0;
-    public const uint Knight = 1;
-    public const uint Archer = 2;
-    public const uint Medic = 3; // ASH. 지운 치유사의 번호를 서버와 함께 이어 쓴다.
+    public const uint Rammer = 1;
+    public const uint Nailer = 2;
+    public const uint Ash = 3; // ASH. 지운 치유사의 번호를 서버와 함께 이어 쓴다.
     // 4: 2026-12-21에 지운 화염기계. 서버도 비워 둔다.
-    public const uint SteamArtillery = 5;
+    public const uint PourCannon = 5;
     // 6: 2026-12-10에 지운 급유 기계. 서버도 비워 둔다.
     public const uint MinionMelee = 100;
     public const uint MinionRanged = 101;
@@ -27,14 +27,14 @@ public static class UnitCatalog
 
     public static bool IsMinion(uint type) => type is MinionMelee or MinionRanged or MinionHealer or MinionFurnace or MinionWarden or MinionArc;
     // 현장 모드(SIEGE)가 있는 건설 회사 헤비. 규칙은 서버 유닛 정의의 SiteMode가 정한다.
-    public static bool HasSiteMode(uint type) => type is SteamArtillery or Archer or Knight or Medic;
+    public static bool HasSiteMode(uint type) => type is PourCannon or Nailer or Rammer or Ash;
     public static bool IsHero(uint type) => type is HeroTest or HeroGolem or HeroMarshal or HeroRanger;
-    public static bool IsTrainable(uint type) => type is Worker or Knight or Archer or Medic or SteamArtillery;
-    public static bool IsWorkshopUnit(uint type) => type is SteamArtillery;
-    public static bool IsBarracksUnit(uint type) => type is Knight or Archer or Medic;
+    public static bool IsTrainable(uint type) => type is Worker or Rammer or Nailer or Ash or PourCannon;
+    public static bool IsWorkshopUnit(uint type) => type is PourCannon;
+    public static bool IsBarracksUnit(uint type) => type is Rammer or Nailer or Ash;
     // 서버 TraitMechanical과 같다. ASH는 기계를 고치지 못한다.
-    public static bool IsMechanical(uint type) => type is SteamArtillery or SiegeRam;
-    public static bool HasMana(uint type) => type == Medic || IsHero(type);
+    public static bool IsMechanical(uint type) => type is PourCannon or SiegeRam;
+    public static bool HasMana(uint type) => type == Ash || IsHero(type);
     public static bool IsObjective(uint type) => type == SiegeRam;
     // 정글몹: 팀 0. 먼저 맞기 전에는 공격하지 않는다.
     public static bool IsNeutral(uint type) => type is JungleBoar or JungleTreant;
@@ -48,14 +48,14 @@ public static class UnitCatalog
     public static float ModelScale(uint type) => type switch
     {
         // 크루(노동자)는 장면 자체를 작고 길쭉하게(키 약 1, 원통 반지름 0.4) 만들어 줄이지 않는다(2026-12-15).
-        Knight or Archer or Medic => 1.2f,
-        SteamArtillery => 1.1f,
+        Rammer or Nailer or Ash => 1.2f,
+        PourCannon => 1.1f,
         _ when IsMinion(type) => .95f,
         _ => 1f
     };
 
     // 무게감 연출(걸음 먼지)을 받는 기체.
-    public static bool IsHeavyMachine(uint type) => type is Knight or Archer or Medic or SteamArtillery;
+    public static bool IsHeavyMachine(uint type) => type is Rammer or Nailer or Ash or PourCannon;
 
     // 영웅은 다른 AOS처럼 진영색을 입지 않고 영웅마다 고유색을 쓴다(진영은 체력바 색으로 구분).
     // 진영색(파랑·빨강)과 헷갈리지 않는 색만 고른다.
@@ -69,10 +69,10 @@ public static class UnitCatalog
     };
     public static string Description(uint type) => type switch
     {
-        Archer => Lang.T("철근을 발사하는 레일건을 든 원거리 기체"),
-        Knight => Lang.T("윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"),
-        Medic => Lang.T("정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 기계도 고침, 노동자는 못 고침 · 비허가 실험실 필요"),
-        SteamArtillery => Lang.T("일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"),
+        Nailer => Lang.T("철근을 발사하는 레일건을 든 원거리 기체"),
+        Rammer => Lang.T("윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"),
+        Ash => Lang.T("정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n영웅 > 병력 > 미니언 순 · 기계도 고침, 노동자는 못 고침 · 비허가 실험실 필요"),
+        PourCannon => Lang.T("일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"),
         MinionFurnace => Lang.T("2티어 근접 미니언 · 등에 진 화로로 주변 적 유닛을 계속 태움"),
         MinionWarden => Lang.T("2티어 근접 미니언 · 주변 아군 영웅·병력이 받는 피해 일부를 대신 받음\n여러 기가 있어도 가장 가까운 한 기만 받음"),
         MinionArc => Lang.T("2티어 원거리 미니언 · 맞힌 공격이 주변의 다른 적에게 줄어든 피해로 튕김"),
@@ -83,7 +83,7 @@ public static class UnitCatalog
     };
     public static string Name(uint type) => type switch
     {
-        Worker => Lang.T("노동자"), Knight => Lang.T("램머"), Archer => Lang.T("타카"), Medic => Lang.T("ASH"), SteamArtillery => Lang.T("타설포"),
+        Worker => Lang.T("노동자"), Rammer => Lang.T("램머"), Nailer => Lang.T("타카"), Ash => Lang.T("ASH"), PourCannon => Lang.T("타설포"),
         MinionMelee => Lang.T("근접 미니언"), MinionRanged => Lang.T("원거리 미니언"), MinionHealer => Lang.T("생명의 미니언"),
         MinionFurnace => Lang.T("화로 미니언"), MinionWarden => Lang.T("호위 미니언"), MinionArc => Lang.T("전격 미니언"),
         HeroTest => Lang.T("돌연변이 늑대"), HeroGolem => Lang.T("증기 골렘"), HeroMarshal => Lang.T("사령관"), HeroRanger => Lang.T("현상금 사냥꾼"), SiegeRam => Lang.T("공성추"),

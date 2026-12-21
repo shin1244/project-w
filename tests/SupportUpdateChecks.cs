@@ -26,9 +26,9 @@ public partial class SupportUpdateChecks : Main
             Invoke("SelectBuilding",Buildings.GetChildren().OfType<Building>().Single(b=>b.BuildingId==901));
             var doctorSlot=Commands.GetNode<Button>("Slots/Slot9");
             long before=wire.Length;
-            doctorSlot.EmitSignal(BaseButton.SignalName.Pressed);Units.RequestTrain(UnitCatalog.Medic);
-            Check(((CommandSlot)doctorSlot).Caption==UnitCatalog.Name(UnitCatalog.Medic)+"(E)" && doctorSlot.Disabled && wire.Length==before &&
-                Buildings.SelectedBuilding.CanTrain(UnitCatalog.Medic),"The barracks offers the quack doctor but waits for its server terms");
+            doctorSlot.EmitSignal(BaseButton.SignalName.Pressed);Units.RequestTrain(UnitCatalog.Ash);
+            Check(((CommandSlot)doctorSlot).Caption==UnitCatalog.Name(UnitCatalog.Ash)+"(E)" && doctorSlot.Disabled && wire.Length==before &&
+                Buildings.SelectedBuilding.CanTrain(UnitCatalog.Ash),"The barracks offers the quack doctor but waits for its server terms");
             // Arbitrary terms: the button follows the wire, not balance constants.
             Receive("REQUIRES UNIT 3 4 5");Receive("TRAIN_DEF 3 4 12 5 7 1 0 0 0");Receive("STOCK 0 12");Receive("STOCK 2 5");
             Check(!doctorSlot.Disabled && doctorSlot.TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초",12,5,1,7)),
@@ -37,7 +37,7 @@ public partial class SupportUpdateChecks : Main
             Check(After(wire,before)=="TRAIN 901 3\n","The quack doctor trains at the selected barracks");
 
             Receive("UNIT 3 951 7 -2 2 1");Receive("UNIT 1 952 7 -1 2 1");Receive("UNIT 1 953 7 0 2 1");
-            Units.TryGetUnit(951,out Unit doctor);Units.TryGetUnit(952,out Unit knight);
+            Units.TryGetUnit(951,out Unit doctor);Units.TryGetUnit(952,out Unit rammer);
             var rig = doctor.GetNode<QuackDoctorRig>("Visual/Rig");
             var tank = rig.GetNode<Node3D>("Body/Overtime");
             Check(tank.Visible && !rig.Overtime && rig.HasNode("Body/RightArm/Forearm/Tool/BeamOrigin"),
@@ -52,10 +52,10 @@ public partial class SupportUpdateChecks : Main
             Receive("HEALING 951 952");
             motion._Process(.6);
             Check(basket.Position.Z < stowed.Z, "Healing extends the work platform");
-            Check(doctor.HealingTargetId==952 && doctor.HealingTarget==knight,"HEALING names the doctor's patient");
+            Check(doctor.HealingTargetId==952 && doctor.HealingTarget==rammer,"HEALING names the doctor's patient");
             foreach (string malformed in new[]{"HEALING 951","HEALING 951 953 1","HEALING 951 -1","HEALING 951 951","HEALING x 953"}) Receive(malformed);
             Receive("HEALING 952 953");
-            Check(doctor.HealingTargetId==952 && knight.HealingTargetId==0,"Malformed lines and non-healers never move a beam");
+            Check(doctor.HealingTargetId==952 && rammer.HealingTargetId==0,"Malformed lines and non-healers never move a beam");
             Receive("MANA 951 37 200");
             Check(doctor.Mana is { Current: 37, Maximum: 200 },"The quack doctor keeps its mana for the information panel");
             Receive("HEALING 951 0");

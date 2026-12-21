@@ -18,8 +18,8 @@ public partial class MinionSyncChecks : Main
             Units = new UnitManager
             {
                 WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
-                KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
-                ArcherScene = GD.Load<PackedScene>("res://units/Archer.tscn")
+                RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
+                NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn")
             };
             AddChild(Units);
             var camera = new Camera3D { Position = new Vector3(0, 15, 0), RotationDegrees = new Vector3(-90, 0, 0), Current = true };

@@ -90,7 +90,7 @@ public partial class BakeReadmeArt : Node
         unit.ApplyServerPosition(model.X, model.Z);
         unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, model.Yaw, 0);
         unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
-        if (unit.UnitType == UnitCatalog.SteamArtillery)
+        if (unit.UnitType == UnitCatalog.PourCannon)
             unit.ApplySiege(new SiegeSnapshot(unit.UnitId, model.Deployed ? SiegeMode.Deployed : SiegeMode.Mobile, 0, 0));
         unit.HealthBar.Visible = false;
         unit.GetNodeOrNull<Node3D>("SelectionRing")?.Hide();

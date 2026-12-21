@@ -15,7 +15,7 @@ using System.Collections.Generic;
 //
 // Meshes and materials are shared by every minion, so block graphics convert each kind once and
 // TeamMaterials tints only its own copies of the "team_cloth" paint. Animation scripts find the parts
-// by name: ArcherAnimation (Rig/LeftArm, Rig/RightArm, Rig/Body, LeftArm/Bow), MinionHealerAnimation
+// by name: NailerAnimation (Rig/LeftArm, Rig/RightArm, Rig/Body, LeftArm/Bow), MinionHealerAnimation
 // (Rig/Body/LeftArm, Rig/Body/RightArm/Staff/Crystal) and ClockworkMinionAnimation; UnitBreakupEffect
 // lists the same parts.
 public partial class ClockworkMinionRig : Node3D
@@ -24,7 +24,7 @@ public partial class ClockworkMinionRig : Node3D
 
     [Export] public Model Kind { get; set; }
 
-    // Shoulders and the ranged left hand stay where the conscript minions had them: ArcherAnimation
+    // Shoulders and the ranged left hand stay where the conscript minions had them: NailerAnimation
     // aims from these.
     public static readonly Vector3 Shoulder = new(.36f, 1.28f, 0);
     private static readonly Vector3 BowGrip = new(-.23f, -.45f, -.16f);
@@ -66,7 +66,7 @@ public partial class ClockworkMinionRig : Node3D
         Node3D body = Pivot(this, "Body", new(0, BodyHeight, 0));
         Torso(body);
         Head(Pivot(body, "Head", new(0, .68f, 0)));
-        // ArcherAnimation aims arms in the rig's space; the others swing them with the body.
+        // NailerAnimation aims arms in the rig's space; the others swing them with the body.
         Node3D armParent = ranged ? this : body;
         Vector3 offset = ranged ? Vector3.Zero : body.Position;
         Node3D left = Arm(armParent, "LeftArm", new Vector3(-Shoulder.X, Shoulder.Y, 0) - offset, ranged ? BowGrip : Vector3.Down * .5f);

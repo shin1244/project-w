@@ -8,12 +8,12 @@ public partial class UnitManager : Node3D
 {
     [Export] public Camera3D Camera;
     [Export] public PackedScene WorkerScene;
-    [Export] public PackedScene KnightScene;
-    [Export] public PackedScene ArcherScene;
-    [Export] public PackedScene MedicScene;
-    [Export] public PackedScene SteamArtilleryScene;
-    [Export] public PackedScene MinionKnightScene;
-    [Export] public PackedScene MinionArcherScene;
+    [Export] public PackedScene RammerScene;
+    [Export] public PackedScene NailerScene;
+    [Export] public PackedScene AshScene;
+    [Export] public PackedScene PourCannonScene;
+    [Export] public PackedScene GearMeleeScene;
+    [Export] public PackedScene GearRangedScene;
     [Export] public PackedScene MinionHealerScene;
     [Export] public PackedScene MinionFurnaceScene;
     [Export] public PackedScene MinionWardenScene;
@@ -52,12 +52,12 @@ public partial class UnitManager : Node3D
     public PackedScene SceneFor(uint type) => type switch
     {
         UnitCatalog.Worker => WorkerScene,
-        UnitCatalog.Knight => KnightScene,
-        UnitCatalog.Archer => ArcherScene,
-        UnitCatalog.SteamArtillery => SteamArtilleryScene ??= GD.Load<PackedScene>("res://units/SteamArtillery.tscn"),
-        UnitCatalog.Medic => MedicScene ??= GD.Load<PackedScene>("res://units/Medic.tscn"),
-        UnitCatalog.MinionMelee => MinionKnightScene ??= GD.Load<PackedScene>("res://units/MinionKnight.tscn"),
-        UnitCatalog.MinionRanged => MinionArcherScene ??= GD.Load<PackedScene>("res://units/MinionArcher.tscn"),
+        UnitCatalog.Rammer => RammerScene,
+        UnitCatalog.Nailer => NailerScene,
+        UnitCatalog.PourCannon => PourCannonScene ??= GD.Load<PackedScene>("res://units/SteamArtillery.tscn"),
+        UnitCatalog.Ash => AshScene ??= GD.Load<PackedScene>("res://units/Medic.tscn"),
+        UnitCatalog.MinionMelee => GearMeleeScene ??= GD.Load<PackedScene>("res://units/MinionKnight.tscn"),
+        UnitCatalog.MinionRanged => GearRangedScene ??= GD.Load<PackedScene>("res://units/MinionArcher.tscn"),
         UnitCatalog.MinionHealer => MinionHealerScene ??= GD.Load<PackedScene>("res://units/MinionHealer.tscn"),
         UnitCatalog.MinionFurnace => MinionFurnaceScene ??= GD.Load<PackedScene>("res://units/MinionFurnace.tscn"),
         UnitCatalog.MinionWarden => MinionWardenScene ??= GD.Load<PackedScene>("res://units/MinionWarden.tscn"),

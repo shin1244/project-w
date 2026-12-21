@@ -73,7 +73,7 @@ public partial class MapSyncChecks : Node3D
         using var writer = new StreamWriter(sent, new UTF8Encoding(false), 1024, true) { AutoFlush = true };
         var net = new NetClient();
         typeof(NetClient).GetField("_writer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, writer);
-        var units = new UnitManager { KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn") };
+        var units = new UnitManager { RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn") };
         AddChild(units);
         var main = new Main { Map = map, Resources = resources, Units = units };
         typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(main, net);

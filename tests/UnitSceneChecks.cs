@@ -30,35 +30,35 @@ public partial class UnitSceneChecks : Main
             AddChild(Units);
             Units.CommandRequested += command => CommandHandler.Invoke(this, new object[] { command });
             Units.WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn");
-            Units.KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn");
-            Units.ArcherScene = GD.Load<PackedScene>("res://units/Archer.tscn");
+            Units.RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn");
+            Units.NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn");
             Check(Units.GetChildCount() == 0, "No units before server messages");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("UNIT 1 101 7 -4 2 1");
             Receive("UNIT 2 202 8 5 -3 2");
 
-            Unit knight = Units.GetNode<Unit>("Unit_101");
-            Unit archer = Units.GetNode<Unit>("Unit_202");
-            Check(knight.UnitType == 1 && archer.UnitType == 2, "Type-to-scene mapping");
-            Check(knight.UnitId == 101 && knight.OwnerId == 7, "Server identity");
-            Check(archer.OwnerId == 8 && SelectedUnitId == 0, "Spawn does not auto-select");
-            Check(knight.GetNode<Area3D>("SelectionArea").CollisionLayer == 2, "Selection layer");
-            Check(!knight.GetNode<MeshInstance3D>("SelectionRing").Visible, "No selection before click");
-            Check(!archer.GetNode<MeshInstance3D>("SelectionRing").Visible, "Enemy unselected");
+            Unit rammer = Units.GetNode<Unit>("Unit_101");
+            Unit nailer = Units.GetNode<Unit>("Unit_202");
+            Check(rammer.UnitType == 1 && nailer.UnitType == 2, "Type-to-scene mapping");
+            Check(rammer.UnitId == 101 && rammer.OwnerId == 7, "Server identity");
+            Check(nailer.OwnerId == 8 && SelectedUnitId == 0, "Spawn does not auto-select");
+            Check(rammer.GetNode<Area3D>("SelectionArea").CollisionLayer == 2, "Selection layer");
+            Check(!rammer.GetNode<MeshInstance3D>("SelectionRing").Visible, "No selection before click");
+            Check(!nailer.GetNode<MeshInstance3D>("SelectionRing").Visible, "Enemy unselected");
 
             Receive("UNIT 1 101 7 -6 4 1");
-            Check(Units.GetChildCount() == 2 && Units.GetNode<Unit>("Unit_101") == knight, "Duplicate ID updates without respawn");
-            Check(knight.GlobalPosition.IsEqualApprox(new Vector3(-6, 0, 4)), "Feet at Y=0");
+            Check(Units.GetChildCount() == 2 && Units.GetNode<Unit>("Unit_101") == rammer, "Duplicate ID updates without respawn");
+            Check(rammer.GlobalPosition.IsEqualApprox(new Vector3(-6, 0, 4)), "Feet at Y=0");
             Receive("POS 202 10.25 -7.5");
-            Check(archer.GlobalPosition.IsEqualApprox(new Vector3(10.25f, 0, -7.5f)), "POS routes by ID");
-            Check(knight.GlobalPosition.IsEqualApprox(new Vector3(-6, 0, 4)), "Other unit unaffected");
+            Check(nailer.GlobalPosition.IsEqualApprox(new Vector3(10.25f, 0, -7.5f)), "POS routes by ID");
+            Check(rammer.GlobalPosition.IsEqualApprox(new Vector3(-6, 0, 4)), "Other unit unaffected");
             Receive("POS 202 NaN 3");
             Receive("UNIT 2 broken 7 0 0 1");
-            Check(Units.GetChildCount() == 2 && float.IsFinite(archer.GlobalPosition.X), "Malformed data ignored");
+            Check(Units.GetChildCount() == 2 && float.IsFinite(nailer.GlobalPosition.X), "Malformed data ignored");
 
-            await CheckRangedFeedback(archer);
+            await CheckRangedFeedback(nailer);
             await CheckWorkshopSnapshots();
-            await CheckInput(knight, archer);
+            await CheckInput(rammer, nailer);
             await CheckResources();
             await CheckDeathCauses();
             await CheckTeamOutlines();
@@ -75,16 +75,16 @@ public partial class UnitSceneChecks : Main
                 "Worker uses common selection");
             Receive("REMOVE 707");
             Check(SelectedUnitIds.Count == 0, "Worker removal clears selection");
-            Units.SelectSingle(knight);
+            Units.SelectSingle(rammer);
 
             Receive("REMOVE 101");
-            Check(knight.IsDying && !Units.CanControl(knight) && Units.ResolveFocus(101) == null &&
-                knight.GetNode<Area3D>("SelectionArea").CollisionLayer == 0,
+            Check(rammer.IsDying && !Units.CanControl(rammer) && Units.ResolveFocus(101) == null &&
+                rammer.GetNode<Area3D>("SelectionArea").CollisionLayer == 0,
                 "Death immediately removes control, target lookup and picking");
-            Vector3 deathPosition = knight.GlobalPosition;
+            Vector3 deathPosition = rammer.GlobalPosition;
             Receive("REMOVE 101");
             Receive("POS 101 99 99");
-            Check(knight.GlobalPosition == deathPosition, "Duplicate removal and stale position cannot move a corpse");
+            Check(rammer.GlobalPosition == deathPosition, "Duplicate removal and stale position cannot move a corpse");
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(!Units.HasNode("Unit_101") && Units.HasNode("Unit_202") && SelectedUnitId == 0, "REMOVE clears the correct unit and selection");
@@ -99,14 +99,14 @@ public partial class UnitSceneChecks : Main
         }
     }
 
-    private async Task CheckRangedFeedback(Unit archer)
+    private async Task CheckRangedFeedback(Unit nailer)
     {
         Receive("UNIT 101 930 0 3 2 1");
         Unit minion = Units.GetNode<Unit>("Unit_930");
         int Shots(Unit unit) => unit.GetChildren().Count(child => child is ArrowFlight or PneumaticPelletFlight);
-        foreach (Unit shooter in new[] { archer, minion })
+        foreach (Unit shooter in new[] { nailer, minion })
         {
-            uint target = shooter == archer ? minion.UnitId : 101u;
+            uint target = shooter == nailer ? minion.UnitId : 101u;
             Receive($"STATE {shooter.UnitId} ATTACK 0 {target} 7");
             Check(Shots(shooter) == 0, "Initial attack snapshots never replay historical ranged shots");
             Receive($"STATE {shooter.UnitId} ATTACK 0 {target} 8");
@@ -114,16 +114,16 @@ public partial class UnitSceneChecks : Main
             Receive($"STATE {shooter.UnitId} ATTACK 0 {target} 8");
             Check(Shots(shooter) == 1, "Repeated attack state cannot duplicate ranged shots");
         }
-        Check(archer.GetChildren().OfType<PneumaticPelletFlight>().Count() == 1 &&
-            !archer.GetChildren().OfType<ArrowFlight>().Any(), "Barracks walker fires rebar while the ranged minion keeps its arrow");
-        CheckPneumaticReload(archer);
-        CheckHunterReload(archer);
+        Check(nailer.GetChildren().OfType<PneumaticPelletFlight>().Count() == 1 &&
+            !nailer.GetChildren().OfType<ArrowFlight>().Any(), "Barracks walker fires rebar while the ranged minion keeps its arrow");
+        CheckPneumaticReload(nailer);
+        CheckHunterReload(nailer);
         ArrowFlight minionShot = minion.GetChildren().OfType<ArrowFlight>().Single();
         Receive("HIDE 930");
         Check(!minionShot.IsInsideTree(), "Hiding the shooter also removes its visual projectile");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Check(Shots(archer) == 0, "Hiding the target cancels the flight without following it through fog");
+        Check(Shots(nailer) == 0, "Hiding the target cancels the flight without following it through fog");
         Receive("STATE 202 IDLE 0 0 8");
     }
 
@@ -182,7 +182,7 @@ public partial class UnitSceneChecks : Main
 
     private void Receive(string message) => MessageHandler.Invoke(this, new object[] { message });
 
-    private async Task CheckInput(Unit knight, Unit archer)
+    private async Task CheckInput(Unit rammer, Unit nailer)
     {
         GetWindow().Size = new Vector2I(1000, 800);
         var camera = new Camera3D
@@ -214,16 +214,16 @@ public partial class UnitSceneChecks : Main
 
         await FlushPhysics();
         // Hit the capsule off-center; selecting does not require clicking the unit origin.
-        Vector2 ownPoint = camera.UnprojectPosition(knight.GlobalPosition + new Vector3(0.3f, 1.2f, 0));
+        Vector2 ownPoint = camera.UnprojectPosition(rammer.GlobalPosition + new Vector3(0.3f, 1.2f, 0));
         Click(input, ownPoint, MouseButton.Left);
         await FlushPhysics();
-        Check(SelectedUnitId == 101 && knight.GetNode<MeshInstance3D>("SelectionRing").Visible,
+        Check(SelectedUnitId == 101 && rammer.GetNode<MeshInstance3D>("SelectionRing").Visible,
             "Ray selects own capsule and shows ring");
 
-        Click(input, camera.UnprojectPosition(archer.GlobalPosition + Vector3.Up), MouseButton.Left);
+        Click(input, camera.UnprojectPosition(nailer.GlobalPosition + Vector3.Up), MouseButton.Left);
         await FlushPhysics();
         Check(picked == 2 && SelectedUnitId == 0, "Enemy collider detected but ownership rejects selection");
-        Check(!knight.GetNode<MeshInstance3D>("SelectionRing").Visible, "Old ring cleared");
+        Check(!rammer.GetNode<MeshInstance3D>("SelectionRing").Visible, "Old ring cleared");
 
         Click(input, ownPoint, MouseButton.Left);
         await FlushPhysics();
@@ -254,13 +254,13 @@ public partial class UnitSceneChecks : Main
         Receive("UNIT 1 101 8 -6 4 2");
         Check(SelectedUnitId == 0, "Ownership update clears selection");
         Receive("UNIT 1 101 7 -6 4 1");
-        await CheckDrag(input, box, camera, knight, archer);
-        await CheckAttack(input, camera, knight, archer);
+        await CheckDrag(input, box, camera, rammer, nailer);
+        await CheckAttack(input, camera, rammer, nailer);
         await CheckGather(input, camera);
-        Units.SelectSingle(knight);
+        Units.SelectSingle(rammer);
     }
 
-    private async Task CheckAttack(PlayerInput input, Camera3D camera, Unit knight, Unit enemy)
+    private async Task CheckAttack(PlayerInput input, Camera3D camera, Unit rammer, Unit enemy)
     {
         using var sent = new MemoryStream();
         using var writer = new StreamWriter(sent, new UTF8Encoding(false), 1024, true) { AutoFlush = true };
@@ -277,7 +277,7 @@ public partial class UnitSceneChecks : Main
 
         string[] Lines() => Encoding.UTF8.GetString(sent.ToArray()).Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim()).ToArray();
-        Vector2 ownPoint = camera.UnprojectPosition(knight.GlobalPosition + Vector3.Up);
+        Vector2 ownPoint = camera.UnprojectPosition(rammer.GlobalPosition + Vector3.Up);
         Vector2 enemyPoint = camera.UnprojectPosition(enemy.GlobalPosition + Vector3.Up);
         Vector2 ground = camera.UnprojectPosition(new Vector3(0, 0, 10));
 
@@ -491,14 +491,14 @@ public partial class UnitSceneChecks : Main
         input._UnhandledInput(press);
     }
 
-    private async Task CheckDrag(PlayerInput input, SelectionBox box, Camera3D camera, Unit knight, Unit enemy)
+    private async Task CheckDrag(PlayerInput input, SelectionBox box, Camera3D camera, Unit rammer, Unit enemy)
     {
         Receive("UNIT 2 303 7 -2 4 1");
         Unit friend = Units.GetNode<Unit>("Unit_303");
         Receive("UNIT 1 404 7 0 0 1");
         Unit behind = Units.GetNode<Unit>("Unit_404");
         behind.GlobalPosition = new Vector3(0, 30, 0);
-        Vector2 a = camera.UnprojectPosition(knight.GlobalPosition + Vector3.Up);
+        Vector2 a = camera.UnprojectPosition(rammer.GlobalPosition + Vector3.Up);
         Vector2 b = camera.UnprojectPosition(friend.GlobalPosition + Vector3.Up);
         Vector2 start = a.Min(b) - new Vector2(15, 15);
         Vector2 end = a.Max(b) + new Vector2(15, 15);
@@ -516,7 +516,7 @@ public partial class UnitSceneChecks : Main
             Check(!box.Visible, "Release hides box");
             await FlushPhysics();
             Check(SelectedUnitIds.ToHashSet().SetEquals(new uint[] { 101, 303 }), "All drag directions select own units");
-            Check(knight.GetNode<MeshInstance3D>("SelectionRing").Visible && friend.GetNode<MeshInstance3D>("SelectionRing").Visible,
+            Check(rammer.GetNode<MeshInstance3D>("SelectionRing").Visible && friend.GetNode<MeshInstance3D>("SelectionRing").Visible,
                 "All selected units show rings");
         }
 
@@ -586,7 +586,7 @@ public partial class UnitSceneChecks : Main
 
         Drag(input, new Vector2(10, 10), new Vector2(30, 30));
         await FlushPhysics();
-        Check(SelectedUnitIds.Count == 0 && !knight.GetNode<MeshInstance3D>("SelectionRing").Visible, "Empty box clears selection");
+        Check(SelectedUnitIds.Count == 0 && !rammer.GetNode<MeshInstance3D>("SelectionRing").Visible, "Empty box clears selection");
 
         for (uint id = 1000; id < 1070; id++)
             Receive($"UNIT 1 {id} 7 -2 4 1");

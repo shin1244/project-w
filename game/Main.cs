@@ -657,7 +657,7 @@ public partial class Main : Node3D
                 Buildings?.HandleMinionUpgradeStep(parts);
                 break;
             case "KNIGHT_PLATE":
-                Buildings?.HandleKnightPlate(parts);
+                Buildings?.HandleRammerPlate(parts);
                 break;
             case "ITEM_RESEARCH":
                 Buildings?.HandleItemResearch(parts);
@@ -1061,7 +1061,7 @@ public partial class Main : Node3D
             0 => Stock?.WoodGained == true,
             1 => Buildings != null && Buildings.LiveBuildings.Any(b => b.BuildingType == BuildingCatalog.Barracks && b.SideId == Units.LocalTeam),
             2 => Units.LiveUnits.Any(u => u.OwnerId == Units.LocalPlayerId &&
-                u.UnitType is UnitCatalog.Knight or UnitCatalog.Archer or UnitCatalog.Medic),
+                u.UnitType is UnitCatalog.Rammer or UnitCatalog.Nailer or UnitCatalog.Ash),
             _ => false,
         };
         if (LocalRole != PlayerRole.Hero) return false;

@@ -13,7 +13,7 @@ using System.Text.Json;
 // ring further out or switch to an enemy with room, allies push apart and enemies block.
 // Scenes 1-3 are battles; 4-6 add a short script each (an item crate carried to a hero, a magic stone
 // channel broken by fire, a siege on an HQ) on top of the same simulation. Armies stay small so melee
-// rings do not knot. Steam artillery stands behind its army, deploys into siege mode and shells the
+// rings do not knot. Steam pourCannon stands behind its army, deploys into siege mode and shells the
 // thickest knot of enemies; the shell lands after its flight and hits everyone within the server's
 // blast radius (workshop_units.go). Kills send the server's DEATH cause (death_cause.go).
 // F6 plays the six scenes in a loop. `-- --capture=DIR` records each scene's frames as JPGs,
@@ -28,7 +28,7 @@ public partial class BattleStage : Main
     private const float AvoidanceMargin = .3f, SeparationWeight = 2, SidestepWeight = .6f, SlowRadius = .5f;
     private const float SlotJitter = .5f, StuckTime = 1, SlotStall = 2;
     private const int SlotSweep = 48;
-    // Deployed artillery as the server has it (workshop_units.go): blast radius, minimum range, transition.
+    // Deployed pourCannon as the server has it (workshop_units.go): blast radius, minimum range, transition.
     private const float BlastRadius = 2, GunMinRange = 4;
     private const uint DeployTicks = TickRate * 2;
     private static readonly MethodInfo Receive = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -169,18 +169,18 @@ public partial class BattleStage : Main
         switch (scene)
         {
             case 1: // Top lane: minions and mercenaries meet head on mid-lane while the two heroes duel on its north edge.
-                Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 200 }, heroShift: new Vector2(0, -4.5f));
-                Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 201 }, heroShift: new Vector2(0, -4.5f));
                 shots = new[] { new Shot(0, new Vector2(0, -41), 30), new Shot(2.2f, new Vector2(0, -41.5f), 22), new Shot(6.5f, new Vector2(-1, -41.5f), 17) };
                 length = 6.5f;
                 break;
             case 2: // Centre plaza: the blue gun unfolds at the plaza's west mouth, then both guns shell the clash;
                 // the heroes fight on the plaza's north half, mercenaries and machines on the south.
-                Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 202 }, heroShift: new Vector2(0, -5.5f));
-                Army(2, new Vector2(7, 1), Vector2.Left, Array.Empty<uint>(), new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                Army(2, new Vector2(7, 1), Vector2.Left, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 200 }, heroShift: new Vector2(0, -5.5f));
                 Gun(1, new Vector2(-14, -.5f));
                 Gun(2, new Vector2(15, .5f));
@@ -188,9 +188,9 @@ public partial class BattleStage : Main
                 length = 6.8f;
                 break;
             case 3: // Bottom lane siege: two red guns dig in and shell the blue wave pushing into their defenders.
-                Army(1, new Vector2(-14, 41.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Knight, UnitCatalog.Archer },
+                Army(1, new Vector2(-14, 41.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 202 });
-                Army(2, new Vector2(-1, 40.5f), Vector2.Left, new uint[] { 100, 100, 101 }, new[] { UnitCatalog.Knight }, Array.Empty<uint>());
+                Army(2, new Vector2(-1, 40.5f), Vector2.Left, new uint[] { 100, 100, 101 }, new[] { UnitCatalog.Rammer }, Array.Empty<uint>());
                 Gun(2, new Vector2(6, 38f));
                 Gun(2, new Vector2(7, 42.5f));
                 shots = new[] { new Shot(0, new Vector2(6.5f, 40.5f), 10), new Shot(2.4f, new Vector2(-1, 40.5f), 18), new Shot(6.8f, new Vector2(-3, 41), 21) };
@@ -267,7 +267,7 @@ public partial class BattleStage : Main
         foreach ((Vector2 at, Vector2 post) in new[] { (new Vector2(-16.5f, -1.8f), new Vector2(-1.2f, -2.3f)),
             (new Vector2(-17f, .9f), new Vector2(-2.4f, .4f)), (new Vector2(-18.5f, -.4f), new Vector2(-.6f, 2.6f)) })
         {
-            Fighter gunner = Spawn(UnitCatalog.Archer, 1, at);
+            Fighter gunner = Spawn(UnitCatalog.Nailer, 1, at);
             (gunner.March, gunner.MarchSpeed, gunner.Cooldown) = (at + Vector2.Right * 30, gunner.Speed, .2f);
             gunners.Add((gunner, post));
         }
@@ -295,7 +295,7 @@ public partial class BattleStage : Main
     private (Shot[], float) HeadquartersSiege()
     {
         Headquarters(2, 3200, 4500);
-        const uint K = UnitCatalog.Knight, A = UnitCatalog.Archer;
+        const uint K = UnitCatalog.Rammer, A = UnitCatalog.Nailer;
         Column(new Vector2(66, -8.5f), Vector2.Down, new uint[] { 100, K, 100 }, new uint[] { 200, 202 }, new uint[] { A, K, A });
         Column(new Vector2(66, 8.5f), Vector2.Up, new uint[] { 100, K, 100 }, new uint[] { K, 201 }, new uint[] { A, 101, A });
         Gun(1, new Vector2(60, -12));
@@ -359,10 +359,10 @@ public partial class BattleStage : Main
         }
     }
 
-    // A steam artillery that stays put, unfolds into siege mode and then shells from long range.
+    // A steam pourCannon that stays put, unfolds into siege mode and then shells from long range.
     private Fighter Gun(uint team, Vector2 at)
     {
-        Fighter gun = Spawn(UnitCatalog.SteamArtillery, team, at);
+        Fighter gun = Spawn(UnitCatalog.PourCannon, team, at);
         gun.Anchored = gun.Blocks = true;
         // A little more reach than the server's 12 m so the shot can hold the gun and its blasts in one frame.
         (gun.Range, gun.Interval, gun.Damage, gun.Cooldown) = (15, 2, 900, .3f);
@@ -385,9 +385,9 @@ public partial class BattleStage : Main
             100 => (900f, 5f, 1f, 1f, 15f, .55f),
             101 => (420f, 5f, 6f, 1.2f, 8f, .5f),
             102 => (420f, 5f, 3f, 1.1f, 6f, .5f),
-            UnitCatalog.Knight => (1100f, 5.5f, 1f, 1.1f, 16f, 1f),
-            UnitCatalog.Archer => (600f, 5.5f, 5.5f, 1.4f, 19f, .85f),
-            UnitCatalog.SteamArtillery => (2000f, 4f, 6f, 3f, 60f, 1f),
+            UnitCatalog.Rammer => (1100f, 5.5f, 1f, 1.1f, 16f, 1f),
+            UnitCatalog.Nailer => (600f, 5.5f, 5.5f, 1.4f, 19f, .85f),
+            UnitCatalog.PourCannon => (2000f, 4f, 6f, 3f, 60f, 1f),
             UnitCatalog.Worker => (300f, 5f, 1f, 1f, 5f, .45f),
             UnitCatalog.HeroGolem => (3000f, 7f, 1f, .9f, 40f, 1f),
             >= 200 and <= 203 => (3000f, 7f, 1f, .9f, 40f, .85f),
@@ -478,7 +478,7 @@ public partial class BattleStage : Main
         var alive = _fighters.Where(f => f.Alive).ToList();
         if (_script != null && _sceneTick != 0) _script((_tick - _sceneTick) / (float)TickRate);
         foreach (Fighter f in alive)
-            if (f.Type == UnitCatalog.SteamArtillery && f.Anchored && !f.Deployed && _tick >= f.DeployAt)
+            if (f.Type == UnitCatalog.PourCannon && f.Anchored && !f.Deployed && _tick >= f.DeployAt)
             {
                 f.Deployed = true;
                 Send($"SIEGE_STATE {f.Id} DEPLOYED 0 0");
@@ -534,7 +534,7 @@ public partial class BattleStage : Main
     {
         foreach (Fighter u in alive)
         {
-            if (u.Type == UnitCatalog.SteamArtillery && u.Anchored)
+            if (u.Type == UnitCatalog.PourCannon && u.Anchored)
             {
                 if (u.Target == null || !u.Target.Alive || !InRange(u, u.Target) || Gap(u, u.Target) < GunMinRange)
                     u.Target = Knot(u, alive);
@@ -895,7 +895,7 @@ public partial class BattleStage : Main
         {
             f.Cooldown += f.Interval;
             f.Swing++;
-            if (f.Type == UnitCatalog.SteamArtillery && f.Deployed)
+            if (f.Type == UnitCatalog.PourCannon && f.Deployed)
             {
                 // The client's shell flies distance / 28 seconds (WorkshopShellFlight); land with it.
                 float flight = Mathf.Clamp(f.Pos.DistanceTo(target.Pos) / 28, .16f, .48f);
@@ -934,9 +934,9 @@ public partial class BattleStage : Main
     // The weapon that names a death, as the server's deathCause has it.
     private static string CauseOf(Fighter f) => f.Building ? "SHOT" : f.Type switch
     {
-        UnitCatalog.SteamArtillery => f.Deployed ? "BLAST" : "SHOT",
+        UnitCatalog.PourCannon => f.Deployed ? "BLAST" : "SHOT",
         UnitCatalog.HeroGolem => "BLAST",
-        UnitCatalog.Archer or UnitCatalog.Medic or UnitCatalog.MinionRanged or UnitCatalog.MinionHealer or UnitCatalog.MinionArc or UnitCatalog.HeroRanger => "SHOT",
+        UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.MinionRanged or UnitCatalog.MinionHealer or UnitCatalog.MinionArc or UnitCatalog.HeroRanger => "SHOT",
         _ => "BLADE"
     };
 

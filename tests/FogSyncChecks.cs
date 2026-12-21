@@ -31,8 +31,8 @@ public partial class FogSyncChecks : Main
             Units = new UnitManager
             {
                 WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
-                KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
-                ArcherScene = GD.Load<PackedScene>("res://units/Archer.tscn")
+                RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
+                NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn")
             };
             AddChild(Units);
             Buildings = new BuildingManager

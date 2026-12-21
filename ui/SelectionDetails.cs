@@ -415,10 +415,10 @@ public partial class SelectionDetails : PanelContainer
     private void RefreshProduction()
     {
         if (_building.BuildingType == BuildingCatalog.Forge && !_building.IsUnderConstruction &&
-            Buildings.KnightPlate(_building.SideId) is { Researching: true } plate && plate.ForgeId == _building.BuildingId)
+            Buildings.RammerPlate(_building.SideId) is { Researching: true } plate && plate.ForgeId == _building.BuildingId)
         {
             _production.Visible = true;
-            SetText(_productionText, Lang.F("{0} 강화 연구 · {1:0}초 남음", UnitCatalog.Name(UnitCatalog.Knight), plate.Remaining));
+            SetText(_productionText, Lang.F("{0} 강화 연구 · {1:0}초 남음", UnitCatalog.Name(UnitCatalog.Rammer), plate.Remaining));
             SetProgress(plate.Percent);
             foreach (var frame in _queueFrames) frame.Visible = false;
             return;

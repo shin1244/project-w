@@ -93,7 +93,7 @@ public partial class CommandPanelChecks : Main
             CheckWorkshopUnits();
             await CheckWorkshopTooltipAfterLoss();
             CheckItemResearch();
-            CheckKnightPlate();
+            CheckRammerPlate();
             foreach (uint id in new uint[] { 202, 203 })
             {
                 SelectBuilding(201);
@@ -146,10 +146,10 @@ public partial class CommandPanelChecks : Main
             Receive($"MAP 2 {Map.MapHash}");
             Expect("A new map synchronization clears the previous selection");
             Check(Buildings.UnitRequirementBlockReason(0) == null, "New sessions discard old requirement definitions");
-            Check(Buildings.TrainingTerms(UnitCatalog.SteamArtillery) == null,
+            Check(Buildings.TrainingTerms(UnitCatalog.PourCannon) == null,
                 "Map synchronization discards production costs");
             Check(Buildings.ItemResearch(1) == null && Buildings.ItemResearch(2) == null &&
-                Buildings.KnightPlate(1) == null && Buildings.KnightPlate(2) == null,
+                Buildings.RammerPlate(1) == null && Buildings.RammerPlate(2) == null,
                 "Map synchronization discards both teams' lab and forge research unlocks, progress and costs");
             Receive("TEAM_TIER 2 3 203 0 0 0");
             Check(Buildings.BuildingRequirementBlockReason(BuildingCatalog.Workshop) == Lang.T("건설 조건 수신 대기") &&
@@ -226,7 +226,7 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(901);
         int sent = _commands.Count;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
-        Units.RequestTrain(UnitCatalog.Knight);
+        Units.RequestTrain(UnitCatalog.Rammer);
         Check(_slots[7].Disabled && !_slots[8].Disabled && _slots[7].TooltipText.Contains(Lang.T("비허가 실험실")) &&
             _commands.Count == sent, "Enemy and incomplete prerequisites do not unlock training or direct commands");
         Receive("CONSTRUCTION 903 100");
@@ -513,9 +513,9 @@ public partial class CommandPanelChecks : Main
     // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, S 공장 유닛(A는 지운 화염기계 자리). 쉬는 노동자 채집은 ` 키로만 부릅니다.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
-        (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
-        (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
-        (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)")
+        (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Rammer) + "(W)"),
+        (9, UnitCatalog.Name(UnitCatalog.Nailer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Ash) + "(R)"),
+        (5, UnitCatalog.Name(UnitCatalog.PourCannon) + "(S)")
     };
 
     // F2: 모든 건물과 작업 취소(V). Q·W는 지운 브랜치·다듬기 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
@@ -549,7 +549,7 @@ public partial class CommandPanelChecks : Main
     {
         foreach ((int number, string name, string key) in new[] { (8, "공격력 연구", "W"), (9, "체력 연구", "E"), (4, "아이템 할인", "A") })
             Check(Caption(number).StartsWith(Cap(name, key)), $"F3 {key} is {name}: {Caption(number)}");
-        string plate = Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)) + "(S)";
+        string plate = Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Rammer)) + "(S)";
         Check(Caption(5).StartsWith(plate), $"F3 S is the knight plate: {Caption(5)}");
         var tier = Buildings.TeamTier(Units.LocalTeam);
         string hq = tier.TopTier ? Lang.F("{0}티어", tier.Tier) + "(Q)" : Lang.F("{0}티어 업그레이드", tier.Upgrading ? tier.TargetTier : tier.Tier + 1) + "(Q)";
@@ -558,8 +558,8 @@ public partial class CommandPanelChecks : Main
 
     private static uint? ProductionUnit(int number) => number switch
     {
-        7 => UnitCatalog.Worker, 8 => UnitCatalog.Knight, 9 => UnitCatalog.Archer, 10 => UnitCatalog.Medic,
-        5 => UnitCatalog.SteamArtillery, _ => null
+        7 => UnitCatalog.Worker, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,
+        5 => UnitCatalog.PourCannon, _ => null
     };
 
     // A command's caption in the current language: its name and hotkey, e.g. 공장(A).
@@ -817,9 +817,9 @@ public partial class CommandPanelChecks : Main
     {
         var input = GetNode<PlayerInput>("PlayerInput");
         Unit worker = Units.LiveUnits.Single(unit => unit.UnitId == 101);
-        Unit knight = Units.LiveUnits.Single(unit => unit.UnitId == 102);
+        Unit rammer = Units.LiveUnits.Single(unit => unit.UnitId == 102);
         SelectUnit(101);
-        Units.ToggleSelection(knight);
+        Units.ToggleSelection(rammer);
         Receive("STATE 101 GATHER 17 0 1");
         UnitState state = worker.State;
         Vector3 position = worker.GlobalPosition;
@@ -863,7 +863,7 @@ public partial class CommandPanelChecks : Main
                 Units.Camera.Call("_process", 0);
                 Units.Camera.Position = camera;
                 SelectUnit(101);
-                Units.ToggleSelection(knight);
+                Units.ToggleSelection(rammer);
             }
         }
         int sent = _commands.Count;
@@ -910,8 +910,8 @@ public partial class CommandPanelChecks : Main
             Check(Placement?.Active != true && !Commands.IsBuildMenuOpen, "C goes back from the tier-one menu");
             CheckZonePage(input);
             _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
-            Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Knight)) &&
-                _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Medic)), "The barracks tooltip lists the units it trains");
+            Check(_slots[4].TooltipText.Contains(Lang.T("생산 가능")) && _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Rammer)) &&
+                _slots[4].TooltipText.Contains(UnitCatalog.Name(UnitCatalog.Ash)), "The barracks tooltip lists the units it trains");
             Check(TermIcons(_slots[9]) == "wood,time", "A wood-only building shows only wood and time in its cost row");
             Check(!_slots[10].Disabled, "Tower construction is available with the updated server definition");
             KeyStroke(input, Key.X);
@@ -1126,7 +1126,7 @@ public partial class CommandPanelChecks : Main
         Receive("STOCK 2 10");
         SelectBuilding(601);
         Expect("A completed friendly barracks trains both soldiers and the quack doctor",
-            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+            (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
         Check(_slots[7].TooltipText.Contains(TrainTerms(41, 0, 9.5)) && _slots[8].TooltipText.Contains(TrainTerms(43, 0, 10.5)) &&
             _slots[9].TooltipText.Contains(TrainTerms(47, 6, 11.5)), "Barracks buttons display the server's terms");
         // Troops with no production time come out as soon as the worker and its loads are in; the barracks then rests.
@@ -1167,7 +1167,7 @@ public partial class CommandPanelChecks : Main
         Check(progress.IsVisibleInTree() && progress.Value == 25 && !progress.ShowPercentage,
             "Server production fills a bar in the information panel without a percent button");
         Expect("Command slots contain only production actions",
-            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+            (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
         var queue = details.FindChildren("Queue", "HBoxContainer", true, false).OfType<HBoxContainer>().Single();
         Check(queue.GetChildCount() == 5 && queue.GetChild(0).GetChild<TextureRect>(0).Texture != null &&
             queue.GetChild(1).GetChild<TextureRect>(0).Texture != null && queue.GetChild(2).GetChild<TextureRect>(0).Texture == null,
@@ -1178,7 +1178,7 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(602);
         Check(!progress.IsVisibleInTree(), "Another empty producer hides the previous progress");
         Expect("Another barracks starts with its own empty queue",
-            (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+            (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
         _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands[^1] == "TRAIN 602 2", "Changing selection changes the producer ID");
         Receive("QUEUE 602 75 2");
@@ -1210,7 +1210,7 @@ public partial class CommandPanelChecks : Main
         Receive("TRAIN_DEF 1 4 41 0 9.5 1 0 0 0");
         Receive("QUEUE 601 0");
         Check(!progress.IsVisibleInTree(), "Completing production hides the production area");
-        Expect("Completing all work clears progress and unlocks both buttons", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+        Expect("Completing all work clears progress and unlocks both buttons", (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
 
         foreach (uint id in new uint[] { 603, 604 })
         {
@@ -1225,7 +1225,7 @@ public partial class CommandPanelChecks : Main
         Check(Buildings.SelectedBuilding.ProductionQueue.Count == 0, "Enemy production snapshots are ignored");
         SelectBuilding(603);
         Receive("CONSTRUCTION 603 100");
-        Expect("Finishing construction enables production immediately", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"));
+        Expect("Finishing construction enables production immediately", (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
         Receive("REMOVE 603");
         Expect("Destroying the selected barracks clears its commands and progress");
         count = _commands.Count;
@@ -1245,7 +1245,7 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(601);
         Receive("QUEUE 601 40 9001:1:7:1 9002:2:7:1 9003:1:9:1");
         Building producer = Buildings.SelectedBuilding;
-        Expect("Owned active production shows cancel", (7, UnitCatalog.Name(UnitCatalog.Knight) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Medic) + "(E)"), (3, Cap("생산 취소", "Esc")));
+        Expect("Owned active production shows cancel", (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"), (3, Cap("생산 취소", "Esc")));
         Check(_slots[3].TooltipText.Contains("75%"), "Cancellation explains the refund rate");
         int beforeCells = _commands.Count;
         KeyStroke(GetNode<PlayerInput>("PlayerInput"), Key.C);

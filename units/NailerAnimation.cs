@@ -1,7 +1,7 @@
 using Godot;
 
 // The ranged and arc minions' bow (ClockworkMinionRig). STATE is the only shot trigger.
-public partial class ArcherAnimation : Node
+public partial class NailerAnimation : Node
 {
     private Unit _unit;
     private Node3D _root, _leftArm, _rightArm, _leftLeg, _rightLeg, _body, _bow, _upperString, _lowerString, _nockedArrow;

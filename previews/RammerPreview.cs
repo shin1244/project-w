@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 // Actual unit scenes driven by synthetic authoritative snapshots; never a gameplay simulator.
-public partial class SteamKnightPreview : Node3D
+public partial class RammerPreview : Node3D
 {
     private const int FramesPerSecond = 30, FrameCount = 120, LaunchFrame = 15, ArrivalFrame = 25;
-    private readonly List<Unit> _knights = new();
+    private readonly List<Unit> _rammers = new();
     private Unit _target;
     private Camera3D _camera;
     private Control _layout;
@@ -92,8 +92,8 @@ public partial class SteamKnightPreview : Node3D
         unit.ApplyServerPosition(x, 0);
         unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
         unit.SetProcess(false);
-        if (unit.UnitType == UnitCatalog.Knight) unit.GetNode<RammerAnimation>("RammerAnimation").SetProcess(false);
-        if (unit.UnitType == UnitCatalog.Archer) unit.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation").SetProcess(false);
+        if (unit.UnitType == UnitCatalog.Rammer) unit.GetNode<RammerAnimation>("RammerAnimation").SetProcess(false);
+        if (unit.UnitType == UnitCatalog.Nailer) unit.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation").SetProcess(false);
         return unit;
     }
 
@@ -101,23 +101,23 @@ public partial class SteamKnightPreview : Node3D
     {
         for (int i = 0; i < 2; i++)
         {
-            Unit knight = AddUnit("res://units/Knight.tscn", (uint)(101 + i), (uint)(i + 1), i == 0 ? 2.3f : -2.3f);
-            knight.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, i == 0 ? -35 : 145, 0);
-            _knights.Add(knight);
+            Unit rammer = AddUnit("res://units/Knight.tscn", (uint)(101 + i), (uint)(i + 1), i == 0 ? 2.3f : -2.3f);
+            rammer.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, i == 0 ? -35 : 145, 0);
+            _rammers.Add(rammer);
         }
     }
 
     private void CreateBattle()
     {
         _target = AddUnit("res://units/Archer.tscn", 202, 2, -4);
-        Unit knight = AddUnit("res://units/Knight.tscn", 101, 1, 4);
-        _target.ResolveFocus = id => id == knight.UnitId ? knight : null;
-        knight.ResolveFocus = id => id == _target.UnitId ? _target : null;
-        _target.ApplyServerState(new UnitState(UnitActivity.Hold, 0, knight.UnitId, 0));
-        knight.ApplyServerState(new UnitState(UnitActivity.Guard, 0, _target.UnitId, 0));
+        Unit rammer = AddUnit("res://units/Knight.tscn", 101, 1, 4);
+        _target.ResolveFocus = id => id == rammer.UnitId ? rammer : null;
+        rammer.ResolveFocus = id => id == _target.UnitId ? _target : null;
+        _target.ApplyServerState(new UnitState(UnitActivity.Hold, 0, rammer.UnitId, 0));
+        rammer.ApplyServerState(new UnitState(UnitActivity.Guard, 0, _target.UnitId, 0));
         _target.SetProcess(false);
-        knight.SetProcess(false);
-        _knights.Add(knight);
+        rammer.SetProcess(false);
+        _rammers.Add(rammer);
     }
 
     private void CreateLayout()
@@ -158,37 +158,37 @@ public partial class SteamKnightPreview : Node3D
 
     private void StepTurnaround(double delta)
     {
-        foreach (Unit knight in _knights) knight.GetNode<RammerAnimation>("RammerAnimation")._Process(delta);
+        foreach (Unit rammer in _rammers) rammer.GetNode<RammerAnimation>("RammerAnimation")._Process(delta);
     }
 
     private void StepBattle(int frame)
     {
-        Unit knight = _knights[0];
-        knight.EffectTick = (uint)frame;
+        Unit rammer = _rammers[0];
+        rammer.EffectTick = (uint)frame;
         _target.EffectTick = (uint)frame;
         if (frame == 0)
         {
-            knight.ApplyServerPosition(4, 0);
-            knight.ApplyServerState(new UnitState(UnitActivity.Guard, 0, _target.UnitId, 0));
+            rammer.ApplyServerPosition(4, 0);
+            rammer.ApplyServerState(new UnitState(UnitActivity.Guard, 0, _target.UnitId, 0));
         }
         if (frame == LaunchFrame)
         {
-            knight.ApplyServerState(new UnitState(UnitActivity.Attack, 0, _target.UnitId, 0));
+            rammer.ApplyServerState(new UnitState(UnitActivity.Attack, 0, _target.UnitId, 0));
         }
         if (frame >= LaunchFrame && frame <= ArrivalFrame)
         {
             float portion = (frame - LaunchFrame) / (float)(ArrivalFrame - LaunchFrame);
-            knight.ApplyServerPosition(Mathf.Lerp(4, -2.5f, portion), 0);
+            rammer.ApplyServerPosition(Mathf.Lerp(4, -2.5f, portion), 0);
         }
         if (frame == ArrivalFrame)
         {
-            knight.ApplyServerState(new UnitState(UnitActivity.Attack, 0, _target.UnitId, 1));
+            rammer.ApplyServerState(new UnitState(UnitActivity.Attack, 0, _target.UnitId, 1));
         }
-        knight.SetProcess(false);
+        rammer.SetProcess(false);
         _target.SetProcess(false);
-        knight._Process(1.0 / FramesPerSecond);
+        rammer._Process(1.0 / FramesPerSecond);
         _target._Process(1.0 / FramesPerSecond);
-        knight.GetNode<RammerAnimation>("RammerAnimation")._Process(1.0 / FramesPerSecond);
+        rammer.GetNode<RammerAnimation>("RammerAnimation")._Process(1.0 / FramesPerSecond);
         _target.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation")._Process(1.0 / FramesPerSecond);
         _phase.Text = frame < LaunchFrame ? "경계 대기" :
             frame < ArrivalFrame ? "대상에게 걸어감" : "망치 공격";

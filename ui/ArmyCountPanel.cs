@@ -11,7 +11,7 @@ public partial class ArmyCountPanel : PanelContainer
     private const int MaxTarget = 99; // 서버 maxWorkerTarget와 같은 두 자리. 넘으면 서버가 거절합니다.
     private static readonly uint[] UnitOrder =
     {
-        UnitCatalog.Worker, UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic, UnitCatalog.SteamArtillery
+        UnitCatalog.Worker, UnitCatalog.Rammer, UnitCatalog.Nailer, UnitCatalog.Ash, UnitCatalog.PourCannon
     };
     private readonly Label[] _counts = new Label[UnitOrder.Length];
     private readonly TextureRect[] _icons = new TextureRect[UnitOrder.Length];

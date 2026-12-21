@@ -13,13 +13,13 @@ public partial class WorkshopUnitsPreview : Node3D
     private Control _layout;
     private float _time;
     private uint _sequence, _tick;
-    private bool _enemy, _deployed = true, _artilleryOnly, _walking, _traverse, _sweepAim, _venting;
+    private bool _enemy, _deployed = true, _pourCannonOnly, _walking, _traverse, _sweepAim, _venting;
 
     public override async void _Ready()
     {
-        _artilleryOnly = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--artillery-only");
-        _traverse = _artilleryOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--traverse");
-        _venting = _artilleryOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--venting");
+        _pourCannonOnly = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--artillery-only");
+        _traverse = _pourCannonOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--traverse");
+        _venting = _pourCannonOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--venting");
         AddChild(new WorldEnvironment { Environment = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("17212a"),
@@ -41,9 +41,9 @@ public partial class WorkshopUnitsPreview : Node3D
                 { TopRadius = 2.5f, BottomRadius = 2.55f,
                     Height = .05f, RadialSegments = 64, Material = Material("41505a") }});
             var unit = GD.Load<PackedScene>("res://units/SteamArtillery.tscn").Instantiate<Unit>();
-            unit.Initialize((uint)i + 1, 7, _artilleryOnly && i == 1 ? 2u : 1u); unit.SetLocalTeam(1); AddChild(unit);
+            unit.Initialize((uint)i + 1, 7, _pourCannonOnly && i == 1 ? 2u : 1u); unit.SetLocalTeam(1); AddChild(unit);
             unit.ApplyServerPosition(x, 0);
-            unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, _artilleryOnly && i == 0 ? 47 : -48, 0);
+            unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, _pourCannonOnly && i == 0 ? 47 : -48, 0);
             var target = new Node3D { Position = unit.Position + unit.GetNode<Node3D>("Visual").Basis * new Vector3(0, 0, -8) }; AddChild(target);
             unit.ResolveFocus = _ => target;
             unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
@@ -59,7 +59,7 @@ public partial class WorkshopUnitsPreview : Node3D
         bool capture = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture");
         bool attack = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--attack");
         if (_traverse) SetTraverseTarget(Mathf.DegToRad(30));
-        if (_artilleryOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--cycle"))
+        if (_pourCannonOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--cycle"))
         {
             for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await CaptureCycle();
@@ -71,11 +71,11 @@ public partial class WorkshopUnitsPreview : Node3D
         {
             // Freeze the authoritative transition midpoint while the pooled steam fills out.
             SetProcess(false);
-            Unit artillery = _units[^1];
-            artillery.SetProcess(false);
-            artillery.EffectTick = 20;
-            artillery.ApplySiege(new SiegeSnapshot(artillery.UnitId, SiegeMode.Deploying, 0, 40));
-            var visual = artillery.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
+            Unit pourCannon = _units[^1];
+            pourCannon.SetProcess(false);
+            pourCannon.EffectTick = 20;
+            pourCannon.ApplySiege(new SiegeSnapshot(pourCannon.UnitId, SiegeMode.Deploying, 0, 40));
+            var visual = pourCannon.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
             visual.SetProcess(false);
             for (int i = 0; i < 8; i++) visual._Process(.05);
         }
@@ -87,7 +87,7 @@ public partial class WorkshopUnitsPreview : Node3D
         }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
-        string path = $"res://docs/images/{(_venting ? "steam-artillery-venting" : _traverse ? "steam-artillery-traverse" : _artilleryOnly ? "steam-artillery-walker" : "workshop-units")}{(attack ? "-attack" : "-preview")}.png";
+        string path = $"res://docs/images/{(_venting ? "steam-artillery-venting" : _traverse ? "steam-artillery-traverse" : _pourCannonOnly ? "steam-artillery-walker" : "workshop-units")}{(attack ? "-attack" : "-preview")}.png";
         Error result = image.SavePng(path); GD.Print($"Workshop units captured: {path} ({result})");
         GetTree().Quit(result == Error.Ok ? 0 : 1);
     }
@@ -97,11 +97,11 @@ public partial class WorkshopUnitsPreview : Node3D
     {
         var canvas = new CanvasLayer(); AddChild(canvas); _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     WORKSHOP", 64, 42, 1100, 18, "b6a282");
-        Text(_artilleryOnly ? "타설포" : "공장 기계 병력", 60, 80, 1100, 43, "f0e7d4");
-        Text(_venting ? "하부 배출구 · 전환 압력 증기 · 지면 여유" : _traverse ? "수평 회전 톱니 · 독립 포가 · 표적 추적" : _artilleryOnly ? "8족 보행 · 콘크리트 믹서 · 신축 포신" : "황동 압력계 · 철제 장갑 · 증기 구동", 64, 143, 1200, 19, "a5b4bb");
+        Text(_pourCannonOnly ? "타설포" : "공장 기계 병력", 60, 80, 1100, 43, "f0e7d4");
+        Text(_venting ? "하부 배출구 · 전환 압력 증기 · 지면 여유" : _traverse ? "수평 회전 톱니 · 독립 포가 · 표적 추적" : _pourCannonOnly ? "8족 보행 · 콘크리트 믹서 · 신축 포신" : "황동 압력계 · 철제 장갑 · 증기 구동", 64, 143, 1200, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
-        string[] names = _artilleryOnly ? new[] { "이동 모드", _venting ? "모드 전환" : "공성 모드" } : new[] { "타설포", "타설포" };
-        string[] modes = _venting ? new[] { "차체 아래 여섯 배출구", "다리 수납 · 하부 압력 증기 분출" } : _traverse ? new[] { "거포 운반 · 소형 포탑 대기", "차체 고정 · 거포만 좌우 조준" } : _artilleryOnly ? new[] { "유리 운전실 · 전면 물탱크", "차체 하강 · 각도 조절 톱니" } : new[] { "이동", "공성 전개" };
+        string[] names = _pourCannonOnly ? new[] { "이동 모드", _venting ? "모드 전환" : "공성 모드" } : new[] { "타설포", "타설포" };
+        string[] modes = _venting ? new[] { "차체 아래 여섯 배출구", "다리 수납 · 하부 압력 증기 분출" } : _traverse ? new[] { "거포 운반 · 소형 포탑 대기", "차체 고정 · 거포만 좌우 조준" } : _pourCannonOnly ? new[] { "유리 운전실 · 전면 물탱크", "차체 하강 · 각도 조절 톱니" } : new[] { "이동", "공성 전개" };
         for (int i = 0; i < names.Length; i++)
         {
             float x = 174 + i * 742;
@@ -193,7 +193,7 @@ public partial class WorkshopUnitsPreview : Node3D
     }
     private void SetView(bool overhead)
     {
-        _camera.Position = new Vector3(0, overhead ? 18 : _artilleryOnly ? 8 : 7, -16); _camera.LookAt(new Vector3(0, _artilleryOnly ? 1.25f : 1, 0));
+        _camera.Position = new Vector3(0, overhead ? 18 : _pourCannonOnly ? 8 : 7, -16); _camera.LookAt(new Vector3(0, _pourCannonOnly ? 1.25f : 1, 0));
     }
     public override void _UnhandledInput(InputEvent @event)
     {
@@ -206,8 +206,8 @@ public partial class WorkshopUnitsPreview : Node3D
         {
             _deployed = !_deployed;
             // Synthetic preview snapshots only; gameplay consumes server start/end ticks.
-            Unit artillery = _units[^1];
-            artillery.ApplySiege(new SiegeSnapshot(artillery.UnitId, _deployed ? SiegeMode.Deploying : SiegeMode.Packing, _tick, _tick + 40));
+            Unit pourCannon = _units[^1];
+            pourCannon.ApplySiege(new SiegeSnapshot(pourCannon.UnitId, _deployed ? SiegeMode.Deploying : SiegeMode.Packing, _tick, _tick + 40));
         }
         if (key.Keycode == Key.T)
         {

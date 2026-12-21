@@ -1,14 +1,14 @@
 using System.Globalization;
 
 // KNIGHT_PLATE team unlocked forgeID remainingSeconds totalSeconds wood oil researchSeconds hp armor.
-// The forge research that gives every knight of the team more maximum health and armor once.
-public readonly record struct KnightPlateSnapshot(uint Team, bool Unlocked, uint ForgeId, int Remaining, int Total,
+// The forge research that gives every rammer of the team more maximum health and armor once.
+public readonly record struct RammerPlateSnapshot(uint Team, bool Unlocked, uint ForgeId, int Remaining, int Total,
     int Wood, int Oil, int ResearchSeconds, double Hp, double Armor)
 {
     public bool Researching => ForgeId != 0;
     public double Percent => Total > 0 ? 100.0 * (Total - Remaining) / Total : 0;
 
-    public static bool TryParse(string[] p, out KnightPlateSnapshot snapshot)
+    public static bool TryParse(string[] p, out RammerPlateSnapshot snapshot)
     {
         snapshot = default;
         if (p.Length != 11 || p[0] != "KNIGHT_PLATE" ||

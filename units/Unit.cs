@@ -119,8 +119,8 @@ public partial class Unit : Node3D
     {
         (float radius, float stride) = UnitType switch
         {
-            UnitCatalog.SteamArtillery => (1.6f, .55f),
-            UnitCatalog.Knight => (.95f, .45f),
+            UnitCatalog.PourCannon => (1.6f, .55f),
+            UnitCatalog.Rammer => (.95f, .45f),
             _ => (.8f, .4f)
         };
         AddChild(new MachineWeight { Name = "MachineWeight", Radius = radius * scale, Stride = stride });
@@ -291,9 +291,9 @@ public partial class Unit : Node3D
         GlobalPosition = next;
 
         // 이동식 포격차는 추적 중에도 보행 차체를 이동 방향으로 향하게 하고, 아래에서 포탑만 표적에 맞춥니다.
-        bool mobileArtillery = UnitType == UnitCatalog.SteamArtillery && Siege?.Mode is null or SiegeMode.Mobile;
+        bool mobilePourCannon = UnitType == UnitCatalog.PourCannon && Siege?.Mode is null or SiegeMode.Mobile;
         // 첫 스폰은 제외하고, 움직였을 때만 모델의 정면(-Z)을 이동 방향으로 돌립니다.
-        if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobileArtillery)
+        if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobilePourCannon)
             && direction.LengthSquared() > 0.000001f)
         {
             TurnToward(GetNode<Node3D>("Visual"), direction, delta);
