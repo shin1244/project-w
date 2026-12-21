@@ -11,7 +11,7 @@ using System.Text.Json;
 // Movement copies the server's shape of a fight (project-w-server attack_slots.go, move.go): armies
 // march in formation, melee units split the ring around their target into attack slots, wait one
 // ring further out or switch to an enemy with room, allies push apart and enemies block.
-// Scenes 1-3 are battles; 4-6 add a short script each (an item crate carried to a hero, a magic stone
+// Scenes 1-3 are battles; 4-6 add a short script each (an item crate carried to a pilot, a magic stone
 // channel broken by fire, a siege on an HQ) on top of the same simulation. Armies stay small so melee
 // rings do not knot. Steam pourCannon stands behind its army, deploys into siege mode and shells the
 // thickest knot of enemies; the shell lands after its flight and hits everyone within the server's
@@ -63,7 +63,7 @@ public partial class BattleStage : Main
         public float SentHp;
         public bool Moved, Deployed, Anchored, Blocks;
         // Scripted parts: a passive unit picks no target and only walks to March; a pose is the
-        // STATE it shows while it has nothing to fight (a crew chopping, a hero channelling).
+        // STATE it shows while it has nothing to fight (a crew chopping, a pilot channelling).
         public bool Passive, Building;
         public string Pose;
         public uint PoseFocus;
@@ -168,20 +168,20 @@ public partial class BattleStage : Main
         float length;
         switch (scene)
         {
-            case 1: // Top lane: gears and heavies meet head on mid-lane while the two heroes duel on its north edge.
+            case 1: // Top lane: gears and heavies meet head on mid-lane while the two pilots duel on its north edge.
                 Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
-                    new uint[] { 200 }, heroShift: new Vector2(0, -4.5f));
+                    new uint[] { 200 }, pilotShift: new Vector2(0, -4.5f));
                 Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
-                    new uint[] { 201 }, heroShift: new Vector2(0, -4.5f));
+                    new uint[] { 201 }, pilotShift: new Vector2(0, -4.5f));
                 shots = new[] { new Shot(0, new Vector2(0, -41), 30), new Shot(2.2f, new Vector2(0, -41.5f), 22), new Shot(6.5f, new Vector2(-1, -41.5f), 17) };
                 length = 6.5f;
                 break;
             case 2: // Centre plaza: the blue gun unfolds at the plaza's west mouth, then both guns shell the clash;
-                // the heroes fight on the plaza's north half, heavies and machines on the south.
+                // the pilots fight on the plaza's north half, heavies and machines on the south.
                 Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
-                    new uint[] { 202 }, heroShift: new Vector2(0, -5.5f));
+                    new uint[] { 202 }, pilotShift: new Vector2(0, -5.5f));
                 Army(2, new Vector2(7, 1), Vector2.Left, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
-                    new uint[] { 200 }, heroShift: new Vector2(0, -5.5f));
+                    new uint[] { 200 }, pilotShift: new Vector2(0, -5.5f));
                 Gun(1, new Vector2(-14, -.5f));
                 Gun(2, new Vector2(15, .5f));
                 shots = new[] { new Shot(0, new Vector2(-14, -.5f), 10), new Shot(2.4f, new Vector2(-6, 0), 19), new Shot(6.8f, new Vector2(-4, 0), 21) };
@@ -211,12 +211,12 @@ public partial class BattleStage : Main
         await Run(length, capture == null ? null : $"{capture}/scene-{scene}", shots);
     }
 
-    // The blue hero buys an item mid-fight: the crate drops at the blue spawn, a crew carries it
-    // across the base to the hero, and the hero, armed with it, finishes the red gears.
+    // The blue pilot buys an item mid-fight: the crate drops at the blue spawn, a crew carries it
+    // across the base to the pilot, and the pilot, armed with it, finishes the red gears.
     private (Shot[], float) ItemDelivery()
     {
-        Fighter hero = Spawn(UnitCatalog.HeroTest, 1, new Vector2(-66f, -10.5f));
-        hero.Damage = 15;
+        Fighter pilot = Spawn(UnitCatalog.PilotWolf, 1, new Vector2(-66f, -10.5f));
+        pilot.Damage = 15;
         foreach ((uint type, Vector2 at) in new[] { (100u, new Vector2(-64.5f, -13.3f)), (100u, new Vector2(-67.6f, -13.1f)) })
             Spawn(type, 2, at).Hp = 520;
         foreach ((Vector2 at, uint tree) in new[] { (new Vector2(-56.1f, -4f), 11931u), (new Vector2(-57.1f, -1.5f), 12440u) })
@@ -226,27 +226,27 @@ public partial class BattleStage : Main
         }
         Fighter porter = Spawn(UnitCatalog.Crew, 1, new Vector2(-73.5f, -6f));
         porter.Passive = true;
-        Vector2 drop = new(-77, -3); // 2m from the hero spawn point, one of the server's eight drop spots
+        Vector2 drop = new(-77, -3); // 2m from the pilot spawn point, one of the server's eight drop spots
         float pickedUp = -1;
         _script = time =>
         {
             if (_crate == 0 && time >= .3f)
             {
                 _crate = _nextId++;
-                Send($"ITEM_CRATE {_crate} {hero.Owner} 1 0 {Num(drop.X)} {Num(drop.Y)}");
+                Send($"ITEM_CRATE {_crate} {pilot.Owner} 1 0 {Num(drop.X)} {Num(drop.Y)}");
                 porter.March = drop;
             }
             else if (_crate != 0 && pickedUp < 0 && porter.Pos.DistanceTo(drop) < .2f)
                 pickedUp = time;
-            else if (pickedUp >= 0 && time >= pickedUp + .3f && hero.Damage < 100)
+            else if (pickedUp >= 0 && time >= pickedUp + .3f && pilot.Damage < 100)
             {
-                porter.March = hero.Pos;
-                Send($"ITEM_CRATE {_crate} {hero.Owner} 1 {porter.Id} {Num(porter.Pos.X)} {Num(porter.Pos.Y)}");
-                if (Gap(porter, hero) < .3f)
+                porter.March = pilot.Pos;
+                Send($"ITEM_CRATE {_crate} {pilot.Owner} 1 {porter.Id} {Num(porter.Pos.X)} {Num(porter.Pos.Y)}");
+                if (Gap(porter, pilot) < .3f)
                 {
                     Send($"ITEM_CRATE_REMOVE {_crate}");
-                    hero.Damage = 600;
-                    hero.SkillTimer = 0;
+                    pilot.Damage = 600;
+                    pilot.SkillTimer = 0;
                     porter.March = new Vector2(-73.5f, -6f);
                 }
             }
@@ -259,7 +259,7 @@ public partial class BattleStage : Main
     private (Shot[], float) BrokenChannel()
     {
         const uint stone = 7;
-        Fighter golem = Spawn(UnitCatalog.HeroGolem, 2, new Vector2(2.9f, .2f));
+        Fighter golem = Spawn(UnitCatalog.PilotGolem, 2, new Vector2(2.9f, .2f));
         (golem.Passive, golem.Pose, golem.PoseFocus) = (true, "CHANNEL", stone);
         uint start = _tick > TickRate ? _tick - TickRate : 0; // channelling for a second already
         Send($"TRIBUTE {stone} ACTIVE 0 0 0 {golem.Id} 2 {start} {start + TickRate * 6} 1 1");
@@ -334,9 +334,9 @@ public partial class BattleStage : Main
 
     // One army as an attack-move in formation: every unit heads for its own spot of the same block,
     // shifted toward the enemy, at the pace of the slowest so the block keeps its shape. Rows from the
-    // front: melee gears, ranged gears, heavies, heroes.
-    // heroShift moves the hero row across the field (world units), so heroes can duel off to one side.
-    private void Army(uint team, Vector2 at, Vector2 forward, uint[] gears, uint[] mercs, uint[] heroes, Vector2 heroShift = default)
+    // front: melee gears, ranged gears, heavies, pilots.
+    // pilotShift moves the pilot row across the field (world units), so pilots can duel off to one side.
+    private void Army(uint team, Vector2 at, Vector2 forward, uint[] gears, uint[] mercs, uint[] pilots, Vector2 pilotShift = default)
     {
         Vector2 side = new(-forward.Y, forward.X);
         var army = new List<Fighter>();
@@ -350,7 +350,7 @@ public partial class BattleStage : Main
         Row(gears.Where(type => type == 100), 2.5f, 3.4f);
         Row(gears.Where(type => type != 100), 0, 3.4f);
         Row(mercs, -2.8f, 3.8f);
-        Row(heroes, -5.6f, 5f, heroShift);
+        Row(pilots, -5.6f, 5f, pilotShift);
         float pace = army.Min(f => f.Speed);
         foreach (Fighter f in army)
         {
@@ -389,7 +389,7 @@ public partial class BattleStage : Main
             UnitCatalog.Nailer => (600f, 5.5f, 5.5f, 1.4f, 19f, .85f),
             UnitCatalog.PourCannon => (2000f, 4f, 6f, 3f, 60f, 1f),
             UnitCatalog.Crew => (300f, 5f, 1f, 1f, 5f, .45f),
-            UnitCatalog.HeroGolem => (3000f, 7f, 1f, .9f, 40f, 1f),
+            UnitCatalog.PilotGolem => (3000f, 7f, 1f, .9f, 40f, 1f),
             >= 200 and <= 203 => (3000f, 7f, 1f, .9f, 40f, .85f),
             _ => (500f, 5f, 1f, 1f, 10f, .6f)
         };
@@ -543,7 +543,7 @@ public partial class BattleStage : Main
             if (u.Target != null && (u.Passive || !u.Target.Alive || Gap(u, u.Target) > Math.Max(ChaseRadius, u.Range)))
                 u.Target = null;
             if (u.Passive) continue;
-            // Like meets like first (hero to hero, gear to gear), so a front breaks into separate fights
+            // Like meets like first (pilot to pilot, gear to gear), so a front breaks into separate fights
             // instead of every melee unit closing on the first big body it sees.
             if (u.Target == null)
                 u.Target = NearestEnemy(u, alive, t => Kind(t) == Kind(u) && (!u.Melee || HasRoom(u, t, false)))
@@ -563,7 +563,7 @@ public partial class BattleStage : Main
             .OrderByDescending(o => alive.Count(n => n.Team == o.Team && n.Alive && n.Pos.DistanceTo(o.Pos) <= BlastRadius + n.Radius))
             .ThenBy(o => Gap(gun, o)).ThenBy(o => o.Id).FirstOrDefault();
 
-    private static int Kind(Fighter f) => f.Building ? 0 : UnitCatalog.IsHero(f.Type) ? 1 : f.Type >= UnitCatalog.GearMelee ? 2 : 3;
+    private static int Kind(Fighter f) => f.Building ? 0 : UnitCatalog.IsPilot(f.Type) ? 1 : f.Type >= UnitCatalog.GearMelee ? 2 : 3;
 
     private static Fighter NearestEnemy(Fighter u, List<Fighter> alive, Func<Fighter, bool> accept)
     {
@@ -590,7 +590,7 @@ public partial class BattleStage : Main
     private static float WaitRadius(Fighter u, Fighter victim) => LaneRadius(u, victim) + u.Radius * 2;
 
     // Melee units close to their target split its ring among themselves: units already in range keep
-    // where they stand, then heroes, units that had a spot here, and the nearest take the free spot
+    // where they stand, then pilots, units that had a spot here, and the nearest take the free spot
     // closest to where they come from. A full ring sends the rest to wait one ring further out.
     // Only a target that stands (fighting, waiting or anchored) is ringed. Two units walking at each
     // other meet head on instead; on the stage, spots around a walking target dragged both sides along.
@@ -627,7 +627,7 @@ public partial class BattleStage : Main
                 else if (u.StalledUntil > _tick) u.Slot = new Slot { Target = id, Kind = SlotKind.Hold, Pos = u.Pos, Angle = AngleOf(victim, u.Pos) };
                 else queue.Add((u, u.Slot.Target == id && u.Slot.Kind != SlotKind.Hold ? u.Slot.Angle : AngleOf(victim, u.Pos)));
             }
-            queue = queue.OrderBy(q => UnitCatalog.IsHero(q.Unit.Type) ? 0 : q.Unit.Slot.Target == id && q.Unit.Slot.Kind is SlotKind.Fixed or SlotKind.Ring ? 1 : 2)
+            queue = queue.OrderBy(q => UnitCatalog.IsPilot(q.Unit.Type) ? 0 : q.Unit.Slot.Target == id && q.Unit.Slot.Kind is SlotKind.Fixed or SlotKind.Ring ? 1 : 2)
                 .ThenBy(q => Gap(q.Unit, victim)).ThenBy(q => q.Unit.Id).ToList();
             foreach (var (u, desired) in queue)
             {
@@ -903,7 +903,7 @@ public partial class BattleStage : Main
             }
             else Hit(target, f.Damage, CauseOf(f));
         }
-        if (UnitCatalog.IsHero(f.Type) && (f.SkillTimer -= dt) <= 0)
+        if (UnitCatalog.IsPilot(f.Type) && (f.SkillTimer -= dt) <= 0)
         {
             f.SkillTimer = _rng.RandfRange(1.2f, 2.4f);
             Send($"SKILL {f.Id} {_rng.RandiRange(0, 2)} {target.Id}");
@@ -935,8 +935,8 @@ public partial class BattleStage : Main
     private static string CauseOf(Fighter f) => f.Building ? "SHOT" : f.Type switch
     {
         UnitCatalog.PourCannon => f.Deployed ? "BLAST" : "SHOT",
-        UnitCatalog.HeroGolem => "BLAST",
-        UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.GearRanged or UnitCatalog.GearHealer or UnitCatalog.GearArc or UnitCatalog.HeroRanger => "SHOT",
+        UnitCatalog.PilotGolem => "BLAST",
+        UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.GearRanged or UnitCatalog.GearHealer or UnitCatalog.GearArc or UnitCatalog.PilotRanger => "SHOT",
         _ => "BLADE"
     };
 

@@ -4,25 +4,25 @@ using System.Collections.Generic;
 using System.Linq;
 
 // Purchases update only after HERO_ITEMS. The catalog and prices come from the server.
-public partial class HeroShopPanel : Control
+public partial class PilotShopPanel : Control
 {
-    public HeroInventorySnapshot Inventory { get; private set; }
-    public IReadOnlyDictionary<uint, HeroItemDefinition> Catalog => _catalog;
+    public PilotInventorySnapshot Inventory { get; private set; }
+    public IReadOnlyDictionary<uint, PilotItemDefinition> Catalog => _catalog;
     public event Action<string> CommandRequested;
     public event Action RecallRequested;
     public event Action EscortReleaseRequested;
-    public int EscortCount { get; private set; } // 서버 ESCORT의 지금 값: 내 영웅을 따라다니는 지휘관 병력 수
+    public int EscortCount { get; private set; } // 서버 ESCORT의 지금 값: 내 파일럿을 따라다니는 지휘관 병력 수
     public bool EscortShown => _escort?.Visible == true;
     public bool IsOpen => _shop?.Visible == true;
     public string RecallText => _recall?.Text ?? "";
-    private readonly Dictionary<uint,HeroItemDefinition> _catalog=new();
+    private readonly Dictionary<uint,PilotItemDefinition> _catalog=new();
     private readonly Dictionary<uint,Button> _buyButtons=new();
     private readonly List<Button> _slots=new();
     private PanelContainer _shop;
     private VBoxContainer _list;
     private Button _toggle,_recall,_escort;
     private Label _gold,_hint,_notice;
-    private bool _heroRole,_canRecall;
+    private bool _pilotRole,_canRecall;
     private RecallSnapshot _channel;
     private uint _tick;
     private double _noticeUntil;
@@ -77,31 +77,31 @@ public partial class HeroShopPanel : Control
         var b=new Button { Text=text,FocusMode=FocusModeEnum.None,MouseForcePassScrollEvents=false };
         b.Pressed+=pressed;return b;
     }
-    public void SetRole(bool hero)
+    public void SetRole(bool pilot)
     {
-        _heroRole=hero;Inventory=null;_channel=default;_canRecall=false;_noticeUntil=0;_tick=0;EscortCount=0;
+        _pilotRole=pilot;Inventory=null;_channel=default;_canRecall=false;_noticeUntil=0;_tick=0;EscortCount=0;
         _catalog.Clear();RebuildCatalog();_shop?.Hide();Refresh();
     }
-    public void ApplyCatalog(HeroItemDefinition[] items)
+    public void ApplyCatalog(PilotItemDefinition[] items)
     {
         _catalog.Clear();foreach (var item in items) _catalog[item.Id]=item;
         RebuildCatalog();Refresh();
     }
-    public void ApplyInventory(HeroInventorySnapshot snapshot) { if (_heroRole) { Inventory=snapshot;Refresh(); } }
-    public void SetHeroAvailability(bool canRecall)
-    { bool next=_heroRole && canRecall;if (_canRecall==next) return;_canRecall=next;Refresh(); }
+    public void ApplyInventory(PilotInventorySnapshot snapshot) { if (_pilotRole) { Inventory=snapshot;Refresh(); } }
+    public void SetPilotAvailability(bool canRecall)
+    { bool next=_pilotRole && canRecall;if (_canRecall==next) return;_canRecall=next;Refresh(); }
     public void SetRecall(RecallSnapshot channel) { _channel=channel;Refresh(); }
     public void SetTick(uint tick) { _tick=tick;Refresh(); }
-    public void SetEscort(int count) { if (!_heroRole || count<0 || count==EscortCount) return;EscortCount=count;Refresh(); }
-    public void RequestEscortRelease() { if (_heroRole && EscortCount>0) EscortReleaseRequested?.Invoke(); }
+    public void SetEscort(int count) { if (!_pilotRole || count<0 || count==EscortCount) return;EscortCount=count;Refresh(); }
+    public void RequestEscortRelease() { if (_pilotRole && EscortCount>0) EscortReleaseRequested?.Invoke(); }
     public void Notice(string text)
-    { if (!_heroRole || _notice==null) return;_notice.Text=text;_noticeUntil=Time.GetTicksMsec()/1000.0+5;Refresh(); }
+    { if (!_pilotRole || _notice==null) return;_notice.Text=text;_noticeUntil=Time.GetTicksMsec()/1000.0+5;Refresh(); }
     public override void _Process(double delta)
     { if (_notice?.Visible==true && Time.GetTicksMsec()/1000.0>=_noticeUntil) _notice.Hide(); }
-    public void Toggle() { if (_heroRole && _shop!=null) _shop.Visible=!_shop.Visible; }
+    public void Toggle() { if (_pilotRole && _shop!=null) _shop.Visible=!_shop.Visible; }
     public override void _UnhandledKeyInput(InputEvent input)
     {
-        if (!_heroRole || input is not InputEventKey { Pressed:true,Echo:false } key ||
+        if (!_pilotRole || input is not InputEventKey { Pressed:true,Echo:false } key ||
             key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed ||
             GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
         Key code=key.PhysicalKeycode!=Key.None ? key.PhysicalKeycode : key.Keycode;
@@ -114,7 +114,7 @@ public partial class HeroShopPanel : Control
     }
     public string BuyBlockReason(uint id)
     {
-        if (!_heroRole || Inventory==null || !_catalog.TryGetValue(id,out var item)) return Lang.T("정보 대기 중");
+        if (!_pilotRole || Inventory==null || !_catalog.TryGetValue(id,out var item)) return Lang.T("정보 대기 중");
         var s=Inventory;
         if (s.TeamTier < item.Tier) return Lang.F("아군 HQ {0}티어 필요",item.Tier);
         if (item.From!=0)
@@ -134,7 +134,7 @@ public partial class HeroShopPanel : Control
     { if (BuyBlockReason(id)==null) CommandRequested?.Invoke(Protocol.BuildBuyItem(id)); }
     public void RequestSell(int slot)
     {
-        if (_heroRole && Inventory is { CanShop:true } s && slot>=0 && slot<4 && s.Items[slot]!=0 && !s.Pending[slot])
+        if (_pilotRole && Inventory is { CanShop:true } s && slot>=0 && slot<4 && s.Items[slot]!=0 && !s.Pending[slot])
             CommandRequested?.Invoke(Protocol.BuildSellItem(slot));
     }
     private void RebuildCatalog()
@@ -160,12 +160,12 @@ public partial class HeroShopPanel : Control
     }
     private void Refresh()
     {
-        Visible=_heroRole;
+        Visible=_pilotRole;
         if (_gold==null) return;
         _gold.Text=Inventory==null ? Lang.T("골드 —") : $"{Inventory.Gold:N0} G";
         _toggle.Disabled=Inventory==null;
         _recall.Disabled=!_canRecall || _channel.Active;
-        _escort.Visible=_heroRole && EscortCount>0;
+        _escort.Visible=_pilotRole && EscortCount>0;
         _escort.Text=Lang.F("호위대 {0}기 · 해산 [N]",EscortCount);
         _recall.Text=_channel.Active ? _channel.Remaining(_tick)>0 ? Lang.F("귀환 {0:0.0}초",_channel.Remaining(_tick)) : Lang.T("귀환 확인 중") : Lang.T("귀환 [B]");
         // Buying at the respawn zone explains itself; only the remote delivery rule needs words.

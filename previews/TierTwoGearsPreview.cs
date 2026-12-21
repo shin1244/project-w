@@ -5,7 +5,7 @@ using System;
 // ally and enemy colors, with one arc bounce lit.
 // --capture saves docs/images/tier-two-gears.png; --blocks shows them in block graphics (BlockLook)
 // and saves docs/images/tier-two-gears-blocks.png instead. --game-view (with --blocks, at 420x140) looks
-// down at the match camera's angle and a hero's starting zoom on lane-brick ground, the size players
+// down at the match camera's angle and a pilot's starting zoom on lane-brick ground, the size players
 // tell the kinds apart at, and saves docs/images/tier-two-gears-game.png blown up three times.
 public partial class TierTwoGearsPreview : Node3D
 {
@@ -66,7 +66,7 @@ public partial class TierTwoGearsPreview : Node3D
         camera.LookAtFromPosition(new Vector3(0, 9, 10), new Vector3(0, .9f, 0), Vector3.Up);
         if (gameView)
         {
-            // Main.tscn's camera pitch; a hero starts at size 38 on a 900-pixel-high window (Main.FrameStartingView).
+            // Main.tscn's camera pitch; a pilot starts at size 38 on a 900-pixel-high window (Main.FrameStartingView).
             camera.Size = 38f * GetWindow().Size.Y / 900f;
             camera.Rotation = new Vector3(-Mathf.Acos(.56552833f), 0, 0);
             camera.Position = new Vector3(0, 30.7f, 30 / Mathf.Tan(Mathf.Acos(.56552833f)));

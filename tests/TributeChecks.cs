@@ -34,7 +34,7 @@ public partial class TributeChecks : Main
             Receive("TRIBUTE 1 ACTIVE 0 0 0 0 0 0 0 0 0");
             Check(Tribute == null, "Unsynchronized world cannot accept tribute snapshots");
 
-            BeginHeroSession();
+            BeginPilotSession();
             await CheckJungle(wire);
             Receive("TRIBUTE 0 WAITING 0 0 3600 0 0 0 0 0 0");
             Check(Tribute is { Active: false, NextSpawnTick: 3600 } && !_tributeView.IsVisibleInTree() &&
@@ -121,7 +121,7 @@ public partial class TributeChecks : Main
             Check(wire.Length == beforeWire, "Disconnected world cannot send tribute or fallback movement commands");
 
             typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
-            BeginHeroSession();
+            BeginPilotSession();
             Receive("TRIBUTE 4 WAITING 0 0 0 0 0 0 0 1 1");
             Check(Tribute.RamsMarching && _tributePanel.CollectionText == "" &&
                 _tributePanel.StatusText == Lang.T("공성추 진군 중") && !_tributeView.IsVisibleInTree(),
@@ -234,7 +234,7 @@ public partial class TributeChecks : Main
             }
     }
 
-    private void BeginHeroSession()
+    private void BeginPilotSession()
     {
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
@@ -260,7 +260,7 @@ public partial class TributeChecks : Main
     private void CheckReset(string context) => Check(Tribute == null && !_tributeView.IsVisibleInTree() &&
         !_tributePanel.IsVisibleInTree(), $"{context} must clear tribute state, target, and HUD");
 
-    // 정글몹(팀 0)과 금덩어리: 중립 유닛만 팀 0을 받고, 영웅 우클릭은 NUGGET 명령 하나만 보낸다.
+    // 정글몹(팀 0)과 금덩어리: 중립 유닛만 팀 0을 받고, 파일럿 우클릭은 NUGGET 명령 하나만 보낸다.
     private async Task CheckJungle(MemoryStream wire)
     {
         Receive("UNIT 400 900 0 5 5 0");

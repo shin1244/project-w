@@ -51,7 +51,7 @@ English(기본)와 한국어 중에서 고릅니다. 고르는 즉시 열려 있
 | 로비가 보내는 거절 (`MatchSession.Describe`) | 오류 코드로 번역함. 모르는 코드는 로비 문장 그대로 |
 | 로비가 보내는 지역 이름, 방 화면의 용병 이름 | 알려진 이름만 번역함 (`en.po`) |
 | 경기 중 HUD: 명령창·선택 정보·미니언 편성·영웅 스킬과 상점·팀 창·관전 창·마석·건설 배치·유닛/건물 이름과 설명·스킬 설명, 맵 확인 문구와 맵 동기화 오류(로딩 화면에도 나옴) (`ui/`, `game/Main.cs`, `units/`, `buildings/`, `input/`, `maps/`, `events/`) | 번역함 |
-| 상점·장비 칸·배송 상자의 아이템 이름과 효과 (`ITEM_CATALOG`, `network/HeroEconomySnapshot.cs`) | 이름은 서버가 보내는 `key`로 `en.po`의 `msgctxt "item"`을 찾고, 없으면 서버의 한국어 이름. 효과는 서버 `effects`의 종류·값으로 클라이언트가 적고, `effects`가 없는 예전 서버나 모르는 종류가 섞이면 서버의 한국어 `description` |
+| 상점·장비 칸·배송 상자의 아이템 이름과 효과 (`ITEM_CATALOG`, `network/PilotEconomySnapshot.cs`) | 이름은 서버가 보내는 `key`로 `en.po`의 `msgctxt "item"`을 찾고, 없으면 서버의 한국어 이름. 효과는 서버 `effects`의 종류·값으로 클라이언트가 적고, `effects`가 없는 예전 서버나 모르는 종류가 섞이면 서버의 한국어 `description` |
 | 서버가 보내는 문장: 경기 중 `ERR` 거절(건설·구매·편성 등), 방 채팅의 회색 안내 줄(입장·방장 변경·카운트다운 등) | 한국어 그대로. 바꾸려면 서버가 코드나 키를 보내도록 프로토콜을 바꿔야 함 |
 | 맵 파일의 라인 이름(`maps/test.json`의 `top`·`bottom`) | `top`·`bottom`은 미니언 편성에서 `윗길`·`아랫길`(영어 `Top lane`·`Bottom lane`)로 보임. 다른 이름은 맵 데이터 그대로, 이름이 없으면 `라인 n` (`MinionPanel.LaneLabel`) |
 | 개발용 경고(`GD.PushWarning`·`GD.Print`) | 한국어 그대로 |

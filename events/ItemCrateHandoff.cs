@@ -2,14 +2,14 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 
-// Presentation only: the server removed an allied crate right next to its owner's hero, so the hero
-// took it. The crate flies from where it was (a crew's head or the ground) onto the hero, opens with
+// Presentation only: the server removed an allied crate right next to its owner's pilot, so the pilot
+// took it. The crate flies from where it was (a crew's head or the ground) onto the pilot, opens with
 // a few gas-lamp glints and sinks in. No message is predicted; nothing here changes the inventory.
 public partial class ItemCrateHandoff : Node3D
 {
-    // How close the owner's hero must stand to the crate's last spot. Pickup, delivery and the spawn
+    // How close the owner's pilot must stand to the crate's last spot. Pickup, delivery and the spawn
     // point all hand over within a few metres; a crate removed by a sale or a new purchase is usually
-    // far from the hero, and then the crate just disappears as before.
+    // far from the pilot, and then the crate just disappears as before.
     public const float ReceiveRadius = 4.5f;
     private const float Lifetime = .9f, FlightTime = .24f, OpenTime = .16f, SinkStart = .56f;
     private const int GlintCount = 8;
@@ -21,7 +21,7 @@ public partial class ItemCrateHandoff : Node3D
     private readonly MeshInstance3D[] _glints = new MeshInstance3D[GlintCount];
     private readonly Vector3[] _glintVelocities = new Vector3[GlintCount];
     private readonly List<MeshInstance3D> _chestParts = new();
-    private Unit _hero;
+    private Unit _pilot;
     private Vector3 _start, _top;
     private Node3D _crate, _lid;
     private MeshInstance3D _ring, _flash;
@@ -29,7 +29,7 @@ public partial class ItemCrateHandoff : Node3D
     private float _age;
     private bool _burst;
 
-    // The owner's visible hero next to where the crate was, or null when nobody took it.
+    // The owner's visible pilot next to where the crate was, or null when nobody took it.
     public static Unit Receiver(ItemCrateView crate, IEnumerable<Unit> units)
     {
         Vector3 at = crate.GlobalPosition;
@@ -37,7 +37,7 @@ public partial class ItemCrateHandoff : Node3D
         float bestDistance = ReceiveRadius * ReceiveRadius;
         foreach (Unit unit in units)
         {
-            if (unit.OwnerId != crate.Snapshot.PlayerId || !UnitCatalog.IsHero(unit.UnitType) ||
+            if (unit.OwnerId != crate.Snapshot.PlayerId || !UnitCatalog.IsPilot(unit.UnitType) ||
                 unit.IsDying || !unit.IsVisibleInTree()) continue;
             Vector3 gap = unit.GlobalPosition - at;
             float distance = gap.X * gap.X + gap.Z * gap.Z;
@@ -46,15 +46,15 @@ public partial class ItemCrateHandoff : Node3D
         return best;
     }
 
-    public static void Spawn(Node3D parent, ItemCrateView crate, Unit hero)
+    public static void Spawn(Node3D parent, ItemCrateView crate, Unit pilot)
     {
         if (!GodotObject.IsInstanceValid(parent) || !parent.IsInsideTree()) return;
-        var effect = new ItemCrateHandoff { Name = "ItemCrateHandoff", _hero = hero };
+        var effect = new ItemCrateHandoff { Name = "ItemCrateHandoff", _pilot = pilot };
         parent.AddChild(effect);
-        effect.GlobalPosition = hero.GlobalPosition;
-        effect._start = crate.ChestPosition - hero.GlobalPosition;
-        // Over the hero's back or head, clear of the health bar.
-        effect._top = Vector3.Up * (hero.HealthBarHeight - 1.25f);
+        effect.GlobalPosition = pilot.GlobalPosition;
+        effect._start = crate.ChestPosition - pilot.GlobalPosition;
+        // Over the pilot's back or head, clear of the health bar.
+        effect._top = Vector3.Up * (pilot.HealthBarHeight - 1.25f);
         effect._crate.Position = effect._start;
     }
 
@@ -117,8 +117,8 @@ public partial class ItemCrateHandoff : Node3D
     {
         float dt = (float)delta;
         _age += dt;
-        if (GodotObject.IsInstanceValid(_hero) && _hero.IsInsideTree() && !_hero.IsDying)
-            GlobalPosition = _hero.GlobalPosition;
+        if (GodotObject.IsInstanceValid(_pilot) && _pilot.IsInsideTree() && !_pilot.IsDying)
+            GlobalPosition = _pilot.GlobalPosition;
 
         if (_age < FlightTime)
         {
@@ -130,7 +130,7 @@ public partial class ItemCrateHandoff : Node3D
         {
             float open = Mathf.Clamp((_age - FlightTime) / OpenTime, 0, 1);
             _crate.Position = _top;
-            // A quick squash as it lands on the hero, then the lid springs past open and settles.
+            // A quick squash as it lands on the pilot, then the lid springs past open and settles.
             _crate.Scale = new Vector3(1, 1 - .14f * Mathf.Sin(open * Mathf.Pi), 1);
             _lid.Rotation = new Vector3(-Mathf.DegToRad(118) * EaseOutBack(open), 0, 0);
         }
@@ -157,7 +157,7 @@ public partial class ItemCrateHandoff : Node3D
                 _glints[i].Scale = Vector3.One * Mathf.Lerp(1.15f, .35f, burst);
                 _glints[i].Transparency = Mathf.Clamp((burst - .45f) / .55f, 0, 1);
             }
-            // The ring closes on the hero's feet: something was received, not struck.
+            // The ring closes on the pilot's feet: something was received, not struck.
             float radius = Mathf.Lerp(1.7f, .55f, 1 - (1 - burst) * (1 - burst));
             _ring.Scale = new Vector3(radius, .2f, radius);
             _ringMaterial.AlbedoColor = new Color(GasLamp, .85f * (1 - burst));

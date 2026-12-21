@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 // 높은 RTS 카메라에서도 유닛과 건물의 윤곽이 읽히도록 모델에 테두리를 씌웁니다.
-// 모든 유닛은 진영과 무관하게 얇은 검은 테두리 하나를 씁니다. 편은 옷의 진영색(영웅은 체력바 색)으로 읽습니다.
+// 모든 유닛은 진영과 무관하게 얇은 검은 테두리 하나를 씁니다. 편은 옷의 진영색(파일럿은 체력바 색)으로 읽습니다.
 // 건물은 어두운 기름때 색 테두리입니다.
 // 재질은 종류마다 하나를 모든 모델이 공유하고, 메시마다 MaterialOverlay 한 칸만 씁니다.
 public sealed class ModelOutline : IDisposable

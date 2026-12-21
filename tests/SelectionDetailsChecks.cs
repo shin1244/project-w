@@ -146,7 +146,7 @@ public partial class SelectionDetailsChecks : Main
             Receive("EXP 3 40 200");
             Receive($"MAP 2 {Map.MapHash}");
             Check(!Single.Visible && !Grid.Visible, "Map resynchronization clears details");
-            Check(LocalRole == PlayerRole.None && !Skills.Visible && Skills.HeroType == null && UnitInfo.Experience == null,
+            Check(LocalRole == PlayerRole.None && !Skills.Visible && Skills.PilotType == null && UnitInfo.Experience == null,
                 "Map resynchronization clears the previous hero role and skill panel");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
@@ -160,7 +160,7 @@ public partial class SelectionDetailsChecks : Main
             Receive("EXP 2 10 150");
             InvokeMain("OnConnectionClosed", "Selection details test disconnect");
             Check(!Single.Visible && !Grid.Visible, "Disconnect clears details");
-            Check(LocalRole == PlayerRole.None && LocalHeroType == null && !Skills.Visible && UnitInfo.Experience == null,
+            Check(LocalRole == PlayerRole.None && LocalPilotType == null && !Skills.Visible && UnitInfo.Experience == null,
                 "Disconnect cannot retain a hero HUD for the next session");
             Check(_commands == 0, "All inspection and selection gestures send no server commands");
             Check(_details.FindChildren("*", "SubViewport", true, false).Count == 0 &&
@@ -180,7 +180,7 @@ public partial class SelectionDetailsChecks : Main
         Rect2 commandsRect = Commands.GetGlobalRect();
         Receive("WELCOME 7 1 HERO 200");
         await Layout();
-        Check(LocalRole == PlayerRole.Hero && LocalHeroType == 200 && Skills.HeroType == 200 && Skills.Visible && !_details.Visible,
+        Check(LocalRole == PlayerRole.Pilot && LocalPilotType == 200 && Skills.PilotType == 200 && Skills.Visible && !_details.Visible,
             "HERO welcome stores the hero type and replaces only the middle panel");
         Check(Skills.GetNode("Content/Slots").GetChildren().OfType<Control>().Count(slot => slot.Visible) == 5 &&
             Skills.GetNode("Content/Slots").FindChildren("Key", "Label", true, false).OfType<Label>().Where(label => label.IsVisibleInTree()).Select(label => label.Text).SequenceEqual(new[] { "P", "Q", "W", "E", "R" }) &&
@@ -190,9 +190,9 @@ public partial class SelectionDetailsChecks : Main
             UnitInfo.GetGlobalRect().End == commandsRect.End && UnitInfo.FindChildren("*", "Button", true, false).Count == 0,
             "AOS replaces commands with a smaller read-only information panel at the same bottom-right corner");
         foreach (string invalid in new[] { "WELCOME 8 2", "WELCOME 8 2 HERO", "WELCOME 8 2 HERO nope", "WELCOME 8 2 HERO -1", "WELCOME 8 2 HERO 4294967296", "WELCOME 8 2 COMMANDER 200", "WELCOME 8 2 OTHER", "WELCOME 0 2 HERO 200", "WELCOME 8 0 HERO 200" }) Receive(invalid);
-        Check(LocalRole == PlayerRole.Hero && LocalHeroType == 200 && Units.LocalTeam == 1 && Skills.Visible,
+        Check(LocalRole == PlayerRole.Pilot && LocalPilotType == 200 && Units.LocalTeam == 1 && Skills.Visible,
             "Invalid welcome messages cannot partially change team, ownership or HUD");
-        CheckHeroVitals();
+        CheckPilotVitals();
         CheckTeamFrame();
         await CheckShieldSync();
         await CheckCompactInfo();
@@ -218,7 +218,7 @@ public partial class SelectionDetailsChecks : Main
         Receive("WELCOME 7 1 COMMANDER");
         Receive("EXP 9 100 500");
         Check(_details.Visible && Commands.Visible && Commands.GetGlobalRect() == commandsRect && !UnitInfo.Visible &&
-            UnitInfo.InspectedUnit == null && UnitInfo.Experience == null && !Skills.Visible && Skills.HeroType == null && LocalHeroType == null && Skills.HeroUnitId == null,
+            UnitInfo.InspectedUnit == null && UnitInfo.Experience == null && !Skills.Visible && Skills.PilotType == null && LocalPilotType == null && Skills.PilotUnitId == null,
             "COMMANDER restores the original RTS panels and clears AOS inspection");
     }
 
@@ -246,7 +246,7 @@ public partial class SelectionDetailsChecks : Main
         Receive("WELCOME 7 1 HERO 200");
         foreach (string invalid in new[] { "EXP 0 0 100", "EXP 1 -1 100", "EXP 1 100 100", "EXP 1 1 0", "EXP 1 0 -1",
             "EXP 1 NaN 100", "EXP 1 2", "EXP 1 2 100 extra", "EXP 2147483648 0 100", "EXP 1 9223372036854775808 100" }) Receive(invalid);
-        Check(UnitInfo.Experience == new HeroExperienceSnapshot(1, 35, 100), "Repeated WELCOME and malformed EXP preserve valid progress");
+        Check(UnitInfo.Experience == new PilotExperienceSnapshot(1, 35, 100), "Repeated WELCOME and malformed EXP preserve valid progress");
         Receive("EXP 2 25 150");
         Receive("HP 8005 203.5 330");
         Receive("STATS 8005 22 0.7 0.8 6 10 0");
@@ -336,7 +336,7 @@ public partial class SelectionDetailsChecks : Main
         Receive("HIDE 8006");
     }
 
-    private void CheckHeroVitals()
+    private void CheckPilotVitals()
     {
         var health = Skills.GetNode<ProgressBar>("Content/Vitals/Health/Bar");
         var mana = Skills.GetNode<ProgressBar>("Content/Vitals/Mana/Bar");
@@ -346,12 +346,12 @@ public partial class SelectionDetailsChecks : Main
         Receive("UNIT 200 8001 9 0 0 1");
         Receive("UNIT 200 8002 7 0 0 2");
         Receive("HP 8001 300 600");
-        Check(Skills.HeroUnitId == null && health.Value == 0, "Other players and other teams do not bind the hero HUD");
+        Check(Skills.PilotUnitId == null && health.Value == 0, "Other players and other teams do not bind the hero HUD");
         Receive("UNIT 200 8001 7 0 0 1");
         Receive("HP 8001 300 600");
-        Check(Skills.HeroUnitId == 8001 && health.Value == 50 && hpText.Text == "300 / 600" && mpText.Text == "— / —",
+        Check(Skills.PilotUnitId == 8001 && health.Value == 50 && hpText.Text == "300 / 600" && mpText.Text == "— / —",
             "UNIT ownership identifies the hero independently of selection; HP changes only the health bar");
-        Check(Units.TryGetUnit(8001, out Unit hero) && hero.UnitType == UnitCatalog.HeroTest && hero.HealthBar.CurrentHP == 300,
+        Check(Units.TryGetUnit(8001, out Unit pilot) && pilot.UnitType == UnitCatalog.PilotWolf && pilot.HealthBar.CurrentHP == 300,
             "The registered hero model and the AOS health bar consume the same HP snapshot");
         Receive("MANA 8001 45 90");
         Receive("HP 8001 450 600");
@@ -367,13 +367,13 @@ public partial class SelectionDetailsChecks : Main
         Receive("REMOVE 8001");
         Receive("HP 8001 600 600");
         Receive("MANA 8001 90 90");
-        Check(Skills.HeroUnitId == null && health.Value == 0 && mana.Value == 0 && hpText.Text == "— / —" && mpText.Text == "— / —",
+        Check(Skills.PilotUnitId == null && health.Value == 0 && mana.Value == 0 && hpText.Text == "— / —" && mpText.Text == "— / —",
             "Removing the hero clears both bars and ignores late updates");
         Receive("UNIT 200 8003 7 0 0 1");
         Receive("HP 8003 600 600");
         Check(health.Value == 100 && mpText.Text == "— / —", "A replacement hero starts with fresh values");
         Receive("UNIT 200 8003 9 0 0 1");
-        Check(Skills.HeroUnitId == null && hpText.Text == "— / —", "Losing ownership clears the former hero's vitals");
+        Check(Skills.PilotUnitId == null && hpText.Text == "— / —", "Losing ownership clears the former hero's vitals");
         Receive("HIDE 8002");
         Receive("HIDE 8003");
     }

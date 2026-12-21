@@ -32,7 +32,7 @@ public partial class RecoveryClientChecks : Main
             CheckMarshalSkillTargets(wire);
             CheckItemTiers(wire);
             Begin();
-            Check(LocalHeroType==202 && Units.TryGetUnit(701,out _) && Skills.HeroUnitId==701 &&
+            Check(LocalPilotType==202 && Units.TryGetUnit(701,out _) && Skills.PilotUnitId==701 &&
                 Skills.Definition(0)?.Id=="marshal-shot", "Marshal must be spawned and controllable with server abilities");
             Receive(CatalogLine);
             Receive("HERO_ITEMS 400 1 0 0 0 0 0 0 0 0 0");
@@ -67,7 +67,7 @@ public partial class RecoveryClientChecks : Main
             Receive("MARSHAL 701 660 1440");
             Check(Skills.StatusText==Lang.F("E · 돌격 나팔 {0}초",4)+" / "+Lang.F("R · 강제 징집 {0}초",30),"Marshal persistent effects use server end ticks");
             Receive("TICK 660");Check(Skills.StatusText==Lang.F("R · 강제 징집 {0}초",26),"March expires independently of rally");
-            Receive("HIDE 701");Check(!Skills.HeroUnitId.HasValue && Skills.StatusText==Lang.T("영웅 대기 중"),"Hidden hero drops stale effects and controls");
+            Receive("HIDE 701");Check(!Skills.PilotUnitId.HasValue && Skills.StatusText==Lang.T("영웅 대기 중"),"Hidden hero drops stale effects and controls");
             before=wire.Length;InvokeMain("RequestRecall");Check(wire.Length==before,"No recall without own hero");
             Receive("WELCOME 7 1 COMMANDER");
             Check(Shop.EscortCount==0 && !Shop.EscortShown,"A role change forgets the escort until the server sends it again");
@@ -106,21 +106,21 @@ public partial class RecoveryClientChecks : Main
         Unit enemy=Units.LiveUnits.Single(u=>u.UnitId==711), ally=Units.LiveUnits.Single(u=>u.UnitId==712);
         long sent=wire.Length;
         Check(!Skills.AcceptsTarget(0,enemy),"Enemy worker cannot be selected for hero Q");
-        Units.RequestHeroSkill(Skills.Definition(0).Value,701,new SkillInput(0,enemy));
+        Units.RequestPilotSkill(Skills.Definition(0).Value,701,new SkillInput(0,enemy));
         Check(wire.Length==sent,"Direct hero skill request cannot bypass enemy worker exclusion");
         Receive("ABILITY UNIT 202 1 blessing ALLY 9 12 0");
         Check(!Skills.AcceptsTarget(1,ally),"Ally worker cannot be selected for hero buffs");
-        Units.RequestHeroSkill(Skills.Definition(1).Value,701,new SkillInput(1,ally));
+        Units.RequestPilotSkill(Skills.Definition(1).Value,701,new SkillInput(1,ally));
         Check(wire.Length==sent,"Direct hero skill request cannot bypass ally worker exclusion");
         Unit soldier=Units.LiveUnits.Single(u=>u.UnitId==713);
         Check(Skills.AcceptsTarget(0,soldier),"Military units remain selectable hero skill targets");
-        Units.RequestHeroSkill(Skills.Definition(0).Value,701,new SkillInput(0,soldier));
+        Units.RequestPilotSkill(Skills.Definition(0).Value,701,new SkillInput(0,soldier));
         Check(After(wire,sent)=="SKILL 0 713\n","Hero skill commands still target soldiers normally");
         sent=wire.Length;
         Units.RequestContextOrder(enemy,enemy.GlobalPosition);
         Check(After(wire,sent)=="ATTACK 711 701\n","Workers remain valid hero basic attack targets");
-        Check(SkillDescriptions.Passive(UnitCatalog.HeroMarshal).Contains(Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")) &&
-            SkillDescriptions.Active(UnitCatalog.HeroTest,3,"wolf-devour",rank:1).Contains(Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.")),
+        Check(SkillDescriptions.Passive(UnitCatalog.PilotMarshal).Contains(Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")) &&
+            SkillDescriptions.Active(UnitCatalog.PilotWolf,3,"wolf-devour",rank:1).Contains(Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.")),
             "Hero descriptions disclose worker exclusion");
     }
     private void CheckMarshalSkillTargets(MemoryStream wire)
@@ -131,7 +131,7 @@ public partial class RecoveryClientChecks : Main
         var animation=Units.LiveUnits.Single(unit=>unit.UnitId==701).GetNode<MarshalAnimation>("MarshalAnimation");
         Node3D ShotTarget() => (Node3D)typeof(MarshalAnimation).GetField("_shotTarget",Private).GetValue(animation);
         long sent=wire.Length;
-        Units.RequestHeroSkill(Skills.Definition(0).Value,701,new SkillInput(0,target));
+        Units.RequestPilotSkill(Skills.Definition(0).Value,701,new SkillInput(0,target));
         Check(After(wire,sent)=="SKILL 0 713\n" && ShotTarget()==null,
             "Skill input sends a request without starting target presentation");
         Receive("SKILL 701 0 713");
@@ -160,8 +160,8 @@ public partial class RecoveryClientChecks : Main
         Receive("BUILDING_HIDE 714");Receive("SKILL 701 0 714");
         Check(ShotTarget()==null,"Removed building cannot remain a shot target");
     }
-    // 영웅 호위대: 내 영웅의 ESCORT 수만 장비 칸 아래 버튼으로 보이고, 버튼·N은 ESCORT_RELEASE 하나만 보냅니다.
-    // 수는 서버 값만 따르고, 다른 영웅의 값·잘못된 메시지는 무시합니다. 역할이 바뀌면 0으로 돌아가는 것은 본문에서 봅니다.
+    // 파일럿 호위대: 내 파일럿의 ESCORT 수만 장비 칸 아래 버튼으로 보이고, 버튼·N은 ESCORT_RELEASE 하나만 보냅니다.
+    // 수는 서버 값만 따르고, 다른 파일럿의 값·잘못된 메시지는 무시합니다. 역할이 바뀌면 0으로 돌아가는 것은 본문에서 봅니다.
     private void CheckEscort(MemoryStream wire)
     {
         var button=(Button)Shop.FindChild("Escort",true,false);
@@ -205,8 +205,8 @@ public partial class RecoveryClientChecks : Main
         Check(Shop.Inventory == inventory, "Invalid appended team tier cannot replace inventory");
         Receive("HERO_ITEMS 1000 1 1 7 0 0 0 0 0 0 0");
         Check(Shop.Inventory.TeamTier == 1 && Shop.BuyBlockReason(13) != null, "Legacy inventory is parsed conservatively without unlocking tiers");
-        Check(!HeroItemDefinition.TryParseCatalog(catalog.Replace("\"from\":7", "\"from\":13"),out _) &&
-            !HeroItemDefinition.TryParseCatalog(catalog.Replace("\"tier\":3", "\"tier\":2"),out _),
+        Check(!PilotItemDefinition.TryParseCatalog(catalog.Replace("\"from\":7", "\"from\":13"),out _) &&
+            !PilotItemDefinition.TryParseCatalog(catalog.Replace("\"tier\":3", "\"tier\":2"),out _),
             "Cyclic ancestry and mismatched tier catalogs are rejected");
     }
     private void CheckSkillProgression(MemoryStream wire)
@@ -277,11 +277,11 @@ public partial class RecoveryClientChecks : Main
         Check(Skills.Progress?.Passive==4,"Passive persists across death and respawn");
         Receive("WELCOME 7 1 COMMANDER");
         Check(Skills.Progress==null && !Skills.CanUpgrade(0),"Role change clears progression");
-        Check(!HeroSkillProgressSnapshot.TryParse("HERO_SKILLS 200 4 2 1 0 0 0 0 0".Split(' '),out _) &&
-            !HeroSkillProgressSnapshot.TryParse("HERO_SKILLS 200 9 6 1 0 0 0 1 0".Split(' '),out _) &&
-            !HeroSkillProgressSnapshot.TryParse("HERO_SKILLS 200 5 -1 0 0 0 0 0 0".Split(' '),out _) &&
-            !HeroSkillProgressSnapshot.TryParse($"HERO_SKILLS 200 {HeroSkillProgressSnapshot.MaxHeroLevel+1} {HeroSkillProgressSnapshot.MaxHeroLevel} 0 0 0 0 0 0".Split(' '),out _) &&
-            HeroSkillProgressSnapshot.TryParse($"HERO_SKILLS 200 {HeroSkillProgressSnapshot.MaxHeroLevel} {HeroSkillProgressSnapshot.MaxHeroLevel-1} 0 0 0 0 0 0".Split(' '),out _),"Invalid progression levels/points rejected; max level accepted");
+        Check(!PilotSkillProgressSnapshot.TryParse("HERO_SKILLS 200 4 2 1 0 0 0 0 0".Split(' '),out _) &&
+            !PilotSkillProgressSnapshot.TryParse("HERO_SKILLS 200 9 6 1 0 0 0 1 0".Split(' '),out _) &&
+            !PilotSkillProgressSnapshot.TryParse("HERO_SKILLS 200 5 -1 0 0 0 0 0 0".Split(' '),out _) &&
+            !PilotSkillProgressSnapshot.TryParse($"HERO_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel+1} {PilotSkillProgressSnapshot.MaxPilotLevel} 0 0 0 0 0 0".Split(' '),out _) &&
+            PilotSkillProgressSnapshot.TryParse($"HERO_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel} {PilotSkillProgressSnapshot.MaxPilotLevel-1} 0 0 0 0 0 0".Split(' '),out _),"Invalid progression levels/points rejected; max level accepted");
     }
     private void CheckManaSync(MemoryStream wire)
     {
@@ -355,10 +355,10 @@ public partial class RecoveryClientChecks : Main
             "Self and point activations do not infer a target ID from coordinates");
         foreach (string invalid in new[] { "SKILL 701 0 0", "SKILL 701 0 -1", "SKILL 701 0 nope", "SKILL 701 2 NaN 0" })
             Check(!SkillActivationSnapshot.TryParse(invalid.Split(' '),out _),"Invalid skill target or coordinates are rejected");
-        Check(HeroItemDefinition.TryParseCatalog(CatalogLine,out var defs) && defs.Length==3 && defs[2].From==1,"Catalog with Korean names and upgrade lineage");
-        Check(!HeroItemDefinition.TryParseCatalog("ITEM_CATALOG [null]",out _) &&
-            !HeroInventorySnapshot.TryParse("HERO_ITEMS 5 0 0 0 1 0 0 0 0 0 0".Split(' '),out _) &&
-            !HeroInventorySnapshot.TryParse("HERO_ITEMS -1 0 0 0 0 0 0 0 0 0 0".Split(' '),out _) &&
+        Check(PilotItemDefinition.TryParseCatalog(CatalogLine,out var defs) && defs.Length==3 && defs[2].From==1,"Catalog with Korean names and upgrade lineage");
+        Check(!PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [null]",out _) &&
+            !PilotInventorySnapshot.TryParse("HERO_ITEMS 5 0 0 0 1 0 0 0 0 0 0".Split(' '),out _) &&
+            !PilotInventorySnapshot.TryParse("HERO_ITEMS -1 0 0 0 0 0 0 0 0 0 0".Split(' '),out _) &&
             !ItemCrateSnapshot.TryParse("ITEM_CRATE 9 7 1 0 NaN 0".Split(' '),out _) &&
             !RecallSnapshot.TryParse("RECALL 7 300 200".Split(' '),out _) &&
             !MarshalEffectSnapshot.TryParse("MARSHAL 0 0 0".Split(' '),out _),"Reject invalid wire data");

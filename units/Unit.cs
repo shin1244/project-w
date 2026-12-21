@@ -3,7 +3,7 @@ using System;
 
 public partial class Unit : Node3D
 {
-    // UnitCatalog의 서버 타입 번호. 헤비·기어·영웅은 각자 별도 타입을 사용한다.
+    // UnitCatalog의 서버 타입 번호. 헤비·기어·파일럿은 각자 별도 타입을 사용한다.
     [Export] public uint UnitType { get; set; }
     [Export] public float HealthBarHeight { get; set; } = 2.4f;
     [Export] public bool AlwaysShowHealth { get; set; }
@@ -48,9 +48,9 @@ public partial class Unit : Node3D
     private Tween _deathTween;
     private uint _localTeam;
     private TeamMaterials _teamMaterials;
-    private bool _hero;
+    private bool _pilot;
     private uint _localPlayer;
-    // 영웅 체력바 색: 내 영웅, 아군, 적.
+    // 파일럿 체력바 색: 내 파일럿, 아군, 적.
     // 머리 위 체력바 색은 편을 나타낸다(다른 AOS처럼): 내 것 초록, 아군 파랑, 적 빨강.
     public static readonly Color OwnHealth = new("7fd35b"), AllyHealth = new("4ea6ec"), EnemyHealth = new("e5544b");
     private ModelOutline _outline;
@@ -90,18 +90,18 @@ public partial class Unit : Node3D
             visual.Scale *= scale;
             HealthBarHeight *= scale;
         }
-        _hero = UnitCatalog.IsHero(UnitType);
-        // 체력바 위계: 영웅은 크고 늘 보이며, 수가 많은 기어·병력은 작게.
-        if (_hero) AlwaysShowHealth = true;
-        HealthBar = _hero ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
+        _pilot = UnitCatalog.IsPilot(UnitType);
+        // 체력바 위계: 파일럿은 크고 늘 보이며, 수가 많은 기어·병력은 작게.
+        if (_pilot) AlwaysShowHealth = true;
+        HealthBar = _pilot ? HealthBar.Attach(this, HealthBarHeight, 66, 9)
             : UnitCatalog.IsGear(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 34, 5)
             : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
             : HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsGear(UnitType)) AddGearTeamDisc();
         if (UnitType == UnitCatalog.Crew) AddCarryIcon();
         _teamMaterials = new TeamMaterials(visual);
-        // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
-        if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
+        // 파일럿은 다른 AOS처럼 진영색 없이 파일럿마다 고유색을 입는다.
+        if (_pilot) _teamMaterials.ApplyColor(UnitCatalog.PilotColor(UnitType));
         _outline = new ModelOutline(visual);
         // 뒤 위쪽에서 비추는 따뜻한 역광(Main의 UnitRimLight)은 이 층의 메시만 밝힌다. 경기 줌에서도 어깨·투구·포신
         // 가장자리가 옆 기체와 구분된다.
@@ -245,7 +245,7 @@ public partial class Unit : Node3D
         HealthBar?.SetFill(Team == 0 || _localTeam == 0 ? null
             : _localPlayer != 0 && OwnerId == _localPlayer ? OwnHealth
             : Team == _localTeam ? AllyHealth : EnemyHealth);
-        if (!_hero) _teamMaterials?.Apply(Team, _localTeam);
+        if (!_pilot) _teamMaterials?.Apply(Team, _localTeam);
         if (_gearTeamDisc != null)
         {
             // 관전자는 DisplayTeam=1로 들어와 1팀 파랑·2팀 빨강이 된다.

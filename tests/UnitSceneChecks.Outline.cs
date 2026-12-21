@@ -41,9 +41,9 @@ public partial class UnitSceneChecks
         Receive("UNIT 1 9700 8 -12 15 2");
         Check(Outlined(own, ModelOutline.UnitMaterial), "A side change keeps the black outline");
 
-        // Heroes read like other AOS heroes: no side colour on the model; the health bar carries the side.
-        Unit mine = Spawn(UnitCatalog.HeroGolem, 9703, 7, -3, 1), ally = Spawn(UnitCatalog.HeroMarshal, 9704, 9, 0, 1),
-            rival = Spawn(UnitCatalog.HeroGolem, 9705, 8, 3, 2);
+        // Pilots read like other AOS pilots: no side colour on the model; the health bar carries the side.
+        Unit mine = Spawn(UnitCatalog.PilotGolem, 9703, 7, -3, 1), ally = Spawn(UnitCatalog.PilotMarshal, 9704, 9, 0, 1),
+            rival = Spawn(UnitCatalog.PilotGolem, 9705, 8, 3, 2);
         Check(!mine.HasNode("MachineWeight"), "Heroes keep the plain outline without machine weight");
         Check(Outlined(mine, ModelOutline.UnitMaterial) && Outlined(ally, ModelOutline.UnitMaterial) &&
             Outlined(rival, ModelOutline.UnitMaterial), "Heroes of either side share the black outline");

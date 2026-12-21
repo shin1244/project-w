@@ -1,6 +1,6 @@
 using Godot;
 
-// 서버 타입 번호: 헤비 0~99 / 기어 100~199 / 영웅 200~299 / 이벤트 유닛 300~.
+// 서버 타입 번호: 헤비 0~99 / 기어 100~199 / 파일럿 200~299 / 이벤트 유닛 300~.
 // 소유권과 유닛 종류는 별개다.
 public static class UnitCatalog
 {
@@ -17,10 +17,10 @@ public static class UnitCatalog
     public const uint GearFurnace = 103; // 2티어 근접
     public const uint GearWarden = 104;  // 2티어 근접
     public const uint GearArc = 105;     // 2티어 원거리
-    public const uint HeroTest = 200;
-    public const uint HeroGolem = 201;
-    public const uint HeroMarshal = 202;
-    public const uint HeroRanger = 203;
+    public const uint PilotWolf = 200;
+    public const uint PilotGolem = 201;
+    public const uint PilotMarshal = 202;
+    public const uint PilotRanger = 203;
     public const uint SiegeRam = 300;
     public const uint JungleBoar = 400;
     public const uint JungleTreant = 401;
@@ -28,20 +28,20 @@ public static class UnitCatalog
     public static bool IsGear(uint type) => type is GearMelee or GearRanged or GearHealer or GearFurnace or GearWarden or GearArc;
     // 현장 모드(SIEGE)가 있는 건설 회사 헤비. 규칙은 서버 유닛 정의의 SiteMode가 정한다.
     public static bool HasSiteMode(uint type) => type is PourCannon or Nailer or Rammer or Ash;
-    public static bool IsHero(uint type) => type is HeroTest or HeroGolem or HeroMarshal or HeroRanger;
+    public static bool IsPilot(uint type) => type is PilotWolf or PilotGolem or PilotMarshal or PilotRanger;
     public static bool IsTrainable(uint type) => type is Crew or Rammer or Nailer or Ash or PourCannon;
     public static bool IsWorkshopUnit(uint type) => type is PourCannon;
     public static bool IsBarracksUnit(uint type) => type is Rammer or Nailer or Ash;
     // 서버 TraitMechanical과 같다. ASH는 기계를 고치지 못한다.
     public static bool IsMechanical(uint type) => type is PourCannon or SiegeRam;
-    public static bool HasMana(uint type) => type == Ash || IsHero(type);
+    public static bool HasMana(uint type) => type == Ash || IsPilot(type);
     public static bool IsObjective(uint type) => type == SiegeRam;
     // 정글몹: 팀 0. 먼저 맞기 전에는 공격하지 않는다.
     public static bool IsNeutral(uint type) => type is JungleBoar or JungleTreant;
     public static bool IsAutonomous(uint type) => IsGear(type) || IsObjective(type) || IsNeutral(type);
 
     // 화면 모델 크기(docs/art-direction.md#크기와-겹침). 모델이 서버 몸(반지름)의 두 배쯤이라 무리가 한 덩어리로
-    // 겹쳐 보였으므로, 수가 많은 크루·병력·기어는 몸에 가깝게 줄인다. 영웅·공성추·정글 몬스터는 그대로
+    // 겹쳐 보였으므로, 수가 많은 크루·병력·기어는 몸에 가깝게 줄인다. 파일럿·공성추·정글 몬스터는 그대로
     // 두어 크기만으로도 중요한 유닛이 먼저 보인다. 보이는 모습만 바뀌고 선택 범위·충돌·사거리는 같다.
     // 기체(오토마타)는 멀리서도 육중해 보이게 1.2배(포격차는 원래 커서 1.1배)로 키우고 무게감 연출을 붙인다
     // (2026-12-15 사용자 결정, MachineWeight). 기어도 잘 보이게 살짝 키웠다.
@@ -57,14 +57,14 @@ public static class UnitCatalog
     // 무게감 연출(걸음 먼지)을 받는 기체.
     public static bool IsHeavyMachine(uint type) => type is Rammer or Nailer or Ash or PourCannon;
 
-    // 영웅은 다른 AOS처럼 진영색을 입지 않고 영웅마다 고유색을 쓴다(진영은 체력바 색으로 구분).
+    // 파일럿은 다른 AOS처럼 진영색을 입지 않고 파일럿마다 고유색을 쓴다(진영은 체력바 색으로 구분).
     // 진영색(파랑·빨강)과 헷갈리지 않는 색만 고른다.
-    public static Color HeroColor(uint type) => type switch
+    public static Color PilotColor(uint type) => type switch
     {
-        HeroTest => new Color("8fa83a"),    // 약품에 절은 돌연변이 늑대: 산성 초록
-        HeroGolem => new Color("c58a3a"),   // 증기 골렘: 보일러 황동빛 호박색
-        HeroMarshal => new Color("6b4f9a"), // 귀족 사령관: 가문 보라
-        HeroRanger => new Color("b09a6a"),  // 현상금 사냥꾼: 바랜 모래색
+        PilotWolf => new Color("8fa83a"),    // 약품에 절은 돌연변이 늑대: 산성 초록
+        PilotGolem => new Color("c58a3a"),   // 증기 골렘: 보일러 황동빛 호박색
+        PilotMarshal => new Color("6b4f9a"), // 귀족 사령관: 가문 보라
+        PilotRanger => new Color("b09a6a"),  // 현상금 사냥꾼: 바랜 모래색
         _ => new Color("9a9a9a")
     };
     public static string Description(uint type) => type switch
@@ -86,7 +86,7 @@ public static class UnitCatalog
         Crew => Lang.T("노동자"), Rammer => Lang.T("램머"), Nailer => Lang.T("타카"), Ash => Lang.T("ASH"), PourCannon => Lang.T("타설포"),
         GearMelee => Lang.T("근접 미니언"), GearRanged => Lang.T("원거리 미니언"), GearHealer => Lang.T("생명의 미니언"),
         GearFurnace => Lang.T("화로 미니언"), GearWarden => Lang.T("호위 미니언"), GearArc => Lang.T("전격 미니언"),
-        HeroTest => Lang.T("돌연변이 늑대"), HeroGolem => Lang.T("증기 골렘"), HeroMarshal => Lang.T("사령관"), HeroRanger => Lang.T("현상금 사냥꾼"), SiegeRam => Lang.T("공성추"),
+        PilotWolf => Lang.T("돌연변이 늑대"), PilotGolem => Lang.T("증기 골렘"), PilotMarshal => Lang.T("사령관"), PilotRanger => Lang.T("현상금 사냥꾼"), SiegeRam => Lang.T("공성추"),
         JungleBoar => Lang.T("가시 멧돼지"), JungleTreant => Lang.T("고목 수호자"), _ => Lang.T("유닛")
     };
 }

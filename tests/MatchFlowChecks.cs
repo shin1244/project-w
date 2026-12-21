@@ -19,7 +19,7 @@ public partial class MatchFlowChecks : Node
     private bool _requestedEquipment;
     private bool _rosterVerified;
     private bool _capturing, _captured;
-    private uint _team, _hero;
+    private uint _team, _pilot;
     private string _role;
 
     public override void _Ready()
@@ -41,14 +41,14 @@ public partial class MatchFlowChecks : Node
         }).CallDeferred();
     }
 
-    // Seats in run-match.ps1's order: each team's commander, then its heroes. Alone, the
-    // client plays a hero first and the commander in the second match.
+    // Seats in run-match.ps1's order: each team's commander, then its pilots. Alone, the
+    // client plays a pilot first and the commander in the second match.
     private void ChooseSeat()
     {
         int seat = _practice ? (_cycles == 0 ? 1 : 0) : _client - 1;
-        _team = (uint)(seat / 3 + 1); // The server's 3v3 seats: a commander and two heroes per team.
+        _team = (uint)(seat / 3 + 1); // The server's 3v3 seats: a commander and two pilots per team.
         _role = seat % 3 == 0 ? "COMMANDER" : "HERO";
-        _hero = seat % 3 == 0 ? 0 : new[] { UnitCatalog.HeroMarshal, UnitCatalog.HeroGolem }[seat % 3 - 1];
+        _pilot = seat % 3 == 0 ? 0 : new[] { UnitCatalog.PilotMarshal, UnitCatalog.PilotGolem }[seat % 3 - 1];
     }
 
     // Lobby and room steps through the session, as the screens' buttons do.
@@ -82,7 +82,7 @@ public partial class MatchFlowChecks : Node
         {
             _picked = true;
             ChooseSeat();
-            _session.ChooseRole(_team, _role, _hero);
+            _session.ChooseRole(_team, _role, _pilot);
             return;
         }
         if (!room.IsHost || _started) return;
@@ -112,16 +112,16 @@ public partial class MatchFlowChecks : Node
             var match = _session.Match;
             if (!_sawLoading || !game.Map.IsSynchronized || !_session.Started ||
                 game.Units.LocalTeam != match.Team ||
-                (game.LocalRole == PlayerRole.Hero) != (match.Role == "HERO")) throw new Exception("Invalid game transition");
+                (game.LocalRole == PlayerRole.Pilot) != (match.Role == "HERO")) throw new Exception("Invalid game transition");
             if (_cycles == 1 && _firstMatch == match.MatchId) throw new Exception("Reused previous world");
             // MATCH_START follows every admitted client's completed snapshot. Keep
             // this initial roster proof after faster test clients return to the lobby.
             if (!_rosterVerified)
                 _rosterVerified = (_spectate ? new uint[] { 1, 2 } : new[] { match.Team }).All(team =>
                 {
-                    var heroes = game.Units.LiveUnits.Where(unit => unit.Team == team && UnitCatalog.IsHero(unit.UnitType)).ToArray();
-                    // Three different heroes; spectator matches draw them at random.
-                    return heroes.Length == 3 && heroes.Select(unit => unit.UnitType).Distinct().Count() == 3;
+                    var pilots = game.Units.LiveUnits.Where(unit => unit.Team == team && UnitCatalog.IsPilot(unit.UnitType)).ToArray();
+                    // Three different pilots; spectator matches draw them at random.
+                    return pilots.Length == 3 && pilots.Select(unit => unit.UnitType).Distinct().Count() == 3;
                 });
             _played += delta;
             if (match.Role=="HERO" && !_requestedEquipment && game.Shop?.Inventory!=null && game.Skills.Definition(1).HasValue)
@@ -129,11 +129,11 @@ public partial class MatchFlowChecks : Node
                 var tiers = game.Shop.Catalog.Values.GroupBy(item => item.Tier).OrderBy(group => group.Key).ToArray();
                 if (tiers.Length == 0 || tiers.Any(group => group.Count() != 6) || !tiers.Select(group => group.Key).SequenceEqual(Enumerable.Range(1, tiers.Length)))
                     throw new Exception("Server item catalog must contain six items for each tier up to its last HQ tier");
-                if (game.Skills.Progress is not HeroSkillProgressSnapshot progression || progression.Level != 1 ||
+                if (game.Skills.Progress is not PilotSkillProgressSnapshot progression || progression.Level != 1 ||
                     progression.Points != 0 || progression.UltimateLearned || game.Skills.CanUse(3))
                     throw new Exception("Initial skill progression or ultimate lock missing from live server");
                 game.Shop.RequestBuy(1);
-                game.Units.RequestHeroSkill(game.Skills.Definition(1).Value,game.Skills.HeroUnitId.Value,new SkillInput(1));
+                game.Units.RequestPilotSkill(game.Skills.Definition(1).Value,game.Skills.PilotUnitId.Value,new SkillInput(1));
                 _requestedEquipment=true;
             }
             if (_played < 1.5) return;
@@ -142,7 +142,7 @@ public partial class MatchFlowChecks : Node
                 if (match.Role != "SPECTATOR" || match.Bots != 8 || game.LocalRole != PlayerRole.Spectator ||
                     game.Units.LocalTeam != 0 || game.Fog.Visible || !game.Spectator.Visible ||
                     game.Units.LiveUnits.Any(game.Units.CanControl) ||
-                    game.Units.LiveUnits.Count(u => UnitCatalog.IsHero(u.UnitType)) != 6 ||
+                    game.Units.LiveUnits.Count(u => UnitCatalog.IsPilot(u.UnitType)) != 6 ||
                     !game.Units.LiveUnits.Any(u => u.Team == 1) || !game.Units.LiveUnits.Any(u => u.Team == 2) ||
                     game.Buildings.LiveBuildings.Any(b => !b.Visible)) throw new Exception("Incomplete AI spectator world");
                 if (_cycles == 0 && OS.GetCmdlineUserArgs().Contains("--capture-spectator"))
@@ -154,8 +154,8 @@ public partial class MatchFlowChecks : Node
             if (match.Players != 6 || match.Bots != 6 - (_spectate ? 0 : _players) || (!_spectate && (match.Team != _team || match.Role != _role)))
                 throw new Exception("Invalid bot-filled match");
             if (!_rosterVerified) throw new Exception("Initial team roster did not contain exactly one wolf, golem and marshal");
-            if (match.Role == "HERO" && (match.Hero != _hero ||
-                !game.Units.LiveUnits.Any(unit => unit.UnitType == match.Hero && game.Units.CanControl(unit)) ||
+            if (match.Role == "HERO" && (match.Pilot != _pilot ||
+                !game.Units.LiveUnits.Any(unit => unit.UnitType == match.Pilot && game.Units.CanControl(unit)) ||
                 game.UnitInfo.Experience is not { Level: 1, Current: 0 }))
                 throw new Exception("Selected hero or initial experience missing");
             if (match.Role=="HERO" && (!_requestedEquipment || !game.Shop.Inventory.Items.Contains(1u) || game.Shop.Inventory.Pending.Any(p=>p)))
@@ -181,8 +181,8 @@ public partial class MatchFlowChecks : Node
         {
             game.Spectator.FocusTeam(1);
             game.Units.Camera.Size = 48;
-            var hero = game.Units.LiveUnits.First(u => u.Team == 1 && UnitCatalog.IsHero(u.UnitType));
-            game.Units.SelectSingle(hero);
+            var pilot = game.Units.LiveUnits.First(u => u.Team == 1 && UnitCatalog.IsPilot(u.UnitType));
+            game.Units.SelectSingle(pilot);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             using var picture = GetViewport().GetTexture().GetImage();

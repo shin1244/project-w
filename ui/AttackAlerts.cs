@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// 화면 밖 아군 건물·영웅이 맞으면 가장자리에 방향 화살표를 띄웁니다. 서버 메시지를
+// 화면 밖 아군 건물·파일럿이 맞으면 가장자리에 방향 화살표를 띄웁니다. 서버 메시지를
 // 새로 받지 않고 Main이 HP 감소를 알려 줍니다. 화살표를 누르면 그곳으로 카메라가 갑니다.
 // HUD 판에 가려진 곳도 화면 밖으로 보고, 화살표는 판을 피해 화면 안쪽으로 비켜 그립니다.
 public partial class AttackAlerts : Control
@@ -143,7 +143,7 @@ public partial class AttackAlerts : Control
             {
                 at + direction * 13, at - direction * 7 + side * 8, at - direction * 3, at - direction * 7 - side * 8
             }, color);
-            // 건물은 사각, 영웅은 마름모로 구분합니다.
+            // 건물은 사각, 파일럿은 마름모로 구분합니다.
             if (alert.Building) DrawRect(new Rect2(at - Vector2.One * 3, Vector2.One * 6), Colors.White);
             else DrawColoredPolygon(new[]
             {

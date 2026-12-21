@@ -11,7 +11,7 @@ public partial class HealthBar : Control
     private float _worldHeight;
     private bool _hasHealth;
     private bool _selected;
-    // 영웅 체력바: 내 영웅·아군·적 색 하나로 채운다(다른 AOS처럼). 없으면 남은 비율에 따라 초록·노랑·빨강.
+    // 파일럿 체력바: 내 파일럿·아군·적 색 하나로 채운다(다른 AOS처럼). 없으면 남은 비율에 따라 초록·노랑·빨강.
     private Color? _fill;
     private bool ShouldShow => _hasHealth && (_selected || _owner is Unit unit && CurrentHP > 0 &&
         (unit.AlwaysShowHealth || CurrentHP < MaxHP));

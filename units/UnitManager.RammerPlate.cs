@@ -2,7 +2,7 @@ public partial class UnitManager
 {
     public string RammerPlateBlockReason(Building forge)
     {
-        if (!CommanderControl || Spectating || _controlledHeroType.HasValue || !CanUseSelectedBuilding(forge) ||
+        if (!CommanderControl || Spectating || _controlledPilotType.HasValue || !CanUseSelectedBuilding(forge) ||
             forge.BuildingType != BuildingCatalog.Forge) return Lang.T("아군 비허가 실험실을 선택하세요");
         if (forge.IsUnderConstruction) return Lang.T("비허가 실험실 건설 중");
         if (Buildings.RammerPlate(forge.SideId) is not RammerPlateSnapshot state) return Lang.T("연구 정보 수신 대기");

@@ -18,10 +18,10 @@ public partial class UnitManager : Node3D
     [Export] public PackedScene GearFurnaceScene;
     [Export] public PackedScene GearWardenScene;
     [Export] public PackedScene GearArcScene;
-    [Export] public PackedScene HeroTestScene;
-    [Export] public PackedScene HeroGolemScene;
-    [Export] public PackedScene HeroMarshalScene;
-    [Export] public PackedScene HeroRangerScene;
+    [Export] public PackedScene PilotWolfScene;
+    [Export] public PackedScene PilotGolemScene;
+    [Export] public PackedScene PilotMarshalScene;
+    [Export] public PackedScene PilotRangerScene;
     [Export] public PackedScene SiegeRamScene;
     [Export] public PackedScene JungleBoarScene;
     [Export] public PackedScene JungleTreantScene;
@@ -62,10 +62,10 @@ public partial class UnitManager : Node3D
         UnitCatalog.GearFurnace => GearFurnaceScene ??= GD.Load<PackedScene>("res://units/MinionFurnace.tscn"),
         UnitCatalog.GearWarden => GearWardenScene ??= GD.Load<PackedScene>("res://units/MinionWarden.tscn"),
         UnitCatalog.GearArc => GearArcScene ??= GD.Load<PackedScene>("res://units/MinionArc.tscn"),
-        UnitCatalog.HeroTest => HeroTestScene ??= GD.Load<PackedScene>("res://units/HeroTest.tscn"),
-        UnitCatalog.HeroGolem => HeroGolemScene ??= GD.Load<PackedScene>("res://units/HeroGolem.tscn"),
-        UnitCatalog.HeroMarshal => HeroMarshalScene ??= GD.Load<PackedScene>("res://units/HeroMarshal.tscn"),
-        UnitCatalog.HeroRanger => HeroRangerScene ??= GD.Load<PackedScene>("res://units/HeroRanger.tscn"),
+        UnitCatalog.PilotWolf => PilotWolfScene ??= GD.Load<PackedScene>("res://units/HeroTest.tscn"),
+        UnitCatalog.PilotGolem => PilotGolemScene ??= GD.Load<PackedScene>("res://units/HeroGolem.tscn"),
+        UnitCatalog.PilotMarshal => PilotMarshalScene ??= GD.Load<PackedScene>("res://units/HeroMarshal.tscn"),
+        UnitCatalog.PilotRanger => PilotRangerScene ??= GD.Load<PackedScene>("res://units/HeroRanger.tscn"),
         UnitCatalog.SiegeRam => SiegeRamScene ??= GD.Load<PackedScene>("res://units/SiegeRam.tscn"),
         UnitCatalog.JungleBoar => JungleBoarScene ??= GD.Load<PackedScene>("res://units/JungleBoar.tscn"),
         UnitCatalog.JungleTreant => JungleTreantScene ??= GD.Load<PackedScene>("res://units/JungleTreant.tscn"),
@@ -80,7 +80,7 @@ public partial class UnitManager : Node3D
     private readonly HashSet<uint> _ramImpacts = new();
     private uint _localPlayerId;
     private uint _localTeam;
-    private uint? _controlledHeroType;
+    private uint? _controlledPilotType;
     private readonly CommandTargetIndicator _targetIndicator = new();
     private readonly InterpolationClock _interpolation = new();
 
@@ -104,7 +104,7 @@ public partial class UnitManager : Node3D
     {
         CommanderControl = false;
         _interpolation.Reset();
-        _controlledHeroType = null;
+        _controlledPilotType = null;
         ClearSelectionCore();
         // 사망 연출 중인 유닛은 이미 사전에서 빠졌으므로 씬 자식도 함께 정리합니다.
         foreach (Node child in GetChildren())
@@ -136,18 +136,18 @@ public partial class UnitManager : Node3D
         if (playerChanged || selectionChanged) SelectionChanged?.Invoke();
     }
 
-    // AOS는 선택 입력과 관계없이 서버가 지정한 내 영웅 한 기를 조종한다.
-    public void SetHeroControl(uint? heroType)
+    // AOS는 선택 입력과 관계없이 서버가 지정한 내 파일럿 한 기를 조종한다.
+    public void SetPilotControl(uint? pilotType)
     {
-        if (_controlledHeroType == heroType)
+        if (_controlledPilotType == pilotType)
         {
-            if (heroType.HasValue) ValidateSelection();
+            if (pilotType.HasValue) ValidateSelection();
             return;
         }
-        _controlledHeroType = heroType;
+        _controlledPilotType = pilotType;
         _controlGroups.Clear();
         ClearSelectionCore();
-        if (heroType.HasValue) ValidateSelection(notify: false);
+        if (pilotType.HasValue) ValidateSelection(notify: false);
         SelectionChanged?.Invoke();
     }
 
@@ -155,7 +155,7 @@ public partial class UnitManager : Node3D
 
     public string TownHallUpgradeBlockReason(Building hall)
     {
-        if (!CommanderControl || Spectating || _controlledHeroType.HasValue || !CanUseSelectedBuilding(hall) ||
+        if (!CommanderControl || Spectating || _controlledPilotType.HasValue || !CanUseSelectedBuilding(hall) ||
             hall.BuildingType != BuildingCatalog.TownHall) return Lang.T("아군 HQ를 선택하세요");
         if (hall.IsUnderConstruction) return Lang.T("HQ 건설 중");
         var tier = Buildings.TeamTier(hall.SideId);
@@ -169,7 +169,7 @@ public partial class UnitManager : Node3D
 
     public string ArmyUpgradeBlockReason(Building forge, bool attack)
     {
-        if (!CommanderControl || Spectating || _controlledHeroType.HasValue || !CanUseSelectedBuilding(forge) ||
+        if (!CommanderControl || Spectating || _controlledPilotType.HasValue || !CanUseSelectedBuilding(forge) ||
             forge.BuildingType != BuildingCatalog.Forge) return Lang.T("아군 조병창을 선택하세요");
         if (forge.IsUnderConstruction) return Lang.T("조병창 건설 중");
         var state = Buildings.ArmyUpgrade(forge.SideId);
@@ -195,10 +195,10 @@ public partial class UnitManager : Node3D
             CommandRequested?.Invoke(Protocol.BuildUpgradeTownHall(hall.BuildingId));
     }
 
-    public void RequestHeroSkill(SkillDefinitionSnapshot definition, uint heroId, SkillInput input)
+    public void RequestPilotSkill(SkillDefinitionSnapshot definition, uint pilotId, SkillInput input)
     {
-        if (!_controlledHeroType.HasValue || definition.UnitType != _controlledHeroType || input.Slot != definition.Slot ||
-            !TryGetUnit(heroId, out Unit hero) || !CanControl(hero) || hero.State.Activity is UnitActivity.Stun or UnitActivity.Dash) return;
+        if (!_controlledPilotType.HasValue || definition.UnitType != _controlledPilotType || input.Slot != definition.Slot ||
+            !TryGetUnit(pilotId, out Unit pilot) || !CanControl(pilot) || pilot.State.Activity is UnitActivity.Stun or UnitActivity.Dash) return;
         switch (definition.Target)
         {
             case SkillTargetMode.Self:
@@ -333,10 +333,10 @@ public partial class UnitManager : Node3D
             !Resources.TryGetResource(tree.ResourceId, out var registered) || registered != tree)) tree = null;
         if (!crew && tree == null)
         {
-            // 아군 영웅을 찍으면 새 병력이 그 영웅의 호위대가 됩니다(ARMY_RALLY FOLLOW 영웅플레이어ID).
-            if (AlliedHero(target) is Unit hero)
+            // 아군 파일럿을 찍으면 새 병력이 그 파일럿의 호위대가 됩니다(ARMY_RALLY FOLLOW 파일럿플레이어ID).
+            if (AlliedPilot(target) is Unit pilot)
             {
-                CommandRequested?.Invoke(Protocol.BuildArmyRallyFollow(hero.OwnerId));
+                CommandRequested?.Invoke(Protocol.BuildArmyRallyFollow(pilot.OwnerId));
                 return true;
             }
             if (target != null) point = target.GlobalPosition;
@@ -417,7 +417,7 @@ public partial class UnitManager : Node3D
         PumpStaffInRange(pump, count);
 
     // 건물 위 [-] [N] [+](PumpStaffBadges): 선택하지 않은 우리 편 완성 펌프에도 정할 수 있습니다.
-    public bool CanSetPumpStaffOnMap(Building pump, int count) => CommanderControl && !Spectating && !_controlledHeroType.HasValue &&
+    public bool CanSetPumpStaffOnMap(Building pump, int count) => CommanderControl && !Spectating && !_controlledPilotType.HasValue &&
         _localTeam != 0 && GodotObject.IsInstanceValid(pump) && pump.SideId == _localTeam && !pump.IsUnderConstruction &&
         PumpStaffInRange(pump, count);
 
@@ -508,21 +508,21 @@ public partial class UnitManager : Node3D
         CommandRequested?.Invoke(Protocol.BuildAttackMove(_selectedUnitIds, point.X, point.Z));
     }
 
-    // 다른 플레이어가 조종하는 살아 있는 아군 영웅. 호위대(FOLLOW·ARMY_RALLY FOLLOW)의 대상입니다.
-    public Unit AlliedHero(Node3D target) =>
+    // 다른 플레이어가 조종하는 살아 있는 아군 파일럿. 호위대(FOLLOW·ARMY_RALLY FOLLOW)의 대상입니다.
+    public Unit AlliedPilot(Node3D target) =>
         target is Unit unit && GodotObject.IsInstanceValid(unit) && !unit.IsQueuedForDeletion() && !unit.IsDying &&
-        UnitCatalog.IsHero(unit.UnitType) && _localTeam != 0 && unit.Team == _localTeam && unit.OwnerId != _localPlayerId &&
+        UnitCatalog.IsPilot(unit.UnitType) && _localTeam != 0 && unit.Team == _localTeam && unit.OwnerId != _localPlayerId &&
         _units.TryGetValue(unit.UnitId, out Unit registered) && registered == unit ? unit : null;
 
-    // 그 플레이어의 살아 있는 영웅 유닛(호위 랠리 선). 죽어 있거나 보이지 않으면 null
-    public Unit LiveHeroOf(uint ownerId) => ownerId == 0 ? null : _units.Values.FirstOrDefault(u =>
-        GodotObject.IsInstanceValid(u) && !u.IsQueuedForDeletion() && !u.IsDying && u.OwnerId == ownerId && UnitCatalog.IsHero(u.UnitType));
+    // 그 플레이어의 살아 있는 파일럿 유닛(호위 랠리 선). 죽어 있거나 보이지 않으면 null
+    public Unit LivePilotOf(uint ownerId) => ownerId == 0 ? null : _units.Values.FirstOrDefault(u =>
+        GodotObject.IsInstanceValid(u) && !u.IsQueuedForDeletion() && !u.IsDying && u.OwnerId == ownerId && UnitCatalog.IsPilot(u.UnitType));
 
-    // 지휘관이 병력을 골라 아군 영웅을 우클릭하면 그 영웅의 호위대로 붙입니다. 함께 고른 크루는 지금처럼 그 자리로 갑니다.
-    // 병력이 없거나 영웅 유저면 false를 돌려 보통 이동으로 처리합니다. 대상·소유권은 서버가 다시 검사합니다.
+    // 지휘관이 병력을 골라 아군 파일럿을 우클릭하면 그 파일럿의 호위대로 붙입니다. 함께 고른 크루는 지금처럼 그 자리로 갑니다.
+    // 병력이 없거나 파일럿 유저면 false를 돌려 보통 이동으로 처리합니다. 대상·소유권은 서버가 다시 검사합니다.
     public bool RequestFollow(Unit target, Vector3 point)
     {
-        if (_controlledHeroType.HasValue || Spectating || AlliedHero(target) is not Unit hero) return false;
+        if (_controlledPilotType.HasValue || Spectating || AlliedPilot(target) is not Unit pilot) return false;
         ValidateSelection();
         var army = new List<uint>();
         var others = new List<uint>();
@@ -534,7 +534,7 @@ public partial class UnitManager : Node3D
         }
         if (army.Count == 0) return false;
         _targetIndicator.Clear();
-        CommandRequested?.Invoke(Protocol.BuildFollow(hero.UnitId, army));
+        CommandRequested?.Invoke(Protocol.BuildFollow(pilot.UnitId, army));
         if (others.Count > 0) CommandRequested?.Invoke(Protocol.BuildMove(others, point.X, point.Z));
         return true;
     }
@@ -547,13 +547,13 @@ public partial class UnitManager : Node3D
             if (!GodotObject.IsInstanceValid(crate) || crate.IsQueuedForDeletion() || !crate.IsVisibleInTree() ||
                 !crate.Available || crate.LocalTeam != _localTeam) return;
             ValidateSelection();
-            if (_controlledHeroType.HasValue && crate.Snapshot.PlayerId == _localPlayerId)
+            if (_controlledPilotType.HasValue && crate.Snapshot.PlayerId == _localPlayerId)
             {
-                Unit hero = _units.Values.FirstOrDefault(u => CanControl(u) && UnitCatalog.IsHero(u.UnitType) &&
+                Unit pilot = _units.Values.FirstOrDefault(u => CanControl(u) && UnitCatalog.IsPilot(u.UnitType) &&
                     (u.HealthBar.MaxHP == 0 || u.HealthBar.CurrentHP > 0));
-                if (hero != null) CommandRequested?.Invoke(Protocol.BuildPickupCrate(hero.UnitId, crate.Snapshot.Id));
+                if (pilot != null) CommandRequested?.Invoke(Protocol.BuildPickupCrate(pilot.UnitId, crate.Snapshot.Id));
             }
-            else if (!_controlledHeroType.HasValue && TryGetSelectedCrew(out Unit crew))
+            else if (!_controlledPilotType.HasValue && TryGetSelectedCrew(out Unit crew))
                 CommandRequested?.Invoke(Protocol.BuildDeliverItem(crate.Snapshot.Id, crew.UnitId));
             return;
         }
@@ -562,7 +562,7 @@ public partial class UnitManager : Node3D
         {
             if (!GodotObject.IsInstanceValid(ether) || ether.IsQueuedForDeletion() || !ether.IsVisibleInTree() || !ether.Available) return;
             ValidateSelection();
-            uint[] crews = _controlledHeroType.HasValue ? Array.Empty<uint>() : SelectedCrews(carryingOnly: false);
+            uint[] crews = _controlledPilotType.HasValue ? Array.Empty<uint>() : SelectedCrews(carryingOnly: false);
             if (crews.Length == 0) { if (_selectedUnitIds.Count > 0) RequestMove(point); return; }
             _targetIndicator.Show(ether);
             CommandRequested?.Invoke(Protocol.BuildGather(ether.Snapshot.Id, crews));
@@ -570,13 +570,13 @@ public partial class UnitManager : Node3D
             if (others.Length > 0) CommandRequested?.Invoke(Protocol.BuildMove(others, point.X, point.Z));
             return;
         }
-        // 중앙 마석은 영웅의 전용 상호작용이다. RTS 선택/집결 명령으로 흘려보내지 않는다.
+        // 중앙 마석은 파일럿의 전용 상호작용이다. RTS 선택/집결 명령으로 흘려보내지 않는다.
         if (target is GoldNuggetView nugget)
         {
-            if (!_controlledHeroType.HasValue || !GodotObject.IsInstanceValid(nugget) ||
+            if (!_controlledPilotType.HasValue || !GodotObject.IsInstanceValid(nugget) ||
                 nugget.IsQueuedForDeletion() || !nugget.IsVisibleInTree() || !nugget.Available) return;
             ValidateSelection();
-            Unit collector = _units.Values.FirstOrDefault(unit => CanControl(unit) && UnitCatalog.IsHero(unit.UnitType) &&
+            Unit collector = _units.Values.FirstOrDefault(unit => CanControl(unit) && UnitCatalog.IsPilot(unit.UnitType) &&
                 (unit.HealthBar.MaxHP == 0 || unit.HealthBar.CurrentHP > 0));
             if (collector == null) return;
             _targetIndicator.Clear();
@@ -585,17 +585,17 @@ public partial class UnitManager : Node3D
         }
         if (target is TributeEventView tribute)
         {
-            if (!_controlledHeroType.HasValue || !GodotObject.IsInstanceValid(tribute) ||
+            if (!_controlledPilotType.HasValue || !GodotObject.IsInstanceValid(tribute) ||
                 tribute.IsQueuedForDeletion() || !tribute.IsVisibleInTree() || !tribute.Active || tribute.EventId == 0) return;
             ValidateSelection();
-            Unit hero = _units.Values.FirstOrDefault(unit => CanControl(unit) && UnitCatalog.IsHero(unit.UnitType) &&
+            Unit pilot = _units.Values.FirstOrDefault(unit => CanControl(unit) && UnitCatalog.IsPilot(unit.UnitType) &&
                 (unit.HealthBar.MaxHP == 0 || unit.HealthBar.CurrentHP > 0));
-            if (hero == null) return;
+            if (pilot == null) return;
             _targetIndicator.Clear();
-            CommandRequested?.Invoke(Protocol.BuildTribute(hero.UnitId, tribute.EventId));
+            CommandRequested?.Invoke(Protocol.BuildTribute(pilot.UnitId, tribute.EventId));
             return;
         }
-        if (_controlledHeroType.HasValue)
+        if (_controlledPilotType.HasValue)
         {
             ValidateSelection();
             if (_selectedUnitIds.Count == 0) return;
@@ -615,7 +615,7 @@ public partial class UnitManager : Node3D
                 else if (!RequestFollow(unit, point)) RequestMove(point);
                 break;
             case ResourceNode resource:
-                if (_controlledHeroType.HasValue) RequestMove(point);
+                if (_controlledPilotType.HasValue) RequestMove(point);
                 else RequestGather(resource);
                 break;
             case Building building:
@@ -693,7 +693,7 @@ public partial class UnitManager : Node3D
         return true;
     }
 
-    // 짝 땅굴이 완성된 아군 땅굴: 선택한 내 유닛(지휘관 병력 또는 내 영웅)이 들어가 짝 옆으로 나옵니다.
+    // 짝 땅굴이 완성된 아군 땅굴: 선택한 내 유닛(지휘관 병력 또는 내 파일럿)이 들어가 짝 옆으로 나옵니다.
     // 짝이 없거나 아직 공사 중이면 일반 이동으로 다가갑니다. 이동 가능 여부는 서버가 다시 검사합니다.
     public bool RequestTunnel(Building target)
     {
@@ -720,7 +720,7 @@ public partial class UnitManager : Node3D
         return true;
     }
 
-    private bool CanUseResourceBuilding(Building building) => !_controlledHeroType.HasValue && !Spectating &&
+    private bool CanUseResourceBuilding(Building building) => !_controlledPilotType.HasValue && !Spectating &&
         _localTeam != 0 && GodotObject.IsInstanceValid(building) && building.IsInsideTree() &&
         !building.IsQueuedForDeletion() && !building.IsUnderConstruction && building.SideId == _localTeam &&
         GodotObject.IsInstanceValid(Buildings) && Buildings.CanInspect(building) &&
@@ -929,7 +929,7 @@ public partial class UnitManager : Node3D
         if (_interpolation.HasTick) unit.CapturePosition(_interpolation.CurrentTick);
 
         _units.Add(unitId, unit);
-        if (_controlledHeroType.HasValue) ValidateSelection();
+        if (_controlledPilotType.HasValue) ValidateSelection();
     }
 
     public Node3D ResolveFocus(uint id)
@@ -974,7 +974,7 @@ public partial class UnitManager : Node3D
         if (unit.IsVisibleInTree() && !_ramImpacts.Contains(unitId) && SoundBank.Death(unit.UnitType) is string death)
             Sfx.At(death, unit.GlobalPosition);
         unit.BeginDeath();
-        if (_controlledHeroType.HasValue) selectionChanged |= ValidateSelection(notify: false);
+        if (_controlledPilotType.HasValue) selectionChanged |= ValidateSelection(notify: false);
         if (selectionChanged) SelectionChanged?.Invoke();
     }
 
@@ -996,13 +996,13 @@ public partial class UnitManager : Node3D
         unit.Hide();
         RemoveChild(unit);
         unit.QueueFree();
-        if (_controlledHeroType.HasValue) selectionChanged |= ValidateSelection(notify: false);
+        if (_controlledPilotType.HasValue) selectionChanged |= ValidateSelection(notify: false);
         if (selectionChanged) SelectionChanged?.Invoke();
     }
 
     public void SelectSingle(Unit unit)
     {
-        if (_controlledHeroType.HasValue) { ValidateSelection(); return; }
+        if (_controlledPilotType.HasValue) { ValidateSelection(); return; }
         if (!CanInspect(unit))
         {
             ClearSelection();
@@ -1026,7 +1026,7 @@ public partial class UnitManager : Node3D
 
     public bool CanControl(Unit unit) => GodotObject.IsInstanceValid(unit) && unit.IsInsideTree() &&
         !Spectating && !unit.IsQueuedForDeletion() && !unit.IsDying && _localPlayerId != 0 && unit.OwnerId == _localPlayerId &&
-        (!_controlledHeroType.HasValue || unit.UnitType == _controlledHeroType.Value && unit.Team == _localTeam) &&
+        (!_controlledPilotType.HasValue || unit.UnitType == _controlledPilotType.Value && unit.Team == _localTeam) &&
         _units.TryGetValue(unit.UnitId, out Unit registered) && registered == unit;
 
     public bool CanInspect(Unit unit) => GodotObject.IsInstanceValid(unit) && unit.IsInsideTree() && unit.IsVisibleInTree() &&
@@ -1109,7 +1109,7 @@ public partial class UnitManager : Node3D
     public void SelectFromPortrait(uint id, bool exclude, bool sameType)
     {
         ValidateSelection();
-        if (_controlledHeroType.HasValue) return;
+        if (_controlledPilotType.HasValue) return;
         if (!_selectedUnitIds.Contains(id) || !_units.TryGetValue(id, out Unit clicked)) return;
         if (!exclude && !sameType)
         {
@@ -1133,7 +1133,7 @@ public partial class UnitManager : Node3D
 
     public void ClearSelection()
     {
-        if (_controlledHeroType.HasValue) { ValidateSelection(); return; }
+        if (_controlledPilotType.HasValue) { ValidateSelection(); return; }
         bool selectionChanged = _selectedUnitIds.Count > 0 || InspectedUnit != null;
         ClearSelectionCore();
         if (selectionChanged) SelectionChanged?.Invoke();
@@ -1174,7 +1174,7 @@ public partial class UnitManager : Node3D
 
     private void ApplyCandidates(List<Unit> candidates, bool toggle, bool additive = false)
     {
-        if (_controlledHeroType.HasValue) { ValidateSelection(); return; }
+        if (_controlledPilotType.HasValue) { ValidateSelection(); return; }
         bool inspected = InspectedUnit != null;
         ClearInspection();
         var previousSelection = new HashSet<uint>(_selectedUnitIds);
@@ -1193,14 +1193,14 @@ public partial class UnitManager : Node3D
 
     private bool ValidateSelection(bool notify = true)
     {
-        if (_controlledHeroType.HasValue)
+        if (_controlledPilotType.HasValue)
         {
-            Unit hero = _units.Values.FirstOrDefault(CanControl);
-            bool changed = InspectedUnit != null || (hero == null ? _selectedUnitIds.Count != 0
-                : _selectedUnitIds.Count != 1 || !_selectedUnitIds.Contains(hero.UnitId));
+            Unit pilot = _units.Values.FirstOrDefault(CanControl);
+            bool changed = InspectedUnit != null || (pilot == null ? _selectedUnitIds.Count != 0
+                : _selectedUnitIds.Count != 1 || !_selectedUnitIds.Contains(pilot.UnitId));
             if (!changed) return false;
             ClearSelectionCore();
-            if (hero != null) SelectUnit(hero);
+            if (pilot != null) SelectUnit(pilot);
             if (notify) SelectionChanged?.Invoke();
             return true;
         }

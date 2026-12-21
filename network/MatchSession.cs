@@ -297,7 +297,7 @@ public partial class MatchSession : Node
         RefreshRooms();
     }
 
-    public void ChooseRole(uint team, string role, uint hero) => RoomAction(HttpMethod.Put, "role", new { team, role, hero });
+    public void ChooseRole(uint team, string role, uint pilot) => RoomAction(HttpMethod.Put, "role", new { team, role, pilot });
     public void ChooseRegion(string region) => RoomAction(HttpMethod.Put, "region", new { region });
     public void ChooseDifficulty(string difficulty) => RoomAction(HttpMethod.Put, "difficulty", new { difficulty });
     public void StartRoom() => RoomAction(HttpMethod.Post, "start");

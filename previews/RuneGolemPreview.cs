@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: 실제 영웅 씬의 세 시점과 보행·타격 연출. 서버 연결 없음.
+// F6: 실제 파일럿 씬의 세 시점과 보행·타격 연출. 서버 연결 없음.
 public partial class RuneGolemPreview : Control
 {
     private sealed record View(Unit Unit, Camera3D Camera, Vector3 Home);

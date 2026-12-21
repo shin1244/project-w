@@ -4,8 +4,8 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 
-public sealed record HeroItemDefinition(uint Id, string Key, string Name, string Description, int Cost, uint From, int Tier = 0,
-    HeroItemEffect[] Effects = null)
+public sealed record PilotItemDefinition(uint Id, string Key, string Name, string Description, int Cost, uint From, int Tier = 0,
+    PilotItemEffect[] Effects = null)
 {
     // The server names items in Korean. locale/en.po holds English by the item's key (context
     // "item"); a key it does not know, or Korean, shows the server's name.
@@ -32,13 +32,13 @@ public sealed record HeroItemDefinition(uint Id, string Key, string Name, string
         }
     }
 
-    public static bool TryParseCatalog(string message, out HeroItemDefinition[] items)
+    public static bool TryParseCatalog(string message, out PilotItemDefinition[] items)
     {
         items = null;
         if (!message.StartsWith("ITEM_CATALOG ", StringComparison.Ordinal)) return false;
         try
         {
-            var parsed = JsonSerializer.Deserialize<HeroItemDefinition[]>(message[13..],
+            var parsed = JsonSerializer.Deserialize<PilotItemDefinition[]>(message[13..],
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             if (parsed == null || parsed.Length is 0 or > 128 ||
                 parsed.Any(i => i == null || i.Id == 0 || i.Cost < 0 || string.IsNullOrWhiteSpace(i.Name) ||
@@ -68,7 +68,7 @@ public sealed record HeroItemDefinition(uint Id, string Key, string Name, string
 }
 
 // One effect of an item as ITEM_CATALOG sends it (project-w-server hero_items.go, ItemEffect).
-public sealed record HeroItemEffect(string Stat, float Value)
+public sealed record PilotItemEffect(string Stat, float Value)
 {
     public string Text => Stat switch
     {
@@ -81,9 +81,9 @@ public sealed record HeroItemEffect(string Stat, float Value)
     };
 }
 
-public sealed record HeroInventorySnapshot(int Gold, bool CanShop, bool HasForge, uint[] Items, bool[] Pending, int TeamTier = 1)
+public sealed record PilotInventorySnapshot(int Gold, bool CanShop, bool HasForge, uint[] Items, bool[] Pending, int TeamTier = 1)
 {
-    public static bool TryParse(string[] p, out HeroInventorySnapshot snapshot)
+    public static bool TryParse(string[] p, out PilotInventorySnapshot snapshot)
     {
         snapshot = null;
         if (p.Length is not (12 or 13) || p[0] != "HERO_ITEMS" ||
@@ -118,7 +118,7 @@ public readonly record struct ItemCrateSnapshot(uint Id, uint PlayerId, uint Ite
     }
 }
 
-public readonly record struct RecallSnapshot(uint HeroId, uint Start, uint End)
+public readonly record struct RecallSnapshot(uint PilotId, uint Start, uint End)
 {
     public bool Active => End != 0;
     public double Remaining(uint tick) => Math.Max(0, unchecked((int)(End-tick))) / 30.0;

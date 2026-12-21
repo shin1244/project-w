@@ -1,6 +1,6 @@
 using System.Globalization;
 
-// ITEM_RESEARCH: the research lab's hero item discount. Prices themselves arrive in the team's ITEM_CATALOG.
+// ITEM_RESEARCH: the research lab's pilot item discount. Prices themselves arrive in the team's ITEM_CATALOG.
 public readonly record struct ItemResearchSnapshot(uint Team, bool Unlocked, uint LabId, double Remaining,
     double Total, int Wood, int Oil, double ResearchSeconds, int Percent)
 {

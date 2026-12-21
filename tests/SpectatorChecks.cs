@@ -27,7 +27,7 @@ public partial class SpectatorChecks : Main
             Check(!assignment.IsValid, "Uneven teams are not a valid match");
             assignment.Players = assignment.Bots = 6;
             assignment.Team = 1; Check(!assignment.IsValid, "Observer cannot claim a team");
-            assignment.Role = "HERO"; assignment.Hero = UnitCatalog.HeroMarshal; assignment.Bots = 5;
+            assignment.Role = "HERO"; assignment.Pilot = UnitCatalog.PilotMarshal; assignment.Bots = 5;
             Check(assignment.IsValid, "One human and five AI fill a six-seat practice match");
             assignment.Bots = 0;
             Check(assignment.IsValid, "Six humans can fill the same match");
@@ -147,7 +147,7 @@ public partial class SpectatorChecks : Main
             Check(TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Text.Contains("Lv.—") &&
                 !TeamBar(1).Visible && !TeamBar(2).Visible, "Role change clears prior public levels and private progress");
             Receive("TEAM_EXP 1 3 40 200 29025"); Receive("EXP 3 40 200");
-            Check(TeamProgress(1).Text.Contains("Lv.3") && UnitInfo.Experience == new HeroExperienceSnapshot(3, 40, 200),
+            Check(TeamProgress(1).Text.Contains("Lv.3") && UnitInfo.Experience == new PilotExperienceSnapshot(3, 40, 200),
                 "Hero's owner EXP and team progress HUD agree");
             Receive("WELCOME 7 2 HERO 200"); Receive("TEAM_EXP 1 10 0 0 600000");
             Check(TeamProgress(1).Visible && TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Visible &&

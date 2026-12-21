@@ -27,7 +27,7 @@ public partial class CompactHud : Main
             Receive("TEAM_LEVEL 1 7"); Receive("TEAM_LEVEL 2 8");
             Receive("TEAM_EXP 1 7 150 500 160000"); Receive("EXP 7 150 500"); Receive("TICK 10320");
             Receive("TRIBUTE 1 ACTIVE 0 0 0 701 1 10230 10410 0 0");
-            // The same three hero designs on both teams show that only their ground rings change color.
+            // The same three pilot designs on both teams show that only their ground rings change color.
             for (int i = 0; i < 3; i++)
             {
                 uint id = (uint)(710 + i);

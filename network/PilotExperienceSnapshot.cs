@@ -1,12 +1,12 @@
 using System.Globalization;
 
-// EXP level current required: the team's shared progress delivered to each hero owner,
+// EXP level current required: the team's shared progress delivered to each pilot owner,
 // independent of the respawned unit ID.
-public readonly record struct HeroExperienceSnapshot(int Level, long Current, long Required)
+public readonly record struct PilotExperienceSnapshot(int Level, long Current, long Required)
 {
     public bool IsMaxLevel => Required == 0;
 
-    public static bool TryParse(string[] parts, out HeroExperienceSnapshot snapshot)
+    public static bool TryParse(string[] parts, out PilotExperienceSnapshot snapshot)
     {
         snapshot = default;
         if (parts.Length != 4 || parts[0] != "EXP" ||

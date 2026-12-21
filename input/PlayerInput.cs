@@ -14,7 +14,7 @@ public partial class PlayerInput : Node
 	[Export] public CommandPanel Commands;
 	// 지휘관의 기어 배치 패널(TAB). Main이 넣어 줍니다.
 	public GearPanel Gears { get; set; }
-	[Export] public HeroSkillPanel Skills;
+	[Export] public PilotSkillPanel Skills;
 
 	public event Action<Unit> UnitClicked;
 	public event Action<Unit, bool, bool> ModifiedUnitSelectionRequested;
@@ -487,12 +487,12 @@ public partial class PlayerInput : Node
 	private void QueueSkillTarget(Vector2 position)
 	{
 		int slot = _skillSlot.Value, generation = _skillGeneration;
-		uint? hero = Skills.HeroUnitId;
+		uint? pilot = Skills.PilotUnitId;
 		Vector3 origin = Camera.ProjectRayOrigin(position);
 		Vector3 direction = Camera.ProjectRayNormal(position);
 		_actions.Enqueue(() =>
 		{
-			if (_skillSlot != slot || generation != _skillGeneration || !Skills.CanUse(slot) || Skills.HeroUnitId != hero) return;
+			if (_skillSlot != slot || generation != _skillGeneration || !Skills.CanUse(slot) || Skills.PilotUnitId != pilot) return;
 			if (Skills.Definition(slot)?.Target == SkillTargetMode.Point)
 			{
 				if (GroundPlane.IntersectsRay(origin, direction) is not Vector3 point) return;

@@ -2,9 +2,9 @@
 // Base descriptions plus cumulative talents; authoritative availability comes from the server.
 public static class SkillDescriptions
 {
-    public static string Passive(uint? heroType, int rank=0)
+    public static string Passive(uint? pilotType, int rank=0)
     {
-        if (heroType == UnitCatalog.HeroTest)
+        if (pilotType == UnitCatalog.PilotWolf)
         {
             int rate=rank switch { 0=>5,1=>6,2=>12,_=>14 };
             int maximum=rank switch { 0=>50,1 or 2=>60,_=>70 };
@@ -12,11 +12,11 @@ public static class SkillDescriptions
                 (rank >= 4 ? "\n"+Lang.T("최대 중첩 명중 시 대상 최대 체력 10% 추가 피해.\nQ 배율은 추가 피해에 곱하지 않으며, 대상 피해 감소·보호막이 적용됩니다.") : "")+
                 "\n"+Lang.T("노동자 공격에는 적용되지 않으며 중첩을 소모하지 않습니다.");
         }
-        if (heroType == UnitCatalog.HeroGolem)
+        if (pilotType == UnitCatalog.PilotGolem)
             return Lang.T("P · 리벳 장갑")+"\n"+Lang.F("받는 피해 {0}% 감소.",rank >= 3 ? 15 : rank >= 1 ? 12 : 10)+
                 (rank >= 2 ? "\n"+Lang.T("기절·속박 지속 시간 20% 감소.") : "")+
                 (rank >= 4 ? "\n"+Lang.T("체력이 30% 이하이면 받는 피해 감소가 총 25%로 증가.") : "");
-        if (heroType == UnitCatalog.HeroMarshal)
+        if (pilotType == UnitCatalog.PilotMarshal)
         {
             string amount=rank >= 3 ? "1" : rank >= 1 ? "0.7" : "0.5";
             return Lang.T("P · 전선 지휘")+"\n"+(rank >= 4
@@ -25,7 +25,7 @@ public static class SkillDescriptions
                 (rank >= 2 ? "\n"+Lang.T("오라 대상 이동 속도 +10%.") : "")+"\n"+Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")+
                 "\n"+Lang.T("부대 지휘: 곁 6m의 아군 미니언·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기).");
         }
-        if (heroType == UnitCatalog.HeroRanger)
+        if (pilotType == UnitCatalog.PilotRanger)
         {
             int percent=rank switch { 0=>6,1 or 2=>7,_=>8 };
             int maximum=rank >= 2 ? 5 : 4;
@@ -35,33 +35,33 @@ public static class SkillDescriptions
         }
         return "";
     }
-    public static string PassiveUpgrade(uint? heroType,int next)
+    public static string PassiveUpgrade(uint? pilotType,int next)
     {
         if (next is < 1 or > 4) return Lang.T("최대 강화");
-        return (heroType,next) switch
+        return (pilotType,next) switch
         {
-            (UnitCatalog.HeroTest,1) => Lang.T("초당 공격력 +6%, 최대 +60% (최대 도달 10초)"),
-            (UnitCatalog.HeroTest,2) => Lang.T("초당 공격력 +12%, 최대 +60% (최대 도달 5초)"),
-            (UnitCatalog.HeroTest,3) => Lang.T("초당 공격력 +14%, 최대 +70% (최대 도달 5초)"),
-            (UnitCatalog.HeroTest,4) => Lang.T("최대 중첩의 일반 공격·Q 명중 시 대상 최대 체력 10% 추가 피해"),
-            (UnitCatalog.HeroGolem,1) => Lang.T("받는 피해 감소 10% → 12%"),
-            (UnitCatalog.HeroGolem,2) => Lang.T("기절·속박 지속 시간 20% 감소"),
-            (UnitCatalog.HeroGolem,3) => Lang.T("받는 피해 감소 12% → 15%"),
-            (UnitCatalog.HeroGolem,4) => Lang.T("체력 30% 이하에서 받는 피해 감소 총 25%"),
-            (UnitCatalog.HeroMarshal,1) => Lang.T("오라 공격 피해 +0.7, 받는 피해 −0.7"),
-            (UnitCatalog.HeroMarshal,2) => Lang.T("오라 대상 이동 속도 +10%"),
-            (UnitCatalog.HeroMarshal,3) => Lang.T("오라 공격 피해 +1, 받는 피해 −1"),
-            (UnitCatalog.HeroMarshal,4) => Lang.T("주변 아군 영웅도 모든 패시브 오라 효과를 받음"),
-            (UnitCatalog.HeroRanger,1) => Lang.T("중첩당 피해 +6% → +7%"),
-            (UnitCatalog.HeroRanger,2) => Lang.T("최대 4중첩 → 5중첩"),
-            (UnitCatalog.HeroRanger,3) => Lang.T("중첩당 피해 +7% → +8%"),
-            (UnitCatalog.HeroRanger,4) => Lang.T("최대 중첩 명중 시 대상 이동 속도 20% 감소, 1초"),
+            (UnitCatalog.PilotWolf,1) => Lang.T("초당 공격력 +6%, 최대 +60% (최대 도달 10초)"),
+            (UnitCatalog.PilotWolf,2) => Lang.T("초당 공격력 +12%, 최대 +60% (최대 도달 5초)"),
+            (UnitCatalog.PilotWolf,3) => Lang.T("초당 공격력 +14%, 최대 +70% (최대 도달 5초)"),
+            (UnitCatalog.PilotWolf,4) => Lang.T("최대 중첩의 일반 공격·Q 명중 시 대상 최대 체력 10% 추가 피해"),
+            (UnitCatalog.PilotGolem,1) => Lang.T("받는 피해 감소 10% → 12%"),
+            (UnitCatalog.PilotGolem,2) => Lang.T("기절·속박 지속 시간 20% 감소"),
+            (UnitCatalog.PilotGolem,3) => Lang.T("받는 피해 감소 12% → 15%"),
+            (UnitCatalog.PilotGolem,4) => Lang.T("체력 30% 이하에서 받는 피해 감소 총 25%"),
+            (UnitCatalog.PilotMarshal,1) => Lang.T("오라 공격 피해 +0.7, 받는 피해 −0.7"),
+            (UnitCatalog.PilotMarshal,2) => Lang.T("오라 대상 이동 속도 +10%"),
+            (UnitCatalog.PilotMarshal,3) => Lang.T("오라 공격 피해 +1, 받는 피해 −1"),
+            (UnitCatalog.PilotMarshal,4) => Lang.T("주변 아군 영웅도 모든 패시브 오라 효과를 받음"),
+            (UnitCatalog.PilotRanger,1) => Lang.T("중첩당 피해 +6% → +7%"),
+            (UnitCatalog.PilotRanger,2) => Lang.T("최대 4중첩 → 5중첩"),
+            (UnitCatalog.PilotRanger,3) => Lang.T("중첩당 피해 +7% → +8%"),
+            (UnitCatalog.PilotRanger,4) => Lang.T("최대 중첩 명중 시 대상 이동 속도 20% 감소, 1초"),
             _ => ""
         };
     }
-    public static string Active(uint? heroType, int slot, string skillId, bool empowered=false, int rank=0)
+    public static string Active(uint? pilotType, int slot, string skillId, bool empowered=false, int rank=0)
     {
-        if (skillId == null && heroType == UnitCatalog.HeroTest && slot is >= 0 and < 4)
+        if (skillId == null && pilotType == UnitCatalog.PilotWolf && slot is >= 0 and < 4)
             skillId = new[] { "wolf-bite", "wolf-drain", "wolf-aura", "wolf-devour" }[slot];
         int steps=(rank+1)/2;
         float scale=1+.2f*steps;
@@ -109,7 +109,7 @@ public static class SkillDescriptions
             if (rank >= 2) text += "\n"+Lang.F("특성 2: {0}",Upgrade(skillId,2));
             if (rank >= 4) text += "\n"+Lang.F("특성 4: {0}",Upgrade(skillId,4));
         }
-        if (UnitCatalog.IsHero(heroType ?? uint.MaxValue)) text += "\n"+Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.");
+        if (UnitCatalog.IsPilot(pilotType ?? uint.MaxValue)) text += "\n"+Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.");
         return text;
     }
     public static string Upgrade(string id, int next)
