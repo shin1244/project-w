@@ -5,6 +5,8 @@
 
 ## 2026-12-21
 
+- **증기 타설포 공격 이펙트·반동 애니메이션·합성 효과음을 강화했습니다.** 이동 모드 소형 포탑과 현장 모드 거포에 포구 화염 원뿔·충격 고리·불똥 8줄기·포연 분출을 추가했고(`units/WorkshopMachineVisual.cs`), 착탄 시 2중 지면 충격파 링·확장 폭발 돔·콘크리트 파편·그을음 기둥·카메라 흔들림(`0.38`)을 더했습니다(`units/WorkshopShellFlight.cs`). 거포 발사 시 55ms 급반동·포신 들림·포탑 충격 흡수로 무게감을 살렸으며(`units/SteamArtilleryPose.cs`), 무음이던 타설포에 `tools/build_artillery_sfx.py`로 합성한 4종 효과음(`artillery-mobile`, `artillery-mobile-hit`, `artillery-siege`, `artillery-siege-hit`)을 연결했습니다.
+
 - **타카 공격 이펙트·반동 애니메이션·합성 효과음을 강화했습니다.** 이동 모드 철근 사격과 현장 모드 박격포에 화로 주황·가스등 금빛 포구 섬광·압력 고리·불똥 궤적·탄착 충격파·파편/그을음·카메라 미세 흔들림을 더했고(`units/PneumaticRifleAnimation.cs`, `units/PneumaticPelletFlight.cs`), 비대칭 급반동+감쇠 복귀 커브와 차체/포신 반동 흡수·플라이휠 고속 회전으로 타격감을 살렸습니다. `tools/build_taka_sfx.py`로 합성한 4종 효과음(`taka-rebar`, `taka-rebar-hit`, `taka-mortar`, `taka-mortar-hit`)을 `audio/SoundBank.cs`에 연결했습니다.
 
 - **화염기계를 지웠습니다**(사용자 결정, 서버와 함께 병합). 공장은 W 타설포만 만들고 Q 칸은 비었습니다. 생산 패널 F1의 A, F3의 D(화염기계 가속), 기술연구소의 E(화염기계 가속)도 비었습니다. 보유 유닛 수·생산 진행 패널에서 화염기계 줄이 빠졌습니다. 모델(`FlameAutomaton.tscn`·`FlameAutomatonRig.tscn`)·초상화·번역과 `FLAME_RESEARCH`·`RESEARCH_FLAME_BOOST` 처리를 지웠고, `WorkshopMachineVisual`은 타설포 전용으로 줄였습니다. README의 사망 연출 GIF와 헤비 대표 그림은 다시 굽기 전까지 옛 화염기계가 나옵니다.

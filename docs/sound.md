@@ -6,14 +6,14 @@
 
 | 순간 | 소리 | 들리는 범위 |
 | --- | --- | --- |
-| 병력·영웅·정글몹의 공격 | `hit-melee`(근접), `hit-ranged`(사령관·현상금 사냥꾼), `taka-rebar`/`taka-rebar-hit`(타카 이동 모드 발사·탄착), `taka-mortar`/`taka-mortar-hit`(타카 현장 모드 박격포 발사·착탄) | 화면 근처 |
+| 병력·영웅·정글몹의 공격 | `hit-melee`(근접), `hit-ranged`(사령관·현상금 사냥꾼), `taka-rebar`/`taka-rebar-hit`(타카 이동 모드 발사·탄착), `taka-mortar`/`taka-mortar-hit`(타카 현장 모드 박격포 발사·착탄), `artillery-mobile`/`artillery-mobile-hit`(타설포 이동 모드), `artillery-siege`/`artillery-siege-hit`(타설포 현장 모드 포격) | 화면 근처 |
 | 병력·영웅·정글몹의 죽음 | `death-soldier`, 기계(타설포·공성추)는 `death-machine` | 화면 근처 |
 | 영웅이 마석 정신집중을 시작 | `tribute-channel` | 모두 |
 | 정신집중이 끊김(마석이 남은 채 수집자가 바뀌거나 없어짐) | `tribute-break` | 모두 |
 | 마석 수집 완료로 공성추 출발 | `ram-depart` | 모두 |
 | 공성추가 요새·HQ에 충돌(`RAM_IMPACT`) | `ram-impact` | 화면 근처 |
 
-- **미니언은 공격해도 죽어도 소리가 없습니다.** 라인 교전이 경기 내내 이어져 다른 소리를 덮기 때문입니다. 노동자의 채집, ASH의 치유, 타설포의 포격도 조용합니다.
+- **미니언은 공격해도 죽어도 소리가 없습니다.** 라인 교전이 경기 내내 이어져 다른 소리를 덮기 때문입니다. 노동자의 채집과 ASH의 치유도 조용합니다.
 - 충돌한 공성추가 사라질 때는 충돌음만 나고 기계 파괴음은 겹쳐 나지 않습니다.
 - 마석 알림은 `TRIBUTE` 상태가 바뀔 때 앞뒤 두 상태를 비교해 정합니다(`audio/TributeSounds.cs`). 접속·재접속 때 처음 받는 상태는 소리를 내지 않습니다.
 

@@ -8,7 +8,7 @@ internal sealed class SteamArtilleryPose
     private readonly Node3D _elevationGear, _traversePinion, _sleeve, _tube;
     private readonly List<(Node3D Ram, Node3D Shoe, Vector3 Stowed, Vector3 Anchor)> _jacks = new();
     private readonly Vector3 _sleeveRest, _tubeRest;
-    private readonly Vector3 _hullRest, _mobileBarrelRest, _mainBarrelRest, _pinionRest;
+    private readonly Vector3 _hullRest, _mainTurretRest, _mobileBarrelRest, _mainBarrelRest, _pinionRest;
     private float _mobileAimYaw, _mainAimYaw;
     // Must match tools/build_workshop_units.gd (LEG_SCALE, LEG_PAD): Jansen units to rig units, pad sole below the foot pin.
     private const float LegScale = .013f, LegPad = .09f;
@@ -29,7 +29,7 @@ internal sealed class SteamArtilleryPose
         Material = new StandardMaterial3D { AlbedoColor = new Color("57544e"), Roughness = .75f } };
     private static readonly Vector3 StreamStretch = new(1, .85f, 1.8f);
     private const float HullDrop = .55f;
-    private const float SiegeRecoilDepth = .7f;
+    private const float SiegeRecoilDepth = .78f;
     private readonly List<Leg> _legs = new();
     public Node3D MobileMuzzle { get; }
     public Node3D SiegeMuzzle { get; }
@@ -72,7 +72,7 @@ internal sealed class SteamArtilleryPose
         _sleeveRest = _sleeve.Position;
         _tubeRest = _tube.Position;
         _traversePinion = _hull.GetNode<Node3D>("TraversePinion");
-        _hullRest = _hull.Position; _mobileBarrelRest = _mobileBarrel.Position;
+        _hullRest = _hull.Position; _mainTurretRest = _mainTurret.Position; _mobileBarrelRest = _mobileBarrel.Position;
         _mainBarrelRest = _mainBarrel.Position;
         _pinionRest = _traversePinion.Rotation;
         _drum = _mainTurret.GetNode<Node3D>("Drum");
@@ -152,11 +152,12 @@ internal sealed class SteamArtilleryPose
         _mobileTurret.Rotation = new Vector3(0, _mobileAimYaw, 0);
         float mainYaw = Mathf.LerpAngle(0, _mainAimYaw, gun);
         _mainTurret.Rotation = new Vector3(0, mainYaw, 0);
+        _mainTurret.Position = _mainTurretRest + Vector3.Down * (siegeTravel * .065f);
         // Preserve the existing horizontal traverse animation.
         _traversePinion.Rotation = _pinionRest + Vector3.Up * (-mainYaw * 4);
-        _mobileBarrel.Position = _mobileBarrelRest + Vector3.Back * (siegeShot ? 0 : recoil * .11f);
-        _mobileBarrel.Rotation = Vector3.Left * (1.15f * Ease(deployment / .42f));
-        float elevation = Mathf.Lerp(.035f, .64f, gun);
+        _mobileBarrel.Position = _mobileBarrelRest + Vector3.Back * (siegeShot ? 0 : recoil * .18f);
+        _mobileBarrel.Rotation = Vector3.Left * (1.15f * Ease(deployment / .42f)) + Vector3.Right * (siegeShot ? 0 : recoil * .05f);
+        float elevation = Mathf.Lerp(.035f, .64f, gun) + siegeTravel * .045f;
         _mainBarrel.Rotation = Vector3.Right * elevation;
         _elevationGear.Rotation = Vector3.Right * elevation;
         _mainBarrel.Position = _mainBarrelRest + _mainBarrel.Basis.Z * (siegeTravel * SiegeRecoilDepth);

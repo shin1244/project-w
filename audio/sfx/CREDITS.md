@@ -18,3 +18,4 @@
 
 `order-move-1.wav`·`order-move-2.wav`는 예전에 `tools/synth_sfx.py`로 합성한 소리입니다.
 `taka-rebar.wav`·`taka-rebar-hit.wav`·`taka-mortar.wav`·`taka-mortar-hit.wav`는 `tools/build_taka_sfx.py`로 합성한 소리입니다.
+`artillery-mobile.wav`·`artillery-mobile-hit.wav`·`artillery-siege.wav`·`artillery-siege-hit.wav`는 `tools/build_artillery_sfx.py`로 합성한 소리입니다.
