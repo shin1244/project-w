@@ -22,27 +22,27 @@ public partial class CommandPanelChecks
             "Buildings that never produce or research keep their smoke");
 
         Receive("QUEUE 9400 10 9900:0:9:1");
-        Receive("QUEUE 9401 0 9901:4:9:1");
+        Receive("QUEUE 9401 0 9901:5:9:1");
         ExpectWork("Queued workers and machines start the hall and the workshop", 9402, 9403, 9404, 9405);
         Receive("QUEUE 9400 0");
         ExpectWork("An emptied queue stops the hall", 9400, 9402, 9403, 9404, 9405);
-        Receive("QUEUE 9404 10 9902:4:20:1");
+        Receive("QUEUE 9404 10 9902:5:20:1");
         ExpectWork("An enemy queue line cannot reveal enemy production", 9400, 9402, 9403, 9404, 9405);
 
         Receive("TEAM_TIER 1 1 9400 2 6.5 13 37 11 13");
         Receive("ARMY_UPGRADE 1 0 0 15 5 9402 1 30 45 300 120 45 0 0 0 0 300 120 45");
-        Receive("KNIGHT_RESEARCH 1 0 9403 4.5 13.5 37 11 13.5 7.25 3.5 8.5");
+        Receive("ITEM_RESEARCH 1 0 9403 4.5 13.5 41 17 12.5 15");
         Receive("ARMY_UPGRADE 2 0 0 15 5 0 0 0 0 300 120 45 9405 1 30 45 300 120 45");
         ExpectWork("Hall upgrades and both research kinds start their own buildings, public enemy research included", 9404);
         Receive("TEAM_TIER 1 2 9400 0 0 0 0 0 0");
         Receive("ARMY_UPGRADE 1 1 0 15 5 0 0 0 0 300 120 45 0 0 0 0 300 120 45");
-        Receive("KNIGHT_RESEARCH 1 1 0 0 0 37 11 13.5 7.25 3.5 8.5");
+        Receive("ITEM_RESEARCH 1 1 0 0 0 41 17 12.5 15");
         ExpectWork("Finished upgrades and research stop their buildings", 9400, 9402, 9403, 9404);
 
         Receive("BUILDING 8 9401 2 -10 20 0");
         ExpectWork("A captured workshop drops our queue and stops", 9400, 9401, 9402, 9403, 9404);
         Receive("BUILDING 8 9401 1 -10 20 0");
-        Receive("QUEUE 9401 0 9903:4:9:1");
+        Receive("QUEUE 9401 0 9903:5:9:1");
         Receive("WELCOME 10 2 COMMANDER");
         ExpectWork("A new role forgets the previous team's queue and the research until fresh snapshots",
             9400, 9401, 9402, 9403, 9404, 9405);

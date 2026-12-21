@@ -27,7 +27,7 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 14)
 	add_child(layout)
 	for entry in [
-		["res://previews/Barracks.tscn", "인력 사무소", "용병 계약 · 1티어 병력", "4 × 3", "7fa4b9"],
+		["res://previews/Barracks.tscn", "인력 사무소", "파일럿 계약 · 1티어 병력", "4 × 3", "7fa4b9"],
 		["res://previews/Forge.tscn", "조병창", "증기 해머 · 용광로 · 병기 연구", "4 × 3", "c9956f"]
 	]:
 		add_card(layout, entry)

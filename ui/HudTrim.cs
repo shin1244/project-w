@@ -21,9 +21,9 @@ public partial class HudTrim : Control
         float bottom = GetViewportRect().Size.Y;
         foreach (var panel in Panels)
         {
-            // The minion controller stays visible even when its plate is closed.
+            // The gear controller stays visible even when its plate is closed.
             if (!GodotObject.IsInstanceValid(panel) || !panel.IsVisibleInTree() ||
-                panel is MinionPanel { IsMinionView: false }) continue;
+                panel is GearPanel { IsGearView: false }) continue;
             var rect = panel.GetGlobalRect();
             if (rect.End.Y > bottom - 16) _current.Add(rect);
         }

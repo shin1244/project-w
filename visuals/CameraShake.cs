@@ -1,6 +1,6 @@
 using Godot;
 
-// A short camera jolt for heavy blows near the view: artillery shells landing, siege ram impacts, units torn
+// A short camera jolt for heavy blows near the view: pourCannon shells landing, siege ram impacts, units torn
 // apart by a blast. It moves only the camera's lens offset (HOffset/VOffset), never its position, so camera
 // controls, minimap framing and picking are unaffected. Presentation only; the lobby settings can turn it off.
 public partial class CameraShake : Node

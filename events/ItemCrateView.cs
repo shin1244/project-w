@@ -6,7 +6,7 @@ public partial class ItemCrateView : Node3D
     public ItemCrateSnapshot Snapshot { get; private set; }
     public uint LocalTeam { get; private set; }
     public bool Available => _available && Snapshot.CarrierId == 0;
-    // Where the chest is drawn: on the ground, or above the worker carrying it.
+    // Where the chest is drawn: on the ground, or above the crew carrying it.
     public Vector3 ChestPosition => _crate?.GlobalPosition ?? GlobalPosition;
     private bool _available;
     private Area3D _pick;
@@ -35,7 +35,7 @@ public partial class ItemCrateView : Node3D
     {
         Snapshot=snapshot;LocalTeam=team;_available=true;
         Position=snapshot.Position;
-        if (_label!=null) _label.Text=$"{name}\n"+(snapshot.CarrierId==0 ? Lang.T("영웅 수령 · 노동자 배달") : Lang.T("배달 중"));
+        if (_label!=null) _label.Text=$"{name}\n"+(snapshot.CarrierId==0 ? Lang.T("파일럿 수령 · 크루 배달") : Lang.T("배달 중"));
         Refresh();
     }
     private void Refresh()

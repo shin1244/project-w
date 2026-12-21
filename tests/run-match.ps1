@@ -111,9 +111,9 @@ try {
         $summaries | Write-Host
     }
     for ($cycle=1; $cycle -le 2; $cycle++) {
-        $expected = @('team 1, COMMANDER', 'team 1, HERO', 'team 1, HERO', 'team 1, HERO', 'team 2, COMMANDER', 'team 2, HERO', 'team 2, HERO', 'team 2, HERO') | Select-Object -First $Players
+        $expected = @('team 1, COMMANDER', 'team 1, PILOT', 'team 1, PILOT', 'team 1, PILOT', 'team 2, COMMANDER', 'team 2, PILOT', 'team 2, PILOT', 'team 2, PILOT') | Select-Object -First $Players
         if ($Spectate) { $expected = @('team 0, SPECTATOR') }
-        elseif ($Players -eq 1) { $expected = if ($cycle -eq 1) { @('team 1, HERO') } else { @('team 1, COMMANDER') } }
+        elseif ($Players -eq 1) { $expected = if ($cycle -eq 1) { @('team 1, PILOT') } else { @('team 1, COMMANDER') } }
         $humanSeats = if ($Spectate) { 0 } else { $Players }
         foreach ($group in ($expected | Group-Object)) {
             $seat = $group.Name

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 // 헤비(램머·타카·ASH)가 서버 이동 속도로 걷는 모습을 경기 카메라 각도로 봅니다.
 // F6으로 열거나 --write-movie로 프레임을 뽑습니다(docs/art-direction.md#걸음과-무게).
-// -- --size=22 줌(직교 크기), --side 옆모습, --only=Archer 한 기체만, --quit 5초 뒤 종료.
+// -- --size=22 줌(직교 크기), --side 옆모습, --only=Nailer 한 기체만, --quit 5초 뒤 종료.
 public partial class HeavyWalkPreview : Node3D
 {
     // Presentation fixture near the barracks walkers' speed, never used by gameplay. The server

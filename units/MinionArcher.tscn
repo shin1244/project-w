@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="Script" path="res://units/ClockworkMinionRig.cs" id="2_rig"]
-[ext_resource type="Script" path="res://units/ArcherAnimation.cs" id="3_animation"]
+[ext_resource type="Script" path="res://units/ClockworkGearRig.cs" id="2_rig"]
+[ext_resource type="Script" path="res://units/NailerAnimation.cs" id="3_animation"]
 
 [node name="Archer" instance=ExtResource("1_base")]
 UnitType = 101

@@ -17,7 +17,6 @@ public sealed class FogLightMesh
     private uint _revision = uint.MaxValue;
     private RangeBody _body;
     private float _sight = -1;
-    private int _ignore;
 
     public FogLightMesh(Node parent)
     {
@@ -31,17 +30,17 @@ public sealed class FogLightMesh
         _mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: Mesh.ArrayFormat.FlagUseDynamicUpdate);
     }
 
-    public bool Update(RangeBody body, float sight, int ignore, FogOcclusionGrid grid, Vector2 origin, float pixelsPerWorldUnit, float cell)
+    public bool Update(RangeBody body, float sight, FogOcclusionGrid grid, Vector2 origin, float pixelsPerWorldUnit, float cell)
     {
-        if (_body == body && _sight == sight && _ignore == ignore && _revision == grid.Revision) return false;
-        _body = body; _sight = sight; _ignore = ignore; _revision = grid.Revision;
+        if (_body == body && _sight == sight && _revision == grid.Revision) return false;
+        _body = body; _sight = sight; _revision = grid.Revision;
         float reach = sight + body.Radius;
         float extent = body.HalfExtents.Length() + reach;
         _node.Position = (body.Center - origin) * pixelsPerWorldUnit;
         _node.Visible = extent > 0;
         if (extent <= 0) return true;
         for (int i = 0; i < Segments; i++)
-            _distances[i] = grid.RayDistance(body.Center, Directions[i], body.BoundaryDistance(Directions[i], sight), ignore);
+            _distances[i] = grid.RayDistance(body.Center, Directions[i], body.BoundaryDistance(Directions[i], sight));
         for (int i = 0; i < Segments; i++)
         {
             // 차폐 모서리를 잇는 삼각형이 장애물 뒤로 삐져나오지 않도록 이웃 각도도 보수적으로 적용합니다.

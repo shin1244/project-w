@@ -2,16 +2,16 @@ using Godot;
 using System.Linq;
 
 // 왼쪽 위(지휘관만, '방으로 나가기' 위): 지금 가진 유닛 수를 종류마다 그림과 숫자로 보여 줍니다.
-// 크루(노동자) 아래의 [-] [n] [+]는 노동자 목표 수입니다. 노동자가 n보다 적으면 서버가 HQ에서 알아서 만듭니다
-// (서버 WORKER_TARGET, 0이면 끔). 목표 수는 서버가 돌려준 값을 보여 주고, 누른 순간에는 보낸 값을 먼저 보여 줍니다.
+// 크루(크루) 아래의 [-] [n] [+]는 크루 목표 수입니다. 크루가 n보다 적으면 서버가 HQ에서 알아서 만듭니다
+// (서버 CREW_TARGET, 0이면 끔). 목표 수는 서버가 돌려준 값을 보여 주고, 누른 순간에는 보낸 값을 먼저 보여 줍니다.
 public partial class ArmyCountPanel : PanelContainer
 {
     public UnitManager Units;
     private const double PollSeconds = .25;
-    private const int MaxTarget = 99; // 서버 maxWorkerTarget와 같은 두 자리. 넘으면 서버가 거절합니다.
+    private const int MaxTarget = 99; // 서버 maxCrewTarget와 같은 두 자리. 넘으면 서버가 거절합니다.
     private static readonly uint[] UnitOrder =
     {
-        UnitCatalog.Worker, UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic, UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery
+        UnitCatalog.Crew, UnitCatalog.Rammer, UnitCatalog.Nailer, UnitCatalog.Ash, UnitCatalog.PourCannon
     };
     private readonly Label[] _counts = new Label[UnitOrder.Length];
     private readonly TextureRect[] _icons = new TextureRect[UnitOrder.Length];
@@ -21,7 +21,7 @@ public partial class ArmyCountPanel : PanelContainer
     private double _poll;
     private bool _iconsReady;
 
-    public int WorkerTarget { get; private set; }
+    public int CrewTarget { get; private set; }
     public int CountOf(uint type) => System.Array.IndexOf(UnitOrder, type) is int i and >= 0 && int.TryParse(_counts[i].Text, out int n) ? n : 0;
     public string TargetText => _target.Text;
 
@@ -55,7 +55,7 @@ public partial class ArmyCountPanel : PanelContainer
             Hud.Paint(_counts[i], Hud.BodySize, Hud.Text);
             chip.AddChild(_counts[i]);
             column.AddChild(chip);
-            if (UnitOrder[i] == UnitCatalog.Worker) column.AddChild(TargetRow());
+            if (UnitOrder[i] == UnitCatalog.Crew) column.AddChild(TargetRow());
             row.AddChild(column);
         }
         _portraits = new SelectionPortraits { Name = "Portraits" };
@@ -98,13 +98,13 @@ public partial class ArmyCountPanel : PanelContainer
     // [-]·[+]: 서버에 새 목표를 보내고 바로 그 값을 보여 줍니다. 서버가 같은 값을 돌려줍니다.
     public void Step(int step)
     {
-        int next = Mathf.Clamp(WorkerTarget + step, 0, MaxTarget);
-        if (next == WorkerTarget || !GodotObject.IsInstanceValid(Units) || !Units.RequestWorkerTarget(next)) return;
+        int next = Mathf.Clamp(CrewTarget + step, 0, MaxTarget);
+        if (next == CrewTarget || !GodotObject.IsInstanceValid(Units) || !Units.RequestCrewTarget(next)) return;
         SetTarget(next);
     }
 
-    // WORKER_TARGET n (그 지휘관에게만, 바뀔 때와 접속·재접속 때)
-    public bool HandleWorkerTarget(string[] parts)
+    // CREW_TARGET n (그 지휘관에게만, 바뀔 때와 접속·재접속 때)
+    public bool HandleCrewTarget(string[] parts)
     {
         if (parts.Length != 2 || !int.TryParse(parts[1], out int target) || target < 0 || target > MaxTarget) return false;
         SetTarget(target);
@@ -116,12 +116,12 @@ public partial class ArmyCountPanel : PanelContainer
 
     private void SetTarget(int target)
     {
-        WorkerTarget = target;
+        CrewTarget = target;
         if (_target == null) return;
         _target.Text = target.ToString();
         _target.TooltipText = target == 0
-            ? Lang.T("노동자 목표 수 · 0이면 자동 생산 안 함")
-            : Lang.F("노동자가 {0}명보다 적으면 HQ에서 자동 생산", target);
+            ? Lang.T("크루 목표 수 · 0이면 자동 생산 안 함")
+            : Lang.F("크루가 {0}명보다 적으면 HQ에서 자동 생산", target);
         _less.Disabled = target <= 0;
         _more.Disabled = target >= MaxTarget;
     }

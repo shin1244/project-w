@@ -34,7 +34,7 @@ public partial class TributeChecks : Main
             Receive("TRIBUTE 1 ACTIVE 0 0 0 0 0 0 0 0 0");
             Check(Tribute == null, "Unsynchronized world cannot accept tribute snapshots");
 
-            BeginHeroSession();
+            BeginPilotSession();
             await CheckJungle(wire);
             Receive("TRIBUTE 0 WAITING 0 0 3600 0 0 0 0 0 0");
             Check(Tribute is { Active: false, NextSpawnTick: 3600 } && !_tributeView.IsVisibleInTree() &&
@@ -109,7 +109,7 @@ public partial class TributeChecks : Main
             Receive("TRIBUTE 9 ACTIVE 0 0 0 0 0 0 0 9 9");
             Check(Tribute == null, "Snapshots during resynchronization cannot resurrect an old tribute");
             Receive("WORLD_READY");
-            Receive("WELCOME 7 1 HERO 200");
+            Receive("WELCOME 7 1 PILOT 200");
             Receive("UNIT 200 701 7 -4 0 1");
             Receive("TRIBUTE 3 ACTIVE 0 0 0 0 0 0 0 1 0");
             InvokeMain("OnConnectionClosed", "tribute test disconnect");
@@ -121,7 +121,7 @@ public partial class TributeChecks : Main
             Check(wire.Length == beforeWire, "Disconnected world cannot send tribute or fallback movement commands");
 
             typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
-            BeginHeroSession();
+            BeginPilotSession();
             Receive("TRIBUTE 4 WAITING 0 0 0 0 0 0 0 1 1");
             Check(Tribute.RamsMarching && _tributePanel.CollectionText == "" &&
                 _tributePanel.StatusText == Lang.T("공성추 진군 중") && !_tributeView.IsVisibleInTree(),
@@ -161,7 +161,7 @@ public partial class TributeChecks : Main
             Check(_commands.Count == before, $"Commander selection {id} cannot collect tribute or fall back to MOVE");
         }
 
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         _tributeView.Hide();
         int beforeHidden = _commands.Count;
         Units.RequestContextOrder(_tributeView, Vector3.Zero);
@@ -234,11 +234,11 @@ public partial class TributeChecks : Main
             }
     }
 
-    private void BeginHeroSession()
+    private void BeginPilotSession()
     {
         Receive($"MAP 2 {Map.MapHash}");
         Receive("WORLD_READY");
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Receive("SIGHT UNIT 200 14");
         Receive("UNIT 200 701 7 -4 0 1");
         Receive("HP 701 300 300");
@@ -260,7 +260,7 @@ public partial class TributeChecks : Main
     private void CheckReset(string context) => Check(Tribute == null && !_tributeView.IsVisibleInTree() &&
         !_tributePanel.IsVisibleInTree(), $"{context} must clear tribute state, target, and HUD");
 
-    // 정글몹(팀 0)과 금덩어리: 중립 유닛만 팀 0을 받고, 영웅 우클릭은 NUGGET 명령 하나만 보낸다.
+    // 정글몹(팀 0)과 금덩어리: 중립 유닛만 팀 0을 받고, 파일럿 우클릭은 NUGGET 명령 하나만 보낸다.
     private async Task CheckJungle(MemoryStream wire)
     {
         Receive("UNIT 400 900 0 5 5 0");

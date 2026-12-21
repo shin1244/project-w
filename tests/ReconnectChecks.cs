@@ -31,7 +31,7 @@ public partial class ReconnectChecks : Main
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             typeof(Main).GetField("_matchSession", Private).SetValue(this, _session);
             var match = new MatchAssignment { MatchId = "m", Host = "127.0.0.1", Port = 9, Ticket = new string('a', 32),
-                Team = 1, Role = "HERO", Hero = UnitCatalog.HeroTest, Players = 8, Bots = 6 };
+                Team = 1, Role = "PILOT", Pilot = UnitCatalog.PilotWolf, Players = 8, Bots = 6 };
             typeof(MatchSession).GetProperty("Match").SetValue(_session, match);
             InvokeMain("ConnectInput");
             Join();
@@ -41,7 +41,7 @@ public partial class ReconnectChecks : Main
 
             // AWAY: teammates the AI plays are named, listed on the team frame and cleared by a resync.
             InvokeMain("OnMessage", "AWAY 9 1");
-            Check(AwayNotice?.Contains(UnitCatalog.Name(UnitCatalog.HeroGolem)) == true && Teammates.StatusOf(9) == Lang.T("AI 대행"),
+            Check(AwayNotice?.Contains(UnitCatalog.Name(UnitCatalog.PilotGolem)) == true && Teammates.StatusOf(9) == Lang.T("AI 대행"),
                 "a teammate the AI plays must be shown");
             InvokeMain("OnMessage", "AWAY 9 0");
             Check(AwayNotice == null && Teammates.StatusOf(9) == "", "a returned teammate must be cleared");
@@ -90,8 +90,8 @@ public partial class ReconnectChecks : Main
             // The room still playing that match offers it back instead of pulling the player in.
             var room = new RoomState { Id = "r", Name = "방", HostId = "me", You = "me", Region = "kr", State = "playing", Match = match,
                 Regions = { new RegionInfo { Id = "kr", Name = "한국" } }, Members = { new RoomMember { Id = "me", Name = "나", Seat = 1, Ping = -1 } } };
-            for (int i = 0; i < 6; i++) // The server's 3v3 seats: each team's commander, then two heroes.
-                room.Seats.Add(new RoomSeat { Index = i, Team = (uint)(i / 3 + 1), Role = i % 3 == 0 ? "COMMANDER" : "HERO", PlayerId = i == 1 ? "me" : null, Hero = i == 1 ? match.Hero : 0 });
+            for (int i = 0; i < 6; i++) // The server's 3v3 seats: each team's commander, then two pilots.
+                room.Seats.Add(new RoomSeat { Index = i, Team = (uint)(i / 3 + 1), Role = i % 3 == 0 ? "COMMANDER" : "PILOT", PlayerId = i == 1 ? "me" : null, Pilot = i == 1 ? match.Pilot : 0 });
             InvokeSession("ApplyRoom", room);
             Check(_session.Match == null && _session.Rejoinable?.MatchId == match.MatchId, "the room must offer the left match, not rejoin it");
             GetTree().ChangeSceneToFile("res://lobby/Room.tscn");
@@ -109,10 +109,10 @@ public partial class ReconnectChecks : Main
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
 
-    // Hero 7 on team 1 with golem teammate 9, as a server snapshot would arrive.
+    // Pilot 7 on team 1 with golem teammate 9, as a server snapshot would arrive.
     private void Join()
     {
-        foreach (string line in new[] { $"MAP 2 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 HERO 200",
+        foreach (string line in new[] { $"MAP 2 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 PILOT 200",
             "UNIT 200 100 7 0 -8 1", "UNIT 201 300 9 2 -8 1" })
             InvokeMain("OnMessage", line);
     }

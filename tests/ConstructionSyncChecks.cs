@@ -17,7 +17,7 @@ public partial class ConstructionSyncChecks : Main
     private void Invoke(string method, params object[] args) => typeof(Main).GetMethod(method, Private).Invoke(this, args);
     private void Receive(string message) => Invoke("OnMessage", message);
     private Label Detail(string name) => (Label)typeof(SelectionDetails).GetField(name, Private).GetValue(_details);
-    private Unit Worker(uint id = 101)
+    private Unit Crew(uint id = 101)
     {
         Check(Units.TryGetUnit(id, out Unit unit), $"Unit {id} exists");
         return unit;
@@ -81,56 +81,56 @@ public partial class ConstructionSyncChecks : Main
             Receive("HP 504 60 400");
             Invoke("SelectBuilding", site);
             Check(Detail("_title").Text == Lang.T("인력 사무소") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
-                Detail("_extra").Text == Lang.T("노동자 우클릭 · 이어 짓기"),
+                Detail("_extra").Text == Lang.T("크루 우클릭 · 이어 짓기"),
                 "Selected barracks site shows its construction percentage and continuation hint");
             Receive("CONSTRUCTION 504 37");
             Check(Detail("_activity").Text.Contains("37%") && site.GetNode<ConstructionSite>("ConstructionSite").Percent == 37,
                 "Server percentage refreshes selected details and construction state without requiring a world-space label");
 
             Receive("STATE 101 IDLE 17 0 10");
-            Invoke("SelectUnit", Worker(102));
-            Units.ToggleSelection(Worker(201));
-            Units.ToggleSelection(Worker(101));
-            UnitState beforeState = Worker().State;
+            Invoke("SelectUnit", Crew(102));
+            Units.ToggleSelection(Crew(201));
+            Units.ToggleSelection(Crew(101));
+            UnitState beforeState = Crew().State;
             int beforeCount = _commands.Count;
             long beforeWire = _wire.Length;
             Units.RequestContextOrder(site, site.GlobalPosition);
             Check(_commands.Count == beforeCount + 1 && _commands.Last() == "CONSTRUCT 504 101" &&
                 ReadSince(beforeWire) == "CONSTRUCT 504 101" + System.Environment.NewLine,
                 "Friendly site right-click sends exactly one CONSTRUCT through Main/Net using the lowest selected owned worker ID");
-            Check(Worker().State == beforeState && site.ConstructionPercent == 37 && Units.SelectedUnitIds.Count == 3,
+            Check(Crew().State == beforeState && site.ConstructionPercent == 37 && Units.SelectedUnitIds.Count == 3,
                 "A continuation request preserves selection and waits for authoritative worker/progress snapshots");
             Receive("ERR 이미 짓는 중");
             Check(Placement.Status.Visible && Placement.Status.Text == "이미 짓는 중" &&
-                Worker().State == beforeState && site.ConstructionPercent == 37 && _commands.Count == beforeCount + 1,
+                Crew().State == beforeState && site.ConstructionPercent == 37 && _commands.Count == beforeCount + 1,
                 "Busy-builder error displays the server notice without optimistic construction state or a retry");
 
             int swings = 0;
-            Worker().StateChanged += (_, swung) => { if (swung) swings++; };
+            Crew().StateChanged += (_, swung) => { if (swung) swings++; };
             Receive("STATE 101 BUILD 17 504 11");
-            Check(Worker().State == new UnitState(UnitActivity.Build, 17, 504, 11) && swings == 1 && Worker().IsProcessing(),
+            Check(Crew().State == new UnitState(UnitActivity.Build, 17, 504, 11) && swings == 1 && Crew().IsProcessing(),
                 "Worker BUILD state preserves carried wood, building focus and the server swing sequence");
             Receive("STATE 101 BUILD 17 504 11");
             Receive("STATE 101 BUILD 17 504 12");
-            Check(swings == 2 && Worker().State.SwingSequence == 12, "Repeated BUILD sequence does not replay a swing; the next sequence is accepted");
-            Invoke("SelectUnit", Worker());
+            Check(swings == 2 && Crew().State.SwingSequence == 12, "Repeated BUILD sequence does not replay a swing; the next sequence is accepted");
+            Invoke("SelectUnit", Crew());
             _details._Process(0);
             Check(Detail("_activity").Text.Contains(Lang.T("건설 중")) && Detail("_carry").Text == "17",
                 "Selected worker displays construction activity and retains its carried resource display");
 
             beforeCount = _commands.Count;
             beforeWire = _wire.Length;
-            Units.ToggleSelection(Worker(301));
+            Units.ToggleSelection(Crew(301));
             Check(!Units.SelectedUnitIds.Contains(301u) && !Units.RequestConstruct(site, 301) && !Units.RequestConstruct(site, 102),
                 "Another player's allied worker and an unselected owned worker cannot be sent to construct");
-            Invoke("SelectUnit", Worker(301));
+            Invoke("SelectUnit", Crew(301));
             Units.RequestContextOrder(site, site.GlobalPosition);
             Check(Units.SelectedUnitIds.Count == 0 && _commands.Count == beforeCount && _wire.Length == beforeWire,
                 "An allied worker owned by someone else cannot issue continuation commands");
-            Invoke("SelectUnit", Worker(201));
+            Invoke("SelectUnit", Crew(201));
             Check(!Units.RequestConstruct(site, 201), "A selected combat unit cannot be used as a construction worker");
 
-            Invoke("SelectUnit", Worker());
+            Invoke("SelectUnit", Crew());
             Receive("BUILDING 4 602 2 8 6 0");
             Receive("CONSTRUCTION 602 24");
             Building enemy = Building(602);
@@ -145,7 +145,7 @@ public partial class ConstructionSyncChecks : Main
             Check(!site.IsUnderConstruction && site.GetNode<MeshInstance3D>("Visual").Visible &&
                 Detail("_activity").Text == "" && Detail("_extra").Text == "",
                 "Completion restores the real building and removes construction-only selection text");
-            Invoke("SelectUnit", Worker());
+            Invoke("SelectUnit", Crew());
             beforeWire = _wire.Length;
             Units.RequestContextOrder(site, site.GlobalPosition);
             Check(_commands.Last() == "MOVE 4 -7 101" && ReadSince(beforeWire) == "MOVE 4 -7 101" + System.Environment.NewLine &&
@@ -157,12 +157,12 @@ public partial class ConstructionSyncChecks : Main
             Receive("REMOVE 504");
             Check(!Buildings.TryGetBuilding(504, out _) && Buildings.SelectedBuilding == null && Units.ResolveFocus(504) == null,
                 "A destroyed site is immediately unselectable and stops resolving as a worker target");
-            Worker()._Process(0); // REMOVE may precede the server's matching IDLE snapshot.
+            Crew()._Process(0); // REMOVE may precede the server's matching IDLE snapshot.
             Receive("STATE 101 IDLE 17 0 13");
-            Invoke("SelectUnit", Worker());
+            Invoke("SelectUnit", Crew());
             _details._Process(0);
-            Check(Worker().State.Activity == UnitActivity.Idle && Worker().State.FocusId == 0 && Worker().State.Carrying == 17 &&
-                !Worker().IsProcessing() && !Detail("_activity").Text.Contains(Lang.T("건설 중")),
+            Check(Crew().State.Activity == UnitActivity.Idle && Crew().State.FocusId == 0 && Crew().State.Carrying == 17 &&
+                !Crew().IsProcessing() && !Detail("_activity").Text.Contains(Lang.T("건설 중")),
                 "Server IDLE after destruction releases the worker while preserving its carried resources");
             beforeCount = _commands.Count;
             Units.RequestContextOrder(site, Vector3.Zero);
@@ -183,20 +183,20 @@ public partial class ConstructionSyncChecks : Main
             Receive("CONSTRUCTION 605 64");
             Receive("UNIT 0 101 7 -12 2 1");
             bool historicalSwing = false;
-            Worker().StateChanged += (_, swung) => historicalSwing |= swung;
+            Crew().StateChanged += (_, swung) => historicalSwing |= swung;
             Receive("BUILDING 7 606 1 -5 5 0");
             Receive("STATE 101 GATHER 5 606 90 2");
-            Check(Worker().State.CarryType == ResourceType.Oil && Worker().State.Carrying == 5 && !historicalSwing,
+            Check(Crew().State.CarryType == ResourceType.Oil && Crew().State.Carrying == 5 && !historicalSwing,
                 "Reconnect restores oil cargo and extraction focus without replaying historical swings");
             Receive("STATE 101 BUILD 5 605 90");
             Check(Building(605).IsUnderConstruction && Building(605).ConstructionPercent == 64 &&
-                Worker().State.Activity == UnitActivity.Build && Worker().State.CarryType == ResourceType.Wood && !historicalSwing,
+                Crew().State.Activity == UnitActivity.Build && Crew().State.CarryType == ResourceType.Wood && !historicalSwing,
                 "Legacy construction snapshots restore wood rather than retaining the previous oil cargo type");
             Receive("HIDE 101");
             Receive("STATE 101 IDLE 99 0 91 2");
             Check(!Units.TryGetUnit(101, out _), "Late hidden-worker oil state cannot recreate its identity");
             Receive("UNIT 0 101 7 -12 2 1");
-            Check(!Worker().HasServerState && Worker().State.Carrying == 0 && Worker().State.CarryType == ResourceType.Wood,
+            Check(!Crew().HasServerState && Crew().State.Carrying == 0 && Crew().State.CarryType == ResourceType.Wood,
                 "Rediscovered worker starts without old cargo before its current STATE arrives");
             Invoke("OnConnectionClosed", "Construction synchronization test disconnect");
             Check(Buildings.LiveBuildings.Count == 0 && Units.LiveUnits.Count == 0 && !Map.IsSynchronized,
@@ -212,10 +212,10 @@ public partial class ConstructionSyncChecks : Main
     {
         Receive("BUILDING 7 750 1 -8 0 0");
         Building derrick = Building(750);
-        Invoke("SelectUnit", Worker(102));
-        Units.ToggleSelection(Worker(201));
-        Units.ToggleSelection(Worker(101));
-        Units.ToggleSelection(Worker(301));
+        Invoke("SelectUnit", Crew(102));
+        Units.ToggleSelection(Crew(201));
+        Units.ToggleSelection(Crew(101));
+        Units.ToggleSelection(Crew(301));
         await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         int before = _commands.Count;
@@ -243,51 +243,51 @@ public partial class ConstructionSyncChecks : Main
                 $"synced={Map.IsSynchronized}, placement={Placement.Active}, wire=[{ReadSince(wire).Trim()}]");
         }
         finally { playerInput.ContextClicked -= ObserveContext; }
-        Check(Units.SelectedUnitIds.Count == 3 && Worker().State.Carrying == 0 && !Worker().HasServerState,
+        Check(Units.SelectedUnitIds.Count == 3 && Crew().State.Carrying == 0 && !Crew().HasServerState,
             "Mixed selection is preserved and gathering waits for authoritative cargo state");
 
         Receive("STATE 101 GATHER 9 750 3 2");
-        Check(Worker().State == new UnitState(UnitActivity.Gather, 9, 750, 3, ResourceType.Oil) &&
-            Worker().ActionTarget == derrick, "Oil cargo and extraction focus route from Main to the selected worker");
-        UnitState oilState = Worker().State;
+        Check(Crew().State == new UnitState(UnitActivity.Gather, 9, 750, 3, ResourceType.Oil) &&
+            Crew().ActionTarget == derrick, "Oil cargo and extraction focus route from Main to the selected worker");
+        UnitState oilState = Crew().State;
         foreach (string invalid in new[] { "STATE 101 GATHER 9 750 4 -1", "STATE 101 GATHER 9 750 4 1",
             "STATE 101 GATHER 9 750 4 3", "STATE 101 GATHER 9 750 4 oil", "STATE 101 GATHER 9 750 4 2 extra",
             "STATE 101 GATHER -9 750 4 2", "STATE 101 GATHER 9 750 4 9999999999999999" }) Receive(invalid);
-        Check(Worker().State == oilState, "Invalid cargo resource IDs and malformed state leave accepted oil unchanged");
-        UnitState soldierState = Worker(201).State;
+        Check(Crew().State == oilState, "Invalid cargo resource IDs and malformed state leave accepted oil unchanged");
+        UnitState soldierState = Crew(201).State;
         Receive("STATE 201 GATHER 9 750 4 2");
-        Check(Worker(201).State == soldierState, "A combat unit cannot acquire an oil-carrying state");
+        Check(Crew(201).State == soldierState, "A combat unit cannot acquire an oil-carrying state");
         Receive("STATE 101 IDLE 6 0 3");
-        Check(Worker().State.CarryType == ResourceType.Wood, "Six-field legacy states explicitly restore wood cargo");
+        Check(Crew().State.CarryType == ResourceType.Wood, "Six-field legacy states explicitly restore wood cargo");
         Receive("STATE 101 GATHER 9 750 3 2");
         Receive("STATE 102 IDLE 4 0 0 0");
         wire = _wire.Length;
         before = _commands.Count;
         Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
         Check(_commands.Count == before + 1 && _commands.Last() == "RETURN 500 101 102" &&
-            ReadSince(wire) == "RETURN 500 101 102" + System.Environment.NewLine && Worker().State == oilState,
+            ReadSince(wire) == "RETURN 500 101 102" + System.Environment.NewLine && Crew().State == oilState,
             "A friendly hall returns both oil and wood carriers with no optimistic cargo deduction");
         Receive("STATE 102 IDLE 0 0 0 0");
         Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
         Check(_commands.Last() == "RETURN 500 101", "A friendly hall takes cargo while excluding empty workers");
         Receive("STATE 101 INSIDE 0 750 3 0");
-        Check(Worker().State.Activity == UnitActivity.Inside && !Worker().Visible && !Units.SelectedUnitIds.Contains(101u) &&
-            !Units.CanInspect(Worker()), "A worker inside the derrick leaves the world: hidden, deselected and not inspectable");
+        Check(Crew().State.Activity == UnitActivity.Inside && !Crew().Visible && !Units.SelectedUnitIds.Contains(101u) &&
+            !Units.CanInspect(Crew()), "A worker inside the derrick leaves the world: hidden, deselected and not inspectable");
         Receive("STATE 101 IDLE 4 0 3 2");
-        Check(Worker().Visible && Worker().State == new UnitState(UnitActivity.Idle, 4, 0, 3, ResourceType.Oil),
+        Check(Crew().Visible && Crew().State == new UnitState(UnitActivity.Idle, 4, 0, 3, ResourceType.Oil),
             "It comes back out visible, carrying its oil");
 
-        Invoke("SelectUnit", Worker(201));
+        Invoke("SelectUnit", Crew(201));
         before = _commands.Count;
         Check(!Units.RequestGatherAt(derrick) && !Units.RequestReturnResources(Building(500)) && _commands.Count == before,
             "Combat-only selections cannot issue extraction or return commands");
         Units.RequestContextOrder(derrick, derrick.GlobalPosition);
         Check(_commands.Last() == "MOVE -8 0 201", "Combat-only right-click preserves ordinary movement");
-        Invoke("SelectUnit", Worker(301));
+        Invoke("SelectUnit", Crew(301));
         before = _commands.Count;
         Check(!Units.RequestGatherAt(derrick) && _commands.Count == before,
             "Another player's allied worker cannot be ordered to extract oil");
-        Invoke("SelectUnit", Worker(101));
+        Invoke("SelectUnit", Crew(101));
         Receive("CONSTRUCTION 750 40 7");
         before = _commands.Count;
         Units.RequestContextOrder(derrick, derrick.GlobalPosition);
@@ -309,7 +309,7 @@ public partial class ConstructionSyncChecks : Main
         Check(!Units.RequestGatherAt(derrick) && !Units.RequestReturnResources(Building(500)) && _commands.Count == before,
             "Spectators cannot send worker economy orders");
         Units.SetSpectator(false);
-        Invoke("SelectUnit", Worker(101));
+        Invoke("SelectUnit", Crew(101));
         Receive("STATE 101 IDLE 0 0 3 0");
         Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
         Check(_commands.Last() == "MOVE -12 -7 101", "Empty workers keep ordinary movement on the hall");

@@ -14,6 +14,8 @@ public partial class PneumaticRiflePreview : Node3D
     private float _clock;
     private uint _sequence;
     private bool _enemy;
+    private Node3D _orbit;
+    private bool _stance;
 
     public override async void _Ready()
     {
@@ -30,9 +32,10 @@ public partial class PneumaticRiflePreview : Node3D
             LightColor = new Color("a2c8e5") });
         AddChild(new MeshInstance3D { Position = new Vector3(0, -.04f, 0), Mesh = new PlaneMesh
             { Size = new Vector2(200, 200), Material = Material("14202b") }});
-        for (int i = 0; i < 2; i++)
+        bool traverse = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--traverse");
+        for (int i = 0; i < (traverse ? 1 : 2); i++)
         {
-            float x = i == 0 ? 2.3f : -2.3f;
+            float x = traverse ? 0 : i == 0 ? 2.3f : -2.3f;
             AddChild(new MeshInstance3D { Position = new Vector3(x, -.025f, 0), Mesh = new CylinderMesh
                 { TopRadius = 1.5f, BottomRadius = 1.54f, Height = .05f, RadialSegments = 64, Material = Material("41505a") }});
             var unit = GD.Load<PackedScene>("res://units/Archer.tscn").Instantiate<Unit>();
@@ -44,12 +47,31 @@ public partial class PneumaticRiflePreview : Node3D
             var target = new Node3D { Position = unit.Position - visual.Basis.Z * 8 + Vector3.Up * .4f };
             AddChild(target);
             unit.ResolveFocus = _ => target;
-            unit.ApplyServerState(new UnitState(UnitActivity.Attack, 0, 100, 0));
+            if (traverse) _orbit = target;
+            else unit.ApplyServerState(new UnitState(UnitActivity.Attack, 0, 100, 0));
             _units.Add(unit);
         }
         _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 7.6f, Current = true };
         AddChild(_camera); SetView(false);
         GetViewport().Msaa3D = Viewport.Msaa.Msaa4X;
+        if (traverse)
+        {
+            _camera.Size = 5.5f;
+            if (Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--stance"))
+            {
+                _camera.Size = 5.2f;
+                _camera.LookAtFromPosition(new Vector3(12,1.62f,-.52f),new Vector3(0,1.33f,-.52f));
+                _units[0].GetNode<Node3D>("Visual").Rotation = Vector3.Zero;
+                _orbit.Position = Vector3.Forward*8 + Vector3.Up*.4f;
+                if (Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--arc"))
+                {
+                    _camera.Size = 10.9f;
+                    _camera.LookAtFromPosition(new Vector3(12,3.4f,-3.48f),new Vector3(0,2.46f,-3.48f));
+                }
+                _stance = true;
+            }
+            return;
+        }
         CreateLayout();
         bool capture = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--capture");
         bool cycle = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--cycle");
@@ -90,9 +112,9 @@ public partial class PneumaticRiflePreview : Node3D
         Text("유리 조종석 · 쌍회전 휠 · 철근 레일건", 64, 143, 1200, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
         Text("전면", 174, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
-        Text("양손 손잡이 · 철근 레일건", 174, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
+        Text("십자형 받침 · 철근 박격포", 174, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
         Text("후면", 916, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
-        Text("등짐 철근 탄창 · 후방 받침", 916, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
+        Text("황동 회전대 · 고정 말뚝", 916, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
         _phase = Text("조준 → 발사 → 재장전 → 조준", 64, 920, 1472, 21, "c6b18b", HorizontalAlignment.Center);
     }
     private Label Text(string text, float x, float y, float width, int size, string color, HorizontalAlignment align = HorizontalAlignment.Left)
@@ -109,6 +131,32 @@ public partial class PneumaticRiflePreview : Node3D
     public override void _Process(double delta)
     {
         _clock += (float)delta;
+        if (_orbit != null)
+        {
+            float t = _clock % 8;
+            float angle = _stance ? 0 : Mathf.DegToRad(-36) + Mathf.Tau * Mathf.Clamp((t-1.6f)/5,0,1);
+            // The target also walks in and out so the launcher shows both its flat and high shots.
+            float radius = _stance ? 8 : Mathf.Lerp(8, 2.4f, .5f - .5f * Mathf.Cos(Mathf.Tau * Mathf.Clamp((t-1.6f)/5,0,1) * 1.5f));
+            _orbit.Position = Vector3.Forward.Rotated(Vector3.Up,angle)*radius + Vector3.Up*.4f;
+            bool active = t >= .8f && t < 7;
+            // Site mode is the server's: mimic SIEGE_STATE with a 30 Hz tick and 2 s transitions.
+            var walker = _units[0];
+            uint tick = (uint)(_clock * 30);
+            walker.EffectTick = tick;
+            var siege = walker.Siege ?? new SiegeSnapshot(walker.UnitId, SiegeMode.Mobile, 0, 0);
+            if (siege.Transitioning && tick >= siege.EndTick)
+                walker.ApplySiege(siege with { Mode = siege.Mode == SiegeMode.Deploying ? SiegeMode.Deployed : SiegeMode.Mobile, StartTick = 0, EndTick = 0 });
+            else if (!siege.Transitioning && active != (siege.Mode == SiegeMode.Deployed))
+                walker.ApplySiege(new SiegeSnapshot(walker.UnitId, active ? SiegeMode.Deploying : SiegeMode.Packing, tick, tick + 60));
+            uint shot = (uint)(_clock/8)*4 + (uint)Mathf.Clamp(Mathf.Floor((t-.4f)/PreviewInterval),0,4);
+            if (active != (_units[0].State.Activity == UnitActivity.Attack) || shot != _sequence)
+            {
+                _sequence = shot;
+                _units[0].ApplyServerState(new UnitState(active ? UnitActivity.Attack : UnitActivity.Idle,
+                    0, active ? 100u : 0u, shot));
+            }
+            return;
+        }
         if (_clock >= PreviewInterval) { _clock %= PreviewInterval; Fire(); }
         if (_layout != null) _layout.Scale = GetViewport().GetVisibleRect().Size / new Vector2(1600, 1000);
     }

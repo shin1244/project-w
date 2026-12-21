@@ -75,8 +75,21 @@ public partial class Minimap : Control
     }
 
     public void SetTeam(uint team) { Team = team; Invalidate(); }
-    public void Reset() { Team = 0; Tribute = null; CancelDrag(); Invalidate(); }
+    public void Reset() { Team = 0; Tribute = null; _ether = Array.Empty<EtherSnapshot>(); CancelDrag(); Invalidate(); }
     public void SetTribute(TributeSnapshot tribute) { Tribute = tribute; Invalidate(); }
+    private EtherSnapshot[] _ether = Array.Empty<EtherSnapshot>();
+    private uint _etherTick;
+    // 에테르 분출구·가스통도 모두에게 공개된다. 가스가 있거나 예고된 것만 그린다.
+    public void SetEther(IEnumerable<EtherSourceView> sources)
+    {
+        _ether = sources.Where(s => GodotObject.IsInstanceValid(s) && s.Snapshot.Id != 0).Select(s => s.Snapshot).ToArray();
+        Invalidate();
+    }
+    public void SetEtherTick(uint tick)
+    {
+        if (_etherTick / InterpolationClock.TickRate != tick / InterpolationClock.TickRate && _ether.Any(e => e.NextTick != 0)) Invalidate();
+        _etherTick = tick;
+    }
     public void Invalidate() => QueueRedraw();
 
     public override void _Process(double delta)
@@ -206,17 +219,17 @@ public partial class Minimap : Control
                     DrawLine(point + new Vector2(2, 3), point + new Vector2(2, -3), MarkerOutline, 2);
                     continue;
                 }
-                bool hero = UnitCatalog.IsHero(unit.UnitType);
-                bool ownHero = hero && Units.CanControl(unit);
-                float radius = hero ? 4.2f : UnitRadius;
+                bool pilot = UnitCatalog.IsPilot(unit.UnitType);
+                bool ownPilot = pilot && Units.CanControl(unit);
+                float radius = pilot ? 4.2f : UnitRadius;
                 point = KeepMarkerInside(point, radius + 2, mapRect);
-                // Heroes carry the fight, so every hero (not just the local one) is a large
-                // white-ringed dot in team colour; the local hero keeps a gold centre.
-                if (hero) DrawCircle(point, radius + 1.6f, Colors.White, antialiased: true);
+                // Pilots carry the fight, so every pilot (not just the local one) is a large
+                // white-ringed dot in team colour; the local pilot keeps a gold centre.
+                if (pilot) DrawCircle(point, radius + 1.6f, Colors.White, antialiased: true);
                 DrawCircle(point, radius + .8f, MarkerOutline, antialiased: true);
                 DrawCircle(point, radius, unit.Team == 0 ? NeutralColor :
                     unit.Team == DisplayTeam ? AllyColor : EnemyColor, antialiased: true);
-                if (ownHero) DrawCircle(point, 1.8f, new Color("f5e4a5"), antialiased: true);
+                if (ownPilot) DrawCircle(point, 1.8f, new Color("f5e4a5"), antialiased: true);
             }
         // 이벤트 위치는 모든 팀에 공개된다. 전장의 안개와 별개로 한타 위치를 안내한다.
         if (Tribute is { Active: true } tribute && TryWorldToMap(tribute.Position, out Vector2 objective))
@@ -228,6 +241,16 @@ public partial class Minimap : Control
                 objective + new Vector2(0, 6), objective + new Vector2(-5, 0) };
             DrawColoredPolygon(diamond, color);
             DrawCircle(objective, 2, new Color("765897"), antialiased: true);
+        }
+        foreach (var ether in _ether)
+        {
+            bool warned = ether.Warned(_etherTick);
+            if ((!ether.HasGas && !warned) || !TryWorldToMap(ether.Position, out Vector2 vent)) continue;
+            vent = KeepMarkerInside(vent, 6, mapRect);
+            float size = ether.Canister ? 2.6f : 4.5f;
+            DrawCircle(vent, size + 1.2f, MarkerOutline, antialiased: true);
+            if (ether.HasGas) DrawCircle(vent, size, EtherSourceView.Mint, antialiased: true);
+            if (warned) DrawArc(vent, size + 3, 0, Mathf.Tau, 24, EtherSourceView.Mint, 1.4f, true);
         }
         DrawSignals(mapRect);
     }

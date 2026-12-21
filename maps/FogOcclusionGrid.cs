@@ -1,6 +1,5 @@
 using Godot;
 using System;
-using System.Collections.Generic;
 
 // 시야를 막는 물체만 격자로 조회합니다. 화면 시야의 외곽선은 이 격자로 그리지 않습니다.
 public sealed class FogOcclusionGrid
@@ -20,7 +19,7 @@ public sealed class FogOcclusionGrid
 
     public void Invalidate() => _mapVersion = uint.MaxValue;
 
-    public void Refresh(MapWorld map, BuildingManager buildings, IReadOnlyDictionary<uint, Vector2> bodySizes = null)
+    public void Refresh(MapWorld map)
     {
         if (_mapVersion == map.OcclusionVersion) return;
         _mapVersion = map.OcclusionVersion;
@@ -28,7 +27,7 @@ public sealed class FogOcclusionGrid
         Revision++;
     }
 
-    private bool Blocked(int x, int z, int ignore)
+    private bool Blocked(int x, int z)
     {
         if (x < 0 || z < 0 || x >= _size.X || z >= _size.Y) return true;
         int i = z * _size.X + x;
@@ -36,7 +35,7 @@ public sealed class FogOcclusionGrid
     }
 
     // 정규화된 방향으로 격자를 통과하며 최초 장애물 경계까지만 반환합니다. 물리 쿼리는 없습니다.
-    public float RayDistance(Vector2 from, Vector2 direction, float radius, int ignore = 0)
+    public float RayDistance(Vector2 from, Vector2 direction, float radius)
     {
         int x = Mathf.FloorToInt((from.X - _origin.X) / _cell);
         int z = Mathf.FloorToInt((from.Y - _origin.Y) / _cell);
@@ -61,12 +60,12 @@ public sealed class FogOcclusionGrid
             double distance = Math.Min(nextX, nextZ);
             if (Math.Abs(nextX - nextZ) < 1e-6)
             {
-                if (Blocked(x + sx, z, ignore) || Blocked(x, z + sz, ignore)) return (float)Math.Max(0, distance);
+                if (Blocked(x + sx, z) || Blocked(x, z + sz)) return (float)Math.Max(0, distance);
                 x += sx; z += sz; nextX += dx; nextZ += dz;
             }
             else if (nextX < nextZ) { x += sx; nextX += dx; }
             else { z += sz; nextZ += dz; }
-            if (Blocked(x, z, ignore)) return (float)Math.Max(0, distance);
+            if (Blocked(x, z)) return (float)Math.Max(0, distance);
         }
         return radius;
     }

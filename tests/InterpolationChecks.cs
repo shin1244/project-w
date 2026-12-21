@@ -20,7 +20,7 @@ public partial class InterpolationChecks : Main
             Map = new MapWorld { Resources = Resources, MapPath = "res://tests/fixtures/map-fog-open.json" };
             AddChild(Map);
             Check(Map.SyncError == null, "Fixture map loads");
-            Units = new UnitManager { KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn") };
+            Units = new UnitManager { RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn") };
             AddChild(Units);
             Units.SetProcess(false);
             var net = new NetClient();

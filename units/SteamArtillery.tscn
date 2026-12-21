@@ -25,4 +25,3 @@ scale = Vector3(2.25, 1, 2.65)
 
 [node name="WorkshopMachineVisual" type="Node3D" parent="."]
 script = ExtResource("3_animation")
-Artillery = true

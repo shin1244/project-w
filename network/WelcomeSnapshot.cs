@@ -1,8 +1,8 @@
 using System.Globalization;
 
-public enum PlayerRole { None, Commander, Hero, Spectator }
+public enum PlayerRole { None, Commander, Pilot, Spectator }
 
-public readonly record struct WelcomeSnapshot(uint PlayerId, uint Team, PlayerRole Role, uint? HeroType)
+public readonly record struct WelcomeSnapshot(uint PlayerId, uint Team, PlayerRole Role, uint? PilotType)
 {
     public static bool TryParse(string[] parts, out WelcomeSnapshot snapshot)
     {
@@ -21,10 +21,10 @@ public readonly record struct WelcomeSnapshot(uint PlayerId, uint Team, PlayerRo
             snapshot = new(playerId, team, PlayerRole.Commander, null);
             return true;
         }
-        if (parts.Length == 5 && parts[3] == "HERO" &&
-            uint.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out uint heroType))
+        if (parts.Length == 5 && parts[3] == "PILOT" &&
+            uint.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out uint pilotType))
         {
-            snapshot = new(playerId, team, PlayerRole.Hero, heroType);
+            snapshot = new(playerId, team, PlayerRole.Pilot, pilotType);
             return true;
         }
         return false;

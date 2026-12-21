@@ -7,27 +7,27 @@ public partial class UnitManager
 
     public void HandleSiege(SiegeSnapshot snapshot)
     {
-        if (!_units.TryGetValue(snapshot.UnitId, out Unit unit) || unit.UnitType != UnitCatalog.SteamArtillery || !CanInspect(unit)) return;
+        if (!_units.TryGetValue(snapshot.UnitId, out Unit unit) || !UnitCatalog.HasSiteMode(unit.UnitType) || !CanInspect(unit)) return;
         unit.ApplySiege(snapshot);
         if (_selectedUnitIds.Contains(unit.UnitId)) CommandStateChanged?.Invoke();
     }
 
-    private Unit[] SelectedArtillery() => !CommanderControl || Spectating ? Array.Empty<Unit>() :
+    private Unit[] SelectedPourCannon() => !CommanderControl || Spectating ? Array.Empty<Unit>() :
         _selectedUnitIds.Where(_units.ContainsKey).Select(id => _units[id])
-            .Where(unit => unit.UnitType == UnitCatalog.SteamArtillery && CanControl(unit) && unit.Team == _localTeam)
+            .Where(unit => UnitCatalog.HasSiteMode(unit.UnitType) && CanControl(unit) && unit.Team == _localTeam)
             .OrderBy(unit => unit.UnitId).ToArray();
 
-    public bool HasSelectedArtillery => SelectedArtillery().Length > 0;
+    public bool HasSelectedPourCannon => SelectedPourCannon().Length > 0;
 
     public bool TryGetSiegeToggle(out bool deploy, out string reason)
     {
-        var artillery = SelectedArtillery();
+        var pourCannon = SelectedPourCannon();
         deploy = true;
         reason = null;
-        if (artillery.Length == 0) { reason = Lang.T("내 타설포를 선택하세요"); return false; }
-        if (artillery.Any(unit => unit.Siege is { Mode: SiegeMode.Mobile })) return true;
-        if (artillery.Any(unit => unit.Siege is { Mode: SiegeMode.Deployed })) { deploy = false; return true; }
-        reason = artillery.Any(unit => unit.Siege == null) ? Lang.T("공성 상태 수신 대기") : Lang.T("전환 중");
+        if (pourCannon.Length == 0) { reason = Lang.T("현장 모드가 있는 내 헤비를 선택하세요"); return false; }
+        if (pourCannon.Any(unit => unit.Siege is { Mode: SiegeMode.Mobile })) return true;
+        if (pourCannon.Any(unit => unit.Siege is { Mode: SiegeMode.Deployed })) { deploy = false; return true; }
+        reason = pourCannon.Any(unit => unit.Siege == null) ? Lang.T("모드 상태 수신 대기") : Lang.T("전환 중");
         return false;
     }
 
@@ -39,7 +39,7 @@ public partial class UnitManager
     public bool RequestSiege(bool deploy)
     {
         SiegeMode expected = deploy ? SiegeMode.Mobile : SiegeMode.Deployed;
-        uint[] ids = SelectedArtillery().Where(unit => unit.Siege is { } state && state.Mode == expected)
+        uint[] ids = SelectedPourCannon().Where(unit => unit.Siege is { } state && state.Mode == expected)
             .Select(unit => unit.UnitId).ToArray();
         if (ids.Length == 0) return false;
         // 전환·완료 상태는 서버 응답을 받을 때만 바뀝니다.

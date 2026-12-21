@@ -262,7 +262,7 @@ public partial class BattleGuide : PanelContainer
     {
         if (experience.Team is not (1 or 2) ||
             !(_role == PlayerRole.Spectator ||
-              _role is PlayerRole.Hero or PlayerRole.Commander && experience.Team == _team)) return;
+              _role is PlayerRole.Pilot or PlayerRole.Commander && experience.Team == _team)) return;
         _experience[experience.Team - 1] = experience;
         _levels[experience.Team - 1] = experience.Level;
         Refresh();
@@ -271,7 +271,7 @@ public partial class BattleGuide : PanelContainer
     public void ApplyTeamLevel(TeamLevelSnapshot snapshot)
     {
         if (snapshot.Team is not (1 or 2) || snapshot.Level <= 0 ||
-            _role is not (PlayerRole.Hero or PlayerRole.Commander or PlayerRole.Spectator)) return;
+            _role is not (PlayerRole.Pilot or PlayerRole.Commander or PlayerRole.Spectator)) return;
         _levels[snapshot.Team - 1] = snapshot.Level;
         Refresh();
     }
@@ -284,7 +284,7 @@ public partial class BattleGuide : PanelContainer
     private void Refresh()
     {
         if (_heading == null) return;
-        Visible = _role is PlayerRole.Hero or PlayerRole.Commander or PlayerRole.Spectator;
+        Visible = _role is PlayerRole.Pilot or PlayerRole.Commander or PlayerRole.Spectator;
         int left = _role != PlayerRole.Spectator && _team == 2 ? 1 : 0;
         _content.MoveChild(_teamPanels[left], 0);
         _content.MoveChild(_heading, 1);

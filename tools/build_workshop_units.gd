@@ -1,16 +1,8 @@
 extends "res://tools/build_tier_one_units.gd"
 ## Original articulated brass / iron machines. Forward -Z, ground Y=0.
 ## Run with a real renderer (a hidden window is fine); MultiMesh buffers cannot
-## be serialized by Godot's headless dummy renderer. Per-unit flags preserve the other rig.
+## be serialized by Godot's headless dummy renderer. The flame automaton rig was removed (2026-12-21).
 
-# Separate palettes keep the two machines' finishes independent.
-const FLAME_PALETTE := {
-	"steel": Color("414b4b"), "edge": Color("7d7869"), "iron": Color("2b3232"),
-	"dark": Color("151a19"), "gold": Color("4b5345"), "linen": Color("a29776"),
-	"team": Color("798276"), "rust": Color("815b3e"), "soot": Color("101312"),
-	"ember": Color("d98434"),
-}
-var flame_palette := false
 func _initialize() -> void:
 	if DisplayServer.get_name() == "headless":
 		push_error("Workshop track bake requires a real renderer: omit --headless and use --rendering-method gl_compatibility.")
@@ -25,64 +17,19 @@ func _initialize() -> void:
 		mat.roughness = .56
 		mat.metallic = .22
 		materials[key] = mat
-	for key in ["flame_neutral", "flame_team", "flame_glow"]:
-		var mat := StandardMaterial3D.new()
-		mat.resource_name = "team_cloth" if key == "flame_team" else key
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.albedo_color = Color("477491") if key == "flame_team" else Color.WHITE
-		mat.roughness = .88
-		mat.metallic = .12
-		if key == "flame_glow":
-			mat.emission_enabled = true
-			mat.emission = Color("ad3d0b")
-			mat.emission_energy_multiplier = .65
-		materials[key] = mat
-	var args := OS.get_cmdline_user_args()
-	if "--artillery-only" not in args:
-		flame_palette = true
-		build_flame()
-		flame_palette = false
-	if "--flame-only" not in args:
-		build_artillery()
-	print("PASS: baked " + ("SteamArtillery only" if "--artillery-only" in args else "FlameAutomaton only" if "--flame-only" in args else "FlameAutomaton and SteamArtillery"))
+	build_artillery()
+	print("PASS: baked SteamArtillery")
 	quit()
 
 func surface(key: String) -> SurfaceTool:
-	if not flame_palette and key != "polished": return super.surface(key)
-	var category := "flame_team" if key == "team" else "flame_glow" if key == "ember" else "flame_neutral"
-	if key == "polished": category = key
+	if key != "polished": return super.surface(key)
+	var category := key
 	if not surfaces.has(category):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		st.set_material(materials[category])
 		surfaces[category] = st
 	return surfaces[category]
-
-func triangle(key: String, a: Vector3, b: Vector3, c: Vector3) -> void:
-	if not flame_palette:
-		super.triangle(key, a, b, c)
-		return
-	var st := surface(key)
-	var normal := (b-a).cross(c-a).normalized()
-	for vertex in [a, c, b]:
-		st.set_normal(normal)
-		st.set_color(FLAME_PALETTE.get(key, Color.WHITE))
-		st.add_vertex(vertex-origin)
-
-func primitive(key: String, mesh: Mesh, center: Vector3, basis := Basis.IDENTITY) -> void:
-	if not flame_palette:
-		super.primitive(key, mesh, center, basis)
-		return
-	var data := mesh.surface_get_arrays(0)
-	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
-	var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
-	var st := surface(key)
-	for i in indices:
-		st.set_normal((basis * normals[i]).normalized())
-		st.set_color(FLAME_PALETTE.get(key, Color.WHITE))
-		st.add_vertex(basis * vertices[i] + center-origin)
 
 func sphere(key: String, center: Vector3, radius: float, scale_y := 1.0) -> void:
 	var mesh := SphereMesh.new()
@@ -94,23 +41,6 @@ func sphere(key: String, center: Vector3, radius: float, scale_y := 1.0) -> void
 
 func tube(key: String, a: Vector3, b: Vector3, radius: float) -> void:
 	cylinder(key, (a + b) * .5, radius, radius, a.distance_to(b), Basis(Quaternion(Vector3.UP, (b-a).normalized())))
-
-func wheel(center: Vector3, radius: float, width: float, teeth := true) -> void:
-	var axis := Basis(Vector3.FORWARD, PI * .5)
-	cylinder("dark", center, radius, radius, width, axis)
-	cylinder("gold", center, radius * .72, radius * .72, width + .035, axis)
-	cylinder("iron", center, radius * .46, radius * .46, width + .055, axis)
-	cylinder("gold", center, radius * .18, radius * .18, width + .08, axis)
-	for i in range(8):
-		var angle := i * TAU / 8.0
-		var radial := Vector3(0, cos(angle), sin(angle))
-		box("gold", center + radial * radius * .55, Vector3(width + .04, radius * .54, .045), Basis(Vector3.RIGHT, angle))
-		if teeth: box("iron", center + radial * radius, Vector3(width, radius * .25, radius * .25), Basis(Vector3.RIGHT, angle))
-
-func ring_rivets(y: float, radius: float) -> void:
-	for i in range(12):
-		var angle := i * TAU / 12.0
-		sphere("edge", Vector3(sin(angle) * radius, y, cos(angle) * radius), .032)
 
 func marker(parent_path: String, marker_name: String, position: Vector3) -> void:
 	var parent := rig.get_node(parent_path)
@@ -136,141 +66,6 @@ func set_owner_recursive(node: Node) -> void:
 func clear_owner_recursive(node: Node) -> void:
 	node.owner = null
 	for child in node.get_children(): clear_owner_recursive(child)
-
-func plate(key: String, points: Array, front: float, back: float) -> void:
-	var center := Vector2.ZERO
-	for p: Vector2 in points: center += p
-	center /= points.size()
-	for i in range(points.size()):
-		var a: Vector2 = points[i]
-		var b: Vector2 = points[(i + 1) % points.size()]
-		triangle(key, Vector3(center.x, center.y, front), Vector3(b.x, b.y, front), Vector3(a.x, a.y, front))
-		triangle(key, Vector3(center.x, center.y, back), Vector3(a.x, a.y, back), Vector3(b.x, b.y, back))
-		quad(key, Vector3(a.x, a.y, front), Vector3(b.x, b.y, front), Vector3(b.x, b.y, back), Vector3(a.x, a.y, back))
-
-
-func track_armour(x: float, points: Array) -> void:
-	# Narrow side plates follow the triangular running gear, leaving its wheels visible.
-	var middle := Vector2.ZERO
-	for p: Vector2 in points: middle += p
-	middle /= points.size()
-	for i in range(points.size()):
-		var a: Vector2 = points[i]
-		var b: Vector2 = points[(i+1) % points.size()]
-		for side in [-1.0, 1.0]:
-			var va := Vector3(x + side*.105, a.x, a.y)
-			var vb := Vector3(x + side*.105, b.x, b.y)
-			triangle("gold", Vector3(x + side*.105, middle.x, middle.y), va if side > 0 else vb, vb if side > 0 else va)
-		quad("iron", Vector3(x-.105,a.x,a.y), Vector3(x+.105,a.x,a.y), Vector3(x+.105,b.x,b.y), Vector3(x-.105,b.x,b.y))
-
-func flame_track(side: float) -> void:
-	var x: float = side*.70
-	var track_name := "LeftTrack" if side < 0 else "RightTrack"
-	begin_part(track_name, Vector3(x, 0, 0))
-	track_armour(x, [Vector2(.29,-.57), Vector2(.80,-.54), Vector2(.35,.61)])
-	beam("iron", Vector3(x,.29,-.56), Vector3(x,.25,.65), .21, .14)
-	for z in [-.46, -.10, .28, .65]:
-		wheel(Vector3(x,.24,z), .145, .26, false)
-	for p in [Vector2(.36,-.49), Vector2(.65,-.50), Vector2(.41,.26)]:
-		sphere("edge", Vector3(x+side*.12,p.x,p.y), .026)
-	# Rust traces on the armour do not alter the mechanical silhouette.
-	beam("rust", Vector3(x+side*.115,.74,-.50), Vector3(x+side*.115,.41,.35), .022, .022)
-	finish_part()
-	var track := part
-	var path := Path3D.new()
-	path.name = "TrackPath"
-	path.curve = Curve3D.new()
-	path.curve.bake_interval = .018
-	# Bottom runs rear -> front; negate travel distance to roll against the ground.
-	for point in [Vector3(0,.045,.72), Vector3(0,.045,-.64), Vector3(0,.20,-.85),
-		Vector3(0,.87,-.72), Vector3(0,1.02,-.53), Vector3(0,.32,.84), Vector3(0,.15,.90), Vector3(0,.045,.72)]:
-		path.curve.add_point(point)
-	track.add_child(path)
-	path.owner = rig
-	var length := path.curve.get_baked_length()
-	var count := 38
-	var shoe := BoxMesh.new()
-	shoe.size = Vector3(.34,.09,length/count*.94)
-	var tread_material := StandardMaterial3D.new()
-	tread_material.resource_name = "flame_tread_iron"
-	tread_material.vertex_color_use_as_albedo = true
-	tread_material.vertex_color_is_srgb = true
-	tread_material.roughness = .92
-	tread_material.metallic = .16
-	shoe.material = tread_material
-	var belt := MultiMeshInstance3D.new()
-	belt.name = "Belt"
-	belt.multimesh = MultiMesh.new()
-	belt.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	belt.multimesh.use_colors = true
-	belt.multimesh.instance_count = count
-	belt.multimesh.mesh = shoe
-	for i in range(count):
-		var d := i * length / count
-		var p := path.curve.sample_baked(d)
-		var tangent := (path.curve.sample_baked(fposmod(d+.025,length)) - path.curve.sample_baked(fposmod(d-.025,length))).normalized()
-		belt.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT,-atan2(tangent.y,tangent.z)),p))
-		belt.multimesh.set_instance_color(i, Color("434a46") if i % 5 != 0 else Color("5b5041"))
-	track.add_child(belt)
-	belt.owner = rig
-
-func build_flame() -> void:
-	begin_model("Rig")
-	begin_part("Body", Vector3(0, 1.15, 0))
-	cylinder("iron", Vector3(0, .65, 0), .54, .47, .26)
-	cylinder("gold", Vector3(0, 1.18, 0), .54, .54, 1.05)
-	for y in [.72, 1.02, 1.64]:
-		cylinder("iron", Vector3(0, y, 0), .565, .565, .09)
-		ring_rivets(y, .574)
-	for side in [-1.0, 1.0]:
-		box("team", Vector3(side * .37, 1.41, -.424), Vector3(.105, .24, .07), Basis(Vector3.UP, side * -.35))
-		beam("iron", Vector3(side * .41, 1.10, .02), Vector3(side * .67, .53, .02), .19, .24)
-		cylinder("iron", Vector3(side * .28, 1.15, .56), .18, .18, .81)
-		cylinder("gold", Vector3(side * .28, 1.53, .56), .14, .18, .17)
-		tube("rust", Vector3(side * .28, 1.6, .56), Vector3(side * .28, 1.91, .56), .065)
-		tube("soot", Vector3(side * .28, 1.83, .56), Vector3(side * .28, 1.96, .56), .075)
-		tube("soot", Vector3(side * .28, 1.91, .56), Vector3(side * .28, 1.91, .36), .065)
-		# Irregular drips below the rear exhaust seam.
-		box("soot", Vector3(side*.28, 1.42, .744), Vector3(.085,.34,.018))
-		box("soot", Vector3(side*.33, 1.36, .734), Vector3(.045,.21,.015))
-	plate("soot", [Vector2(-.23,1.62),Vector2(.15,1.65),Vector2(.27,1.43),Vector2(.18,1.06),Vector2(.04,1.12),Vector2(-.17,.99),Vector2(-.27,1.28)], -.551, -.542)
-	plate("rust", [Vector2(-.23,.77),Vector2(-.05,.79),Vector2(-.09,.73),Vector2(-.25,.72)], -.57,-.554)
-	box("soot",Vector3(-.11,1.77,-.535),Vector3(.13,.20,.025))
-	# Furnace vent and pressure gauge leave a clear mechanical front silhouette.
-	box("dark", Vector3(0, .85, -.55), Vector3(.34, .22, .05))
-	box("ember", Vector3(0, .85, -.58), Vector3(.28, .115, .012))
-	for x in [-.12, -.04, .04, .12]: box("iron", Vector3(x, .85, -.595), Vector3(.035, .19, .025))
-	cylinder("iron", Vector3(.28, 1.61, -.44), .13, .13, .07, Basis(Vector3.RIGHT, PI*.5))
-	cylinder("linen", Vector3(.28, 1.61, -.487), .10, .10, .015, Basis(Vector3.RIGHT, PI*.5))
-	beam("dark", Vector3(.28, 1.61, -.505), Vector3(.32, 1.67, -.505), .016, .016)
-	finish_part()
-	begin_part("Head", Vector3(0, 1.75, 0))
-	cylinder("iron", Vector3(0, 1.76, 0), .54, .54, .11)
-	sphere("steel", Vector3(0, 1.79, 0), .52, .78)
-	cylinder("gold", Vector3(0, 1.8, 0), .535, .535, .06)
-	box("soot", Vector3(.13,1.83,-.495), Vector3(.12,.13,.035))
-	box("soot", Vector3(.20,1.85,-.477), Vector3(.05,.20,.03))
-	box("iron", Vector3(-.12, 1.99, -.412), Vector3(.48, .19, .14))
-	box("dark", Vector3(-.12, 1.99, -.49), Vector3(.39, .11, .035))
-	box("ember", Vector3(-.16, 1.99, -.512), Vector3(.16, .046, .02))
-	cylinder("gold", Vector3(0, 2.17, .04), .09, .13, .15)
-	finish_part()
-	begin_part("Nozzle", Vector3(0, 1.31, -.47))
-	tube("iron", Vector3(0, 1.31, -.46), Vector3(0, 1.31, -.92), .19)
-	tube("rust", Vector3(0, 1.31, -.64), Vector3(0, 1.31, -.79), .155)
-	tube("soot", Vector3(0, 1.31, -.79), Vector3(0, 1.31, -.935), .167)
-	tube("dark", Vector3(0, 1.31, -.94), Vector3(0, 1.31, -.955), .115)
-	for side in [-1.0, 1.0]: tube("rust", Vector3(side*.16, 1.23, -.48), Vector3(side*.16, 1.23, -.86), .033)
-	finish_part()
-	marker("Nozzle", "Muzzle", Vector3(0, 0, -.50))
-	for side in [-1.0, 1.0]:
-		flame_track(side)
-		begin_part("LeftWheel" if side < 0 else "RightWheel", Vector3(side*.70, .80, -.55))
-		wheel(origin, .19, .28)
-		finish_part()
-	marker("Body", "SteamLeft", Vector3(-.28, .80, .55))
-	marker("Body", "SteamRight", Vector3(.28, .80, .55))
-	save_model("res://units/models/FlameAutomatonRig.tscn")
 
 func artillery_node(node_name: String, parent_path: String, position := Vector3.ZERO) -> Node3D:
 	var node := Node3D.new()
@@ -329,7 +124,7 @@ func artillery_finish() -> void:
 
 # Keep the bevel and adjoining sections on the same circular profile.
 func cylinder(key: String, center: Vector3, top: float, bottom: float, height: float, basis := Basis.IDENTITY) -> void:
-	if flame_palette or maxf(top,bottom) < .175:
+	if maxf(top,bottom) < .175:
 		super.cylinder(key,center,top,bottom,height,basis)
 		return
 	var mesh := CylinderMesh.new()
@@ -520,22 +315,44 @@ func chassis() -> void:
 		cylinder("brass", Vector3(x, .092, -1.72), .10, .10, .21, ACROSS)
 	attach_artillery_part("", Vector3(0, .91, 0))
 
-	for side: float in [-1.0, 1.0]:
-		var prefix := "Left" if side < 0 else "Right"
-		begin_part("BladeArm" + prefix, Vector3.ZERO)
-		cylinder("iron", Vector3.ZERO, .065, .065, 1)
-		cylinder("bronze", Vector3(0, -.185, 0), .091, .091, .61)
-		attach_artillery_part("Hull")
-	begin_part("Blade", Vector3.ZERO)
-	for i in 3:
-		var rot := Basis(Vector3.RIGHT, (i - 1) * -.36)
-		box("steel", Vector3(0, .12 + .135*i, -.036 if i != 1 else 0), Vector3(1.65, .155, .079), rot)
-	box("dark",Vector3(0,.424,-.085), Vector3(1.73,.14,.105))
-	for i in 8:
-		box("hazard",Vector3((i-3.5)*.205,.424,-.153),Vector3(.106,.137,.04),Basis(Vector3.BACK,-.51))
+	water_tank()
+
+# Front water tank of a ready-mix truck (it rinses the drum and thins the pour), with a wash hose reel,
+# instead of a dozer blade: a separate bulldozer unit owns the blade silhouette.
+func water_tank() -> void:
+	begin_part("WaterTank", Vector3.ZERO)
+	const R := .21
+	const HALF := .52
+	cylinder("gunmetal",Vector3.ZERO,R,R,HALF*2,ACROSS)
+	for end in [-1.0,1.0]:
+		cylinder("iron",Vector3(end*(HALF+.03),0,0),R-.04,R,.06,ACROSS)
+		cylinder("bronze",Vector3(end*(HALF-.04),0,0),R+.025,R+.025,.07,ACROSS)
+	cylinder("bronze",Vector3.ZERO,R+.025,R+.025,.07,ACROSS)
+	# Warning band and a brass filler cap on top, a pressure gauge facing forward.
 	for i in 6:
-		box("iron", Vector3((i-2.5)*.267,.07,-.119), Vector3(.139,.064,.205), Basis(Vector3.RIGHT,.38))
-	attach_artillery_part("Hull", Vector3(0,-.64,-2.0))
+		box("hazard",Vector3(-.40+i*.07,0,-R-.005),Vector3(.035,.16,.02),Basis(Vector3.BACK,-.51))
+	cylinder("brass",Vector3(.22,R+.03,0),.07,.08,.07)
+	cylinder("dark",Vector3(.22,R+.07,0),.04,.04,.02)
+	cylinder("brass",Vector3(-.26,.06,-R-.02),.085,.085,.05,LONG)
+	cylinder("amber",Vector3(-.26,.06,-R-.05),.065,.065,.01,LONG)
+	box("dark",Vector3(-.24,.08,-R-.056),Vector3(.012,.07,.006),Basis(Vector3.BACK,.6))
+	# Cradle straps and brackets back to the hull nose.
+	for x in [-.32,.32]:
+		box("iron",Vector3(x,-.02,.17),Vector3(.09,.11,.26))
+		box("dark",Vector3(x,-R+.02,0),Vector3(.10,.05,.36))
+	# Hose reel on the right end: a drum of coiled hose ending in a brass nozzle clipped to the tank.
+	cylinder("iron",Vector3(HALF+.10,0,0),.17,.17,.03,ACROSS)
+	cylinder("dark",Vector3(HALF+.16,0,0),.12,.12,.10,ACROSS)
+	for i in 3:
+		cylinder("bronze",Vector3(HALF+.125+i*.035,0,0),.135,.135,.025,ACROSS)
+	cylinder("iron",Vector3(HALF+.22,0,0),.17,.17,.03,ACROSS)
+	rod("dark",Vector3(HALF+.16,-.13,-.02),Vector3(.30,-.16,-R-.02),.03)
+	rod("polished",Vector3(.30,-.16,-R-.02),Vector3(.12,-.14,-R-.04),.035)
+	# Low striped bumper under the tank, well clear of the ground.
+	box("dark",Vector3(0,-R-.07,-.02),Vector3(1.30,.09,.12))
+	for i in 9:
+		box("hazard",Vector3((i-4)*.14,-R-.07,-.085),Vector3(.065,.085,.02),Basis(Vector3.BACK,-.51))
+	attach_artillery_part("Hull", Vector3(0,.12,-2.13))
 
 # Ready-mix drum like a real truck's: narrow at both ends, one broad spiral band. It lies across the deck
 # behind the gun (user sketch, top view): its raised mouth on the right pours concrete down a chute into

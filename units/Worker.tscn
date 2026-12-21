@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="Script" path="res://units/WorkerAnimation.cs" id="2_animation"]
+[ext_resource type="Script" path="res://units/CrewAnimation.cs" id="2_animation"]
 [ext_resource type="AnimationLibrary" path="res://units/animations/Worker.tres" id="3_clips"]
 
 [sub_resource type="StandardMaterial3D" id="Cloth"]

@@ -10,9 +10,9 @@ public partial class ConstructionSyncChecks
         Receive("BUILDING 10 761 2 4 4 0");
         Receive("BUILDING_VISION 761 1");
         Building drill = Building(760);
-        Invoke("SelectUnit", Worker(101));
-        Units.ToggleSelection(Worker(102));
-        Units.ToggleSelection(Worker(201));
+        Invoke("SelectUnit", Crew(101));
+        Units.ToggleSelection(Crew(102));
+        Units.ToggleSelection(Crew(201));
         Units.RequestContextOrder(drill, drill.GlobalPosition);
         Check(_commands.Last() == "GATHER 760 101 102", "Right-clicking an own coal drill sends GATHER for the selected own workers");
         Check(!Units.RequestGatherAt(Building(761)), "An enemy coal drill cannot be gathered");
@@ -22,7 +22,7 @@ public partial class ConstructionSyncChecks
             "An unfinished coal drill continues construction instead of gathering");
         Receive("CONSTRUCTION 760 100 7");
         Receive("STATE 101 GATHER 0 760 3 0");
-        Check(Worker().ActionTarget == drill && Worker().State.CarryType == ResourceType.Wood,
+        Check(Crew().ActionTarget == drill && Crew().State.CarryType == ResourceType.Wood,
             "A worker at the drill carries wood with the drill as its focus");
         Receive("STATE 101 IDLE 0 0 3 0");
         Receive("REMOVE 760");
@@ -53,7 +53,7 @@ public partial class ConstructionSyncChecks
         input._UnhandledInput(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
         input._Input(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
         Check(Placement.Active, "Q on the selected tunnel starts placing its exit");
-        Invoke("SelectUnit", Worker(101));
+        Invoke("SelectUnit", Crew(101));
         Check(!Placement.Active, "Selecting something else cancels exit placement");
         Invoke("SelectBuilding", entrance);
         input._UnhandledInput(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
@@ -72,7 +72,7 @@ public partial class ConstructionSyncChecks
             $"Placing the exit sends one snapped TUNNEL_EXIT and waits for the server's building; " +
             $"commands=[{string.Join(" | ", _commands.Skip(before))}], reason={Placement.BlockReason}");
 
-        Invoke("SelectUnit", Worker(101));
+        Invoke("SelectUnit", Crew(101));
         Units.RequestContextOrder(entrance, entrance.GlobalPosition);
         Check(_commands.Last().StartsWith("MOVE "), "Units walk to a tunnel that has no exit yet");
 
@@ -88,9 +88,9 @@ public partial class ConstructionSyncChecks
             Detail("_extra").Text == Lang.T("짝 땅굴 연결됨") && Detail("_extra").TooltipText.Contains(Lang.T("짝 땅굴 연결됨 · 유닛 우클릭: 짝 옆으로 이동 · 한쪽이 무너지면 함께 무너짐")),
             "A linked tunnel shows its link and cannot open a second exit");
 
-        Invoke("SelectUnit", Worker(101));
-        Units.ToggleSelection(Worker(201));
-        Units.ToggleSelection(Worker(301));
+        Invoke("SelectUnit", Crew(101));
+        Units.ToggleSelection(Crew(201));
+        Units.ToggleSelection(Crew(301));
         Units.RequestContextOrder(exit, exit.GlobalPosition);
         Check(_commands.Last() == "TUNNEL 771 101 201", "Right-clicking a linked tunnel sends TUNNEL for the selected own units");
         Units.RequestContextOrder(Building(772), Building(772).GlobalPosition);
@@ -105,6 +105,6 @@ public partial class ConstructionSyncChecks
             "A tunnel whose partner is gone takes no TUNNEL order");
         Receive("REMOVE 770");
         Receive("REMOVE 772");
-        Invoke("SelectUnit", Worker(101));
+        Invoke("SelectUnit", Crew(101));
     }
 }

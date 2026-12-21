@@ -12,9 +12,9 @@ public partial class PlayerInput : Node
 	[Export] public SelectionBox SelectionBox;
 	[Export] public BuildingPlacement Placement;
 	[Export] public CommandPanel Commands;
-	// 지휘관의 미니언 배치 패널(TAB). Main이 넣어 줍니다.
-	public MinionPanel Minions { get; set; }
-	[Export] public HeroSkillPanel Skills;
+	// 지휘관의 기어 배치 패널(TAB). Main이 넣어 줍니다.
+	public GearPanel Gears { get; set; }
+	[Export] public PilotSkillPanel Skills;
 
 	public event Action<Unit> UnitClicked;
 	public event Action<Unit, bool, bool> ModifiedUnitSelectionRequested;
@@ -148,11 +148,11 @@ public partial class PlayerInput : Node
 			GetViewport().SetInputAsHandled();
 			return;
 		}
-		// TAB: 지휘관의 미니언 배치 패널을 열고 닫습니다. 글을 입력하는 중에는 건드리지 않습니다.
+		// TAB: 지휘관의 기어 배치 패널을 열고 닫습니다. 글을 입력하는 중에는 건드리지 않습니다.
 		if (@event is InputEventKey { Pressed: true } tabKey &&
 			(tabKey.PhysicalKeycode == Key.Tab || tabKey.Keycode == Key.Tab) &&
 			GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit) &&
-			Minions?.TryToggleView(tabKey) == true)
+			Gears?.TryToggleView(tabKey) == true)
 		{
 			GetViewport().SetInputAsHandled();
 			return;
@@ -487,12 +487,12 @@ public partial class PlayerInput : Node
 	private void QueueSkillTarget(Vector2 position)
 	{
 		int slot = _skillSlot.Value, generation = _skillGeneration;
-		uint? hero = Skills.HeroUnitId;
+		uint? pilot = Skills.PilotUnitId;
 		Vector3 origin = Camera.ProjectRayOrigin(position);
 		Vector3 direction = Camera.ProjectRayNormal(position);
 		_actions.Enqueue(() =>
 		{
-			if (_skillSlot != slot || generation != _skillGeneration || !Skills.CanUse(slot) || Skills.HeroUnitId != hero) return;
+			if (_skillSlot != slot || generation != _skillGeneration || !Skills.CanUse(slot) || Skills.PilotUnitId != pilot) return;
 			if (Skills.Definition(slot)?.Target == SkillTargetMode.Point)
 			{
 				if (GroundPlane.IntersectsRay(origin, direction) is not Vector3 point) return;
@@ -563,10 +563,11 @@ public partial class PlayerInput : Node
 		// 같은 광선에서 가장 먼저 닿은 유닛/건물/자원을 고릅니다.
 		if (hit.Count > 0 &&
 			hit["collider"].AsGodotObject() is Area3D area &&
-			area.GetParent() is Node3D target && (target is Unit or Building or ResourceNode or TributeEventView or ItemCrateView or GoldNuggetView) &&
+			area.GetParent() is Node3D target && (target is Unit or Building or ResourceNode or TributeEventView or ItemCrateView or GoldNuggetView or EtherSourceView) &&
 			!target.IsQueuedForDeletion() && target is not Unit { IsDying: true } &&
 			(target is not ItemCrateView crate || crate.Available && crate.IsVisibleInTree()) &&
 			(target is not GoldNuggetView nugget || nugget.Available && nugget.IsVisibleInTree()) &&
+			(target is not EtherSourceView ether || ether.Available && ether.IsVisibleInTree()) &&
 			(target is not TributeEventView tribute || tribute.Active && tribute.IsVisibleInTree()))
 			return target;
 		return null;

@@ -305,7 +305,9 @@ public partial class BuildingPlacementChecks : Main
         Sfx.ClockOverride += 500;
         Check(Placement.TryPlace(Screen(-17.5f, 8.5f)) && Placement.PlacingZone && _commands.Count == before,
             "Erasing where there is no zone sends nothing and keeps the tool");
+        Check(Placement.ZoneCursorIcon == "zone-erase", $"The eraser keeps its icon by the cursor between strokes: {Placement.ZoneCursorIcon}");
         Placement.Cancel();
+        Check(Placement.ZoneCursorIcon == null, "Putting the zone tool down removes the cursor icon");
     }
 
     // 우리 채집 구역에 한 칸이라도 걸친 나무는 황동 테두리를 씁니다. 구역이 빠지면 테두리도 빠집니다.
@@ -338,6 +340,8 @@ public partial class BuildingPlacementChecks : Main
         Receive("UNIT 0 101 7 -12 2 1");
         Invoke("SelectUnit", Unit());
         Check(Placement.BeginZone(ZoneKind.Gather) && Placement.PlacingZone, "The commander picks up the gathering zone tool");
+        Placement.UpdatePreview(Screen(-18.5f, 8.5f));
+        Check(Placement.ZoneCursorIcon == "zone-gather", $"The held gathering tool shows its icon by the cursor: {Placement.ZoneCursorIcon}");
         int before = _commands.Count;
         Placement.StartZoneStroke(Screen(-18.5f, 8.5f));
         Placement.UpdatePreview(Screen(-13.5f, 10.5f));
@@ -407,7 +411,7 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");
     }
 
-    // 작업판: 노동자를 고르지 않은 지휘관의 건설 명령, JOB 부지 표시, 작업 취소 도구. SetUpFogMap의 맵과 카메라를 씁니다.
+    // 작업판: 크루를 고르지 않은 지휘관의 건설 명령, JOB 부지 표시, 작업 취소 도구. SetUpFogMap의 맵과 카메라를 씁니다.
     private void CheckJobs()
     {
         BeginSession();
@@ -424,9 +428,9 @@ public partial class BuildingPlacementChecks : Main
         Check(Buildings.Jobs.Count == 1 && Buildings.HasJobGhost(900) && !Buildings.Jobs.ContainsKey(901),
             "A waiting build job shows a ghost site; the retired trimming kind (2) is refused");
         Receive("JOB 900 1 2 -16 10 101 0 0 0");
-        Check(Buildings.Jobs[900].Worker == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
+        Check(Buildings.Jobs[900].Crew == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
         Receive("JOB 900 1 2 -16 10 0 0 1 0");
-        Check(Buildings.Jobs[900].Danger && Buildings.Jobs[900].Worker == 0, "A job whose worker was hit is marked in danger");
+        Check(Buildings.Jobs[900].Danger && Buildings.Jobs[900].Crew == 0, "A job whose worker was hit is marked in danger");
         Receive("JOB 900 1 2 -16 10 101 0 0 0");
         Check(!Buildings.Jobs[900].Danger, "The danger mark clears with the next JOB");
         Receive("JOB 902 x");
@@ -450,7 +454,7 @@ public partial class BuildingPlacementChecks : Main
         Receive("JOB 900 1 6 -16 10 101 503 0 0");
         Check(!Buildings.HasJobGhost(900), "A placed building drops its ghost for the construction site");
 
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Units.ClearSelection();
         Check(!Placement.Begin(BuildingCatalog.Tower) && !Placement.BeginJobCancel() && !Units.RequestGatherIdle() &&
             !Units.RequestBuild(BuildingCatalog.Tower, new Vector3(-16, 0, 10), 0), "Only the commander uses the work board");

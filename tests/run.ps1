@@ -15,9 +15,9 @@ $projectRoot = Split-Path $PSScriptRoot -Parent
 $logRoot = Join-Path $projectRoot '.godot/check-logs'
 $suites = [ordered]@{
     Smoke = @('MapSyncChecks', 'UnitSceneChecks', 'CommandPanelChecks', 'StockChecks')
-    Units = @('UnitSceneChecks', 'InterpolationChecks', 'MinionSyncChecks', 'RecoveryClientChecks', 'SupportUpdateChecks')
+    Units = @('UnitSceneChecks', 'InterpolationChecks', 'GearSyncChecks', 'RecoveryClientChecks', 'SupportUpdateChecks')
     Buildings = @('BuildingPlacementChecks', 'ConstructionSyncChecks', 'CommandPanelChecks', 'RallyChecks', 'TowerSyncChecks')
-    World = @('MapSyncChecks', 'MapZonesChecks', 'FogSyncChecks', 'TributeChecks', 'SiegeRamChecks', 'SoundChecks', 'check_arena')
+    World = @('MapSyncChecks', 'MapZonesChecks', 'FogSyncChecks', 'TributeChecks', 'EtherChecks', 'SiegeRamChecks', 'SoundChecks', 'check_arena')
     UI = @('RtsControlChecks', 'SelectionDetailsChecks', 'CommandPanelChecks', 'MatchResultChecks', 'SpectatorChecks', 'SettingsChecks', 'SignalChecks')
     Network = @('NetClientChecks', 'ReconnectChecks')
 }

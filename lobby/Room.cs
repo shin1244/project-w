@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 
 // One room: four seats per team. Each row picks its role on the left (대표 = commander, one per
-// team; 용병 = hero) and, on hero rows, which hero on the right. The host's server and AI difficulty
+// team; 파일럿 = pilot) and, on pilot rows, which pilot on the right. The host's server and AI difficulty
 // sit on top; chat and start below. Seats nobody took are played by the AI.
 public partial class Room : Control
 {
-    private static readonly uint[] Heroes = { UnitCatalog.HeroTest, UnitCatalog.HeroGolem, UnitCatalog.HeroMarshal, UnitCatalog.HeroRanger };
+    private static readonly uint[] Pilots = { UnitCatalog.PilotWolf, UnitCatalog.PilotGolem, UnitCatalog.PilotMarshal, UnitCatalog.PilotRanger };
     private static readonly Color Muted = LobbyPalette.Muted, Faint = LobbyPalette.Faint, Accent = LobbyPalette.BrassLight, Warn = LobbyPalette.Ember;
-    private const int CommanderItem = 0, HeroItem = 1, StandItem = 2;
+    private const int CommanderItem = 0, PilotItem = 1, StandItem = 2;
     private MatchSession _session;
     private Label _title, _status, _waiting, _regionHint, _regionCaption, _difficultyCaption;
     private readonly List<Label> _teamCaptions = new();
@@ -133,15 +133,15 @@ public partial class Room : Control
         Refresh();
     }
 
-    // One seat row: role picker or label, name, ping, and on hero rows the hero picker or label.
+    // One seat row: role picker or label, name, ping, and on pilot rows the pilot picker or label.
     // Pickers show on a row this guest may take; another guest's row shows plain labels.
     private sealed class SeatRow
     {
-        public OptionButton RoleBox, HeroBox;
-        public Label Role, Name, Ping, Hero;
+        public OptionButton RoleBox, PilotBox;
+        public Label Role, Name, Ping, Pilot;
     }
 
-    // One row per seat the server lists for the team (commander first, then its hero seats).
+    // One row per seat the server lists for the team (commander first, then its pilot seats).
     private SeatRow SeatRowAt(RoomState room, RoomSeat seat)
     {
         int first = room.Seats.Where(s => s.Team == seat.Team).Min(s => s.Index);
@@ -160,16 +160,16 @@ public partial class Room : Control
             Role = Cell(96),
             Name = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis },
             Ping = LobbyPalette.Caption("", 14),
-            HeroBox = Picker(144),
-            Hero = Cell(144),
+            PilotBox = Picker(144),
+            Pilot = Cell(144),
         };
         seat.Ping.CustomMinimumSize = new Vector2(52, 0);
         seat.Ping.HorizontalAlignment = HorizontalAlignment.Right;
         seat.Ping.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         uint rowTeam = team;
         seat.RoleBox.GetPopup().IdPressed += id => OnRoleChosen(rowTeam, (int)id);
-        seat.HeroBox.GetPopup().IdPressed += id => _session.ChooseRole(rowTeam, "HERO", (uint)id);
-        foreach (var cell in new Control[] { seat.RoleBox, seat.Role, seat.Name, seat.Ping, seat.HeroBox, seat.Hero }) row.AddChild(cell);
+        seat.PilotBox.GetPopup().IdPressed += id => _session.ChooseRole(rowTeam, "PILOT", (uint)id);
+        foreach (var cell in new Control[] { seat.RoleBox, seat.Role, seat.Name, seat.Ping, seat.PilotBox, seat.Pilot }) row.AddChild(cell);
         _teamRows[team - 1].AddChild(row);
         _seatRows[team - 1].Add(seat);
         ApplySeatText(seat);
@@ -178,7 +178,7 @@ public partial class Room : Control
     private static void ApplySeatText(SeatRow seat)
     {
         seat.RoleBox.TooltipText = Lang.T("대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다.");
-        seat.HeroBox.TooltipText = Lang.T("같은 팀에서 한 용병은 한 명만 고를 수 있습니다.");
+        seat.PilotBox.TooltipText = Lang.T("같은 팀에서 한 파일럿은 한 명만 고를 수 있습니다.");
     }
 
     private Control TeamPanel(uint team)
@@ -291,14 +291,14 @@ public partial class Room : Control
     {
         var row = SeatRowAt(room, seat);
         var member = seat.PlayerId != null ? room.Member(seat.PlayerId) : null;
-        bool mine = seat.PlayerId == room.You, hero = seat.Role == "HERO";
+        bool mine = seat.PlayerId == room.You, pilot = seat.Role == "PILOT";
         bool open = canChoose && (member == null || mine);
         row.Name.Text = member == null ? "AI" : member.Name + (member.Id == room.HostId ? Lang.T(" (방장)") : "");
         row.Name.AddThemeColorOverride("font_color", member == null ? Faint : mine ? Accent : LobbyPalette.Text);
         row.Ping.Text = member == null ? "" : member.Ping < 0 ? "-" : $"{member.Ping}ms";
         row.Ping.AddThemeColorOverride("font_color", member != null && member.Ping >= 150 ? Warn : Muted);
 
-        row.Role.Text = hero ? Lang.T("용병") : Lang.T("대표");
+        row.Role.Text = pilot ? Lang.T("파일럿") : Lang.T("대표");
         row.Role.Visible = !open;
         row.RoleBox.Visible = open;
         if (open && !row.RoleBox.GetPopup().Visible)
@@ -307,42 +307,42 @@ public partial class Room : Control
             row.RoleBox.Clear();
             row.RoleBox.AddItem(Lang.T("대표"), CommanderItem);
             row.RoleBox.SetItemDisabled(0, commander.PlayerId != null && commander.PlayerId != room.You);
-            row.RoleBox.AddItem(Lang.T("용병"), HeroItem);
-            row.RoleBox.SetItemDisabled(1, FreeHero(room, seat.Team) == 0);
+            row.RoleBox.AddItem(Lang.T("파일럿"), PilotItem);
+            row.RoleBox.SetItemDisabled(1, FreePilot(room, seat.Team) == 0);
             if (mine) row.RoleBox.AddItem(Lang.T("비우기"), StandItem);
-            row.RoleBox.Select(hero ? 1 : 0);
+            row.RoleBox.Select(pilot ? 1 : 0);
         }
         row.RoleBox.AddThemeColorOverride("font_color", mine ? Accent : LobbyPalette.Text);
 
-        row.Hero.Text = hero && member != null ? UnitCatalog.Name(seat.Hero) : "";
-        row.Hero.Visible = !(hero && open);
-        row.HeroBox.Visible = hero && open;
-        if (hero && open && !row.HeroBox.GetPopup().Visible)
+        row.Pilot.Text = pilot && member != null ? UnitCatalog.Name(seat.Pilot) : "";
+        row.Pilot.Visible = !(pilot && open);
+        row.PilotBox.Visible = pilot && open;
+        if (pilot && open && !row.PilotBox.GetPopup().Visible)
         {
-            row.HeroBox.Clear();
-            for (int i = 0; i < Heroes.Length; i++)
+            row.PilotBox.Clear();
+            for (int i = 0; i < Pilots.Length; i++)
             {
-                row.HeroBox.AddItem(UnitCatalog.Name(Heroes[i]), (int)Heroes[i]);
-                row.HeroBox.SetItemDisabled(i, TakenByOther(room, seat.Team, Heroes[i]));
+                row.PilotBox.AddItem(UnitCatalog.Name(Pilots[i]), (int)Pilots[i]);
+                row.PilotBox.SetItemDisabled(i, TakenByOther(room, seat.Team, Pilots[i]));
             }
-            row.HeroBox.Select(mine ? System.Array.IndexOf(Heroes, seat.Hero) : -1);
-            if (!mine) row.HeroBox.Text = Lang.T("용병 선택");
+            row.PilotBox.Select(mine ? System.Array.IndexOf(Pilots, seat.Pilot) : -1);
+            if (!mine) row.PilotBox.Text = Lang.T("파일럿 선택");
         }
-        row.HeroBox.AddThemeColorOverride("font_color", mine ? Accent : Muted);
+        row.PilotBox.AddThemeColorOverride("font_color", mine ? Accent : Muted);
     }
 
-    private static bool TakenByOther(RoomState room, uint team, uint hero) =>
-        room.Seats.Any(s => s.Team == team && s.Role == "HERO" && s.PlayerId != null && s.PlayerId != room.You && s.Hero == hero);
+    private static bool TakenByOther(RoomState room, uint team, uint pilot) =>
+        room.Seats.Any(s => s.Team == team && s.Role == "PILOT" && s.PlayerId != null && s.PlayerId != room.You && s.Pilot == pilot);
 
-    // The hero a guest gets by choosing 용병 on a row: the one they already play in this team,
-    // else the first nobody else in the team holds. 0 when the team has no hero seat left for them.
-    private static uint FreeHero(RoomState room, uint team)
+    // The pilot a guest gets by choosing 파일럿 on a row: the one they already play in this team,
+    // else the first nobody else in the team holds. 0 when the team has no pilot seat left for them.
+    private static uint FreePilot(RoomState room, uint team)
     {
-        var heroSeats = room.Seats.Where(s => s.Team == team && s.Role == "HERO").ToArray();
-        var mine = heroSeats.FirstOrDefault(s => s.PlayerId == room.You);
-        if (mine != null) return mine.Hero;
-        if (heroSeats.All(s => s.PlayerId != null)) return 0;
-        return Heroes.FirstOrDefault(h => !TakenByOther(room, team, h));
+        var pilotSeats = room.Seats.Where(s => s.Team == team && s.Role == "PILOT").ToArray();
+        var mine = pilotSeats.FirstOrDefault(s => s.PlayerId == room.You);
+        if (mine != null) return mine.Pilot;
+        if (pilotSeats.All(s => s.PlayerId != null)) return 0;
+        return Pilots.FirstOrDefault(h => !TakenByOther(room, team, h));
     }
 
     private void OnRoleChosen(uint team, int id)
@@ -351,7 +351,7 @@ public partial class Room : Control
         if (room == null) return;
         if (id == StandItem) _session.ChooseRole(0, "", 0);
         else if (id == CommanderItem) _session.ChooseRole(team, "COMMANDER", 0);
-        else if (FreeHero(room, team) is uint hero and not 0) _session.ChooseRole(team, "HERO", hero);
+        else if (FreePilot(room, team) is uint pilot and not 0) _session.ChooseRole(team, "PILOT", pilot);
     }
 
     private void RenderChat()

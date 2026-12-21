@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: 실제 영웅 씬의 세 시점과 보행·타격 연출. 서버 연결 없음.
+// F6: 실제 파일럿 씬의 세 시점과 보행·타격 연출. 서버 연결 없음.
 public partial class MutantWolfPreview : Control
 {
     private sealed record View(Unit Unit, Camera3D Camera, Vector3 Home);
@@ -19,7 +19,7 @@ public partial class MutantWolfPreview : Control
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _layout = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_layout);
-        Text("BURN QUARTER   /   HERO 01", new Vector2(26, 18), 650, 17, "92a8b2");
+        Text("BURN QUARTER   /   PILOT 01", new Vector2(26, 18), 650, 17, "92a8b2");
         Text("돌연변이 늑대", new Vector2(24, 48), 950, 40, "e9e3d1");
         Text("연금술 실험체 · 약품 실린더 · 황동 의족", new Vector2(1000, 61), 576, 20, "b9a184", HorizontalAlignment.Right);
         AddView(new Rect2(24, 125, 1050, 735), new Vector3(5.8f, 3.5f, -6.2f), 3.9f);

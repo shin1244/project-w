@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-// Presentation only, for a unit the flame automaton killed (DEATH ... FIRE): the whole model chars black
+// Presentation only, for a unit the furnace gear burned to death (DEATH ... FIRE): the whole model chars black
 // under rising embers, then slumps into a small heap of ash that fades. It works on any rig because it only
 // darkens and squashes the meshes; nothing is clickable and the unit root never moves (docs/combat-feedback.md).
 public static class UnitBurnEffect

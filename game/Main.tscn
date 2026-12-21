@@ -32,7 +32,7 @@
 [ext_resource type="PackedScene" path="res://ui/HeroSkillPanel.tscn" id="28_skills"]
 [ext_resource type="PackedScene" path="res://units/HeroTest.tscn" id="29_hero"]
 [ext_resource type="PackedScene" path="res://ui/UnitInfoPanel.tscn" id="30_info"]
-[ext_resource type="Script" path="res://ui/MinionPanel.cs" id="31_minions"]
+[ext_resource type="Script" path="res://ui/GearPanel.cs" id="31_minions"]
 [ext_resource type="PackedScene" path="res://resources/trees/Linden.tscn" id="35_linden"]
 [ext_resource type="PackedScene" path="res://buildings/CoalDrill.tscn" id="36_coal_drill"]
 [ext_resource type="PackedScene" path="res://buildings/Tunnel.tscn" id="37_tunnel"]
@@ -69,7 +69,7 @@ adjustment_color_correction = SubResource("GradientTexture1D_grade")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_atmosphere"]
 shader = ExtResource("38_atmosphere")
 
-[node name="Main" type="Node3D" unique_id=536979175 node_paths=PackedStringArray("Units", "Buildings", "Resources", "Map", "SyncStatus", "Stock", "Fog", "Minimap", "Commands", "Placement", "Details", "Skills", "UnitInfo", "Minions")]
+[node name="Main" type="Node3D" unique_id=536979175 node_paths=PackedStringArray("Units", "Buildings", "Resources", "Map", "SyncStatus", "Stock", "Fog", "Minimap", "Commands", "Placement", "Details", "Skills", "UnitInfo", "Gears")]
 script = ExtResource("1_0xm2m")
 Units = NodePath("Units")
 Buildings = NodePath("Buildings")
@@ -84,17 +84,17 @@ Placement = NodePath("BuildingPlacement")
 Details = NodePath("SelectionUI/SelectionDetails")
 Skills = NodePath("SelectionUI/HeroSkillPanel")
 UnitInfo = NodePath("SelectionUI/UnitInfoPanel")
-Minions = NodePath("SelectionUI/MinionPanel")
+Gears = NodePath("SelectionUI/MinionPanel")
 
 [node name="Units" type="Node3D" parent="." node_paths=PackedStringArray("Camera", "Resources", "Buildings")]
 script = ExtResource("12_units")
 Camera = NodePath("../Camera3D")
 Resources = NodePath("../Resources")
 Buildings = NodePath("../Buildings")
-WorkerScene = ExtResource("4_worker")
-KnightScene = ExtResource("2_knight")
-ArcherScene = ExtResource("3_archer")
-HeroTestScene = ExtResource("29_hero")
+CrewScene = ExtResource("4_worker")
+RammerScene = ExtResource("2_knight")
+NailerScene = ExtResource("3_archer")
+PilotWolfScene = ExtResource("29_hero")
 
 [node name="Buildings" type="Node3D" parent="." node_paths=PackedStringArray("Units")]
 script = ExtResource("14_buildings")

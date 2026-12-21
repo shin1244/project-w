@@ -30,9 +30,9 @@ public partial class FogSyncChecks : Main
             AddChild(Map);
             Units = new UnitManager
             {
-                WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
-                KnightScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
-                ArcherScene = GD.Load<PackedScene>("res://units/Archer.tscn")
+                CrewScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
+                RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
+                NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn")
             };
             AddChild(Units);
             Buildings = new BuildingManager
@@ -290,7 +290,7 @@ public partial class FogSyncChecks : Main
         Fog.RefreshVision();
         Check(!Fog.IsVisibleAt(new Vector3(-10.5f, 0, 6.5f)), "Destroyed source loses its own sight");
         var grid = new FogOcclusionGrid(Map.GridOrigin, Map.CellSize, Map.GridSize);
-        grid.Refresh(Map, Buildings);
+        grid.Refresh(Map);
         float corner = grid.RayDistance(new Vector2(-14.5f, -10.5f), Vector2.One.Normalized(), 8);
         Check(Math.Abs(corner - MathF.Sqrt(.5f)) < .0001f, "Closed diagonal corner stops a ray at the first cell boundary");
         Receive($"MAP 2 {Map.MapHash}");

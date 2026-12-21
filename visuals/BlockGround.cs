@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 
 // Block graphics ground (docs/art-direction.md#블록-그래픽). The terrain keeps its mesh, collision and
@@ -44,7 +43,7 @@ public partial class BlockGround : Node
             int width = Mathf.CeilToInt(size.X / TileSize), depth = Mathf.CeilToInt(size.Y / TileSize);
             Image bake = await Bake(surface, origin, width, depth);
             if (bake == null || !IsInstanceValid(surface)) return;
-            // Painting reads every tile of a big map, so it runs on a worker thread over plain copies.
+            // Painting reads every tile of a big map, so it runs on a crew thread over plain copies.
             var source = new Source
             {
                 Bake = Pixels.From(bake), Road = Pixels.From(ground.GetShaderParameter("road_mask").As<Texture2D>()?.GetImage()),

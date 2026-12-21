@@ -74,7 +74,7 @@ public partial class BuildingManager
             AddChild(ghost);
             _jobGhosts[job.Id] = ghost;
         }
-        ghost.MaterialOverride = job.Worker != 0 ? _ghostAssigned : _ghostWaiting;
+        ghost.MaterialOverride = job.Crew != 0 ? _ghostAssigned : _ghostWaiting;
         ghost.Position = new Vector3(job.X, .04f, job.Z);
         ghost.Scale = new Vector3(size.X, .08f, size.Y);
     }

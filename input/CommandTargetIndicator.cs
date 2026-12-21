@@ -10,7 +10,7 @@ public sealed class CommandTargetIndicator
     {
         if (Target == target && GodotObject.IsInstanceValid(_ring)) return;
         Clear();
-        bool gather = target is ResourceNode;
+        bool gather = target is ResourceNode or EtherSourceView;
         float radius = gather ? 1.18f : 0.84f;
         if (target is Building building)
             radius = building.GetMeta("footprint").AsVector2I().X * 0.7072f + 0.08f;
