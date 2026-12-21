@@ -169,7 +169,7 @@ public partial class FogOfWar : MeshInstance3D
         _elapsed = 0;
         _dirty = false;
         if (_occlusion == null) return;
-        _occlusion.Refresh(_map, Buildings, _buildingSizes);
+        _occlusion.Refresh(_map);
         _seen.Clear();
         bool changed = false;
         if (Team != 0)
@@ -181,14 +181,14 @@ public partial class FogOfWar : MeshInstance3D
                         float sight = unit.Stats?.Sight ?? _unitSight[unit.UnitType];
                         float radius = UnitBodyRadius(unit);
                         var body = new RangeBody(new(unit.GlobalPosition.X, unit.GlobalPosition.Z), Vector2.Zero, radius);
-                        changed |= UpdateSource(unit.UnitId, body, sight, 0);
+                        changed |= UpdateSource(unit.UnitId, body, sight);
                     }
             if (GodotObject.IsInstanceValid(Buildings))
                 foreach (Building building in Buildings.LiveBuildings)
                     if (building.SideId == Team && (building.Stats.HasValue || _buildingSight.ContainsKey(building.BuildingType)))
                     {
                         float sight = building.Stats?.Sight ?? _buildingSight[building.BuildingType];
-                        changed |= UpdateSource(building.BuildingId, BuildingBody(building), sight, 0);
+                        changed |= UpdateSource(building.BuildingId, BuildingBody(building), sight);
                     }
         }
         _stale.Clear();
@@ -220,7 +220,7 @@ public partial class FogOfWar : MeshInstance3D
         }
     }
 
-    private bool UpdateSource(uint id, RangeBody body, float sight, int ignore)
+    private bool UpdateSource(uint id, RangeBody body, float sight)
     {
         _seen.Add(id);
         if (!_sources.TryGetValue(id, out FogLightMesh source))
@@ -228,7 +228,7 @@ public partial class FogOfWar : MeshInstance3D
             source = new FogLightMesh(_canvas);
             _sources.Add(id, source);
         }
-        bool changed = source.Update(body, sight, ignore, _occlusion,
+        bool changed = source.Update(body, sight, _occlusion,
             _origin, VisualPixelsPerCell / _cellSize, _cellSize);
         if (changed) StampExplored(source);
         return changed;

@@ -153,7 +153,6 @@ public partial class MatchSession : Node
 
     private void SetNotice(string message) { Notice = message; Changed?.Invoke(); }
 
-    public void ClearNotice() { if (Notice == null) return; Notice = null; Changed?.Invoke(); }
 
     // Enters the lobby as a guest. A session this client saved earlier is reused while the
     // lobby still knows it: it may hold a room or a running match to return to.

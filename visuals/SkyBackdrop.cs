@@ -1,5 +1,4 @@
 using Godot;
-using System;
 
 // The sky around the floating arena (docs/art-direction.md "하늘"): a sunlit sea of cloud far below,
 // a few far-off islands of white stone and gilded domes, and airships drifting past. Presentation

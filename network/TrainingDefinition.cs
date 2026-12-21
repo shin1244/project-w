@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 
 // TRAIN_DEF: the server's terms for one unit. Workers is how many workers walk into the building and become the
@@ -12,7 +11,6 @@ public readonly record struct TrainingDefinition(uint UnitType, uint BuildingTyp
     // A sanity bound on the crew a message may name, not a game rule.
     private const int MaxWorkers = 9;
 
-    public bool FromWorker => Workers > 0;
 
     public static bool TryParse(string[] parts, out TrainingDefinition definition)
     {

@@ -36,7 +36,6 @@ public partial class BlockLook : Node
     }
 
     // Converted models so far, for previews and stats.
-    public int ModelKinds => _models.Count;
 
     public override void _Ready()
     {

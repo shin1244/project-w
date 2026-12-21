@@ -547,10 +547,6 @@ public partial class MinionPanel : Control
         _picker.GlobalPosition = new Vector2(x, y);
     }
 
-    public bool IsPointerOverUi(Vector2 viewportPosition) => _ready && _enabled && IsVisibleInTree() &&
-        (IsMinionView && _body.GetGlobalRect().HasPoint(viewportPosition) ||
-         IsPickerOpen && _picker.GetGlobalRect().HasPoint(viewportPosition));
-
     public override void _Input(InputEvent input)
     {
         if (_consumeDragRelease && input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left })

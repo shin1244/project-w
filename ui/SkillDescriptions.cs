@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 
 // Base descriptions plus cumulative talents; authoritative availability comes from the server.
 public static class SkillDescriptions

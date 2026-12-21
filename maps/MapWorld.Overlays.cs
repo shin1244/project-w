@@ -1,5 +1,4 @@
 using Godot;
-using System.Collections.Generic;
 using System.Globalization;
 
 // 경기 중에 바뀌는 바닥 표시: 우리 팀 채집·저장 구역(LoggingZones 두 장)과
@@ -36,7 +35,7 @@ public partial class MapWorld
     };
     public event System.Action LoggingZoneChanged;
 
-    private void CreateOverlays(Node3D terrain)
+    private void CreateOverlays()
     {
         _loggingZones = new LoggingZones { Name = "LoggingZones" };
         _storageZones = new LoggingZones { Name = "StorageZones", Lift = 0.016f };
@@ -47,7 +46,7 @@ public partial class MapWorld
         _loggingZones.Configure(GridOrigin, CellSize, GridSize);
         _storageZones.Configure(GridOrigin, CellSize, GridSize);
         _storageZones.SetZoneColor(StorageZoneColor);
-        _piles.Configure(GridOrigin, CellSize, GridSize);
+        _piles.Configure(GridOrigin, CellSize);
         _zone = new ZoneKind[GridSize.X * GridSize.Y];
     }
 
@@ -58,16 +57,6 @@ public partial class MapWorld
 
     // 나무를 캐는 채집 구역인지
     public bool IsLoggingZone(int x, int z) => ZoneAt(x, z) == ZoneKind.Gather;
-
-    // 나무가 차지한 칸 중 하나라도 우리 채집 구역이면 벨 수 있습니다(서버와 같은 기준).
-    public bool TreeInLoggingZone(uint treeId)
-    {
-        if (!TryTreeCell(treeId, out int x, out int z)) return false;
-        for (int dz = 0; dz < _map.TreeSize; dz++)
-            for (int dx = 0; dx < _map.TreeSize; dx++)
-                if (IsLoggingZone(x + dx, z + dz)) return true;
-        return false;
-    }
 
     // LOG_ZONE_ROW(채집)·STORE_ZONE_ROW(저장) z [x 칸수 …]: 그 줄에서 그 종류 구역 전부.
     // 묶음이 없으면 그 줄에 그 구역이 없습니다.
@@ -182,17 +171,6 @@ public partial class MapWorld
         if (_piles == null || !point.IsFinite() || CellSize <= 0) return 0;
         var cell = new Vector2I(Mathf.FloorToInt((point.X - GridOrigin.X) / CellSize), Mathf.FloorToInt((point.Z - GridOrigin.Y) / CellSize));
         return _piles.EnemyAt(cell, localTeam);
-    }
-
-    // 나무 ID → 맵의 T 칸. 맵에 없는 나무면 false
-    private bool TryTreeCell(uint id, out int x, out int z)
-    {
-        x = z = 0;
-        if (_map == null || id == 0 || id > (long)_map.Rows.Length * _map.Rows[0].Length) return false;
-        int index = (int)id - 1;
-        x = index % _map.Rows[0].Length;
-        z = index / _map.Rows[0].Length;
-        return _map.Rows[z][x] == 'T';
     }
 
     private static bool Cell(string text, out int value) =>
