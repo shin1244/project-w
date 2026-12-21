@@ -8,8 +8,6 @@ public partial class WorkshopShellFlight : Node3D
     private float _elapsed, _duration, _arc;
     private MeshInstance3D _projectile, _outerRing, _innerRing;
     private bool _landed;
-    // How hard the camera jolts where the shell lands (CameraShake); deployed siege shots hit harder.
-    public float Shake { get; set; }
     // Deployed siege shells fly heavier, leave a thicker furnace trail, and trigger a full AoE concrete blast.
     public bool Siege { get; set; }
 
@@ -116,7 +114,6 @@ public partial class WorkshopShellFlight : Node3D
         GlobalPosition = _end;
         _trail.Recording = false;
         Sfx.At(Siege ? "artillery-siege-hit" : "artillery-mobile-hit", _end);
-        if (Shake > 0) CameraShake.Kick(this, _end, Shake);
 
         _outerRingMat = new StandardMaterial3D
         {

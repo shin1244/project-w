@@ -24,9 +24,10 @@ public partial class QuackDoctorAnimation : Node
     private Node3D _body, _basket, _pilot, _wrench, _torch, _elbow, _clamp, _sparks;
     private Node3D _turret, _mast, _jib, _hook;
     private readonly List<Leg> _legs = new();
-    private Vector3 _last, _seat;
+    private Vector3 _last, _seat, _jibRest;
     private float _phase, _walk, _reach, _time, _jab = 1, _turretYaw;
     private bool _known;
+    private SiegeMode _lastMode = SiegeMode.Mobile;
 
     public override void _Ready()
     {
@@ -44,6 +45,7 @@ public partial class QuackDoctorAnimation : Node
         _turret = _body.GetNode<Node3D>("CraneTurret");
         _mast = _turret.GetNode<Node3D>("CraneMast");
         _jib = _mast.GetNode<Node3D>("CraneJib");
+        _jibRest = _jib.Position;
         _hook = _jib.GetNode<Node3D>("Hook");
 
         foreach (string name in LegNames)
@@ -77,9 +79,13 @@ public partial class QuackDoctorAnimation : Node
         _time += dt;
 
         SiegeSnapshot? siege = _unit.Siege;
-        float deploy = siege?.DeploymentAt(_unit.EffectTick) ?? 0;
+        SiegeMode mode = siege?.Mode ?? SiegeMode.Mobile;
+        if (mode == SiegeMode.Deploying && _lastMode != SiegeMode.Deploying && _unit.IsVisibleInTree())
+            Sfx.At("ash-deploy", _unit.GlobalPosition);
+        _lastMode = mode;
+        float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? 0;
         float site = Mathf.SmoothStep(0, 1, deploy);
-        bool deployed = siege?.Mode == SiegeMode.Deployed;
+        bool deployed = mode == SiegeMode.Deployed;
 
         if (distance >= 1) distance = 0;
         float rigScale = Mathf.Max(.01f, _rig.GlobalBasis.Z.Length());
@@ -127,14 +133,27 @@ public partial class QuackDoctorAnimation : Node
             PlaceLeg(leg, _body.Position + leg.HipOffset, foot, new Vector3(sx, 0, sz));
         }
 
-        // Folding crane deployment: folded on back in Mobile Mode -> tall erected jib in Site Mode.
-        _mast.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(64f, 0f, site)), 0, 0);
-        _jib.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(-92f, 0f, site)), 0, 0);
-        _hook.Visible = site > .35f;
+        // 3-stage telescopic crane deployment:
+        //  - Mobile Mode (site == 0): mast retracted & jib tucked compactly behind the mast (zero overlap).
+        //  - Site Mode (site == 1): mast telescopes upright -> jib swings forward & extends -> hook drops.
+        float mastT = Mathf.SmoothStep(0, 1, Mathf.Clamp(site / .52f, 0, 1));
+        float jibT = Mathf.SmoothStep(0, 1, Mathf.Clamp((site - .32f) / .56f, 0, 1));
+        float hookT = Mathf.SmoothStep(0, 1, Mathf.Clamp((site - .68f) / .32f, 0, 1));
+        float mastScaleY = Mathf.Lerp(.42f, 1f, mastT);
+        _mast.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(18f, 0f, mastT)), 0, 0);
+        _mast.Scale = new Vector3(1, mastScaleY, 1);
+
+        // Keep jib cleanly behind the mast (+Z clearance) while stowed so the two trusses never intersect.
+        // Because the stowed jib is rotated -88 deg X, the mast's Y-scale naturally compacts the jib's length
+        // without distorting its square cross-section.
+        _jib.Position = new Vector3(_jibRest.X, _jibRest.Y, _jibRest.Z + Mathf.Lerp(.30f, 0f, jibT));
+        _jib.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(-88f, 0f, jibT)), 0, 0);
+        _jib.Scale = Vector3.One;
+
+        _hook.Visible = hookT > .05f;
         if (_hook.Visible)
         {
-            float hookScale = Mathf.Clamp((site - .35f) / .65f, .05f, 1f);
-            _hook.Scale = new Vector3(1, hookScale, 1);
+            _hook.Scale = new Vector3(1, Mathf.Max(.05f, hookT), 1);
             _hook.Rotation = new Vector3(.08f * work * Mathf.Sin(_time * 2.5f), 0, .05f * Mathf.Cos(_time * 2.1f));
         }
 
