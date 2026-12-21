@@ -6,7 +6,7 @@
 
 | 순간 | 소리 | 들리는 범위 |
 | --- | --- | --- |
-| 병력·영웅·정글몹의 공격 | `hit-melee`(근접), `hit-ranged`(타카·사령관·현상금 사냥꾼) | 화면 근처 |
+| 병력·영웅·정글몹의 공격 | `hit-melee`(근접), `hit-ranged`(사령관·현상금 사냥꾼), `taka-rebar`/`taka-rebar-hit`(타카 이동 모드 발사·탄착), `taka-mortar`/`taka-mortar-hit`(타카 현장 모드 박격포 발사·착탄) | 화면 근처 |
 | 병력·영웅·정글몹의 죽음 | `death-soldier`, 기계(타설포·공성추)는 `death-machine` | 화면 근처 |
 | 영웅이 마석 정신집중을 시작 | `tribute-channel` | 모두 |
 | 정신집중이 끊김(마석이 남은 채 수집자가 바뀌거나 없어짐) | `tribute-break` | 모두 |

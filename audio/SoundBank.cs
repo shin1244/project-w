@@ -10,6 +10,10 @@ public static class SoundBank
         // Heard near the screen.
         new("hit-melee", -12, 2, .09f, 1, .08f),
         new("hit-ranged", -14, 2, .09f, 1, .08f),
+        new("taka-rebar", -8, 3, .08f, 2, .07f),
+        new("taka-rebar-hit", -10, 2, .07f, 1, .09f),
+        new("taka-mortar", -5, 2, .14f, 3, .05f),
+        new("taka-mortar-hit", -4, 2, .14f, 3, .06f),
         new("death-soldier", -10, 1, .25f, 2),
         new("death-machine", -6, 2, .2f, 3, .04f),
         new("ram-impact", -2, 1, .3f, 5, .02f),
@@ -28,9 +32,10 @@ public static class SoundBank
 
     // A unit's attack. Minions, workers, healers and the steam artillery stay silent, so lanes
     // that fight all game do not drown out the fights the players make.
-    public static string Swing(uint type, UnitActivity activity) => activity != UnitActivity.Attack ? null : type switch
+    public static string Swing(uint type, UnitActivity activity, bool deployed = false) => activity != UnitActivity.Attack ? null : type switch
     {
-        UnitCatalog.Archer or UnitCatalog.HeroMarshal or UnitCatalog.HeroRanger => "hit-ranged",
+        UnitCatalog.Archer => deployed ? "taka-mortar" : "taka-rebar",
+        UnitCatalog.HeroMarshal or UnitCatalog.HeroRanger => "hit-ranged",
         UnitCatalog.Knight or UnitCatalog.HeroTest or UnitCatalog.HeroGolem or
             UnitCatalog.JungleBoar or UnitCatalog.JungleTreant => "hit-melee",
         _ => null

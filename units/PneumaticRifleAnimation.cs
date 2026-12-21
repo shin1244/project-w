@@ -19,15 +19,21 @@ public partial class PneumaticRifleAnimation : Node
     private MachineWeight _weight;
     private readonly List<Node3D> _hoseSegments = new();
     private readonly List<MeshInstance3D> _puffs = new();
+    private readonly List<MeshInstance3D> _sparks = new();
+    private MeshInstance3D _flashCore, _flashRing;
+    private StandardMaterial3D _flashMat, _ringMat, _sparkMat;
     private Transform3D _rifleRest;
     private Vector3 _rigRest, _lastPosition;
     private float _stride, _walk, _aim, _shotAge = 10, _reloadDuration = .7f;
     private bool _ready;
 
     private static readonly SphereMesh PuffMesh = new() { Radius = .5f, Height = 1, RadialSegments = 8, Rings = 4 };
+    private static readonly CylinderMesh FlashConeMesh = new() { TopRadius = .01f, BottomRadius = .24f, Height = 1, RadialSegments = 8, Rings = 1 };
+    private static readonly TorusMesh FlashRingMesh = new() { InnerRadius = .22f, OuterRadius = .32f, Rings = 12, RingSegments = 6 };
+    private static readonly BoxMesh MuzzleSparkMesh = new() { Size = new Vector3(.032f, .032f, .34f) };
     private static readonly StandardMaterial3D AirMaterial = new()
     {
-        AlbedoColor = new Color(.82f, .88f, .83f, .44f),
+        AlbedoColor = new Color(.86f, .89f, .84f, .52f),
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
     };
@@ -58,11 +64,59 @@ public partial class PneumaticRifleAnimation : Node
         _rifleRest = _rifle.Transform; _rigRest = _rig.Position; _lastPosition = _unit.GlobalPosition;
         _airBurst = new Node3D { Name = "PneumaticAirBurst", TopLevel = true, Visible = false };
         AddChild(_airBurst);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 6; i++)
         {
             var puff = new MeshInstance3D { Name = $"Air{i}", Mesh = PuffMesh, MaterialOverride = AirMaterial,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             _airBurst.AddChild(puff); _puffs.Add(puff);
+        }
+        _flashMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("ffd37a"),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+        };
+        _flashCore = new MeshInstance3D
+        {
+            Name = "FlashCore",
+            Mesh = FlashConeMesh,
+            MaterialOverride = _flashMat,
+            Rotation = new Vector3(-Mathf.Pi * .5f, 0, 0),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        _airBurst.AddChild(_flashCore);
+        _ringMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(1f, .76f, .36f, .88f),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+        };
+        _flashRing = new MeshInstance3D
+        {
+            Name = "FlashRing",
+            Mesh = FlashRingMesh,
+            MaterialOverride = _ringMat,
+            Rotation = new Vector3(Mathf.Pi * .5f, 0, 0),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        _airBurst.AddChild(_flashRing);
+        _sparkMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(1f, .64f, .24f, .95f),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+        };
+        for (int i = 0; i < 6; i++)
+        {
+            var spark = new MeshInstance3D
+            {
+                Name = $"Spark{i}",
+                Mesh = MuzzleSparkMesh,
+                MaterialOverride = _sparkMat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            };
+            _airBurst.AddChild(spark);
+            _sparks.Add(spark);
         }
         ProcessPriority = 10;
         _unit.StateChanged += OnStateChanged;
@@ -99,7 +153,8 @@ public partial class PneumaticRifleAnimation : Node
 
     private void Pose()
     {
-        float recoil = Mathf.Sin(Mathf.Clamp(_shotAge / Mathf.Min(.14f, _reloadDuration * .22f), 0, 1) * Mathf.Pi);
+        float recoilDur = Mathf.Min(_walker?.MortarShot == true ? .34f : .26f, _reloadDuration * .42f);
+        float recoil = PunchRecoil(_shotAge, recoilDur);
         if (_walker == null)
         {
             float step = Mathf.Sin(_stride) * .36f * _walk;
@@ -117,7 +172,7 @@ public partial class PneumaticRifleAnimation : Node
             }
         }
         float carry = _walker == null ? 0 : Mathf.Max(Ease(1 - _aim), _walker.Lean);
-        _rifle.Position = _rifleRest.Origin.Lerp(CarryPivot, carry) + Vector3.Back * (recoil * (_walker == null ? .085f : _walker.MortarShot ? 0 : .16f))
+        _rifle.Position = _rifleRest.Origin.Lerp(CarryPivot, carry) + Vector3.Back * (recoil * (_walker == null ? .085f : _walker.MortarShot ? 0 : .22f))
             + Vector3.Down * (_walker?.Settle ?? 0) + new Vector3(.11f,-.36f,-.72f) * (_walker?.Lean ?? 0);
         Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Up, Mathf.Pi / 2 * carry)
             * new Quaternion(Vector3.Right, (_walker == null ? -.12f : -.035f) * (1 - _aim));
@@ -143,7 +198,7 @@ public partial class PneumaticRifleAnimation : Node
                 _rifle.Quaternion = rest.Slerp(_rifle.Quaternion, _aim * (1 - carry));
             }
         }
-        _rifle.Quaternion *= new Quaternion(Vector3.Right, _walker?.MortarShot == true ? 0 : recoil * .035f);
+        _rifle.Quaternion *= new Quaternion(Vector3.Right, _walker?.MortarShot == true ? 0 : recoil * .075f);
 
         float p = Mathf.Clamp(_shotAge / _reloadDuration, 0, 1);
         if (_walker != null)
@@ -214,26 +269,95 @@ public partial class PneumaticRifleAnimation : Node
 
     private void AnimateAirBurst()
     {
-        const float life = .20f;
+        const float life = .24f;
         if (_shotAge >= life || !Available(_shotTarget)) { _airBurst.Hide(); return; }
+        bool mortar = _walker?.MortarShot == true;
         float t = _shotAge / life;
+        float scaleBoost = mortar ? 1.85f : _walker != null ? 1.15f : .75f;
+
+        // 1. Muzzle flash core (0..90ms): hot gaslight gold -> furnace orange spike.
+        float ft = Mathf.Clamp(_shotAge / (mortar ? .11f : .08f), 0, 1);
+        _flashCore.Visible = ft < 1;
+        if (_flashCore.Visible)
+        {
+            float punch = Mathf.Sin(Mathf.Pow(ft, .45f) * Mathf.Pi);
+            float w = (.32f + .38f * punch) * scaleBoost;
+            float len = (.55f + .75f * punch) * scaleBoost;
+            _flashCore.Position = new Vector3(0, 0, -(.08f + len * .42f));
+            _flashCore.Scale = new Vector3(w, len, w);
+            _flashMat.AlbedoColor = new Color(1f, Mathf.Lerp(.90f, .52f, ft), Mathf.Lerp(.62f, .20f, ft), (1 - ft) * .96f);
+        }
+
+        // 2. Expanding pressure ring blasting forward out of the muzzle.
+        float rt = Mathf.Clamp(_shotAge / (mortar ? .19f : .14f), 0, 1);
+        _flashRing.Visible = rt < 1;
+        if (_flashRing.Visible)
+        {
+            float ease = 1 - (1 - rt) * (1 - rt);
+            float r = (.25f + 1.55f * ease) * scaleBoost;
+            _flashRing.Position = new Vector3(0, 0, -(.06f + ease * .65f * scaleBoost));
+            _flashRing.Scale = new Vector3(r, .55f * scaleBoost, r);
+            _ringMat.AlbedoColor = new Color(1f, Mathf.Lerp(.82f, .48f, rt), Mathf.Lerp(.46f, .18f, rt), (1 - rt) * .88f);
+        }
+
+        // 3. Directional furnace-orange spark streaks spraying out in a cone.
+        float st = Mathf.Clamp(_shotAge / (mortar ? .20f : .16f), 0, 1);
+        _sparkMat.AlbedoColor = new Color(1f, Mathf.Lerp(.76f, .42f, st), Mathf.Lerp(.34f, .12f, st), (1 - st) * .95f);
+        for (int i = 0; i < _sparks.Count; i++)
+        {
+            MeshInstance3D spark = _sparks[i];
+            spark.Visible = st < 1 && _walker != null;
+            if (!spark.Visible) continue;
+            float angle = i * (Mathf.Tau / _sparks.Count) + .35f;
+            float spread = (mortar ? .52f : .34f) * (.75f + (i % 3) * .22f);
+            float dist = (.14f + st * (mortar ? 1.85f : 1.25f)) * (.82f + (i % 2) * .28f);
+            Vector3 dir = new Vector3(Mathf.Cos(angle) * spread, Mathf.Sin(angle) * spread, -1).Normalized();
+            spark.Position = dir * dist;
+            spark.LookAt(_airBurst.ToGlobal(spark.Position + dir), Vector3.Up);
+            float sLen = (1.1f - .65f * st) * (mortar ? 1.45f : 1f);
+            spark.Scale = new Vector3(1, 1, sLen);
+        }
+
+        // 4. Compressed air & dual accumulator steam puffs.
         for (int i = 0; i < _puffs.Count; i++)
         {
             MeshInstance3D puff = _puffs[i];
-            float offset = i / 3f;
-            puff.Position = new Vector3(Mathf.Sin(i * 2.1f) * t * .08f, t * .04f,
-                -(.045f + t * .48f + offset * .13f));
-            float size = .035f + t * .15f + offset * .015f;
-            puff.Scale = new Vector3(size, size, size * (1.8f - t));
-            if (_walker?.MortarShot == true && i >= 2)
+            float offset = i / 5f;
+            if (mortar && i >= 2)
             {
-                // Vent from both accumulator flanges while the other puffs follow the round.
+                // Vent forcefully from both accumulator flanges while the first two puffs follow the mortar round.
+                int side = i % 2 == 0 ? -1 : 1;
+                int tier = (i - 2) / 2;
                 Vector3 chamber = _airBurst.ToLocal(_walker.Chamber);
-                puff.Position = chamber + new Vector3((i == 2 ? -1 : 1) * (.36f + .43f*t), .18f*t, .09f*t);
-                puff.Scale = new Vector3(1.65f, 1, 1) * (.065f + .24f*t);
+                puff.Position = chamber + new Vector3(side * (.36f + (.58f + tier * .25f) * t), (.22f + tier * .16f) * t, .10f * t);
+                puff.Scale = new Vector3(1.75f, 1.05f, 1.05f) * (.085f + (.28f + tier * .06f) * t);
             }
-            puff.Transparency = Mathf.Clamp(t * .95f + offset * .08f, 0, 1);
+            else
+            {
+                puff.Position = new Vector3(Mathf.Sin(i * 2.1f) * t * .12f * scaleBoost, t * .06f * scaleBoost,
+                    -(.05f + t * .62f * scaleBoost + offset * .15f));
+                float size = (.045f + t * .19f + offset * .02f) * scaleBoost;
+                puff.Scale = new Vector3(size, size, size * (1.85f - t));
+            }
+            puff.Transparency = Mathf.Clamp(t * .92f + offset * .08f, 0, 1);
         }
+    }
+
+    // Fast punchy kickback (~16% of duration) followed by a damped spring return with a tiny settle bounce.
+    // Returns 0 at age <= 0 (keeps frame-0 muzzle alignment exact) and 0 at age >= duration.
+    private static float PunchRecoil(float age, float duration)
+    {
+        if (age <= 0 || duration <= 0 || age >= duration) return 0;
+        float u = age / duration;
+        const float peak = .16f;
+        if (u < peak)
+        {
+            float k = u / peak;
+            return 1 - (1 - k) * (1 - k) * (1 - k);
+        }
+        float r = (u - peak) / (1 - peak);
+        float smoothEnd = 1 - r * r;
+        return Mathf.Exp(-3.4f * r) * Mathf.Cos(r * Mathf.Pi * 1.15f) * smoothEnd;
     }
 
     private void ClearShot() { _shotAge = 10; _shotTarget = null; _airBurst?.Hide(); }
@@ -333,7 +457,7 @@ public partial class PneumaticRifleAnimation : Node
             var direction = new Basis(Vector3.Up,_rackYaw) * new Basis(Vector3.Right,Elevation);
             var aim = (Cab.Basis * _stowed).Slerp(direction,Ease((_deploy-.3f)/.7f));
             _rack.Basis = aim.ScaledLocal(_rackScale);
-            _rack.Position = root + lift + aim.Z * (MortarShot ? recoil*.105f : 0);
+            _rack.Position = root + lift + aim.Z * (MortarShot ? recoil * .22f : 0);
         }
 
         // Fold each front shin forward into a level runner, leaving the sole flat.
@@ -421,7 +545,7 @@ public partial class PneumaticRifleAnimation : Node
             float fall = stride / Mathf.Pi;
             float impact = Impact(fall) * walk;
             float brace = Ease((_deploy-.18f)/.82f);
-            float dip = -.056f * recoil * (1-brace) - Drop * impact;
+            float dip = -.085f * recoil * (1-brace) - Drop * impact;
             _rig.Rotation = Vector3.Up * _counter;
             float rise = RearRise * _backL.Y * Lean;
             var pitch = new Basis(Vector3.Right,-Mathf.Asin(Mathf.Sin(.293f*Lean) + rise / (_backL.Z-_hipL.Z)));
@@ -454,18 +578,21 @@ public partial class PneumaticRifleAnimation : Node
                 Landed = (Mathf.PosMod(fall, 2) < 1 ? _leftFoot : _rightFoot).GlobalPosition;
             _lastFall = landed;
 
-            // The cab rolls over the stance leg and nods onto each footfall, about the hips.
-            var turn = Basis.FromEuler(new Vector3(-.03f * impact - (.63f + RearRise*.8f) * Lean, 0, Sway * Mathf.Sin(stride + .35f) * walk));
-            var pivot = new Transform3D(turn, slope * _pivot - turn * _pivot);
+            // The cab rolls over the stance leg, nods onto each footfall, and absorbs firing recoil.
+            float cabRecoilPitch = MortarShot ? -.052f * recoil : .058f * recoil * (1 - brace);
+            Vector3 cabRecoilDrop = MortarShot ? Vector3.Down * (.045f * recoil) : Vector3.Zero;
+            var turn = Basis.FromEuler(new Vector3(-.03f * impact - (.63f + RearRise*.8f) * Lean + cabRecoilPitch, 0, Sway * Mathf.Sin(stride + .35f) * walk));
+            var pivot = new Transform3D(turn, slope * _pivot - turn * _pivot + cabRecoilDrop);
             Cab = pivot;
             AimRack(recoil);
             _body.Transform = pivot * _bodyRest;
             _head.Transform = pivot * _headRest;
             Settle = Drop * .6f * Impact(fall - .09f) * walk;
 
-            // Fast initial spin, easing back to the same indexed pose.
+            // Fast explosive flywheel spin on release, coasting smoothly back to the indexed pose.
             float t = Mathf.Min(progress, 1);
-            float angle = MortarShot ? 0 : 3 * Mathf.Tau * t * (2 - t);
+            float spin = 1 - (1 - t) * (1 - t) * (1 - t);
+            float angle = MortarShot ? 0 : 5 * Mathf.Tau * spin;
             _leftWheel.Rotation = Vector3.Up * angle;
             _rightWheel.Rotation = Vector3.Down * angle;
             Round.Visible = !MortarShot || t >= .32f;
