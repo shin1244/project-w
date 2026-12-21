@@ -27,6 +27,7 @@ public partial class QuackDoctorAnimation : Node
     private Vector3 _last, _seat;
     private float _phase, _walk, _reach, _time, _jab = 1, _turretYaw;
     private bool _known;
+    private SiegeMode _lastMode = SiegeMode.Mobile;
 
     public override void _Ready()
     {
@@ -77,9 +78,13 @@ public partial class QuackDoctorAnimation : Node
         _time += dt;
 
         SiegeSnapshot? siege = _unit.Siege;
+        SiegeMode mode = siege?.Mode ?? SiegeMode.Mobile;
+        if (mode == SiegeMode.Deploying && _lastMode != SiegeMode.Deploying && _unit.IsVisibleInTree())
+            Sfx.At("ash-deploy", _unit.GlobalPosition);
+        _lastMode = mode;
         float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? 0;
         float site = Mathf.SmoothStep(0, 1, deploy);
-        bool deployed = siege?.Mode == SiegeMode.Deployed;
+        bool deployed = mode == SiegeMode.Deployed;
 
         if (distance >= 1) distance = 0;
         float rigScale = Mathf.Max(.01f, _rig.GlobalBasis.Z.Length());

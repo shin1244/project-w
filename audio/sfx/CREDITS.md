@@ -20,3 +20,4 @@
 `taka-rebar.wav`·`taka-rebar-hit.wav`·`taka-mortar.wav`·`taka-mortar-hit.wav`는 `tools/build_taka_sfx.py`로 합성한 소리입니다.
 `artillery-mobile.wav`·`artillery-mobile-hit.wav`·`artillery-siege.wav`·`artillery-siege-hit.wav`는 `tools/build_artillery_sfx.py`로 합성한 소리입니다.
 `rammer-swing.wav`·`rammer-slam.wav`·`rammer-drop.wav`·`rammer-drop-hit.wav`는 `tools/build_rammer_sfx.py`로 합성한 소리입니다.
+`ash-weld.wav`·`ash-crane-tether.wav`·`ash-deploy.wav`는 `tools/build_ash_sfx.py`로 합성한 소리입니다.
