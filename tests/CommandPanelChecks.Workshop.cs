@@ -87,6 +87,7 @@ public partial class CommandPanelChecks
         Units.CommanderControl = true;
 
         Receive("UNIT 3 9200 7 -10 4 1");
+        Receive("UNIT 0 9205 7 -12 4 1");
         Receive("UNIT 5 9201 7 -8 4 1");
         Receive("UNIT 5 9202 7 -6 4 1");
         Receive("UNIT 5 9203 9 -4 4 1");
@@ -106,7 +107,10 @@ public partial class CommandPanelChecks
         Receive("SIEGE_STATE 9203 MOBILE 0 0");
         Receive("SIEGE_STATE 9204 DEPLOYED 0 0");
         Receive("SIEGE_STATE 9200 DEPLOYED 0 0");
-        Check(medic.Siege == null, "Unit types without a site mode ignore siege state");
+        Receive("SIEGE_STATE 9205 DEPLOYED 0 0");
+        Check(medic.Siege is { Mode: SiegeMode.Deployed }, "ASH follows its crane site mode");
+        Check(Units.TryGetUnit(9205, out Unit worker) && worker.Siege == null, "Unit types without a site mode ignore siege state");
+        Receive("REMOVE 9205");
         SiegeSnapshot acceptedSiege = artillery.Siege.Value;
         foreach (string invalid in new[] { "SIEGE_STATE 9201 MOBILE 1 2", "SIEGE_STATE 9201 DEPLOYED 0 2",
             "SIEGE_STATE 9201 DEPLOYING 10 10", "SIEGE_STATE 9201 PACKING 20 10", "SIEGE_STATE 9201 UNKNOWN 0 0",
