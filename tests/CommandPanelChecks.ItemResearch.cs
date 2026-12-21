@@ -31,7 +31,7 @@ public partial class CommandPanelChecks
         Receive("STOCK 2 17");
         Check(!_slots[8].Disabled && Caption(8) == Cap("아이템 할인", "W") &&
             _slots[8].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 41, 17, 12.5)) &&
-            _slots[8].TooltipText.Contains(Lang.F("우리 팀 영웅의 아이템 가격 {0}% 할인", 15)),
+            _slots[8].TooltipText.Contains(Lang.F("우리 팀 파일럿의 아이템 가격 {0}% 할인", 15)),
             "Item discount cost, duration and percent use arbitrary server values");
 
         ItemResearchSnapshot accepted = Buildings.ItemResearch(1).Value;

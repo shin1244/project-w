@@ -3,7 +3,7 @@ using System;
 
 // 스타2식 부대 번호 줄: 선택 정보 패널 바로 위 왼쪽에 지정한 부대(1~9)마다 칸 하나. 칸에는 부대 번호, 가장 많은 유닛의
 // 초상화, 살아 있는 수가 있고, 지금 선택이 그 부대와 같으면 밝게 표시합니다. 칸을 누르면 그 부대를 고르고(숫자 키와 같음),
-// 빠르게 두 번 누르면 카메라를 옮깁니다. 유닛이 하나도 남지 않은 부대는 숨깁니다. 영웅·관전자에게는 없습니다.
+// 빠르게 두 번 누르면 카메라를 옮깁니다. 유닛이 하나도 남지 않은 부대는 숨깁니다. 파일럿·관전자에게는 없습니다.
 public partial class ControlGroupBar : HBoxContainer
 {
     public UnitManager Units;
@@ -63,7 +63,7 @@ public partial class ControlGroupBar : HBoxContainer
 
     private bool Available => GodotObject.IsInstanceValid(Units) && Units.LocalTeam != 0 && Units.CommanderControl && !Units.Spectating;
 
-    // Selection details may grow for paging. The minion editor has its own height.
+    // Selection details may grow for paging. The gear editor has its own height.
     private void AlignToPanel()
     {
         if (!GodotObject.IsInstanceValid(AttachedPanel)) return;

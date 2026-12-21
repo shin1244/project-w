@@ -35,7 +35,7 @@ public partial class LoggingZones : CellMaskLayer
 
     public void ClearPreview() => SetPreview(new Rect2I(), false);
 
-    // 지휘관이 구역 도구를 쥐었거나 노동자를 골랐을 때만 진하게 보여 주고, 평소에는 옅게 둡니다.
+    // 지휘관이 구역 도구를 쥐었거나 크루를 골랐을 때만 진하게 보여 주고, 평소에는 옅게 둡니다.
     public void SetEmphasis(bool emphasized) =>
         (MaterialOverride as ShaderMaterial)?.SetShaderParameter("emphasis", emphasized ? 1f : 0f);
 

@@ -40,7 +40,7 @@ public partial class SiegeRamChecks : Main
             Check(Units.LiveUnits.Count == 3 && Ram(801) == ally && ally.OwnerId == 0 &&
                 ally.GlobalPosition == new Vector3(-3.5f, 0, 0) && !Units.TryGetUnit(803, out _),
                 "An autonomous ram updates by ID and rejects a player-owned spawn");
-            Check(UnitCatalog.IsObjective(300) && UnitCatalog.IsAutonomous(300) && !UnitCatalog.IsMinion(300),
+            Check(UnitCatalog.IsObjective(300) && UnitCatalog.IsAutonomous(300) && !UnitCatalog.IsGear(300),
                 "Ram remains a separate autonomous objective type");
             await Flush();
             Receive("TRIBUTE 1 WAITING 0 0 0 0 0 0 0 1 1");

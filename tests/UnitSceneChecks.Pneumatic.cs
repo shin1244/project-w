@@ -116,25 +116,25 @@ public partial class UnitSceneChecks
             "Out of combat the walker carries the rail across its front with both hands on it");
     }
 
-    // HeroRanger still uses the human arms, pressure button and pellet.
+    // PilotRanger still uses the human arms, pressure button and pellet.
     private void CheckHunterReload(Unit target)
     {
-        var hero = GD.Load<PackedScene>("res://units/HeroRanger.tscn").Instantiate<Unit>();
-        hero.Initialize(9412, 7, 1);
-        hero.ResolveFocus = _ => target;
-        AddChild(hero);
-        hero.Stats = new StatsSnapshot(hero.UnitId, 10, 8, 1, 3, 10);
-        hero.ApplyServerState(new UnitState(UnitActivity.Attack, 0, target.UnitId, 0));
-        hero.ApplyServerState(hero.State with { SwingSequence = 1 });
-        var shot = hero.GetChildren().OfType<PneumaticPelletFlight>().Single();
-        var animation = hero.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation");
+        var pilot = GD.Load<PackedScene>("res://units/HeroRanger.tscn").Instantiate<Unit>();
+        pilot.Initialize(9412, 7, 1);
+        pilot.ResolveFocus = _ => target;
+        AddChild(pilot);
+        pilot.Stats = new StatsSnapshot(pilot.UnitId, 10, 8, 1, 3, 10);
+        pilot.ApplyServerState(new UnitState(UnitActivity.Attack, 0, target.UnitId, 0));
+        pilot.ApplyServerState(pilot.State with { SwingSequence = 1 });
+        var shot = pilot.GetChildren().OfType<PneumaticPelletFlight>().Single();
+        var animation = pilot.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation");
         animation._Process(.27f);
-        var hand = hero.GetNode<Node3D>("Visual/Rig/LeftArm/Elbow/Hand");
-        var valve = hero.GetNode<Node3D>("Visual/Rig/Body/PumpButton");
+        var hand = pilot.GetNode<Node3D>("Visual/Rig/LeftArm/Elbow/Hand");
+        var valve = pilot.GetNode<Node3D>("Visual/Rig/Body/PumpButton");
         Check(shot.HasNode("Pellet") && hand.GlobalPosition.DistanceTo(valve.GlobalPosition) < .10f,
             "The bounty hunter keeps its pellet and human reload animation");
-        CheckHoseEndpoints(hero);
-        hero.QueueFree();
+        CheckHoseEndpoints(pilot);
+        pilot.QueueFree();
     }
 
     private void CheckHoseEndpoints(Unit shooter)

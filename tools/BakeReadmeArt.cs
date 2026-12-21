@@ -20,7 +20,7 @@ public partial class BakeReadmeArt : Node
         DirAccess.MakeDirRecursiveAbsolute(output);
         try
         {
-            // 대표 그림: 지휘관이 뽑는 기체(헤비) 넷. 용병(파일럿)은 리메이크 예정이라 굽지 않습니다.
+            // 대표 그림: 지휘관이 뽑는 기체(헤비) 넷. 파일럿은 리메이크 예정이라 굽지 않습니다.
             await Shot($"{output}/heavies.png", new Vector2I(2000, 900), 9.4f, new Vector3(0, 1.1f, 0),
                 new Model("units/SteamArtillery.tscn", .6f, -.8f, 205, Deployed: true),
                 new Model("units/Knight.tscn", -3.5f, -3f, 165),
@@ -90,7 +90,7 @@ public partial class BakeReadmeArt : Node
         unit.ApplyServerPosition(model.X, model.Z);
         unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, model.Yaw, 0);
         unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
-        if (unit.UnitType == UnitCatalog.SteamArtillery)
+        if (unit.UnitType == UnitCatalog.PourCannon)
             unit.ApplySiege(new SiegeSnapshot(unit.UnitId, model.Deployed ? SiegeMode.Deployed : SiegeMode.Mobile, 0, 0));
         unit.HealthBar.Visible = false;
         unit.GetNodeOrNull<Node3D>("SelectionRing")?.Hide();

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // 자원 패널 바로 아래(지휘관만): 우리 건물에서 생산 중·대기 중인 유닛의 종류와 수, 진행 중인 업그레이드·연구와 남은 시간.
-// 서버가 보낸 QUEUE·TEAM_TIER·ARMY_UPGRADE·*_RESEARCH·KNIGHT_PLATE를 읽기만 하고 숫자를 따로 계산하지 않습니다.
+// 서버가 보낸 QUEUE·TEAM_TIER·ARMY_UPGRADE·*_RESEARCH·RAMMER_PLATE를 읽기만 하고 숫자를 따로 계산하지 않습니다.
 // 매 프레임이 아니라 PollSeconds마다 다시 그립니다. 생산·연구가 하나도 없으면 숨습니다.
 public partial class ProductionStatus : PanelContainer
 {
@@ -13,7 +13,7 @@ public partial class ProductionStatus : PanelContainer
     private const double PollSeconds = .25;
     private static readonly uint[] UnitOrder =
     {
-        UnitCatalog.Worker, UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic, UnitCatalog.SteamArtillery
+        UnitCatalog.Crew, UnitCatalog.Rammer, UnitCatalog.Nailer, UnitCatalog.Ash, UnitCatalog.PourCannon
     };
     private VBoxContainer _rows;
     private SelectionPortraits _portraits;
@@ -103,9 +103,9 @@ public partial class ProductionStatus : PanelContainer
             entries.Add(Research("research-armor", Lang.F("체력 {0}단계", army.Hp.TargetLevel), army.Hp.Remaining));
         if (Buildings.ItemResearch(team) is { Researching: true, Unlocked: false } item)
             entries.Add(Research("research-discount", Lang.T("아이템 할인"), item.Remaining));
-        if (Buildings.KnightPlate(team) is { Researching: true, Unlocked: false } plate)
-            entries.Add(new Entry(_portraits.GetPortrait(Units.SceneFor(UnitCatalog.Knight)),
-                Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), Seconds(plate.Remaining)));
+        if (Buildings.RammerPlate(team) is { Researching: true, Unlocked: false } plate)
+            entries.Add(new Entry(_portraits.GetPortrait(Units.SceneFor(UnitCatalog.Rammer)),
+                Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Rammer)), Seconds(plate.Remaining)));
         return entries;
     }
 

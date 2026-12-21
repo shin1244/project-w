@@ -17,7 +17,7 @@ public partial class BuildingPlacement
         }
         Active = true;
         _jobCancel = true;
-        _worker = _tunnel = 0;
+        _crew = _tunnel = 0;
         UpdatePreview(GetViewport().GetMousePosition());
         return true;
     }

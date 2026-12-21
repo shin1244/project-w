@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-// 첫 판 안내 (docs/game-modes.md#첫-판-안내). 지휘관과 영웅에게 해야 할 일 세 가지와 승리 조건을
+// 첫 판 안내 (docs/game-modes.md#첫-판-안내). 지휘관과 파일럿에게 해야 할 일 세 가지와 승리 조건을
 // 오른쪽 위에 보여 주고, 이미 받은 서버 상태로 한 단계씩 저절로 체크한다. 세 단계를 마치거나 닫으면
 // 그 역할의 안내는 설정(Settings.GuideDone)에 남아 다음 경기부터 나오지 않는다.
 public partial class FirstMatchGuide : PanelContainer
@@ -14,19 +14,19 @@ public partial class FirstMatchGuide : PanelContainer
         PlayerRole.Commander => new Step[]
         {
             new(Lang.T("나무 캐기"), Lang.T("F4 → W → 숲 드래그")),
-            new(Lang.T("인력 사무소 짓기"), Lang.T("노동자 → Z → A")),
+            new(Lang.T("인력 사무소 짓기"), Lang.T("크루 → Z → A")),
             new(Lang.T("병력 뽑기"), Lang.T("인력 사무소 선택 → Q")),
         },
-        PlayerRole.Hero => new Step[]
+        PlayerRole.Pilot => new Step[]
         {
-            new(Lang.T("영웅 움직이기"), Lang.T("라인 우클릭")),
+            new(Lang.T("파일럿 움직이기"), Lang.T("라인 우클릭")),
             new(Lang.T("스킬 배우고 쓰기"), Lang.T("Ctrl+Q/W/E로 배우고 Q/W/E로 사용")),
-            new(Lang.T("팀 레벨 3 만들기"), Lang.T("적 미니언과 영웅을 처치")),
+            new(Lang.T("팀 레벨 3 만들기"), Lang.T("적 기어와 파일럿을 처치")),
         },
         _ => Array.Empty<Step>(),
     };
     private const float PollSeconds = .5f, FinishedSeconds = 6f;
-    private const float CommanderTop = 76, HeroTop = 176;
+    private const float CommanderTop = 76, PilotTop = 176;
 
     // Main이 역할에 맞게 단계 i(0부터)가 끝났는지 알려 준다. 한 번 끝난 단계는 다시 지우지 않는다.
     public Func<int, bool> StepDone { get; set; }
@@ -86,7 +86,7 @@ public partial class FirstMatchGuide : PanelContainer
         return label;
     }
 
-    private static string Key(PlayerRole role) => role == PlayerRole.Hero ? "hero" : "commander";
+    private static string Key(PlayerRole role) => role == PlayerRole.Pilot ? "hero" : "commander";
 
     // 역할이 바뀌거나 새 경기가 시작되면 처음부터 다시 센다. 관전자와 이미 마친 역할에는 보이지 않는다.
     public void SetRole(PlayerRole role)
@@ -97,8 +97,8 @@ public partial class FirstMatchGuide : PanelContainer
         _finishedFor = -1;
         _steps = StepsFor(role);
         Visible = _steps.Length > 0 && Settings.Instance?.GuideDone(Key(role)) != true;
-        // A hero's gold and equipment bar holds the top-right corner, so the guide sits below it.
-        OffsetTop = role == PlayerRole.Hero ? HeroTop : CommanderTop;
+        // A pilot's gold and equipment bar holds the top-right corner, so the guide sits below it.
+        OffsetTop = role == PlayerRole.Pilot ? PilotTop : CommanderTop;
         Refresh();
     }
 

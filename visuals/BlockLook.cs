@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 // Block graphics (docs/art-direction.md#블록-그래픽, settings "블록 그래픽"): every solid model part in the
 // match becomes axis-aligned blocks and the ground becomes block tiles. Presentation only; nodes,
 // materials, outlines and animation stay, only MeshInstance3D.Mesh changes. Main adds this node when
-// the setting is on. Models of one kind are converted once (on a worker thread) and shared, so a new
+// the setting is on. Models of one kind are converted once (on a crew thread) and shared, so a new
 // unit shows its smooth model for the few frames its first conversion takes.
 public partial class BlockLook : Node
 {

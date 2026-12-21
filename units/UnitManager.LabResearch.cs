@@ -2,7 +2,7 @@ public partial class UnitManager
 {
     public string ItemResearchBlockReason(Building lab)
     {
-        if (!CommanderControl || Spectating || _controlledHeroType.HasValue || !CanUseSelectedBuilding(lab) ||
+        if (!CommanderControl || Spectating || _controlledPilotType.HasValue || !CanUseSelectedBuilding(lab) ||
             lab.BuildingType != BuildingCatalog.ResearchLab) return Lang.T("아군 기술연구소를 선택하세요");
         if (lab.IsUnderConstruction) return Lang.T("기술연구소 건설 중");
         if (Buildings.ItemResearch(lab.SideId) is not ItemResearchSnapshot state) return Lang.T("연구 정보 수신 대기");

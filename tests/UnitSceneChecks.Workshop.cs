@@ -8,15 +8,15 @@ public partial class UnitSceneChecks
     {
         Receive("UNIT 5 9501 7 -7 3 1");
         Receive("UNIT 1 9502 8 -6 3 2");
-        Units.TryGetUnit(9501, out Unit artillery);
-        var artilleryFire = artillery.GetNode<Node3D>("WorkshopMachineVisual/MuzzleFire");
-        var motion = artillery.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
+        Units.TryGetUnit(9501, out Unit pourCannon);
+        var pourCannonFire = pourCannon.GetNode<Node3D>("WorkshopMachineVisual/MuzzleFire");
+        var motion = pourCannon.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
         var pressureSteam = motion.GetNode<MultiMeshInstance3D>("PressureSteam");
         MultiMesh cloudPool = pressureSteam.Multimesh;
         int cloudCount = cloudPool.InstanceCount;
-        var hull = artillery.GetNode<Node3D>("Visual/Rig/Hull");
+        var hull = pourCannon.GetNode<Node3D>("Visual/Rig/Hull");
         var vents = hull.GetNode<Node3D>("MainTurret/ChimneyVents").GetChildren().OfType<Node3D>().ToArray();
-        var legs = artillery.GetNode<Node3D>("Visual/Rig/Legs").GetChildren().OfType<Node3D>().ToArray();
+        var legs = pourCannon.GetNode<Node3D>("Visual/Rig/Legs").GetChildren().OfType<Node3D>().ToArray();
         var smallMuzzle = hull.GetNode<Node3D>("MobileTurret/Barrel/Tube/Muzzle");
         var largeMuzzle = hull.GetNode<Node3D>("MainTurret/Barrel/Tube/Muzzle");
         var tank = hull.GetNode<Node3D>("WaterTank");
@@ -33,7 +33,7 @@ public partial class UnitSceneChecks
         var stowed = pads.Select(n => n.Position).ToArray();
         Check(pads.Length == 4 && pads.All(n => n.GlobalPosition.Y > 0), "All four jacks clear the ground in transit");
         float mobileHeight = hull.Position.Y;
-        int Shells() => artillery.GetChildren().OfType<WorkshopShellFlight>().Count(shell => !shell.IsQueuedForDeletion());
+        int Shells() => pourCannon.GetChildren().OfType<WorkshopShellFlight>().Count(shell => !shell.IsQueuedForDeletion());
         Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
         Check(gear.Rotation.X > carryAngle && gear.Basis.IsEqualApprox(barrel.Basis) &&
             extension.Position.Length() > mobileLength && tank.GlobalPosition.Y > 0,
@@ -50,11 +50,11 @@ public partial class UnitSceneChecks
         Check(!pressureSteam.Visible && vents.Length == 2 && vents.All(vent => vent.GlobalPosition.Y > hull.GlobalPosition.Y),
             "Stable siege emits no pressure burst and the steam vents sit on the chimney tops above the hull");
         Receive("STATE 9501 ATTACK 0 9502 80");
-        Check(!artilleryFire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical artillery shots");
+        Check(!pourCannonFire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical artillery shots");
         Receive("STATE 9501 ATTACK 0 9502 81");
-        Check(artilleryFire.Visible && Shells() == 1, "New authoritative swing numbers trigger the actual machine controller once");
-        Check(artillery.GetChildren().OfType<WorkshopShellFlight>().Single().GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition)
-            && artilleryFire.GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition),
+        Check(pourCannonFire.Visible && Shells() == 1, "New authoritative swing numbers trigger the actual machine controller once");
+        Check(pourCannon.GetChildren().OfType<WorkshopShellFlight>().Single().GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition)
+            && pourCannonFire.GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition),
             "A deployed shot and its flash both start at the aimed large gun muzzle");
         Receive("STATE 9501 ATTACK 0 9502 81");
         Check(Shells() == 1, "Duplicate artillery snapshots do not duplicate a projectile");
@@ -71,8 +71,8 @@ public partial class UnitSceneChecks
         float previousYaw = 0;
         foreach (int side in new[] { -1, 1 })
         {
-            target.ApplyServerPosition(artillery.GlobalPosition.X + side * 2.5f, artillery.GlobalPosition.Z - 8);
-            artillery._Process(0); motion._Process(0);
+            target.ApplyServerPosition(pourCannon.GlobalPosition.X + side * 2.5f, pourCannon.GlobalPosition.Z - 8);
+            pourCannon._Process(0); motion._Process(0);
             Vector3 bore = -largeMuzzle.GlobalBasis.Z;
             bore.Y = 0;
             Vector3 toTarget = target.GlobalPosition - largeMuzzle.GlobalPosition;
@@ -91,22 +91,22 @@ public partial class UnitSceneChecks
             previousYaw = mainTurret.Rotation.Y;
         }
         target.ApplyServerPosition(originalTarget.X, originalTarget.Z);
-        artillery._Process(0); motion._Process(0);
+        pourCannon._Process(0); motion._Process(0);
 
-        artillery.EffectTick = 120;
+        pourCannon.EffectTick = 120;
         Receive("SIEGE_STATE 9501 DEPLOYING 100 140");
         Check(pressureSteam.Visible && hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
             "An active deployment puffs chimney steam while the mobile gun remains neutral");
-        artillery.Hide(); motion._Process(0);
+        pourCannon.Hide(); motion._Process(0);
         Check(!pressureSteam.Visible, "An invisible machine immediately clears its chimney steam");
-        artillery.Show(); motion._Process(0);
+        pourCannon.Show(); motion._Process(0);
         Check(pressureSteam.Visible, "A visible machine reconstructs pressure steam from the current transition tick");
         Vector3 halfwayHull = hull.Position;
         Vector3[] halfwayLegs = legs.Select(leg => leg.GetNode<Node3D>("Foot").Position).ToArray();
-        Check(!artilleryFire.Visible && legs.All(leg => leg.GetNode<Node3D>("Foot").GlobalPosition.Y >= 0),
+        Check(!pourCannonFire.Visible && legs.All(leg => leg.GetNode<Node3D>("Foot").GlobalPosition.Y >= 0),
             "Beginning a mode change clears the old muzzle flash and keeps folding feet above ground");
         Receive("STATE 9501 ATTACK 0 9502 82");
-        Check(Shells() == 1 && !artilleryFire.Visible, "A delayed attack state cannot fire while the artillery changes mode");
+        Check(Shells() == 1 && !pourCannonFire.Visible, "A delayed attack state cannot fire while the artillery changes mode");
         Receive("SIEGE_STATE 9501 PACKING 100 140");
         Check(hull.Position.IsEqualApprox(halfwayHull) && legs.Select((leg, i) => leg.GetNode<Node3D>("Foot").Position.IsEqualApprox(halfwayLegs[i])).All(same => same),
             "Deployment and packing at the same authoritative fraction reproduce the same rig pose");
@@ -116,7 +116,7 @@ public partial class UnitSceneChecks
         Check(!pressureSteam.Visible, "A stable-mode snapshot immediately clears an ongoing pressure burst");
         Receive("SIEGE_STATE 9501 PACKING 100 140");
 
-        artillery.EffectTick = 140;
+        pourCannon.EffectTick = 140;
         motion._Process(0);
         Check(!pressureSteam.Visible, "An expired transition stops venting even before its stable-mode message arrives");
         Receive("SIEGE_STATE 9501 DEPLOYING 100 140");
@@ -126,10 +126,10 @@ public partial class UnitSceneChecks
         Receive("SIEGE_STATE 9501 MOBILE 0 0");
         Check(pads.Select((pad, i) => pad.Position.IsEqualApprox(stowed[i])).All(ok => ok), "Packing retracts every jack");
         Check(Mathf.IsEqualApprox(hull.Position.Y, mobileHeight), "The mobile snapshot restores the raised hull immediately");
-        target.ApplyServerPosition(artillery.GlobalPosition.X + 3, artillery.GlobalPosition.Z - 8);
+        target.ApplyServerPosition(pourCannon.GlobalPosition.X + 3, pourCannon.GlobalPosition.Z - 8);
         Receive("STATE 9501 ATTACK 0 9502 83");
-        Check(Shells() == 2 && artillery.GetChildren().OfType<WorkshopShellFlight>().Last().GlobalPosition.IsEqualApprox(smallMuzzle.GlobalPosition)
-            && artilleryFire.GlobalPosition.IsEqualApprox(smallMuzzle.GlobalPosition),
+        Check(Shells() == 2 && pourCannon.GetChildren().OfType<WorkshopShellFlight>().Last().GlobalPosition.IsEqualApprox(smallMuzzle.GlobalPosition)
+            && pourCannonFire.GlobalPosition.IsEqualApprox(smallMuzzle.GlobalPosition),
             "After packing, a new swing fires only from the small mobile turret");
         Vector3 mobileBore = -smallMuzzle.GlobalBasis.Z, mobileTarget = target.GlobalPosition - smallMuzzle.GlobalPosition;
         mobileBore.Y = mobileTarget.Y = 0;
@@ -145,11 +145,11 @@ public partial class UnitSceneChecks
         Check(!hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
             "The small turret reacquires its target only when mobile attack resumes");
 
-        artillery.ApplyServerPosition(artillery.GlobalPosition.X + .15f, artillery.GlobalPosition.Z);
+        pourCannon.ApplyServerPosition(pourCannon.GlobalPosition.X + .15f, pourCannon.GlobalPosition.Z);
         // Facing only: the model may be drawn smaller than 1 (UnitCatalog.ModelScale).
-        Vector3 hullFacing = -artillery.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized();
-        Vector3 aimFacing = -artillery.GetNode<Node3D>(artillery.AimNodePath).GlobalBasis.Z.Normalized();
-        Vector3 targetDirection = (artillery.ActionTarget.GlobalPosition - artillery.GlobalPosition).Normalized();
+        Vector3 hullFacing = -pourCannon.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized();
+        Vector3 aimFacing = -pourCannon.GetNode<Node3D>(pourCannon.AimNodePath).GlobalBasis.Z.Normalized();
+        Vector3 targetDirection = (pourCannon.ActionTarget.GlobalPosition - pourCannon.GlobalPosition).Normalized();
         Check(hullFacing.IsEqualApprox(Vector3.Right) && aimFacing.Dot(targetDirection) > .999f,
             "A pursuing mobile artillery faces its walking direction while the turret keeps aiming at its target");
 
@@ -158,7 +158,7 @@ public partial class UnitSceneChecks
         // Ignore the original spawn jump, then render a small authoritative movement.
         motion._Process(.1);
         Vector3 footBefore = legs[0].GetNode<Node3D>("Foot").Position;
-        artillery.ApplyServerPosition(artillery.GlobalPosition.X, artillery.GlobalPosition.Z - .15f);
+        pourCannon.ApplyServerPosition(pourCannon.GlobalPosition.X, pourCannon.GlobalPosition.Z - .15f);
         motion._Process(.1);
         Vector3 footAfter = legs[0].GetNode<Node3D>("Foot").Position;
         motion._Process(.1);
@@ -176,7 +176,7 @@ public partial class UnitSceneChecks
         // The lowest pad is the planted one: walking turns the cranks so it stays put while the hull moves on.
         Node3D planted = legs.Select(leg => leg.GetNode<Node3D>("Foot")).OrderBy(foot => foot.GlobalPosition.Y).First();
         Vector3 plantedBefore = planted.GlobalPosition;
-        artillery.ApplyServerPosition(artillery.GlobalPosition.X, artillery.GlobalPosition.Z - .05f);
+        pourCannon.ApplyServerPosition(pourCannon.GlobalPosition.X, pourCannon.GlobalPosition.Z - .05f);
         motion._Process(.1);
         Vector3 slip = planted.GlobalPosition - plantedBefore;
         slip.Y = 0;
@@ -185,11 +185,11 @@ public partial class UnitSceneChecks
         Receive("HIDE 9502");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Check(!artilleryFire.Visible && Shells() == 0, "Hidden targets stop the muzzle flash and discard cosmetic shells");
-        artillery.EffectTick = 220;
+        Check(!pourCannonFire.Visible && Shells() == 0, "Hidden targets stop the muzzle flash and discard cosmetic shells");
+        pourCannon.EffectTick = 220;
         Receive("SIEGE_STATE 9501 DEPLOYING 200 240");
         Check(pressureSteam.Visible, "A later distinct transition can vent through the existing cloud pool");
-        artillery.BeginDeath();
+        pourCannon.BeginDeath();
         Check(!pressureSteam.Visible, "Death immediately stops pressure steam during a mode transition");
         Receive("HIDE 9501");
         Receive("SIEGE_STATE 9501 MOBILE 0 0");

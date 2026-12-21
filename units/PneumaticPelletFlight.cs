@@ -1,6 +1,6 @@
 using Godot;
 
-// The hero uses a pellet, the walker reuses its baked bar or mortar round. Both are visual cues only.
+// The pilot uses a pellet, the walker reuses its baked bar or mortar round. Both are visual cues only.
 public partial class PneumaticPelletFlight : Node3D
 {
     private Vector3 _start, _end, _impactDir;

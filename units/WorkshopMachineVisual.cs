@@ -2,13 +2,13 @@ using Godot;
 using System.Collections.Generic;
 
 // Presentation only: all attack and siege timing comes from authoritative snapshots.
-// The steam artillery's walk, aim, muzzle flash and shells. The flame automaton that shared it was removed (2026-12-21).
+// The steam pourCannon's walk, aim, muzzle flash and shells. The flame automaton that shared it was removed (2026-12-21).
 public partial class WorkshopMachineVisual : Node3D
 {
     private Unit _unit;
     private Node3D _rig, _muzzle;
-    private SteamArtilleryPose _artilleryPose;
-    private ArtilleryPressureSteam _pressureSteam;
+    private PourCannonPose _pourCannonPose;
+    private PourCannonPressureSteam _pressureSteam;
     private Vector3 _previousPosition;
     private readonly List<MeshInstance3D> _fire = new();
     private readonly List<MeshInstance3D> _sparks = new();
@@ -36,10 +36,10 @@ public partial class WorkshopMachineVisual : Node3D
     {
         _unit = GetParent<Unit>();
         _rig = _unit.GetNode<Node3D>("Visual/Rig");
-        _artilleryPose = new SteamArtilleryPose(_rig);
-        _pressureSteam = new ArtilleryPressureSteam(this, _rig.GetNode<Node3D>("Hull/MainTurret/ChimneyVents"));
-        _muzzle = _artilleryPose.MobileMuzzle;
-        ApplyArtilleryPose(0);
+        _pourCannonPose = new PourCannonPose(_rig);
+        _pressureSteam = new PourCannonPressureSteam(this, _rig.GetNode<Node3D>("Hull/MainTurret/ChimneyVents"));
+        _muzzle = _pourCannonPose.MobileMuzzle;
+        ApplyPourCannonPose(0);
         _previousPosition = _unit.GlobalPosition;
 
         _fireRoot = new Node3D { Name = "MuzzleFire", Visible = false, TopLevel = true };
@@ -136,8 +136,8 @@ public partial class WorkshopMachineVisual : Node3D
         _previousPosition = position;
         float move = distance < 1 && dt > 0 ? distance / dt : 0;
         _walk = Mathf.Lerp(_walk, Mathf.Clamp(move / 2f, 0, 1), Mathf.Min(1, dt * 10));
-        if (distance < 1 && _unit.Siege?.Mode is null or SiegeMode.Mobile) _gait = Mathf.PosMod(_gait + distance / (_artilleryPose.StanceTravelPerRadian * _rig.GlobalBasis.Z.Length()), Mathf.Tau);
-        ApplyArtilleryPose(dt);
+        if (distance < 1 && _unit.Siege?.Mode is null or SiegeMode.Mobile) _gait = Mathf.PosMod(_gait + distance / (_pourCannonPose.StanceTravelPerRadian * _rig.GlobalBasis.Z.Length()), Mathf.Tau);
+        ApplyPourCannonPose(dt);
         _pressureSteam.Update(_unit);
         UpdateFire();
     }
@@ -169,11 +169,11 @@ public partial class WorkshopMachineVisual : Node3D
         }
     }
 
-    private void ApplyArtilleryPose(float dt)
+    private void ApplyPourCannonPose(float dt)
     {
         Node3D target = _unit.ActionTarget;
         bool mobileAttacking = _unit.State.Activity == UnitActivity.Attack && _unit.Siege?.Mode is null or SiegeMode.Mobile;
-        _artilleryPose.Apply(_unit.Siege?.DeploymentAt(_unit.EffectTick) ?? 0, _gait, Recoil, _siegeShot, SiegeTravel, dt,
+        _pourCannonPose.Apply(_unit.Siege?.DeploymentAt(_unit.EffectTick) ?? 0, _gait, Recoil, _siegeShot, SiegeTravel, dt,
             _unit.State.FocusId == 0 && _walk > .1f, mobileAttacking, VisibleTarget(target) ? target.GlobalPosition : null);
     }
 
@@ -183,7 +183,7 @@ public partial class WorkshopMachineVisual : Node3D
 
     private void OnStateChanged(UnitState state, bool swung)
     {
-        if (!_unit.IsDying) ApplyArtilleryPose(0);
+        if (!_unit.IsDying) ApplyPourCannonPose(0);
         if (!swung || state.Activity != UnitActivity.Attack || _unit.IsDying) return;
         // A late attack message must not fire a weapon while its carriage is folding or unfolding.
         if (_unit.Siege is { Transitioning: true }) { ClearShot(); return; }
@@ -191,8 +191,8 @@ public partial class WorkshopMachineVisual : Node3D
         if (!VisibleTarget(target)) { ClearShot(); return; }
         _shotTarget = target; _shotAge = 0;
         _siegeShot = _unit.Siege?.Mode == SiegeMode.Deployed;
-        ApplyArtilleryPose(0); // STATE already turned Aim; launch from this mode's current muzzle immediately.
-        _muzzle = _siegeShot ? _artilleryPose.SiegeMuzzle : _artilleryPose.MobileMuzzle;
+        ApplyPourCannonPose(0); // STATE already turned Aim; launch from this mode's current muzzle immediately.
+        _muzzle = _siegeShot ? _pourCannonPose.SiegeMuzzle : _pourCannonPose.MobileMuzzle;
         var shell = new WorkshopShellFlight { Name = "WorkshopShell", Siege = _siegeShot, Shake = _siegeShot ? .38f : .10f };
         _unit.AddChild(shell);
         shell.Launch(_muzzle.GlobalPosition, TargetCenter(target), target);
@@ -293,7 +293,7 @@ public partial class WorkshopMachineVisual : Node3D
     private void OnSiegeChanged(Unit unit)
     {
         ClearShot();
-        if (!unit.IsDying) ApplyArtilleryPose(0);
+        if (!unit.IsDying) ApplyPourCannonPose(0);
         _pressureSteam.Update(unit);
     }
     private void ClearShot() { _shotTarget = null; if (_fireRoot != null) _fireRoot.Visible = false; }

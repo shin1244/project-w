@@ -8,18 +8,18 @@ public static class Protocol
     public static string BuildUpgradeArmy(uint forgeId, bool attack)
         => FormattableString.Invariant($"UPGRADE_ARMY {forgeId} {(attack ? ArmyUpgradeSnapshot.AttackKind : ArmyUpgradeSnapshot.HpKind)}");
     public static string BuildItemDiscountResearch(uint labId) => FormattableString.Invariant($"RESEARCH_ITEM_DISCOUNT {labId}");
-    public static string BuildKnightPlateResearch(uint forgeId) => FormattableString.Invariant($"RESEARCH_KNIGHT_PLATE {forgeId}");
+    public static string BuildRammerPlateResearch(uint forgeId) => FormattableString.Invariant($"RESEARCH_RAMMER_PLATE {forgeId}");
     public static string BuildBuyItem(uint itemId) => FormattableString.Invariant($"BUY_ITEM {itemId}");
     public static string BuildSellItem(int slot) => FormattableString.Invariant($"SELL_ITEM {slot}");
-    public static string BuildRecall(uint heroId) => FormattableString.Invariant($"RECALL {heroId}");
-    public static string BuildPickupCrate(uint heroId, uint crateId)
-        => FormattableString.Invariant($"PICKUP_CRATE {heroId} {crateId}");
-    public static string BuildDeliverItem(uint crateId, uint workerId)
-        => FormattableString.Invariant($"DELIVER_ITEM {crateId} {workerId}");
-    public static string BuildTribute(uint heroId, uint eventId)
-        => FormattableString.Invariant($"TRIBUTE {heroId} {eventId}");
-    public static string BuildCollectGold(uint heroId, uint nuggetId)
-        => FormattableString.Invariant($"NUGGET {heroId} {nuggetId}");
+    public static string BuildRecall(uint pilotId) => FormattableString.Invariant($"RECALL {pilotId}");
+    public static string BuildPickupCrate(uint pilotId, uint crateId)
+        => FormattableString.Invariant($"PICKUP_CRATE {pilotId} {crateId}");
+    public static string BuildDeliverItem(uint crateId, uint crewId)
+        => FormattableString.Invariant($"DELIVER_ITEM {crateId} {crewId}");
+    public static string BuildTribute(uint pilotId, uint eventId)
+        => FormattableString.Invariant($"TRIBUTE {pilotId} {eventId}");
+    public static string BuildCollectGold(uint pilotId, uint nuggetId)
+        => FormattableString.Invariant($"NUGGET {pilotId} {nuggetId}");
     // SIGNAL kind x z [target]: a ping for teammates (project-w-server docs/signals.md).
     public static string BuildSignal(TeamSignalKind kind, float x, float z, uint targetId) => targetId == 0
         ? FormattableString.Invariant($"SIGNAL {TeamSignalKinds.Wire(kind)} {x} {z}")
@@ -33,10 +33,10 @@ public static class Protocol
     public static string BuildSelfSkill(int slot)
         => FormattableString.Invariant($"SKILL {slot}");
 
-    public static string BuildMapReady(string hash, PlayerRole role, uint heroType) => role switch
+    public static string BuildMapReady(string hash, PlayerRole role, uint pilotType) => role switch
     {
         PlayerRole.Commander => $"MAP_READY {hash} COMMANDER",
-        PlayerRole.Hero => FormattableString.Invariant($"MAP_READY {hash} HERO {heroType}"),
+        PlayerRole.Pilot => FormattableString.Invariant($"MAP_READY {hash} PILOT {pilotType}"),
         _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
 
@@ -61,21 +61,21 @@ public static class Protocol
     public static string BuildCancelConstruction(uint buildingId)
         => FormattableString.Invariant($"CANCEL_BUILD {buildingId}");
 
-    public static string BuildConstruct(uint buildingId, uint workerId)
-        => FormattableString.Invariant($"CONSTRUCT {buildingId} {workerId}");
+    public static string BuildConstruct(uint buildingId, uint crewId)
+        => FormattableString.Invariant($"CONSTRUCT {buildingId} {crewId}");
 
-    // BUILD 건물타입 x z [노동자ID]: 노동자ID 0이면 빼서 작업판이 가까운 노동자를 고르게 합니다.
-    public static string BuildConstruction(uint buildingType, float x, float z, uint workerId)
-        => workerId == 0 ? FormattableString.Invariant($"BUILD {buildingType} {x} {z}")
-            : FormattableString.Invariant($"BUILD {buildingType} {x} {z} {workerId}");
+    // BUILD 건물타입 x z [크루ID]: 크루ID 0이면 빼서 작업판이 가까운 크루를 고르게 합니다.
+    public static string BuildConstruction(uint buildingType, float x, float z, uint crewId)
+        => crewId == 0 ? FormattableString.Invariant($"BUILD {buildingType} {x} {z}")
+            : FormattableString.Invariant($"BUILD {buildingType} {x} {z} {crewId}");
 
     // JOB_CANCEL 작업ID: 작업판의 건설·길 작업 취소
     public static string BuildCancelJob(uint jobId) => FormattableString.Invariant($"JOB_CANCEL {jobId}");
 
-    // GATHER_IDLE: 쉬는 노동자 전부 벌목 구역으로
+    // GATHER_IDLE: 쉬는 크루 전부 벌목 구역으로
     public const string GatherIdle = "GATHER_IDLE";
-    // WORKER_TARGET n: 노동자가 n보다 적으면 서버가 HQ에서 노동자를 자동 생산합니다(0이면 끔).
-    public static string BuildWorkerTarget(int target) => FormattableString.Invariant($"WORKER_TARGET {target}");
+    // CREW_TARGET n: 크루가 n보다 적으면 서버가 HQ에서 크루를 자동 생산합니다(0이면 끔).
+    public static string BuildCrewTarget(int target) => FormattableString.Invariant($"CREW_TARGET {target}");
 
     // TRAIN 건물ID 유닛타입. 요청자의 ID는 서버 접속 정보로 판별합니다.
     public static string BuildTrain(uint buildingId, uint unitType)
@@ -106,12 +106,12 @@ public static class Protocol
         => FormattableString.Invariant($"{(kind == ZoneKind.Store ? "STORE_ZONE" : "LOG_ZONE")} {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
 
     public static string BuildArmyRally(float x, float z) => FormattableString.Invariant($"ARMY_RALLY MOVE {x} {z}");
-    // 영웅 호위대(project-w-server docs/hero-escort.md): 새 병력·고른 병력을 아군 영웅에게 붙이고, 영웅은 해산합니다.
-    public static string BuildArmyRallyFollow(uint heroPlayerId) => FormattableString.Invariant($"ARMY_RALLY FOLLOW {heroPlayerId}");
-    public static string BuildFollow(uint heroUnitId, IEnumerable<uint> unitIds)
-        => FormattableString.Invariant($"FOLLOW {heroUnitId} {string.Join(" ", unitIds)}");
+    // 파일럿 호위대(project-w-server docs/pilot-escort.md): 새 병력·고른 병력을 아군 파일럿에게 붙이고, 파일럿은 해산합니다.
+    public static string BuildArmyRallyFollow(uint pilotPlayerId) => FormattableString.Invariant($"ARMY_RALLY FOLLOW {pilotPlayerId}");
+    public static string BuildFollow(uint pilotUnitId, IEnumerable<uint> unitIds)
+        => FormattableString.Invariant($"FOLLOW {pilotUnitId} {string.Join(" ", unitIds)}");
     public const string EscortRelease = "ESCORT_RELEASE";
-    public static string BuildPumpWorkers(uint buildingId, int count) => FormattableString.Invariant($"PUMP_WORKERS {buildingId} {count}");
+    public static string BuildPumpCrews(uint buildingId, int count) => FormattableString.Invariant($"PUMP_CREWS {buildingId} {count}");
     public static string BuildTunnelExit(uint tunnelId, float x, float z)
         => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");
 

@@ -35,7 +35,7 @@ public partial class StockChecks : Main
             AddChild(Resources);
             Map = new MapWorld { Resources = Resources, MapPath = "res://tests/fixtures/map-sync.json" };
             AddChild(Map);
-            Units = new UnitManager { WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn") };
+            Units = new UnitManager { CrewScene = GD.Load<PackedScene>("res://units/Worker.tscn") };
             AddChild(Units);
             typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, GetNode<NetClient>("/root/Net"));
 

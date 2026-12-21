@@ -18,35 +18,35 @@ public static class UnitBreakupEffect
 
     private static readonly Dictionary<uint, Recipe> Recipes = new()
     {
-        [UnitCatalog.Worker] = new(false, 5, new[]
+        [UnitCatalog.Crew] = new(false, 5, new[]
         {
             new[] { "Torso/Head", "Torso/Hat", "Torso/HatBrim" }, new[] { "Torso/LeftArm" },
             new[] { "Torso/RightArm" }, new[] { "LeftLeg" }, new[] { "RightLeg" }, new[] { "Torso" }
         }),
         // Winch wrecking-ball rammer (WinchRammer.glb): cab, arms and legs come off; the ball and chain go on
         // their own; the boiler and hull stay as the core.
-        [UnitCatalog.Knight] = new(false, 6, Each("Rig/RammerRig/Body/Torso/Chest/Head", "Rig/RammerRig/Body/Torso/Chest/ArmL",
+        [UnitCatalog.Rammer] = new(false, 6, Each("Rig/RammerRig/Body/Torso/Chest/Head", "Rig/RammerRig/Body/Torso/Chest/ArmL",
             "Rig/RammerRig/Body/Torso/Chest/ArmR", "Rig/RammerRig/Body/LegFL", "Rig/RammerRig/Body/LegFR",
             "Rig/RammerRig/Body/LegRR", "Rig/RammerRig/Ball", "Rig/RammerRig/Chain", "Rig/RammerRig/Body/LegRL",
             "Rig/RammerRig/Body/Boiler", "Rig/RammerRig/Body/Torso", "Rig/RammerRig/Body")),
-        [UnitCatalog.Archer] = new(false, 5, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+        [UnitCatalog.Nailer] = new(false, 5, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Rifle", "Rig/Hose", "Rig/Body")),
-        // Clockwork minions (ClockworkMinionRig): weapons go with the arm that holds them, and a shell
+        // Clockwork gears (ClockworkGearRig): weapons go with the arm that holds them, and a shell
         // also pops the wind-up key out of the back.
-        [UnitCatalog.MinionMelee] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearMelee] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body")),
-        [UnitCatalog.MinionFurnace] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearFurnace] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Chimney", "Rig/Body")),
-        [UnitCatalog.MinionWarden] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearWarden] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body")),
-        [UnitCatalog.MinionArc] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+        [UnitCatalog.GearArc] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Body/Key", "Rig/Body")),
-        [UnitCatalog.MinionRanged] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
+        [UnitCatalog.GearRanged] = new(false, 5, Each("Rig/Body/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/Body/Key", "Rig/Body/Quiver", "Rig/Body")),
-        [UnitCatalog.MinionHealer] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
+        [UnitCatalog.GearHealer] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Satchel", "Rig/Body")),
-        // The walking artillery loses legs to a blade; a shell also strips the guns and gears off the hull.
-        [UnitCatalog.SteamArtillery] = new(true, 9, Each("Rig/Legs/Left0", "Rig/Legs/Left1", "Rig/Legs/Left2", "Rig/Legs/Left3",
+        // The walking pourCannon loses legs to a blade; a shell also strips the guns and gears off the hull.
+        [UnitCatalog.PourCannon] = new(true, 9, Each("Rig/Legs/Left0", "Rig/Legs/Left1", "Rig/Legs/Left2", "Rig/Legs/Left3",
             "Rig/Legs/Right0", "Rig/Legs/Right1", "Rig/Legs/Right2", "Rig/Legs/Right3", "Rig/Hull/MobileTurret",
             "Rig/Hull/MainTurret/Barrel", "Rig/Hull/MainTurret/LeftGear", "Rig/Hull/MainTurret/Cab", "Rig/Hull/MainTurret", "Rig/Hull"))
     };

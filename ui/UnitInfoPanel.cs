@@ -2,14 +2,14 @@ using Godot;
 using System.Collections.Generic;
 using System.Globalization;
 
-// AOS 조회 대상은 조종 중인 영웅의 선택 목록과 분리한다.
+// AOS 조회 대상은 조종 중인 파일럿의 선택 목록과 분리한다.
 public partial class UnitInfoPanel : PanelContainer
 {
     [Export] public UnitManager Units;
     public Unit InspectedUnit { get; private set; }
     public Unit DisplayedUnit { get; private set; }
-    public HeroExperienceSnapshot? Experience { get; private set; }
-    private uint? _heroType;
+    public PilotExperienceSnapshot? Experience { get; private set; }
+    private uint? _pilotType;
     private uint _playerId, _team;
     private bool _active;
     private readonly List<StyleBoxFlat> _styles = new();
@@ -92,23 +92,23 @@ public partial class UnitInfoPanel : PanelContainer
         Clear();
     }
 
-    public void SetHero(uint? heroType, uint playerId = 0, uint team = 0)
+    public void SetPilot(uint? pilotType, uint playerId = 0, uint team = 0)
     {
-        if (_heroType != heroType || _playerId != playerId || _team != team || !heroType.HasValue)
+        if (_pilotType != pilotType || _playerId != playerId || _team != team || !pilotType.HasValue)
         {
             Experience = null;
             InspectedUnit = null;
         }
-        _heroType = heroType;
+        _pilotType = pilotType;
         _playerId = playerId;
         _team = team;
-        _active = heroType.HasValue && playerId != 0 && team != 0;
+        _active = pilotType.HasValue && playerId != 0 && team != 0;
         Visible = _active;
         SetProcess(_active);
         Refresh();
     }
 
-    public void ApplyExperience(HeroExperienceSnapshot experience)
+    public void ApplyExperience(PilotExperienceSnapshot experience)
     {
         if (!_active) return;
         Experience = experience;
@@ -150,14 +150,14 @@ public partial class UnitInfoPanel : PanelContainer
             return;
         }
         if (!Units.CanInspect(InspectedUnit)) InspectedUnit = null;
-        // The AOS command selection always contains the owned hero, never the inspection target.
-        Unit hero = null;
+        // The AOS command selection always contains the owned pilot, never the inspection target.
+        Unit pilot = null;
         foreach (uint id in Units.SelectedUnitIds)
-            if (Units.TryGetUnit(id, out Unit candidate) && IsOwnHero(candidate) && Units.CanInspect(candidate))
-            { hero = candidate; break; }
-        Unit unit = DisplayedUnit = InspectedUnit ?? hero;
-        bool own = InspectedUnit == null || IsOwnHero(unit);
-        uint type = unit?.UnitType ?? _heroType.Value;
+            if (Units.TryGetUnit(id, out Unit candidate) && IsOwnPilot(candidate) && Units.CanInspect(candidate))
+            { pilot = candidate; break; }
+        Unit unit = DisplayedUnit = InspectedUnit ?? pilot;
+        bool own = InspectedUnit == null || IsOwnPilot(unit);
+        uint type = unit?.UnitType ?? _pilotType.Value;
         _empty.Hide();
         _content.Show();
         _name.Text = UnitCatalog.Name(type);
@@ -190,8 +190,8 @@ public partial class UnitInfoPanel : PanelContainer
             ? value.IsMaxLevel ? 100 : 100.0 * value.Current / value.Required : 0;
     }
 
-    private bool IsOwnHero(Unit unit) => GodotObject.IsInstanceValid(unit) && unit.OwnerId == _playerId &&
-        unit.Team == _team && unit.UnitType == _heroType;
+    private bool IsOwnPilot(Unit unit) => GodotObject.IsInstanceValid(unit) && unit.OwnerId == _playerId &&
+        unit.Team == _team && unit.UnitType == _pilotType;
 
     private static string Number(float? value) => value?.ToString("0.##", CultureInfo.InvariantCulture) ?? "—";
 

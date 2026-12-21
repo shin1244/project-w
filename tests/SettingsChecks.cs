@@ -122,10 +122,10 @@ public partial class SettingsChecks : Node
     private void CheckShopItems()
     {
         const string sword = "{\"id\":1,\"key\":\"sword\",\"name\":\"검\",\"description\":\"공격력 +9 · 최대 체력 +20\",\"cost\":1,\"effects\":[{\"stat\":\"attack\",\"value\":9},{\"stat\":\"maxHp\",\"value\":20}]}";
-        Check(HeroItemDefinition.TryParseCatalog("ITEM_CATALOG [" + sword +
+        Check(PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [" + sword +
             ",{\"id\":2,\"key\":\"not_in_po\",\"name\":\"새 장비\",\"description\":\"새 효과 +1\",\"cost\":1,\"effects\":[{\"stat\":\"attack\",\"value\":1},{\"stat\":\"mana\",\"value\":1}]}" +
             ",{\"id\":3,\"key\":\"boots\",\"name\":\"장화\",\"description\":\"이동 속도 +0.5\",\"cost\":1}]", out var items) &&
-            !HeroItemDefinition.TryParseCatalog("ITEM_CATALOG [" + sword.Replace("{\"stat\":\"attack\",\"value\":9}", "null") + "]", out _),
+            !PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [" + sword.Replace("{\"stat\":\"attack\",\"value\":9}", "null") + "]", out _),
             "Item effects parse, and a broken one rejects the catalog");
         Check(_settings.Language == Lang.English && items[0].DisplayName == Lang.T("sword", "item") && items[0].DisplayName != "검" &&
             items[0].EffectText == "Attack +9 · Max HP +20", "An item shows English by its key, with its effects worded from the server's numbers");

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Collections.Generic;
 
-// Inside is false while the worker who becomes this unit is still walking to the building.
+// Inside is false while the crew who becomes this unit is still walking to the building.
 public readonly record struct ProductionJob(uint Id, uint UnitType, uint OwnerId, bool Inside = true);
 
 // QUEUE buildingID percent jobID:unitType:ownerID:inside ...; empty queues have no jobs.

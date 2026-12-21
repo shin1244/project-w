@@ -38,7 +38,7 @@ public partial class RtsControlChecks
         Expect(102);
         Check(Resources.SelectedResource == null, "A unit standing at a tree is picked before the tree");
 
-        Receive("WELCOME 7 1 HERO 200");
+        Receive("WELCOME 7 1 PILOT 200");
         Click(Units.Camera.UnprojectPosition(trunk), MouseButton.Left);
         await Flush();
         Check(Resources.SelectedResource == null, "Heroes do not inspect trees");

@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-// 정글몹 전용 저폴리 모델. 영웅 모델을 빌리지 않고 코드로 조립하며, 이동은 서버 위치 변화,
+// 정글몹 전용 저폴리 모델. 파일럿 모델을 빌리지 않고 코드로 조립하며, 이동은 서버 위치 변화,
 // 공격 자세는 STATE의 타격 번호로만 움직인다. 모델 정면은 -Z.
 public abstract partial class JungleMonsterRig : Node3D
 {

@@ -2,7 +2,7 @@ using Godot;
 
 public partial class CommandPanelChecks
 {
-    // 시추탑·석탄 시추기 인원(PUMP_STAFF/PUMP_WORKERS): 서버 값을 받기 전에는 잠기고, Q·W는 목표를 하나씩 바꿔 보내며
+    // 시추탑·석탄 시추기 인원(PUMP_STAFF/PUMP_CREWS): 서버 값을 받기 전에는 잠기고, Q·W는 목표를 하나씩 바꿔 보내며
     // 서버가 준 최대와 0에서 멈춥니다. 잘못되거나 남의 메시지는 무시하고, 지휘관이 아니면 보내지 않습니다.
     private void CheckPumpStaff()
     {
@@ -18,7 +18,7 @@ public partial class CommandPanelChecks
         int sent = _commands.Count;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
         _slots[8].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 2 && _commands[^2] == "PUMP_WORKERS 9500 3" && _commands[^1] == "PUMP_WORKERS 9500 1",
+        Check(_commands.Count == sent + 2 && _commands[^2] == "PUMP_CREWS 9500 3" && _commands[^1] == "PUMP_CREWS 9500 1",
             "Q asks for one more worker and W for one fewer");
         Receive("PUMP_STAFF 9500 3 3 3");
         Check(_slots[7].Disabled && !_slots[8].Disabled, "The server's maximum locks Q");
@@ -32,7 +32,7 @@ public partial class CommandPanelChecks
             "Malformed lines and an enemy pump's staff are ignored");
         CheckPumpBadges(derrick);
         sent = _commands.Count;
-        Receive("WELCOME 9 1 HERO 200");
+        Receive("WELCOME 9 1 PILOT 200");
         SelectBuilding(9500);
         Check(!Units.RequestPumpStaff(derrick, 1) && _commands.Count == sent, "Only the commander sets a pump's staff");
         Receive("WELCOME 9 2 COMMANDER");
@@ -52,7 +52,7 @@ public partial class CommandPanelChecks
         int sent = _commands.Count;
         Check(PumpBadges.Step(9500, 1) && PumpBadges.Step(9500, -1) && !PumpBadges.Step(9501, 1),
             "The badge buttons work without selecting the derrick, never on an enemy pump");
-        Check(_commands.Count == sent + 2 && _commands[^2] == "PUMP_WORKERS 9500 3" && _commands[^1] == "PUMP_WORKERS 9500 1",
+        Check(_commands.Count == sent + 2 && _commands[^2] == "PUMP_CREWS 9500 3" && _commands[^1] == "PUMP_CREWS 9500 1",
             "[+] asks for one more worker and [-] for one fewer");
         Receive("PUMP_STAFF 9500 3 3 3");
         sent = _commands.Count;
