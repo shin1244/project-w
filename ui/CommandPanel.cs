@@ -268,14 +268,12 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionUnits, 8) => (UnitCatalog.Name(UnitCatalog.Knight), "W", UnitIcon(UnitCatalog.Knight)),
                 (DisplayMode.ProductionUnits, 9) => (UnitCatalog.Name(UnitCatalog.Archer), "E", UnitIcon(UnitCatalog.Archer)),
                 (DisplayMode.ProductionUnits, 10) => (UnitCatalog.Name(UnitCatalog.Medic), "R", UnitIcon(UnitCatalog.Medic)),
-                (DisplayMode.ProductionUnits, 4) => (UnitCatalog.Name(UnitCatalog.FlameAutomaton), "A", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.ProductionUnits, 5) => (UnitCatalog.Name(UnitCatalog.SteamArtillery), "S", UnitIcon(UnitCatalog.SteamArtillery)),
                 (DisplayMode.ProductionUpgrades, 7) => (Lang.T("HQ 업그레이드"), "Q", Icon("command-upgrade")),
                 (DisplayMode.ProductionUpgrades, 8) => (Lang.T("공격력 연구"), "W", Icon("research-attack")),
                 (DisplayMode.ProductionUpgrades, 9) => (Lang.T("체력 연구"), "E", Icon("research-armor")),
                 (DisplayMode.ProductionUpgrades, 4) => (Lang.T("아이템 할인"), "A", Icon("research-discount")),
                 (DisplayMode.ProductionUpgrades, 5) => (Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), "S", UnitIcon(UnitCatalog.Knight)),
-                (DisplayMode.ProductionUpgrades, 6) => (Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), "D", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.ProductionZones, 7) => (ZoneName(ZoneKind.Store), "Q", Icon(BuildingPlacement.ZoneIconName(ZoneKind.Store))),
                 (DisplayMode.ProductionZones, 8) => (ZoneName(ZoneKind.Gather), "W", Icon(BuildingPlacement.ZoneIconName(ZoneKind.Gather))),
                 (DisplayMode.ProductionZones, 9) => (ZoneName(BuildingPlacement.EraseZones), "E", Icon(BuildingPlacement.ZoneIconName(BuildingPlacement.EraseZones))),
@@ -291,13 +289,11 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.Barracks, 7) => (UnitCatalog.Name(UnitCatalog.Knight), "Q", UnitIcon(UnitCatalog.Knight)),
                 (DisplayMode.Barracks, 8) => (UnitCatalog.Name(UnitCatalog.Archer), "W", UnitIcon(UnitCatalog.Archer)),
                 (DisplayMode.Barracks, 9) => (UnitCatalog.Name(UnitCatalog.Medic), "E", UnitIcon(UnitCatalog.Medic)),
-                (DisplayMode.Workshop, 7) => (UnitCatalog.Name(UnitCatalog.FlameAutomaton), "Q", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.Workshop, 8) => (UnitCatalog.Name(UnitCatalog.SteamArtillery), "W", UnitIcon(UnitCatalog.SteamArtillery)),
                 (DisplayMode.Forge, 7) => (Lang.T("공격력 연구"), "Q", Icon("research-attack")),
                 (DisplayMode.Forge, 8) => (Lang.T("체력 연구"), "W", Icon("research-armor")),
                 (DisplayMode.Forge, 9) => (Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), "E", UnitIcon(UnitCatalog.Knight)),
                 (DisplayMode.ResearchLab, 8) => (Lang.T("아이템 할인"), "W", Icon("research-discount")),
-                (DisplayMode.ResearchLab, 9) => (Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), "E", UnitIcon(UnitCatalog.FlameAutomaton)),
                 (DisplayMode.Tunnel, 7) => (Lang.T("출구 설치"), "Q", BuildingIcon(BuildingCatalog.Tunnel)),
                 (DisplayMode.Pump, 7) => (Lang.T("인원 늘리기"), "Q", Icon("command-staff-add")),
                 (DisplayMode.Pump, 8) => (Lang.T("인원 줄이기"), "W", Icon("command-staff-remove")),
@@ -476,7 +472,6 @@ public partial class CommandPanel : PanelContainer
         if (_display == DisplayMode.ResearchLab)
         {
             RefreshItemResearch(Slot(8), Buildings.SelectedBuilding);
-            RefreshFlameResearch(Slot(9), Buildings.SelectedBuilding);
             return;
         }
         if (_display == DisplayMode.Pump)
@@ -506,7 +501,6 @@ public partial class CommandPanel : PanelContainer
         string rallyHint = Lang.T("지형 우클릭: 랠리 지정 · 선택한 건물 우클릭: 랠리 해제");
         if (_display == DisplayMode.Workshop)
         {
-            RefreshUnitTraining(Slot(7), producer, UnitCatalog.FlameAutomaton, rallyHint);
             RefreshUnitTraining(Slot(8), producer, UnitCatalog.SteamArtillery, rallyHint);
             return;
         }
@@ -549,7 +543,6 @@ public partial class CommandPanel : PanelContainer
     private Building PanelForge(bool attack) => Units.PanelPick(BuildingCatalog.Forge, forge => Units.ArmyUpgradeBlockReason(forge, attack));
     private Building PanelPlateForge() => Units.PanelPick(BuildingCatalog.Forge, Units.KnightPlateBlockReason);
     private Building PanelItemLab() => Units.PanelPick(BuildingCatalog.ResearchLab, Units.ItemResearchBlockReason);
-    private Building PanelFlameLab() => Units.PanelPick(BuildingCatalog.ResearchLab, Units.FlameResearchBlockReason);
 
     private void RefreshPanelUpgrades()
     {
@@ -567,9 +560,7 @@ public partial class CommandPanel : PanelContainer
         else Missing(Slot(4), BuildingCatalog.ResearchLab);
         if (PanelPlateForge() is Building plateForge) Units.ForPanelBuilding(plateForge, () => { RefreshKnightPlate(Slot(5), plateForge); return 0; });
         else Missing(Slot(5), BuildingCatalog.Forge);
-        if (PanelFlameLab() is Building flameLab) Units.ForPanelBuilding(flameLab, () => { RefreshFlameResearch(Slot(6), flameLab); return 0; });
-        else Missing(Slot(6), BuildingCatalog.ResearchLab);
-        foreach (int number in new[] { 7, 8, 9, 4, 5, 6 }) Slot(number).Detail = hint;
+        foreach (int number in new[] { 7, 8, 9, 4, 5 }) Slot(number).Detail = hint;
     }
 
     private static void Missing(CommandSlot slot, uint building)
@@ -590,7 +581,6 @@ public partial class CommandPanel : PanelContainer
                 Units.ForPanelBuilding(forge, () => { Units.RequestUpgradeArmy(number == 8, forge); return 0; }); break;
             case 4 when PanelItemLab() is Building lab: Units.ForPanelBuilding(lab, () => { Units.RequestItemDiscountResearch(lab); return 0; }); break;
             case 5 when PanelPlateForge() is Building forge: Units.ForPanelBuilding(forge, () => { Units.RequestKnightPlateResearch(forge); return 0; }); break;
-            case 6 when PanelFlameLab() is Building lab: Units.ForPanelBuilding(lab, () => { Units.RequestFlameBoostResearch(lab); return 0; }); break;
         }
     }
 
@@ -642,7 +632,6 @@ public partial class CommandPanel : PanelContainer
         UnitCatalog.Knight => new[] { Lang.T("근접 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Archer => new[] { Lang.T("원거리 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Medic => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("공격도 함") },
-        UnitCatalog.FlameAutomaton => new[] { Lang.T("전방 부채꼴 화염") },
         UnitCatalog.SteamArtillery => new[] { Lang.T("전개 시 장거리 범위 포격"), Lang.T("전개 중 이동 불가"), Lang.T("포격은 내 병력도 맞힘") },
         _ => Array.Empty<string>()
     };
@@ -656,8 +645,8 @@ public partial class CommandPanel : PanelContainer
         BuildingCatalog.Forge => (Lang.T("연구"), new[] { Lang.T("공격력"), Lang.T("체력"), Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)) }),
         BuildingCatalog.CoalDrill => ("", new[] { Lang.T("나무 없이 목재 채집") }),
         BuildingCatalog.Tunnel => ("", new[] { Lang.T("Q: 다른 곳에 출구 설치"), Lang.T("아군 땅굴 우클릭: 반대쪽으로 이동") }),
-        BuildingCatalog.Workshop => (Lang.T("생산 가능"), Produces(UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery)),
-        BuildingCatalog.ResearchLab => (Lang.T("연구"), new[] { Lang.T("아이템 할인"), Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)) }),
+        BuildingCatalog.Workshop => (Lang.T("생산 가능"), Produces(UnitCatalog.SteamArtillery)),
+        BuildingCatalog.ResearchLab => (Lang.T("연구"), new[] { Lang.T("아이템 할인") }),
         _ => ("", Array.Empty<string>())
     };
 
@@ -668,7 +657,6 @@ public partial class CommandPanel : PanelContainer
         UnitCatalog.Knight => Lang.T("근접"),
         UnitCatalog.Archer => Lang.T("원거리"),
         UnitCatalog.Medic => Lang.T("치유"),
-        UnitCatalog.FlameAutomaton => Lang.T("화염"),
         UnitCatalog.SteamArtillery => Lang.T("포격"),
         _ => ""
     };
@@ -725,23 +713,6 @@ public partial class CommandPanel : PanelContainer
         slot.Points = state is ItemResearchSnapshot known ? ItemResearchDescription(known).Split('\n') : Array.Empty<string>();
         slot.Warning = reason ?? "";
     }
-
-    // Terms and progress come from FLAME_RESEARCH; the faster speed itself arrives in STATS.
-    private void RefreshFlameResearch(CommandSlot slot, Building lab)
-    {
-        if (!GodotObject.IsInstanceValid(lab)) return;
-        string reason = Units.FlameResearchBlockReason(lab);
-        slot.Disabled = reason != null;
-        var state = Buildings.FlameResearch(lab.SideId);
-        slot.Status = state is { Unlocked: true } ? Lang.T("완료") : state is { Researching: true } research ? Lang.F("{0:0}초", research.Remaining) : "";
-        slot.Terms = state is FlameResearchSnapshot s ? new CommandTerms(s.Wood, s.Oil, s.ResearchSeconds) : null;
-        slot.Points = state is FlameResearchSnapshot known ? FlameResearchDescription(known).Split('\n') : Array.Empty<string>();
-        slot.Warning = reason ?? "";
-    }
-
-    public static string FlameResearchDescription(FlameResearchSnapshot state) =>
-        Lang.F("아군 {0} 이동 속도 +{1}%", UnitCatalog.Name(UnitCatalog.FlameAutomaton), state.Percent) + "\n" +
-        Lang.T("한 번만 연구 · 이후 생산한 병력에도 적용 · 기술연구소를 잃어도 유지");
 
     // Terms and progress come from KNIGHT_PLATE; the client copies no research numbers.
     private void RefreshKnightPlate(CommandSlot slot, Building forge)
@@ -813,7 +784,6 @@ public partial class CommandPanel : PanelContainer
         else if (_display == DisplayMode.Forge && number is 7 or 8) Units.RequestUpgradeArmy(number == 7);
         else if (_display == DisplayMode.Forge && number == 9) Units.RequestKnightPlateResearch();
         else if (_display == DisplayMode.ResearchLab && number == 8) Units.RequestItemDiscountResearch();
-        else if (_display == DisplayMode.ResearchLab && number == 9) Units.RequestFlameBoostResearch();
         else if (_display == DisplayMode.Tunnel && number == 7) TunnelExitRequested?.Invoke(Buildings.SelectedBuilding);
         else if (_display == DisplayMode.Pump && number is 7 or 8 && Buildings.SelectedBuilding.Staff is PumpStaff staff)
             Units.RequestPumpStaff(Buildings.SelectedBuilding, staff.Wanted + (number == 7 ? 1 : -1));
@@ -825,8 +795,7 @@ public partial class CommandPanel : PanelContainer
             BuildRequested?.Invoke(BuildingTypeForSlot(_display, number));
         else if (_display == DisplayMode.Barracks && number is 7 or 8 or 9)
             Units.RequestTrain(number == 7 ? UnitCatalog.Knight : number == 8 ? UnitCatalog.Archer : UnitCatalog.Medic);
-        else if (_display == DisplayMode.Workshop && number is 7 or 8)
-            Units.RequestTrain(number == 7 ? UnitCatalog.FlameAutomaton : UnitCatalog.SteamArtillery);
+        else if (_display == DisplayMode.Workshop && number == 8) Units.RequestTrain(UnitCatalog.SteamArtillery);
         else if (BoardPanel(_display) && number == 11) GatherIdleRequested?.Invoke();
         else if (BoardPanel(_display) && number == 12) JobCancelRequested?.Invoke();
         else if (BoardPanel(_display) && number is 1 or 2)
@@ -916,17 +885,17 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널의 유닛 칸: Q 노동자, W·E·R 인력 사무소, A·S 공장
+    // 생산 패널의 유닛 칸: Q 노동자, W·E·R 인력 사무소, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
     private static uint? PanelUnit(int number) => number switch
     {
         7 => UnitCatalog.Worker, 8 => UnitCatalog.Knight, 9 => UnitCatalog.Archer, 10 => UnitCatalog.Medic,
-        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, _ => null
+        5 => UnitCatalog.SteamArtillery, _ => null
     };
 
     private void RefreshPanelTraining()
     {
         string rallyHint = Lang.T("지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 노동자 랠리");
-        foreach (int number in new[] { 7, 8, 9, 10, 4, 5 })
+        foreach (int number in new[] { 7, 8, 9, 10, 5 })
         {
             uint type = PanelUnit(number).Value;
             CommandSlot slot = Slot(number);

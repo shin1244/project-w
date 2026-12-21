@@ -13,12 +13,11 @@ public partial class WorkshopUnitsPreview : Node3D
     private Control _layout;
     private float _time;
     private uint _sequence, _tick;
-    private bool _enemy, _deployed = true, _flameOnly, _artilleryOnly, _walking, _traverse, _sweepAim, _venting;
+    private bool _enemy, _deployed = true, _artilleryOnly, _walking, _traverse, _sweepAim, _venting;
 
     public override async void _Ready()
     {
-        _flameOnly = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--flame-only");
-        _artilleryOnly = !_flameOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--artillery-only");
+        _artilleryOnly = Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--artillery-only");
         _traverse = _artilleryOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--traverse");
         _venting = _artilleryOnly && Array.Exists(OS.GetCmdlineUserArgs(), a => a == "--venting");
         AddChild(new WorldEnvironment { Environment = new Godot.Environment
@@ -34,26 +33,26 @@ public partial class WorkshopUnitsPreview : Node3D
             LightColor = new Color("a2c8e5") });
         AddChild(new MeshInstance3D { Position = new Vector3(0, -.04f, 0), Mesh = new PlaneMesh
             { Size = new Vector2(200, 200), Material = Material("14202b") }});
-        float[] positions = _flameOnly ? new[] { 2.3f, -2.3f } : _artilleryOnly ? new[] { 3.25f, -3.25f } : new[] { 5.3f, 0, -5.3f };
+        float[] positions = { 3.25f, -3.25f };
         for (int i = 0; i < positions.Length; i++)
         {
             float x = positions[i];
             AddChild(new MeshInstance3D { Position = new Vector3(x, -.025f, 0), Mesh = new CylinderMesh
-                { TopRadius = _artilleryOnly || (!_flameOnly && i > 0) ? 2.5f : 1.64f, BottomRadius = _artilleryOnly || (!_flameOnly && i > 0) ? 2.55f : 1.68f,
+                { TopRadius = 2.5f, BottomRadius = 2.55f,
                     Height = .05f, RadialSegments = 64, Material = Material("41505a") }});
-            var unit = GD.Load<PackedScene>($"res://units/{(_flameOnly || (!_artilleryOnly && i == 0) ? "FlameAutomaton" : "SteamArtillery")}.tscn").Instantiate<Unit>();
+            var unit = GD.Load<PackedScene>("res://units/SteamArtillery.tscn").Instantiate<Unit>();
             unit.Initialize((uint)i + 1, 7, _artilleryOnly && i == 1 ? 2u : 1u); unit.SetLocalTeam(1); AddChild(unit);
             unit.ApplyServerPosition(x, 0);
-            unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, _flameOnly ? (i == 1 ? -90 : -28) : _artilleryOnly && i == 0 ? 47 : -48, 0);
+            unit.GetNode<Node3D>("Visual").RotationDegrees = new Vector3(0, _artilleryOnly && i == 0 ? 47 : -48, 0);
             var target = new Node3D { Position = unit.Position + unit.GetNode<Node3D>("Visual").Basis * new Vector3(0, 0, -8) }; AddChild(target);
             unit.ResolveFocus = _ => target;
             unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
-            if (unit.UnitType == UnitCatalog.SteamArtillery) unit.ApplySiege(new SiegeSnapshot(unit.UnitId, i == positions.Length - 1 ? SiegeMode.Deployed : SiegeMode.Mobile, 0, 0));
+            unit.ApplySiege(new SiegeSnapshot(unit.UnitId, i == positions.Length - 1 ? SiegeMode.Deployed : SiegeMode.Mobile, 0, 0));
             _units.Add(unit);
             _stagePositions.Add(unit.Position);
             _targets.Add(target);
         }
-        _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = _flameOnly ? 6.2f : _artilleryOnly ? 8.7f : 10.5f, Current = true };
+        _camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 8.7f, Current = true };
         AddChild(_camera); SetView(false);
         GetViewport().Msaa3D = Viewport.Msaa.Msaa4X;
         CreateLayout();
@@ -88,7 +87,7 @@ public partial class WorkshopUnitsPreview : Node3D
         }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
-        string path = $"res://docs/images/{(_flameOnly ? "flame-automaton-dark" : _venting ? "steam-artillery-venting" : _traverse ? "steam-artillery-traverse" : _artilleryOnly ? "steam-artillery-walker" : "workshop-units")}{(attack ? "-attack" : "-preview")}.png";
+        string path = $"res://docs/images/{(_venting ? "steam-artillery-venting" : _traverse ? "steam-artillery-traverse" : _artilleryOnly ? "steam-artillery-walker" : "workshop-units")}{(attack ? "-attack" : "-preview")}.png";
         Error result = image.SavePng(path); GD.Print($"Workshop units captured: {path} ({result})");
         GetTree().Quit(result == Error.Ok ? 0 : 1);
     }
@@ -98,14 +97,14 @@ public partial class WorkshopUnitsPreview : Node3D
     {
         var canvas = new CanvasLayer(); AddChild(canvas); _layout = new Control { MouseFilter = Control.MouseFilterEnum.Ignore }; canvas.AddChild(_layout);
         Text("BURN QUARTER     /     WORKSHOP", 64, 42, 1100, 18, "b6a282");
-        Text(_flameOnly ? "화염기계" : _artilleryOnly ? "타설포" : "공장 기계 병력", 60, 80, 1100, 43, "f0e7d4");
-        Text(_flameOnly ? "그을린 철판 · 리벳 장갑 · 삼각형 무한궤도" : _venting ? "하부 배출구 · 전환 압력 증기 · 지면 여유" : _traverse ? "수평 회전 톱니 · 독립 포가 · 표적 추적" : _artilleryOnly ? "8족 보행 · 콘크리트 믹서 · 신축 포신" : "황동 압력계 · 철제 장갑 · 증기 구동", 64, 143, 1200, 19, "a5b4bb");
+        Text(_artilleryOnly ? "타설포" : "공장 기계 병력", 60, 80, 1100, 43, "f0e7d4");
+        Text(_venting ? "하부 배출구 · 전환 압력 증기 · 지면 여유" : _traverse ? "수평 회전 톱니 · 독립 포가 · 표적 추적" : _artilleryOnly ? "8족 보행 · 콘크리트 믹서 · 신축 포신" : "황동 압력계 · 철제 장갑 · 증기 구동", 64, 143, 1200, 19, "a5b4bb");
         _layout.AddChild(new ColorRect { Position = new Vector2(64, 199), Size = new Vector2(1472, 1), Color = new Color("4c5a61") });
-        string[] names = _flameOnly ? new[] { "전면", "측면" } : _artilleryOnly ? new[] { "이동 모드", _venting ? "모드 전환" : "공성 모드" } : new[] { "화염기계", "타설포", "타설포" };
-        string[] modes = _flameOnly ? new[] { "열에 그을린 분사구와 철제 보일러", "높은 선두 궤도와 리벳 측판" } : _venting ? new[] { "차체 아래 여섯 배출구", "다리 수납 · 하부 압력 증기 분출" } : _traverse ? new[] { "거포 운반 · 소형 포탑 대기", "차체 고정 · 거포만 좌우 조준" } : _artilleryOnly ? new[] { "유리 운전실 · 전면 물탱크", "차체 하강 · 각도 조절 톱니" } : new[] { "가압 화염 분사", "이동", "공성 전개" };
+        string[] names = _artilleryOnly ? new[] { "이동 모드", _venting ? "모드 전환" : "공성 모드" } : new[] { "타설포", "타설포" };
+        string[] modes = _venting ? new[] { "차체 아래 여섯 배출구", "다리 수납 · 하부 압력 증기 분출" } : _traverse ? new[] { "거포 운반 · 소형 포탑 대기", "차체 고정 · 거포만 좌우 조준" } : _artilleryOnly ? new[] { "유리 운전실 · 전면 물탱크", "차체 하강 · 각도 조절 톱니" } : new[] { "이동", "공성 전개" };
         for (int i = 0; i < names.Length; i++)
         {
-            float x = _flameOnly || _artilleryOnly ? 174 + i * 742 : 38 + i * 508;
+            float x = 174 + i * 742;
             Text(names[i], x, 770, 508, 32, "f0e7d4", HorizontalAlignment.Center);
             Text(modes[i], x, 821, 508, 20, "bd9c65", HorizontalAlignment.Center);
         }
@@ -129,7 +128,7 @@ public partial class WorkshopUnitsPreview : Node3D
             for (int i = 0; i < _units.Count; i++)
                 if (_units[i].Siege is not SiegeSnapshot siege || siege.Mode == SiegeMode.Mobile)
                     _units[i].Position = _stagePositions[i] + Vector3.Forward * (.35f * Mathf.Sin(_time * 2));
-        if (_sweepAim && !_flameOnly) SetTraverseTarget(Mathf.Sin(_time * Mathf.Tau / 8) * .75f);
+        if (_sweepAim) SetTraverseTarget(Mathf.Sin(_time * Mathf.Tau / 8) * .75f);
         if (_layout != null) _layout.Scale = GetViewport().GetVisibleRect().Size / new Vector2(1600, 1000);
     }
 
@@ -202,8 +201,8 @@ public partial class WorkshopUnitsPreview : Node3D
         if (key.Keycode == Key.Space) Fire();
         if (key.Keycode is Key.Key1 or Key.Key2) SetView(key.Keycode == Key.Key2);
         if (key.Keycode == Key.M) _walking = !_walking;
-        if (key.Keycode == Key.A && !_flameOnly) _sweepAim = !_sweepAim;
-        if (key.Keycode == Key.S && !_flameOnly)
+        if (key.Keycode == Key.A) _sweepAim = !_sweepAim;
+        if (key.Keycode == Key.S)
         {
             _deployed = !_deployed;
             // Synthetic preview snapshots only; gameplay consumes server start/end ticks.

@@ -93,7 +93,6 @@ public partial class CommandPanelChecks : Main
             CheckWorkshopUnits();
             await CheckWorkshopTooltipAfterLoss();
             CheckItemResearch();
-            CheckFlameResearch();
             CheckKnightPlate();
             foreach (uint id in new uint[] { 202, 203 })
             {
@@ -147,7 +146,7 @@ public partial class CommandPanelChecks : Main
             Receive($"MAP 2 {Map.MapHash}");
             Expect("A new map synchronization clears the previous selection");
             Check(Buildings.UnitRequirementBlockReason(0) == null, "New sessions discard old requirement definitions");
-            Check(Buildings.TrainingTerms(UnitCatalog.FlameAutomaton) == null && Buildings.TrainingTerms(UnitCatalog.SteamArtillery) == null,
+            Check(Buildings.TrainingTerms(UnitCatalog.SteamArtillery) == null,
                 "Map synchronization discards production costs");
             Check(Buildings.ItemResearch(1) == null && Buildings.ItemResearch(2) == null &&
                 Buildings.KnightPlate(1) == null && Buildings.KnightPlate(2) == null,
@@ -511,12 +510,12 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, A·S 공장 유닛. 쉬는 노동자 채집은 ` 키로만 부릅니다.
+    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, S 공장 유닛(A는 지운 화염기계 자리). 쉬는 노동자 채집은 ` 키로만 부릅니다.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Knight) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Archer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Medic) + "(R)"),
-        (4, UnitCatalog.Name(UnitCatalog.FlameAutomaton) + "(A)"), (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)")
+        (5, UnitCatalog.Name(UnitCatalog.SteamArtillery) + "(S)")
     };
 
     // F2: 모든 건물과 작업 취소(V). Q·W는 지운 브랜치·다듬기 자리, C는 F4로 옮긴 구역 자리라 비어 있습니다.
@@ -543,8 +542,8 @@ public partial class CommandPanelChecks : Main
         _ => CommanderBoard
     };
 
-    // F3: Q HQ 티어 · W 공격력 · E 체력 · A 아이템 할인 · S 근접병 강화 · D 화염기계 가속. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
-    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 4, 5, 6 }.Select(number => (number, Caption(number))).ToArray();
+    // F3: Q HQ 티어 · W 공격력 · E 체력 · A 아이템 할인 · S 근접병 강화. 띠의 상태(단계·완료)는 서버 값이라 이름만 봅니다.
+    private (int Slot, string Text)[] UpgradeBoard() => new[] { 7, 8, 9, 4, 5 }.Select(number => (number, Caption(number))).ToArray();
 
     private void ExpectUpgradeNames()
     {
@@ -552,8 +551,6 @@ public partial class CommandPanelChecks : Main
             Check(Caption(number).StartsWith(Cap(name, key)), $"F3 {key} is {name}: {Caption(number)}");
         string plate = Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)) + "(S)";
         Check(Caption(5).StartsWith(plate), $"F3 S is the knight plate: {Caption(5)}");
-        string flame = Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)) + "(D)";
-        Check(Caption(6).StartsWith(flame), $"F3 D is the flame automaton boost: {Caption(6)}");
         var tier = Buildings.TeamTier(Units.LocalTeam);
         string hq = tier.TopTier ? Lang.F("{0}티어", tier.Tier) + "(Q)" : Lang.F("{0}티어 업그레이드", tier.Upgrading ? tier.TargetTier : tier.Tier + 1) + "(Q)";
         Check(Caption(7).StartsWith(hq), $"F3 Q is the HQ tier upgrade: {Caption(7)}");
@@ -562,7 +559,7 @@ public partial class CommandPanelChecks : Main
     private static uint? ProductionUnit(int number) => number switch
     {
         7 => UnitCatalog.Worker, 8 => UnitCatalog.Knight, 9 => UnitCatalog.Archer, 10 => UnitCatalog.Medic,
-        4 => UnitCatalog.FlameAutomaton, 5 => UnitCatalog.SteamArtillery, _ => null
+        5 => UnitCatalog.SteamArtillery, _ => null
     };
 
     // A command's caption in the current language: its name and hotkey, e.g. 공장(A).
