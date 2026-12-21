@@ -6,12 +6,9 @@ public partial class UnitSceneChecks
 {
     private async Task CheckWorkshopSnapshots()
     {
-        Receive("UNIT 4 9500 7 -8 3 1");
         Receive("UNIT 5 9501 7 -7 3 1");
         Receive("UNIT 1 9502 8 -6 3 2");
-        Units.TryGetUnit(9500, out Unit flame);
         Units.TryGetUnit(9501, out Unit artillery);
-        var fire = flame.GetNode<Node3D>("WorkshopMachineVisual/MuzzleFire");
         var artilleryFire = artillery.GetNode<Node3D>("WorkshopMachineVisual/MuzzleFire");
         var motion = artillery.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
         var pressureSteam = motion.GetNode<MultiMeshInstance3D>("PressureSteam");
@@ -52,12 +49,10 @@ public partial class UnitSceneChecks
         }), "A deployed snapshot lowers the hull and grounds every supporting pad without sinking or floating");
         Check(!pressureSteam.Visible && vents.Length == 2 && vents.All(vent => vent.GlobalPosition.Y > hull.GlobalPosition.Y),
             "Stable siege emits no pressure burst and the steam vents sit on the chimney tops above the hull");
-        Receive("STATE 9500 ATTACK 0 9502 70");
         Receive("STATE 9501 ATTACK 0 9502 80");
-        Check(!fire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical flame or artillery shots");
-        Receive("STATE 9500 ATTACK 0 9502 71");
+        Check(!artilleryFire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical artillery shots");
         Receive("STATE 9501 ATTACK 0 9502 81");
-        Check(fire.Visible && Shells() == 1, "New authoritative swing numbers trigger the actual machine controllers once");
+        Check(artilleryFire.Visible && Shells() == 1, "New authoritative swing numbers trigger the actual machine controller once");
         Check(artillery.GetChildren().OfType<WorkshopShellFlight>().Single().GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition)
             && artilleryFire.GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition),
             "A deployed shot and its flash both start at the aimed large gun muzzle");
@@ -190,13 +185,12 @@ public partial class UnitSceneChecks
         Receive("HIDE 9502");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Check(!fire.Visible && Shells() == 0, "Hidden targets stop machine flame and discard cosmetic shells");
+        Check(!artilleryFire.Visible && Shells() == 0, "Hidden targets stop the muzzle flash and discard cosmetic shells");
         artillery.EffectTick = 220;
         Receive("SIEGE_STATE 9501 DEPLOYING 200 240");
         Check(pressureSteam.Visible, "A later distinct transition can vent through the existing cloud pool");
         artillery.BeginDeath();
         Check(!pressureSteam.Visible, "Death immediately stops pressure steam during a mode transition");
-        Receive("HIDE 9500");
         Receive("HIDE 9501");
         Receive("SIEGE_STATE 9501 MOBILE 0 0");
         Check(!Units.TryGetUnit(9501, out _), "Late siege state cannot resurrect a hidden machine");

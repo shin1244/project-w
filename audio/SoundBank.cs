@@ -31,7 +31,7 @@ public static class SoundBank
     public static string Swing(uint type, UnitActivity activity) => activity != UnitActivity.Attack ? null : type switch
     {
         UnitCatalog.Archer or UnitCatalog.HeroMarshal or UnitCatalog.HeroRanger => "hit-ranged",
-        UnitCatalog.Knight or UnitCatalog.FlameAutomaton or UnitCatalog.HeroTest or UnitCatalog.HeroGolem or
+        UnitCatalog.Knight or UnitCatalog.HeroTest or UnitCatalog.HeroGolem or
             UnitCatalog.JungleBoar or UnitCatalog.JungleTreant => "hit-melee",
         _ => null
     };

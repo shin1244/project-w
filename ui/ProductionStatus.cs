@@ -13,7 +13,7 @@ public partial class ProductionStatus : PanelContainer
     private const double PollSeconds = .25;
     private static readonly uint[] UnitOrder =
     {
-        UnitCatalog.Worker, UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic, UnitCatalog.FlameAutomaton, UnitCatalog.SteamArtillery
+        UnitCatalog.Worker, UnitCatalog.Knight, UnitCatalog.Archer, UnitCatalog.Medic, UnitCatalog.SteamArtillery
     };
     private VBoxContainer _rows;
     private SelectionPortraits _portraits;
@@ -106,9 +106,6 @@ public partial class ProductionStatus : PanelContainer
         if (Buildings.KnightPlate(team) is { Researching: true, Unlocked: false } plate)
             entries.Add(new Entry(_portraits.GetPortrait(Units.SceneFor(UnitCatalog.Knight)),
                 Lang.F("{0} 강화", UnitCatalog.Name(UnitCatalog.Knight)), Seconds(plate.Remaining)));
-        if (Buildings.FlameResearch(team) is { Researching: true, Unlocked: false } flame)
-            entries.Add(new Entry(_portraits.GetPortrait(Units.SceneFor(UnitCatalog.FlameAutomaton)),
-                Lang.F("{0} 가속", UnitCatalog.Name(UnitCatalog.FlameAutomaton)), Seconds(flame.Remaining)));
         return entries;
     }
 

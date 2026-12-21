@@ -19,7 +19,6 @@ public partial class SelectionPortraits : Node
             "res://units/HeroRanger.tscn" => "bounty-hunter",
             "res://units/Archer.tscn" => enemy ? "archer-enemy" : "archer",
             "res://units/Medic.tscn" => enemy ? "medic-enemy" : "medic",
-            "res://units/FlameAutomaton.tscn" => enemy ? "flame-automaton-enemy" : "flame-automaton",
             "res://units/SteamArtillery.tscn" => enemy ? "steam-artillery-enemy" : "steam-artillery",
             "res://units/MinionKnight.tscn" => enemy ? "minion-knight-enemy" : "minion-knight",
             "res://units/MinionArcher.tscn" => enemy ? "minion-archer-enemy" : "minion-archer",

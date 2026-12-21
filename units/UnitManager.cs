@@ -11,7 +11,6 @@ public partial class UnitManager : Node3D
     [Export] public PackedScene KnightScene;
     [Export] public PackedScene ArcherScene;
     [Export] public PackedScene MedicScene;
-    [Export] public PackedScene FlameAutomatonScene;
     [Export] public PackedScene SteamArtilleryScene;
     [Export] public PackedScene MinionKnightScene;
     [Export] public PackedScene MinionArcherScene;
@@ -55,7 +54,6 @@ public partial class UnitManager : Node3D
         UnitCatalog.Worker => WorkerScene,
         UnitCatalog.Knight => KnightScene,
         UnitCatalog.Archer => ArcherScene,
-        UnitCatalog.FlameAutomaton => FlameAutomatonScene ??= GD.Load<PackedScene>("res://units/FlameAutomaton.tscn"),
         UnitCatalog.SteamArtillery => SteamArtilleryScene ??= GD.Load<PackedScene>("res://units/SteamArtillery.tscn"),
         UnitCatalog.Medic => MedicScene ??= GD.Load<PackedScene>("res://units/Medic.tscn"),
         UnitCatalog.MinionMelee => MinionKnightScene ??= GD.Load<PackedScene>("res://units/MinionKnight.tscn"),

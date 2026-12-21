@@ -55,7 +55,7 @@ README의 교전 GIF는 서버 없이 `previews/BattleStage.tscn`에서 연출�
 
 장면 4~6은 README의 게임 설명 GIF입니다. 같은 시뮬레이션 위에 장면마다 짧은 대본을 얹고 카메라는 고정합니다. 4(`teamwork.gif`)는 영웅이 장비를 사면 파란 팀 부활 지점 옆에 상자(`ITEM_CRATE`)가 떨어지고, 노동자가 상자를 들고 가 싸우는 영웅에게 건넵니다. 장비를 받은 영웅은 미니언을 곧바로 쓰러뜨립니다. 5(`magic-stone.gif`)는 중앙 마석(`TRIBUTE`)에 정신집중하던 빨간 팀 골렘이 파란 팀 타카에게 처음 피해를 받자 집중이 끊기고 달아나며, 타카가 마석 앞을 차지합니다. 6(`hq-siege.gif`)는 빨간 본진의 북·남 입구로 들어온 파란 병력이 HQ를 둘러싸고 공격하며, 두 입구 뒤의 포격차가 펼쳐져 HQ를 포격하고, HQ도 맞서 쏩니다. HQ는 벽을 덮는 원으로 보고 근접 유닛에게 둘레 자리를 나눕니다. 서버는 건물에 공격 자리를 나누지 않지만, 연출에서는 둘러싼 모습을 보여 주려고 나눕니다. 떠 있는 3D 글자(상자·부활 지점 이름표)도 UI처럼 숨깁니다.
 
-장면 7~8(`death-fall.gif`·`death-blast.gif`)은 전투 시뮬레이션이 아니라 `previews/DeathEffects.tscn`에서 글자 없이 찍습니다. 노동자·램머·타카·화염기계가 7에서는 원인 없이 넘어지고 8에서는 포격(`DEATH ... BLAST`)으로 산산조각 납니다. `Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/DeathEffects.tscn -- --capture=<프레임 폴더>`가 둘을 한 번씩 찍어 `scene-7`·`scene-8`에 두고, 같은 묶음 도구로 묶습니다.
+장면 7~8(`death-fall.gif`·`death-blast.gif`)은 전투 시뮬레이션이 아니라 `previews/DeathEffects.tscn`에서 글자 없이 찍습니다. 노동자·램머·타카·타설포가 7에서는 원인 없이 넘어지고 8에서는 포격(`DEATH ... BLAST`)으로 산산조각 납니다. `Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/DeathEffects.tscn -- --capture=<프레임 폴더>`가 둘을 한 번씩 찍어 `scene-7`·`scene-8`에 두고, 같은 묶음 도구로 묶습니다.
 
 ```text
 Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/BattleStage.tscn -- --capture=<프레임 폴더>

@@ -179,9 +179,9 @@ public partial class BattleStage : Main
             case 2: // Centre plaza: the blue gun unfolds at the plaza's west mouth, then both guns shell the clash;
                 // the heroes fight on the plaza's north half, mercenaries and machines on the south.
                 Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Knight, UnitCatalog.Archer },
-                    new uint[] { 202 }, flames: 1, heroShift: new Vector2(0, -5.5f));
+                    new uint[] { 202 }, heroShift: new Vector2(0, -5.5f));
                 Army(2, new Vector2(7, 1), Vector2.Left, Array.Empty<uint>(), new[] { UnitCatalog.Knight, UnitCatalog.Archer },
-                    new uint[] { 200 }, flames: 1, heroShift: new Vector2(0, -5.5f));
+                    new uint[] { 200 }, heroShift: new Vector2(0, -5.5f));
                 Gun(1, new Vector2(-14, -.5f));
                 Gun(2, new Vector2(15, .5f));
                 shots = new[] { new Shot(0, new Vector2(-14, -.5f), 10), new Shot(2.4f, new Vector2(-6, 0), 19), new Shot(6.8f, new Vector2(-4, 0), 21) };
@@ -296,7 +296,7 @@ public partial class BattleStage : Main
     {
         Headquarters(2, 3200, 4500);
         const uint K = UnitCatalog.Knight, A = UnitCatalog.Archer;
-        Column(new Vector2(66, -8.5f), Vector2.Down, new uint[] { 100, K, 100 }, new uint[] { 200, 202 }, new uint[] { A, UnitCatalog.FlameAutomaton, A });
+        Column(new Vector2(66, -8.5f), Vector2.Down, new uint[] { 100, K, 100 }, new uint[] { 200, 202 }, new uint[] { A, K, A });
         Column(new Vector2(66, 8.5f), Vector2.Up, new uint[] { 100, K, 100 }, new uint[] { K, 201 }, new uint[] { A, 101, A });
         Gun(1, new Vector2(60, -12));
         Gun(1, new Vector2(60, 12));
@@ -334,9 +334,9 @@ public partial class BattleStage : Main
 
     // One army as an attack-move in formation: every unit heads for its own spot of the same block,
     // shifted toward the enemy, at the pace of the slowest so the block keeps its shape. Rows from the
-    // front: melee minions, ranged minions, mercenaries, heroes; flame machines on the flanks.
+    // front: melee minions, ranged minions, mercenaries, heroes.
     // heroShift moves the hero row across the field (world units), so heroes can duel off to one side.
-    private void Army(uint team, Vector2 at, Vector2 forward, uint[] minions, uint[] mercs, uint[] heroes, int flames = 0, Vector2 heroShift = default)
+    private void Army(uint team, Vector2 at, Vector2 forward, uint[] minions, uint[] mercs, uint[] heroes, Vector2 heroShift = default)
     {
         Vector2 side = new(-forward.Y, forward.X);
         var army = new List<Fighter>();
@@ -351,8 +351,6 @@ public partial class BattleStage : Main
         Row(minions.Where(type => type != 100), 0, 3.4f);
         Row(mercs, -2.8f, 3.8f);
         Row(heroes, -5.6f, 5f, heroShift);
-        for (int i = 0; i < flames; i++)
-            army.Add(Spawn(UnitCatalog.FlameAutomaton, team, at + forward * 1f + side * (i % 2 == 0 ? 4.5f : -4.5f) + Jitter()));
         float pace = army.Min(f => f.Speed);
         foreach (Fighter f in army)
         {
@@ -389,7 +387,6 @@ public partial class BattleStage : Main
             102 => (420f, 5f, 3f, 1.1f, 6f, .5f),
             UnitCatalog.Knight => (1100f, 5.5f, 1f, 1.1f, 16f, 1f),
             UnitCatalog.Archer => (600f, 5.5f, 5.5f, 1.4f, 19f, .85f),
-            UnitCatalog.FlameAutomaton => (1800f, 4.5f, 3f, .8f, 14f, .9f),
             UnitCatalog.SteamArtillery => (2000f, 4f, 6f, 3f, 60f, 1f),
             UnitCatalog.Worker => (300f, 5f, 1f, 1f, 5f, .45f),
             UnitCatalog.HeroGolem => (3000f, 7f, 1f, .9f, 40f, 1f),
@@ -937,7 +934,6 @@ public partial class BattleStage : Main
     // The weapon that names a death, as the server's deathCause has it.
     private static string CauseOf(Fighter f) => f.Building ? "SHOT" : f.Type switch
     {
-        UnitCatalog.FlameAutomaton => "FIRE",
         UnitCatalog.SteamArtillery => f.Deployed ? "BLAST" : "SHOT",
         UnitCatalog.HeroGolem => "BLAST",
         UnitCatalog.Archer or UnitCatalog.Medic or UnitCatalog.MinionRanged or UnitCatalog.MinionHealer or UnitCatalog.MinionArc or UnitCatalog.HeroRanger => "SHOT",

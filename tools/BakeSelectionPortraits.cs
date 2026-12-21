@@ -16,9 +16,8 @@ public partial class BakeSelectionPortraits : Node
             if (result != Error.Ok) throw new System.InvalidOperationException($"Cannot create portrait directory: {result}");
             var portraits = new Dictionary<string, Texture2D>();
             bool compactProductionOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--compact-production-only") >= 0;
-            bool flameOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--flame-only") >= 0;
             bool artilleryOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--artillery-only") >= 0;
-            bool workshopUnitsOnly = flameOnly || artilleryOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--workshop-units-only") >= 0;
+            bool workshopUnitsOnly = artilleryOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--workshop-units-only") >= 0;
             bool tierTwoOnly = compactProductionOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--tier-two-only") >= 0;
             bool storeOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--store-only") >= 0;
             bool oilDerrickOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--oil-derrick-only") >= 0;
@@ -58,10 +57,9 @@ public partial class BakeSelectionPortraits : Node
                         portraits.Add($"minion-{unit.ToLowerInvariant()}{(enemy ? "-enemy" : "")}", GetPortrait(GD.Load<PackedScene>($"res://units/Minion{unit}.tscn"), enemy: enemy));
             }
             if (workshopUnitsOnly || (!tierTwoOnly && !oilDerrickOnly && !storeOnly && !rangedOnly && !heroOnly && !soldiersOnly && !defensesOnly && !inspectionOnly && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--buildings-only") < 0))
-                foreach (string unit in flameOnly ? new[] { "FlameAutomaton" } : artilleryOnly ? new[] { "SteamArtillery" } : new[] { "FlameAutomaton", "SteamArtillery" })
-                    foreach (bool enemy in new[] { false, true })
-                        portraits.Add((unit == "FlameAutomaton" ? "flame-automaton" : "steam-artillery") + (enemy ? "-enemy" : ""),
-                            GetPortrait(GD.Load<PackedScene>($"res://units/{unit}.tscn"), enemy: enemy));
+                foreach (bool enemy in new[] { false, true })
+                    portraits.Add("steam-artillery" + (enemy ? "-enemy" : ""),
+                        GetPortrait(GD.Load<PackedScene>("res://units/SteamArtillery.tscn"), enemy: enemy));
             foreach (string building in compactProductionOnly ? new[] { "Barracks", "Forge", "Workshop" } : workshopUnitsOnly ? System.Array.Empty<string>() : tierTwoOnly ? new[] { "Workshop", "ResearchLab", "CoalDrill", "Tunnel" } : oilDerrickOnly ? new[] { "OilDerrick" } : storeOnly ? new[] { "Store" } : rangedOnly || heroOnly || soldiersOnly || inspectionOnly ? System.Array.Empty<string>() : defensesOnly ? new[] { "Fortress", "Tower" } : new[] { "TownHall", "Fortress", "Store", "Supply", "Barracks", "Forge", "Tower", "OilDerrick", "Workshop", "ResearchLab", "CoalDrill", "Tunnel" })
                 foreach (bool enemy in new[] { false, true })
                     portraits.Add($"{building switch { "OilDerrick" => "oil_derrick", "ResearchLab" => "research_lab", "CoalDrill" => "coal_drill", _ => building.ToLowerInvariant() }}-{(enemy ? "enemy" : "ally")}",
