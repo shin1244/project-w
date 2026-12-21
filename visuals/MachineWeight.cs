@@ -93,7 +93,7 @@ public partial class MachineWeight : Node3D
         tween.Chain().TweenCallback(Callable.From(dust.QueueFree));
     }
 
-    private static Texture2D SoftDot()
+    internal static Texture2D SoftDot()
     {
         if (_softDot != null) return _softDot;
         var gradient = new Gradient();

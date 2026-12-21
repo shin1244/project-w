@@ -21,6 +21,14 @@ public static class UnitDeathEffect
     public static Tween Play(Unit unit)
     {
         unit.GetNodeOrNull<AnimationPlayer>("AnimationPlayer")?.Pause();
+        // 헤비는 마지막 타격과 무관하게 장비가 파열된다. HIDE는 BeginDeath를 거치지 않는다.
+        if (UnitCatalog.IsHeavyMachine(unit.UnitType))
+        {
+            Tween burst = UnitBreakupEffect.TryShatter(unit);
+            if (burst == null) return Fall(unit, Hold(unit));
+            CameraShake.Kick(unit, unit.GlobalPosition, unit.UnitType == UnitCatalog.PourCannon ? .35f : .16f);
+            return burst;
+        }
         switch (unit.DeathCause)
         {
             case DeathCause.Blast:

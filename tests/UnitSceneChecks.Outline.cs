@@ -71,9 +71,11 @@ public partial class UnitSceneChecks
 
         Receive("DEATH 9701 FIRE");
         Receive("REMOVE 9701");
+        Receive("DEATH 9702 FIRE");
         Receive("REMOVE 9702");
-        Check(Plain(enemy) && Overlays(enemy).Length > 0, "Burning replaces the outline instead of fighting over the overlay");
-        Check(Plain(gear), "Dying units drop their outline");
+        Check(Plain(gear) && Overlays(gear).Length > 0, "Burning replaces the outline instead of fighting over the overlay");
+        Check(enemy.HasNode("BreakupPiece0") && Meshes(enemy).All(m => m.MaterialOverlay != ModelOutline.UnitMaterial),
+            "Dying heavy parts drop their outline even on fire damage");
         Check(Shadows(enemy) == 0 && Shadows(gear) == 0, "Dying units leave no contact shadow behind");
         Receive("REMOVE 9700");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
