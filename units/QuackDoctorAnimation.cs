@@ -1,67 +1,91 @@
 using Godot;
+using System.Collections.Generic;
 
-// The server selects the patient. Only move the hardware and operator locally.
+// ASH (After-Sales Heavy, units/models/AshWalker.glb) animation controller.
+// The server selects the patient and site mode; only move the hardware and operator locally.
+//  - Mobile Mode: 4-legged spider-crane diagonal walk, crane folded behind back, close-range repair arm.
+//  - Site Mode: 4 outrigger legs splayed wide, chassis lowered, tall truss crane erected & yawed toward patient.
 public partial class QuackDoctorAnimation : Node
 {
+    private const float ThighLength = .58f, ShinLength = .68f;
+    private const float BodyMoveY = .96f, BodySiteY = .56f;
+    private const float Stride = 1.9f;
+    private static readonly string[] LegNames = { "LegFL", "LegFR", "LegRL", "LegRR" };
+
+    private sealed class Leg
+    {
+        public Node3D Thigh, Knee, Foot;
+        public Vector3 HipOffset;
+        public bool Front, Right, Landed = true;
+    }
+
     private Unit _unit;
     private QuackDoctorRig _rig;
-    private WalkerLimb _left, _right;
-    private Node3D _body, _basket, _pilot, _wrench, _hook, _torch, _clamp, _sparks, _elbow;
-    private Vector3 _last, _seat, _rest;
-    private float _phase, _walk, _reach, _time, _jab = 1;
+    private Node3D _body, _basket, _pilot, _wrench, _torch, _elbow, _clamp, _sparks;
+    private Node3D _turret, _mast, _jib, _hook;
+    private readonly List<Leg> _legs = new();
+    private Vector3 _last, _seat;
+    private float _phase, _walk, _reach, _time, _jab = 1, _turretYaw;
     private bool _known;
 
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
         _rig = _unit.GetNode<QuackDoctorRig>("Visual/Rig");
-        _left = new WalkerLimb(_rig.GetNode<Node3D>("LeftLeg"), "Knee", "Foot");
-        _right = new WalkerLimb(_rig.GetNode<Node3D>("RightLeg"), "Knee", "Foot");
         _body = _rig.GetNode<Node3D>("Body");
         _basket = _body.GetNode<Node3D>("Basket");
         _seat = _basket.Position;
-        _rest = _body.Position;
         _pilot = _basket.GetNode<Node3D>("Pilot");
         _wrench = _pilot.GetNode<Node3D>("Wrench");
-        _hook = _body.GetNode<Node3D>("Crane/Hook");
         _torch = _body.GetNode<Node3D>("RightArm");
         _elbow = _torch.GetNode<Node3D>("Forearm");
         _clamp = _body.GetNode<Node3D>("LeftArm");
         _sparks = _elbow.GetNode<Node3D>("Tool/BeamOrigin/Sparks");
-        _unit.StateChanged += OnStateChanged;
-    }
+        _turret = _body.GetNode<Node3D>("CraneTurret");
+        _mast = _turret.GetNode<Node3D>("CraneMast");
+        _jib = _mast.GetNode<Node3D>("CraneJib");
+        _hook = _jib.GetNode<Node3D>("Hook");
 
-    private void Step(WalkerLimb leg, float phase, float stride)
-    {
-        float t = Mathf.PosMod(phase, 1);
-        float swing = Mathf.Clamp((t - .55f) / .45f, 0, 1);
-        float z = (t - .275f - Mathf.SmoothStep(0, 1, swing)) * stride;
-        leg.Place(new Vector3(0, Mathf.Sin(Mathf.Pi * Mathf.Pow(swing, .8f)) * .24f, z) * _walk, Vector3.Zero);
+        foreach (string name in LegNames)
+        {
+            Node3D leg = _body.GetNode<Node3D>(name);
+            _legs.Add(new Leg
+            {
+                Thigh = leg.GetNode<Node3D>(name + "Thigh"),
+                Knee = leg.GetNode<Node3D>($"{name}Thigh/{name}Knee"),
+                Foot = leg.GetNode<Node3D>($"{name}Thigh/{name}Knee/{name}Foot"),
+                HipOffset = leg.Position,
+                Front = leg.Position.Z < 0,
+                Right = leg.Position.X > 0
+            });
+        }
+        _unit.StateChanged += OnStateChanged;
+        Pose(0);
     }
 
     public override void _Process(double delta)
     {
         if (_unit.IsDying) { _sparks.Hide(); SetProcess(false); return; }
-        float dt = (float)delta;
+        Pose((float)delta);
+    }
+
+    private void Pose(float dt)
+    {
         float distance = _known ? _unit.GlobalPosition.DistanceTo(_last) : 0;
         _last = _unit.GlobalPosition;
         _known = true;
         _time += dt;
-        // Long strides keep the footfall rate of a heavy machine at the server's speed (2026-12-16).
-        const float stride = 2.2f;
+
+        SiegeSnapshot? siege = _unit.Siege;
+        float deploy = siege?.DeploymentAt(_unit.EffectTick) ?? 0;
+        float site = Mathf.SmoothStep(0, 1, deploy);
+        bool deployed = siege?.Mode == SiegeMode.Deployed;
+
         if (distance >= 1) distance = 0;
-        float before = _phase;
-        _phase = Mathf.PosMod(_phase + distance / (stride * _rig.GlobalBasis.Z.Length()), 1);
-        // Left lands as its phase wraps to 0, right as the shared phase crosses .5.
-        if (_walk > .5f && distance > 0 && _unit.GetNodeOrNull<MachineWeight>("MachineWeight") is { } weight)
-        {
-            weight.FootfallDriven = true;
-            if (_phase < before) weight.Stomp(_rig.GetNode<Node3D>("LeftLeg/Knee/Foot").GlobalPosition);
-            if (before < .5f && _phase >= .5f) weight.Stomp(_rig.GetNode<Node3D>("RightLeg/Knee/Foot").GlobalPosition);
-        }
-        _walk = Mathf.MoveToward(_walk, distance > .0001f ? 1 : 0, dt * 9);
-        Step(_left, _phase, stride);
-        Step(_right, _phase + .5f, stride);
+        float rigScale = Mathf.Max(.01f, _rig.GlobalBasis.Z.Length());
+        _phase = Mathf.PosMod(_phase + distance / (Stride * rigScale), 1);
+        _walk = Mathf.MoveToward(_walk, distance > .0001f && site < .1f ? 1 : 0, dt * 9);
+
         float roll = Mathf.Sin(_phase * Mathf.Tau) * _walk;
         bool working = _unit.HealingTargetId != 0;
         _reach = Mathf.MoveToward(_reach, working ? 1 : 0, dt * 2);
@@ -69,21 +93,96 @@ public partial class QuackDoctorAnimation : Node
         _jab = Mathf.Min(1, _jab + dt / .36f);
         float jab = Mathf.Sin(_jab * Mathf.Pi);
         float turn = Mathf.Sin(_time * 7) * work;
-        // The body drops onto each planted foot and recovers slowly (feet land at phase 0 and .5).
+
+        // Body drops onto planted feet while walking and lowers firmly when entering Site Mode.
         float fall = Mathf.PosMod(_phase * 2, 1);
         float impact = (fall < .12f ? Mathf.SmoothStep(0, 1, fall / .12f) : 1 - Mathf.SmoothStep(0, 1, (fall - .12f) / .6f)) * _walk;
-        _body.Position = _rest + Vector3.Down * (.09f * impact);
-        _body.Rotation = new(-.136f * work - .03f * impact, .035f * roll, -.05f * roll);
-        _basket.Position = _seat + Vector3.Forward * (.263f * work);
-        _basket.Rotation = new(.136f * work, 0, 0);
-        _pilot.Rotation = new(-.38f * work + .043f * turn, 0, 0);
-        _wrench.Rotation = new(-.65f * work, 0, -.43f * turn + (_rig.Overtime ? .56f : 0));
-        _hook.Rotation = new(.136f * work + roll * .16f, 0, roll * .074f);
-        _torch.Rotation = new(.46f * work + .32f * jab - .13f * roll, -.18f * work, 0);
-        _elbow.Rotation = new(.18f * work + .049f * turn, 0, 0);
-        _clamp.Rotation = new(.51f * work + .13f * roll, .22f * work, 0);
-        _sparks.Visible = working && work > .78f && Mathf.Sin(_time * 33) > -.18f;
-        _sparks.Rotation = new(0, 0, _time * 5);
+        float bodyY = Mathf.Lerp(BodyMoveY, BodySiteY, site) - .07f * impact;
+        _body.Position = new Vector3(0, bodyY, 0);
+        _body.Rotation = new Vector3((-.09f * work * (1 - site)) - .025f * impact, .03f * roll, -.045f * roll);
+
+        // 4-legged spider-crane 2-joint IK (diagonal trot in Mobile Mode, wide outriggers in Site Mode).
+        MachineWeight weight = _unit.GetNodeOrNull<MachineWeight>("MachineWeight");
+        if (weight != null) weight.FootfallDriven = true;
+        for (int i = 0; i < _legs.Count; i++)
+        {
+            Leg leg = _legs[i];
+            float sx = leg.Right ? 1 : -1, sz = leg.Front ? -1 : 1;
+            Vector3 moveFoot = new(sx * .72f, 0, sz * .64f);
+            Vector3 siteFoot = new(sx * 1.05f, 0, sz * .95f);
+            Vector3 foot = moveFoot.Lerp(siteFoot, site);
+
+            // Diagonal pairs (FL+RR vs FR+RL) alternate swing phase while walking.
+            float pairPhase = Mathf.PosMod(_phase + (leg.Front == leg.Right ? .5f : 0f), 1);
+            float swing = Mathf.Clamp((pairPhase - .55f) / .45f, 0, 1);
+            float lift = Mathf.Sin(Mathf.Pi * Mathf.Pow(swing, .8f)) * .22f * _walk;
+            float strideZ = (pairPhase - .275f - Mathf.SmoothStep(0, 1, swing)) * (Stride * .45f) * _walk;
+            foot += new Vector3(0, lift, strideZ);
+
+            bool landed = lift < .015f;
+            if (landed && !leg.Landed && _walk > .5f && distance > 0 && weight != null)
+                weight.Stomp(leg.Foot.GlobalPosition);
+            leg.Landed = landed;
+
+            PlaceLeg(leg, _body.Position + leg.HipOffset, foot, new Vector3(sx, 0, sz));
+        }
+
+        // Folding crane deployment: folded on back in Mobile Mode -> tall erected jib in Site Mode.
+        _mast.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(64f, 0f, site)), 0, 0);
+        _jib.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(-92f, 0f, site)), 0, 0);
+        _hook.Visible = site > .35f;
+        if (_hook.Visible)
+        {
+            float hookScale = Mathf.Clamp((site - .35f) / .65f, .05f, 1f);
+            _hook.Scale = new Vector3(1, hookScale, 1);
+            _hook.Rotation = new Vector3(.08f * work * Mathf.Sin(_time * 2.5f), 0, .05f * Mathf.Cos(_time * 2.1f));
+        }
+
+        // Rotate deployed crane turret smoothly toward the patient when healing in Site Mode.
+        float targetYaw = 0;
+        if (deployed && _unit.HealingTarget is Node3D patient)
+        {
+            Vector3 local = _body.ToLocal(patient.GlobalPosition);
+            targetYaw = Mathf.Atan2(-local.X, -local.Z);
+        }
+        _turretYaw = Mathf.LerpAngle(_turretYaw, targetYaw, Mathf.Min(1, dt * 6));
+        _turret.Rotation = new Vector3(0, _turretYaw * site, 0);
+
+        // Front operator basket & close-range repair arm.
+        _basket.Position = _seat + Vector3.Forward * (.24f * work);
+        _basket.Rotation = new Vector3(.11f * work * (1 - site), 0, 0);
+        _pilot.Rotation = new Vector3(-.32f * work + .04f * turn, 0, 0);
+        _wrench.Rotation = new Vector3(-.60f * work, 0, -.40f * turn + (_rig.Overtime ? .56f : 0));
+        _torch.Rotation = new Vector3(.38f * work + .28f * jab - .10f * roll, -.16f * work, 0);
+        _elbow.Rotation = new Vector3(.16f * work + .045f * turn, 0, 0);
+        _clamp.Rotation = new Vector3(.42f * work + .10f * roll, .18f * work, 0);
+        _sparks.Visible = working && !deployed && work > .78f && Mathf.Sin(_time * 33) > -.18f;
+        _sparks.Rotation = new Vector3(0, 0, _time * 5);
+    }
+
+    private void PlaceLeg(Leg leg, Vector3 hipRig, Vector3 footRig, Vector3 outward)
+    {
+        Vector3 d = footRig - hipRig;
+        float dist = Mathf.Clamp(d.Length(), .05f, ThighLength + ShinLength - .02f);
+        Vector3 dir = d / Mathf.Max(d.Length(), .0001f);
+        Vector3 hint = (Vector3.Up * 1.4f + outward.Normalized() * .7f).Normalized();
+        Vector3 bend = hint - dir * hint.Dot(dir);
+        bend = bend.LengthSquared() < 1e-6f ? Vector3.Up : bend.Normalized();
+        float cosA = Mathf.Clamp((ThighLength * ThighLength + dist * dist - ShinLength * ShinLength) / (2 * ThighLength * dist), -1, 1);
+        float sinA = Mathf.Sqrt(Mathf.Max(0, 1 - cosA * cosA));
+        Vector3 kneeRig = hipRig + dir * (ThighLength * cosA) + bend * (ThighLength * sinA);
+
+        // Aim Thigh (-Z) from hip -> knee and Knee (-Z) from knee -> foot in rig-local space.
+        Transform3D rigGlobal = _rig.GlobalTransform;
+        Vector3 hipG = rigGlobal * hipRig;
+        Vector3 kneeG = rigGlobal * kneeRig;
+        Vector3 footG = rigGlobal * footRig;
+        leg.Thigh.GlobalPosition = hipG;
+        if (hipG.DistanceSquaredTo(kneeG) > 1e-6f) leg.Thigh.LookAt(kneeG, Vector3.Up);
+        leg.Knee.GlobalPosition = kneeG;
+        if (kneeG.DistanceSquaredTo(footG) > 1e-6f) leg.Knee.LookAt(footG, Vector3.Up);
+        leg.Foot.GlobalPosition = footG;
+        leg.Foot.GlobalBasis = _rig.GlobalBasis;
     }
 
     private void OnStateChanged(UnitState state, bool swung)

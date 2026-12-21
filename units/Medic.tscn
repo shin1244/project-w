@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://units/models/RepairWalkerRig.tscn" id="2_rig"]
+[ext_resource type="PackedScene" path="res://units/models/AshWalker.glb" id="2_rig"]
 [ext_resource type="Script" path="res://units/QuackDoctorAnimation.cs" id="3_walk"]
 [ext_resource type="Script" path="res://units/HealingBeam.cs" id="4_beam"]
 [ext_resource type="Script" path="res://units/QuackDoctorRig.cs" id="5_control"]
