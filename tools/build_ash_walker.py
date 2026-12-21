@@ -1077,7 +1077,7 @@ def build_folding_crane() -> SceneNode:
 
 
 def build_overtime_pack() -> SceneNode:
-    """Optional back-left amber booster tank (kept for QuackDoctorRig.Overtime compatibility)."""
+    """Permanent back-left gas tank. Keep the original node name."""
     om = PartMesh("Overtime")
     tx, ty, tz = -0.42, 0.30, 0.46
     om.box("cast_iron", (tx, ty - 0.22, tz), (0.28, 0.10, 0.28))
@@ -1107,7 +1107,7 @@ def build_ash_walker() -> List[SceneNode]:
     # Deployable Folding Crane (stowed on back in Mobile Mode, erected tall in Site Mode)
     body.add(build_folding_crane())
 
-    # Optional Overtime booster tank
+    # Permanent gas tank
     body.add(build_overtime_pack())
 
     return [body]

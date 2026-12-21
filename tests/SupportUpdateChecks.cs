@@ -39,8 +39,13 @@ public partial class SupportUpdateChecks : Main
             Receive("UNIT 3 951 7 -2 2 1");Receive("UNIT 1 952 7 -1 2 1");Receive("UNIT 1 953 7 0 2 1");
             Units.TryGetUnit(951,out Unit doctor);Units.TryGetUnit(952,out Unit knight);
             var rig = doctor.GetNode<QuackDoctorRig>("Visual/Rig");
-            Check(!rig.Overtime && rig.HasNode("Body/RightArm/Forearm/Tool/BeamOrigin"),
-                "The base walker carries the welder without the optional vapor pack");
+            var tank = rig.GetNode<Node3D>("Body/Overtime");
+            Check(tank.Visible && !rig.Overtime && rig.HasNode("Body/RightArm/Forearm/Tool/BeamOrigin"),
+                "The base walker carries the welder and gas tank without enabling overtime");
+            rig.Overtime = true;
+            Check(tank.Visible, "The tank stays visible during overtime");
+            rig.Overtime = false;
+            Check(tank.Visible, "Leaving overtime keeps the tank visible");
             var basket = rig.GetNode<Node3D>("Body/Basket");
             var stowed = basket.Position;
             var motion = doctor.GetNode<QuackDoctorAnimation>("QuackDoctorAnimation");

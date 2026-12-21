@@ -5,6 +5,8 @@
 
 ## 2026-12-21
 
+- ASH의 등짐 가스통을 업그레이드와 무관하게 항상 표시합니다.
+
 - **ASH 모델을 4족 스파이더 크레인 `.glb`(`units/models/AshWalker.glb`)로 교체했습니다.** 생성 스크립트 `tools/build_ash_walker.py`로 PBR 텍스처(벗겨진 상아색 칠·경고 띠·`team_enamel`·금속 웨더링)와 4족 관절·접이식 크레인을 함께 굽습니다. 이동 모드에서는 4족 보행과 등 뒤에 접어 맨 크레인, 앞쪽 근접 수리 팔(`BeamOrigin`)을 쓰고, 현장 모드(`SIEGE_STATE`)에서는 네 다리를 아웃리거처럼 넓게 벌려 차체를 낮추고 크레인을 위로 높게 펼쳐 수리 대상 쪽으로 회전하며 갈고리(`CraneBeamOrigin`)에서 수리 빔을 쏩니다(`units/QuackDoctorAnimation.cs`, `units/HealingBeam.cs`).
 
 ## 2026-12-19
