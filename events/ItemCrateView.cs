@@ -35,7 +35,7 @@ public partial class ItemCrateView : Node3D
     {
         Snapshot=snapshot;LocalTeam=team;_available=true;
         Position=snapshot.Position;
-        if (_label!=null) _label.Text=$"{name}\n"+(snapshot.CarrierId==0 ? Lang.T("영웅 수령 · 노동자 배달") : Lang.T("배달 중"));
+        if (_label!=null) _label.Text=$"{name}\n"+(snapshot.CarrierId==0 ? Lang.T("파일럿 수령 · 크루 배달") : Lang.T("배달 중"));
         Refresh();
     }
     private void Refresh()

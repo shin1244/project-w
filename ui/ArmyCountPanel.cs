@@ -120,8 +120,8 @@ public partial class ArmyCountPanel : PanelContainer
         if (_target == null) return;
         _target.Text = target.ToString();
         _target.TooltipText = target == 0
-            ? Lang.T("노동자 목표 수 · 0이면 자동 생산 안 함")
-            : Lang.F("노동자가 {0}명보다 적으면 HQ에서 자동 생산", target);
+            ? Lang.T("크루 목표 수 · 0이면 자동 생산 안 함")
+            : Lang.F("크루가 {0}명보다 적으면 HQ에서 자동 생산", target);
         _less.Disabled = target <= 0;
         _more.Disabled = target >= MaxTarget;
     }

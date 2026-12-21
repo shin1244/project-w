@@ -87,7 +87,7 @@ public partial class TierOneUnitsPreview : Node3D
         Line(64, 202, 1472, "4c5e65");
         Text("01 / SILHOUETTE & SCALE", 1190, 90, 346, 17, "c5aa79", HorizontalAlignment.Right);
 
-        string[] names = { "근접 미니언", "램머", "타카", "원거리 미니언" };
+        string[] names = { "근접 기어", "램머", "타카", "원거리 기어" };
         string[] roles = { "기존 라인 유닛", "증기 망치 · 지지팔 / 전열", "철근 레일건 · 탄창 / 후열", "기존 라인 유닛" };
         for (int i = 0; i < 4; i++)
         {
@@ -99,7 +99,7 @@ public partial class TierOneUnitsPreview : Node3D
         }
         Line(64, 852, 1472, "4c5e65");
         Text("크기 기준", 64, 880, 170, 20, "c5aa79");
-        Text("미니언 1.00   →   RTS 약 1.30   →   AOS 영웅 1.65 (예정)", 240, 880, 1230, 24, "e1e6df");
+        Text("기어 1.00   →   RTS 약 1.30   →   AOS 파일럿 1.65 (예정)", 240, 880, 1230, 24, "e1e6df");
         Text("1 정면   2 기본   3 게임 시점   ·   T 진영 색상   ·   R 회전", 64, 944, 1472, 17, "8da3ae");
     }
 

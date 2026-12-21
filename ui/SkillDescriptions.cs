@@ -10,7 +10,7 @@ public static class SkillDescriptions
             int maximum=rank switch { 0=>50,1 or 2=>60,_=>70 };
             return Lang.T("P · 허기")+"\n"+Lang.F("공격을 쉬는 동안 초당 공격력 +{0}%, 최대 +{1}%.\n일반 공격 또는 Q 명중 시 초기화.",rate,maximum)+
                 (rank >= 4 ? "\n"+Lang.T("최대 중첩 명중 시 대상 최대 체력 10% 추가 피해.\nQ 배율은 추가 피해에 곱하지 않으며, 대상 피해 감소·보호막이 적용됩니다.") : "")+
-                "\n"+Lang.T("노동자 공격에는 적용되지 않으며 중첩을 소모하지 않습니다.");
+                "\n"+Lang.T("크루 공격에는 적용되지 않으며 중첩을 소모하지 않습니다.");
         }
         if (pilotType == UnitCatalog.PilotGolem)
             return Lang.T("P · 리벳 장갑")+"\n"+Lang.F("받는 피해 {0}% 감소.",rank >= 3 ? 15 : rank >= 1 ? 12 : 10)+
@@ -20,10 +20,10 @@ public static class SkillDescriptions
         {
             string amount=rank >= 3 ? "1" : rank >= 1 ? "0.7" : "0.5";
             return Lang.T("P · 전선 지휘")+"\n"+(rank >= 4
-                    ? Lang.F("주변 5m 아군 미니언·병력·영웅에게 공격 피해 +{0}, 받는 피해 −{0}.",amount)
-                    : Lang.F("주변 5m 아군 미니언·병력에게 공격 피해 +{0}, 받는 피해 −{0}.",amount))+
-                (rank >= 2 ? "\n"+Lang.T("오라 대상 이동 속도 +10%.") : "")+"\n"+Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")+
-                "\n"+Lang.T("부대 지휘: 곁 6m의 아군 미니언·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기).");
+                    ? Lang.F("주변 5m 아군 기어·병력·파일럿에게 공격 피해 +{0}, 받는 피해 −{0}.",amount)
+                    : Lang.F("주변 5m 아군 기어·병력에게 공격 피해 +{0}, 받는 피해 −{0}.",amount))+
+                (rank >= 2 ? "\n"+Lang.T("오라 대상 이동 속도 +10%.") : "")+"\n"+Lang.T("자신과 크루에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")+
+                "\n"+Lang.T("부대 지휘: 곁 6m의 아군 기어·병력 1기마다 자신의 공격력 +5%, 받는 피해 5% 감소(최대 5기).");
         }
         if (pilotType == UnitCatalog.PilotRanger)
         {
@@ -51,7 +51,7 @@ public static class SkillDescriptions
             (UnitCatalog.PilotMarshal,1) => Lang.T("오라 공격 피해 +0.7, 받는 피해 −0.7"),
             (UnitCatalog.PilotMarshal,2) => Lang.T("오라 대상 이동 속도 +10%"),
             (UnitCatalog.PilotMarshal,3) => Lang.T("오라 공격 피해 +1, 받는 피해 −1"),
-            (UnitCatalog.PilotMarshal,4) => Lang.T("주변 아군 영웅도 모든 패시브 오라 효과를 받음"),
+            (UnitCatalog.PilotMarshal,4) => Lang.T("주변 아군 파일럿도 모든 패시브 오라 효과를 받음"),
             (UnitCatalog.PilotRanger,1) => Lang.T("중첩당 피해 +6% → +7%"),
             (UnitCatalog.PilotRanger,2) => Lang.T("최대 4중첩 → 5중첩"),
             (UnitCatalog.PilotRanger,3) => Lang.T("중첩당 피해 +7% → +8%"),
@@ -74,8 +74,8 @@ public static class SkillDescriptions
             "wolf-aura" => (Lang.T("E · 약품 증기"),
                 Lang.F("주변 3.5m 적에게 즉시 1회, 이후 0.5초마다 10회 타격.\n매 타격 공격력 {0:0}% 피해 · 5초 지속 · 종료 후 재사용 10초",25*scale)),
             "wolf-devour" => rank > 0
-                ? (Lang.T("R · 무리 포식"), Lang.T("주변 8m 아군 미니언·병력을 모두 먹습니다.\n가장 높은 최대 체력 ×1 보호막, 가장 높은 기본 공격력 ×2 추가 공격력.\n먹은 유닛 수만큼 일반 공격·Q 명중에 적용. 마지막 명중 후 남은 보호막도 종료.\n재사용 40초 · 재시전 시 이전 효과 교체"))
-                : (Lang.T("R · 포식"), Lang.T("8m 안 아군 미니언·병력 중 1마리를 먹습니다.\n대상의 최대 체력 ×1 보호막, 기본 공격력 ×2 추가 공격력.\n다음 일반 공격·Q 명중 후 종료 · 재사용 40초")),
+                ? (Lang.T("R · 무리 포식"), Lang.T("주변 8m 아군 기어·병력을 모두 먹습니다.\n가장 높은 최대 체력 ×1 보호막, 가장 높은 기본 공격력 ×2 추가 공격력.\n먹은 유닛 수만큼 일반 공격·Q 명중에 적용. 마지막 명중 후 남은 보호막도 종료.\n재사용 40초 · 재시전 시 이전 효과 교체"))
+                : (Lang.T("R · 포식"), Lang.T("8m 안 아군 기어·병력 중 1마리를 먹습니다.\n대상의 최대 체력 ×1 보호막, 기본 공격력 ×2 추가 공격력.\n다음 일반 공격·Q 명중 후 종료 · 재사용 40초")),
             "golem-slam" => empowered
                 ? (Lang.T("Q · 강화 내려찍기"), Lang.F("주변 {0}m 적에게 공격력 {1:0}% 피해.\n과압 소모 · 재사용 10초",5,150*scale))
                 : (Lang.T("Q · 내려찍기"), Lang.F("주변 {0}m 적에게 공격력 {1:0}% 피해.\n2초 동안 이동 속도 35% 감소 · 재사용 10초",3.5f,120*scale)),
@@ -89,7 +89,7 @@ public static class SkillDescriptions
             "marshal-bulwark" => (Lang.T("W · 방벽"),
                 Lang.F("자신에게 최대 체력 {0:0.#}%, 주변 5m 아군에게 자신의 최대 체력 {1:0.#}% 보호막.\n5초 지속 · 재사용 12초",10*scale,5*scale)),
             "marshal-march" => (Lang.T("E · 돌격 나팔"),
-                Lang.F("자신과 주변 5m 아군 미니언·병력에게 이동 속도 ×1.25, 공격 속도 ×1.2.\n{0}초 지속 · 재사용 12초",4+steps)),
+                Lang.F("자신과 주변 5m 아군 기어·병력에게 이동 속도 ×1.25, 공격 속도 ×1.2.\n{0}초 지속 · 재사용 12초",4+steps)),
             "ranger-pierce" => (Lang.T("Q · 고압탄"),
                 Lang.F("지정한 적에게 공격력 {0:0}% 피해. 일반 공격 판정이라 표적 고정을 쌓고 적용받음.\n사거리 8m · 재사용 8초",160*scale)),
             "ranger-stride" => (Lang.T("W · 배기 질주"),
@@ -97,10 +97,10 @@ public static class SkillDescriptions
             "ranger-volley" => (Lang.T("E · 그을음 유탄"),
                 Lang.F("찍은 곳 {0}m 안 적에게 공격력 {1:0}% 피해, 2초 동안 이동 속도 30% 감소.\n사거리 8m · 재사용 11초",rank >= 4 ? 4 : 3,110*scale)),
             "ranger-snipe" => (Lang.T("R · 현상금 사격"),
-                Lang.F("지정한 적에게 공격력 {0:0}% 피해. 이 사격으로 적 영웅을 쓰러뜨리면 현상금 100골드를 더 받음.\n사거리 {1}m · 대상이 시야에 있어야 함 · 재사용 45초",350*scale,rank > 0 ? 18 : 14)),
+                Lang.F("지정한 적에게 공격력 {0:0}% 피해. 이 사격으로 적 파일럿을 쓰러뜨리면 현상금 100골드를 더 받음.\n사거리 {1}m · 대상이 시야에 있어야 함 · 재사용 45초",350*scale,rank > 0 ? 18 : 14)),
             "marshal-command" => (Lang.T("R · 강제 징집"), rank > 0
-                ? Lang.T("주변 6m의 아군 미니언·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 미니언은 소멸, 병력은 그 자리에 남음.\n재사용 60초")
-                : Lang.T("주변 6m의 아군 미니언을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초")),
+                ? Lang.T("주변 6m의 아군 기어·병력을 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 기어는 소멸, 병력은 그 자리에 남음.\n재사용 60초")
+                : Lang.T("주변 6m의 아군 기어를 소집.\n30초 동안 따라 이동하며 지정한 적을 집중 공격. 종료 시 소집 유닛 소멸.\n재사용 60초")),
             _ => (skillId ?? "", (string)null)
         };
         string text=body == null ? name : name+"\n"+body;
@@ -109,7 +109,7 @@ public static class SkillDescriptions
             if (rank >= 2) text += "\n"+Lang.F("특성 2: {0}",Upgrade(skillId,2));
             if (rank >= 4) text += "\n"+Lang.F("특성 4: {0}",Upgrade(skillId,4));
         }
-        if (UnitCatalog.IsPilot(pilotType ?? uint.MaxValue)) text += "\n"+Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.");
+        if (UnitCatalog.IsPilot(pilotType ?? uint.MaxValue)) text += "\n"+Lang.T("크루는 파일럿 스킬 효과의 대상에서 제외됩니다.");
         return text;
     }
     public static string Upgrade(string id, int next)
@@ -117,10 +117,10 @@ public static class SkillDescriptions
         if (id is "wolf-devour" or "golem-up" or "marshal-command" or "ranger-snipe")
             return next != 1 ? Lang.T("최대 강화") : id switch
             {
-                "wolf-devour" => Lang.T("주변 8m 아군 미니언·병력 전체 포식 (노동자 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"),
+                "wolf-devour" => Lang.T("주변 8m 아군 기어·병력 전체 포식 (크루 제외) · 가장 높은 체력 ×1 보호막·공격력 ×2 · 먹은 수만큼 강화 공격"),
                 "golem-up" => Lang.T("다음 Q/W/E 2회 강화"),
                 "ranger-snipe" => Lang.T("사거리 14m → 18m, 피해 20% 증가"),
-                _ => Lang.T("아군 병력도 소집 가능 (노동자 제외)")
+                _ => Lang.T("아군 병력도 소집 가능 (크루 제외)")
             };
         if (next is < 1 or > 4) return Lang.T("최대 강화");
         if (next % 2 == 1) return id switch

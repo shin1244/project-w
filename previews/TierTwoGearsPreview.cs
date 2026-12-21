@@ -44,7 +44,7 @@ public partial class TierTwoGearsPreview : Node3D
         AddChild(stage);
         if (blocks) stage.AddChild(new BlockLook());
         string[] scenes = { "MinionKnight", "MinionFurnace", "MinionWarden", "MinionArcher", "MinionArc", "MinionHealer" };
-        string[] names = { "근접 미니언", "화로 미니언", "호위 미니언", "원거리 미니언", "전격 미니언", "치유 미니언" };
+        string[] names = { "근접 기어", "화로 기어", "호위 기어", "원거리 기어", "전격 기어", "치유 기어" };
         const float spacing = 2.6f;
         uint id = 1;
         for (int column = 0; column < scenes.Length; column++)

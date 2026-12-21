@@ -25,7 +25,7 @@ public partial class CommandPanelChecks
         Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(TrainTerms(61, 23, 19.5, 3)),
             "Production shows server oil/time terms and locks insufficient oil");
         // The crew is the server's too: a machine several crews become shows how many.
-        Check(_slots[8].TooltipText.Contains(Lang.F("노동자 {0}명이 함께 조종", 3)), "A crewed machine shows the server's worker count");
+        Check(_slots[8].TooltipText.Contains(Lang.F("크루 {0}명이 함께 조종", 3)), "A crewed machine shows the server's worker count");
         KeyStroke(input, Key.W);
         Units.RequestTrain(UnitCatalog.PourCannon);
         Check(_commands.Count == before, "Insufficient oil blocks both shortcut and direct production requests");

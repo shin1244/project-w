@@ -170,7 +170,7 @@ public partial class PilotShopPanel : Control
         _recall.Text=_channel.Active ? _channel.Remaining(_tick)>0 ? Lang.F("귀환 {0:0.0}초",_channel.Remaining(_tick)) : Lang.T("귀환 확인 중") : Lang.T("귀환 [B]");
         // Buying at the respawn zone explains itself; only the remote delivery rule needs words.
         _hint.Visible=Inventory?.CanShop!=true;
-        _hint.Text=Lang.T("본진 배송 · 영웅 수령 또는 노동자 배달");
+        _hint.Text=Lang.T("본진 배송 · 파일럿 수령 또는 크루 배달");
         _notice.Visible=_noticeUntil>Time.GetTicksMsec()/1000.0;
         for (int i=0;i<_slots.Count;i++)
         {

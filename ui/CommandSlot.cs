@@ -7,8 +7,8 @@ public readonly record struct CommandTerms(long Wood, long Oil, double Seconds, 
 {
     // One line for checks and logs; the tooltip shows the same values as icons.
     public string Text => Seconds > 0
-        ? Crews > 0 ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초", Wood, Oil, Crews, Seconds) : Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", Wood, Oil, Seconds)
-        : Crews > 0 ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · 즉시", Wood, Oil, Crews) : Lang.F("목재 {0:N0} · 기름 {1:N0} · 즉시", Wood, Oil);
+        ? Crews > 0 ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 크루 {2} · {3:0.##}초", Wood, Oil, Crews, Seconds) : Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", Wood, Oil, Seconds)
+        : Crews > 0 ? Lang.F("목재 {0:N0} · 기름 {1:N0} · 크루 {2} · 즉시", Wood, Oil, Crews) : Lang.F("목재 {0:N0} · 기름 {1:N0} · 즉시", Wood, Oil);
 
     public string Time => Seconds > 0 ? Lang.F("{0:0.##}초", Seconds) : Lang.T("즉시");
 }
@@ -175,7 +175,7 @@ public partial class CommandSlot : Button
         }
         if (terms.Wood > 0) Add("wood", terms.Wood.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
         if (terms.Oil > 0) Add("oil", terms.Oil.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
-        if (terms.Crews > 0) Add("population", Lang.F("노동자 {0}", terms.Crews));
+        if (terms.Crews > 0) Add("population", Lang.F("크루 {0}", terms.Crews));
         Add("time", terms.Time);
         return row;
     }

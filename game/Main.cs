@@ -240,7 +240,7 @@ public partial class Main : Node3D
 
     private void RequestGatherIdle()
     {
-        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 노동자를 채집 구역으로 보냈습니다."), false);
+        if (Units.RequestGatherIdle()) Placement?.Notice(Lang.T("쉬는 크루를 채집 구역으로 보냈습니다."), false);
     }
 
     private void BeginTunnelExit(Building tunnel)

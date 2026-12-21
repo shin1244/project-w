@@ -14,14 +14,14 @@ public partial class FirstMatchGuide : PanelContainer
         PlayerRole.Commander => new Step[]
         {
             new(Lang.T("나무 캐기"), Lang.T("F4 → W → 숲 드래그")),
-            new(Lang.T("인력 사무소 짓기"), Lang.T("노동자 → Z → A")),
+            new(Lang.T("인력 사무소 짓기"), Lang.T("크루 → Z → A")),
             new(Lang.T("병력 뽑기"), Lang.T("인력 사무소 선택 → Q")),
         },
         PlayerRole.Pilot => new Step[]
         {
-            new(Lang.T("영웅 움직이기"), Lang.T("라인 우클릭")),
+            new(Lang.T("파일럿 움직이기"), Lang.T("라인 우클릭")),
             new(Lang.T("스킬 배우고 쓰기"), Lang.T("Ctrl+Q/W/E로 배우고 Q/W/E로 사용")),
-            new(Lang.T("팀 레벨 3 만들기"), Lang.T("적 미니언과 영웅을 처치")),
+            new(Lang.T("팀 레벨 3 만들기"), Lang.T("적 기어와 파일럿을 처치")),
         },
         _ => Array.Empty<Step>(),
     };

@@ -350,7 +350,7 @@ public partial class PilotSkillPanel : PanelContainer
                 ? Lang.F("부활 · {0:0}초", Math.Ceiling(remaining / (double)InterpolationClock.TickRate))
                 : Lang.T("부활 위치 확보 중");
         }
-        else if (!PilotUnitId.HasValue) _status.Text = _dead ? Lang.T("부활 대기 중") : Lang.T("영웅 대기 중");
+        else if (!PilotUnitId.HasValue) _status.Text = _dead ? Lang.T("부활 대기 중") : Lang.T("파일럿 대기 중");
         else if (_targeting is int slot)
             _status.Text = Definition(slot)?.Target == SkillTargetMode.Ally ? Lang.T("아군 대상 지정") : Lang.T("적 대상 지정");
         else if ((_restrictions & ControlRestrictions.Stun) != 0) _status.Text = Lang.T("기절");

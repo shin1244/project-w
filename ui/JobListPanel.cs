@@ -106,15 +106,15 @@ public partial class JobListPanel : PanelContainer
     {
         int danger = group.Count(job => job.Danger), waiting = group.Count(job => job.Crew == 0 && !job.Danger);
         (string status, Color color) = danger > 0 ? (Lang.F("위험 {0}", danger), Hud.Bad) :
-            waiting > 0 ? (noCrews ? Lang.T("노동자 없음") : Lang.F("대기 {0}", waiting), Hud.Warning) : (working, Hud.Good);
+            waiting > 0 ? (noCrews ? Lang.T("크루 없음") : Lang.F("대기 {0}", waiting), Hud.Warning) : (working, Hud.Good);
         AddRow(name, status, color, focus, 0);
     }
 
     private static (string, Color) Status(WorkJob job, bool noCrews) =>
         job.Danger ? (Lang.T("공격받는 중"), Hud.Bad) :
         job.AwaitingMaterials ? (Lang.F("자재 {0} 기다림", job.Amount), Hud.Warning) :
-        job.Crew == 0 ? noCrews ? (Lang.T("노동자 없음"), Hud.Warning) : (Lang.T("노동자 기다림"), Hud.Muted) :
-        job.Placed ? (Lang.T("짓는 중"), Hud.Good) : (Lang.T("노동자 가는 중"), Hud.Text);
+        job.Crew == 0 ? noCrews ? (Lang.T("크루 없음"), Hud.Warning) : (Lang.T("크루 기다림"), Hud.Muted) :
+        job.Placed ? (Lang.T("짓는 중"), Hud.Good) : (Lang.T("크루 가는 중"), Hud.Text);
 
     private int OwnCrews()
     {

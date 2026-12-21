@@ -46,7 +46,7 @@ public partial class RtsControlChecks
         Receive("STOCK 2 850");
         Receive("MINION_LANE 0 1 6 103 100 100 101 101 101");
         await Flush();
-        Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 미니언")),
+        Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 기어")),
             "Only the authoritative lane snapshot confirms an upgrade");
         Check(((Button)GearControl("Body/Content/Lanes/Rows/Lane1/Add")).Disabled,
             "Plus needs 에테르; wood never buys a slot");
@@ -142,7 +142,7 @@ public partial class RtsControlChecks
             await Flush();
             Check(!Gears.IsPickerOpen, $"Slot {slot} (upgraded, ranged or warden) cannot change type");
         }
-        Check(GearWire(wire).Length == sent && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 미니언")),
+        Check(GearWire(wire).Length == sent && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("화로 기어")),
             "Clicking a slot that cannot change sends nothing");
         Receive("MINION_ADD_COST 4 100");
         Receive("STOCK 4 100");
@@ -194,18 +194,18 @@ public partial class RtsControlChecks
         await EndGearDrag(SlotCenter(0, 2));
         Check(GearWire(wire).Length == before + 1 && GearWire(wire).Last() == "MINION_MOVE 0 7 0 2" &&
             Gears.IsRequestPending && !Gears.IsPickerOpen, "Native drag sends one revisioned move without opening the purchase picker");
-        Check(GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("근접 미니언")) &&
+        Check(GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("근접 기어")) &&
             Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Slot2").Disabled,
             "Reordering works with zero wood, waits for the server and blocks overlapping requests");
         Receive("MINION_LANE 0 8 4 101 102 100 100");
         await Flush();
-        Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("원거리 미니언")) &&
-            GearControl("Body/Content/Lanes/Rows/Lane0/Slot1").TooltipText.StartsWith(Lang.T("생명의 미니언")),
+        Check(!Gears.IsRequestPending && GearControl("Body/Content/Lanes/Rows/Lane0/Slot0").TooltipText.StartsWith(Lang.T("원거리 기어")) &&
+            GearControl("Body/Content/Lanes/Rows/Lane0/Slot1").TooltipText.StartsWith(Lang.T("생명의 기어")),
             "Only the authoritative inserted order updates the portraits");
         await BeginGearDrag(0, 2);
         await EndGearDrag(SlotCenter(0, 0));
         Check(GearWire(wire).Last() == "MINION_MOVE 0 8 2 0", "Dragging backwards uses the final destination slot");
-        Receive("ERR 미니언 편성이 변경되었습니다");
+        Receive("ERR 기어 편성이 변경되었습니다");
         Receive("MINION_LANE 0 9 4 100 101 102 100");
         await Flush();
         Check(!Gears.IsRequestPending, "Rejected/stale reorder recovers from the current lane snapshot");

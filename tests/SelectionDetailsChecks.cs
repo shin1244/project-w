@@ -293,7 +293,7 @@ public partial class SelectionDetailsChecks : Main
         Receive("UNIT 100 8810 0 8 0 1");
         InvokeMain("SelectUnit", Unit(8810));
         await Layout();
-        Check(Info("UnitName").Text == Lang.T("근접 미니언") && Info("HealthText").Text == "— / —" &&
+        Check(Info("UnitName").Text == Lang.T("근접 기어") && Info("HealthText").Text == "— / —" &&
             Info("Damage").Text == "—" && Info("AttackSpeed").Text == "—" && Info("Armor").Text == "—",
             "Switching to an allied minion clears the previous unit's values");
         Receive("STATS 8810 0 0 0 4 8 0");
@@ -487,7 +487,7 @@ public partial class SelectionDetailsChecks : Main
             {
                 Check(Single.FindChildren("Portrait", "TextureRect", true, false).OfType<TextureRect>().Single().Texture.ResourcePath == "res://ui/portraits/minion-knight-enemy.png",
                     "Inspected minions retain their own model portrait");
-                Check(Labels().Any(label => label.Text == Lang.T("근접 미니언")) &&
+                Check(Labels().Any(label => label.Text == Lang.T("근접 기어")) &&
                     Attack("4", "0.4", "1.4") && Detail("Speed").Text == "4" && Detail("Sight").Text == "6",
                     "Minion inspection shows its independent name and combat stats");
             }

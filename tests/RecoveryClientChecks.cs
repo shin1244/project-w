@@ -67,7 +67,7 @@ public partial class RecoveryClientChecks : Main
             Receive("MARSHAL 701 660 1440");
             Check(Skills.StatusText==Lang.F("E · 돌격 나팔 {0}초",4)+" / "+Lang.F("R · 강제 징집 {0}초",30),"Marshal persistent effects use server end ticks");
             Receive("TICK 660");Check(Skills.StatusText==Lang.F("R · 강제 징집 {0}초",26),"March expires independently of rally");
-            Receive("HIDE 701");Check(!Skills.PilotUnitId.HasValue && Skills.StatusText==Lang.T("영웅 대기 중"),"Hidden hero drops stale effects and controls");
+            Receive("HIDE 701");Check(!Skills.PilotUnitId.HasValue && Skills.StatusText==Lang.T("파일럿 대기 중"),"Hidden hero drops stale effects and controls");
             before=wire.Length;InvokeMain("RequestRecall");Check(wire.Length==before,"No recall without own hero");
             Receive("WELCOME 7 1 COMMANDER");
             Check(Shop.EscortCount==0 && !Shop.EscortShown,"A role change forgets the escort until the server sends it again");
@@ -119,8 +119,8 @@ public partial class RecoveryClientChecks : Main
         sent=wire.Length;
         Units.RequestContextOrder(enemy,enemy.GlobalPosition);
         Check(After(wire,sent)=="ATTACK 711 701\n","Workers remain valid hero basic attack targets");
-        Check(SkillDescriptions.Passive(UnitCatalog.PilotMarshal).Contains(Lang.T("자신과 노동자에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")) &&
-            SkillDescriptions.Active(UnitCatalog.PilotWolf,3,"wolf-devour",rank:1).Contains(Lang.T("노동자는 영웅 스킬 효과의 대상에서 제외됩니다.")),
+        Check(SkillDescriptions.Passive(UnitCatalog.PilotMarshal).Contains(Lang.T("자신과 크루에게는 적용되지 않으며 같은 오라는 중첩되지 않습니다.")) &&
+            SkillDescriptions.Active(UnitCatalog.PilotWolf,3,"wolf-devour",rank:1).Contains(Lang.T("크루는 파일럿 스킬 효과의 대상에서 제외됩니다.")),
             "Hero descriptions disclose worker exclusion");
     }
     private void CheckMarshalSkillTargets(MemoryStream wire)

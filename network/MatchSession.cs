@@ -147,7 +147,7 @@ public partial class MatchSession : Node
         "BAD_CHAT" => Lang.F("채팅은 1~{0}자까지 보낼 수 있습니다", ChatMaxLength),
         "CHAT_TOO_FAST" => Lang.T("채팅을 너무 빨리 보내고 있습니다"),
         "ROLE_TAKEN" => Lang.T("이미 다른 사람이 고른 역할입니다"),
-        "TEAM_FULL" => Lang.T("이 팀의 영웅 자리가 모두 찼습니다"),
+        "TEAM_FULL" => Lang.T("이 팀의 파일럿 자리가 모두 찼습니다"),
         _ => error.Message
     };
 

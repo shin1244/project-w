@@ -80,7 +80,7 @@ public partial class PumpStaffBadges : Control
         badge.Count.Text = staff.Wanted.ToString();
         // 아직 다 모이지 않았으면 흐린 글자로 보여 줍니다.
         badge.Count.AddThemeColorOverride("font_color", staff.Working < staff.Wanted ? Hud.Muted : Hud.Text);
-        badge.Box.TooltipText = Lang.F("일하는 노동자 {0} / 목표 {1} (최대 {2})", staff.Working, staff.Wanted, staff.Max);
+        badge.Box.TooltipText = Lang.F("일하는 크루 {0} / 목표 {1} (최대 {2})", staff.Working, staff.Wanted, staff.Max);
         badge.Less.Disabled = !Units.CanSetPumpStaffOnMap(pump, staff.Wanted - 1);
         badge.More.Disabled = !Units.CanSetPumpStaffOnMap(pump, staff.Wanted + 1);
         badge.Box.Visible = true;

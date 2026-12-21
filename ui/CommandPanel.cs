@@ -279,7 +279,7 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionZones, 9) => (ZoneName(BuildingPlacement.EraseZones), "E", Icon(BuildingPlacement.ZoneIconName(BuildingPlacement.EraseZones))),
                 (DisplayMode.Crews, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
                 (DisplayMode.Crews, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
-                (DisplayMode.Crews, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
+                (DisplayMode.Crews, 11) => (Lang.T("쉬는 크루 채집"), "`", Icon("command-gather-idle")),
                 (DisplayMode.Crews or DisplayMode.ProductionBuild, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo or DisplayMode.ProductionBuild, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
@@ -312,7 +312,7 @@ public partial class CommandPanel : PanelContainer
             foreach (ZoneKind kind in ZoneTools) Slot(ZoneSlot(kind)).Detail = ZoneDetail(kind);
         if (BoardPanel(next) || next is DisplayMode.ProductionBuild or DisplayMode.ProductionUnits)
         {
-            string who = next == DisplayMode.Crews ? Lang.T("고른 노동자가 맡음") : Lang.T("가장 가까운 노동자가 맡음");
+            string who = next == DisplayMode.Crews ? Lang.T("고른 크루가 맡음") : Lang.T("가장 가까운 크루가 맡음");
             if (next == DisplayMode.Crews)
             {
                 Slot(1).Detail = BuildingList(BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
@@ -322,7 +322,7 @@ public partial class CommandPanel : PanelContainer
             if (next != DisplayMode.ProductionUnits)
                 Slot(12).Detail = Lang.T("작업 시작 전 전액 환불");
             if (next != DisplayMode.ProductionBuild)
-                Slot(11).Detail = Lang.T("할 일 없이 서 있는 노동자 전부를 채집 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
+                Slot(11).Detail = Lang.T("할 일 없이 서 있는 크루 전부를 채집 구역의 가까운 나무로 보냄 · 건설·생산이 데려갈 수 있음");
         }
         RefreshProduction();
     }
@@ -344,7 +344,7 @@ public partial class CommandPanel : PanelContainer
     private static string ZoneDetail(ZoneKind kind) => kind switch
     {
         ZoneKind.Store => Lang.T("자원 보관 · 나무 칸 제외\n빼기는 구역 지우기로"),
-        ZoneKind.Gather => Lang.T("쉬는 노동자 자동 채집 · 나무 소진 시 사라짐\n빼기는 구역 지우기로"),
+        ZoneKind.Gather => Lang.T("쉬는 크루 자동 채집 · 나무 소진 시 사라짐\n빼기는 구역 지우기로"),
         _ => Lang.T("저장·채집 구역 모두 해제"),
     };
 
@@ -387,12 +387,12 @@ public partial class CommandPanel : PanelContainer
         int wanted = staff?.Wanted ?? 0;
         Slot(7).Disabled = !Units.CanSetPumpStaff(pump, wanted + 1);
         Slot(8).Disabled = !Units.CanSetPumpStaff(pump, wanted - 1);
-        string state = staff is PumpStaff s ? Lang.F("일하는 노동자 {0} / 목표 {1} (최대 {2})", s.Working, s.Wanted, s.Max) : Lang.T("인원 정보 수신 대기");
+        string state = staff is PumpStaff s ? Lang.F("일하는 크루 {0} / 목표 {1} (최대 {2})", s.Working, s.Wanted, s.Max) : Lang.T("인원 정보 수신 대기");
         string role = pump.BuildingType == BuildingCatalog.OilDerrick ? Lang.T("기름") : Lang.T("목재");
         string who = Units.CommanderControl ? "" : Lang.T("지휘관만 인원을 정할 수 있습니다") + "\n";
         Slot(7).Status = Slot(8).Status = staff is PumpStaff shown ? $"{shown.Working}/{shown.Wanted}" : "";
-        Slot(7).Detail = who + state + "\n" + Lang.F("쉬는 노동자(없으면 벌목 중인 노동자)를 보내 {0} 채집", role);
-        Slot(8).Detail = who + state + "\n" + Lang.T("작업판이 보낸 노동자부터 짐을 반납한 뒤 벌목으로 돌려보냅니다");
+        Slot(7).Detail = who + state + "\n" + Lang.F("쉬는 크루(없으면 벌목 중인 크루)를 보내 {0} 채집", role);
+        Slot(8).Detail = who + state + "\n" + Lang.T("작업판이 보낸 크루부터 짐을 반납한 뒤 벌목으로 돌려보냅니다");
     }
 
     private void RefreshProduction()
@@ -513,11 +513,11 @@ public partial class CommandPanel : PanelContainer
         }
         Slot(7).Terms = TrainingTermsOf(UnitCatalog.Crew);
         Slot(7).Points = TrainingPoints(UnitCatalog.Crew);
-        Slot(7).Detail = Lang.T("나무 우클릭: 새 노동자 자동 채집") + "\n" + rallyHint;
+        Slot(7).Detail = Lang.T("나무 우클릭: 새 크루 자동 채집") + "\n" + rallyHint;
         if (_display == DisplayMode.TownHall)
         {
             RefreshTownHallUpgrade(Slot(1), producer, "Z");
-            if (Buildings.IsTownHallUpgrading(producer)) Slot(7).Warning = Lang.T("HQ 업그레이드 중에는 노동자를 생산할 수 없습니다.");
+            if (Buildings.IsTownHallUpgrading(producer)) Slot(7).Warning = Lang.T("HQ 업그레이드 중에는 크루를 생산할 수 없습니다.");
         }
         ApplyUnitRequirement(Slot(7), UnitCatalog.Crew);
     }
@@ -533,7 +533,7 @@ public partial class CommandPanel : PanelContainer
         upgrade.Disabled = reason != null;
         upgrade.Terms = state.HasUpgradeTerms && !state.TopTier ? new CommandTerms(state.NextWood, state.NextOil, state.NextSeconds) : null;
         upgrade.Points = state.TopTier ? Array.Empty<string>() :
-            new[] { Lang.T("HQ·요새·감시탑 최대 체력과 공격력: 기본값의 +20%"), Lang.T("팀의 다음 티어 영웅 장비 해금") };
+            new[] { Lang.T("HQ·요새·감시탑 최대 체력과 공격력: 기본값의 +20%"), Lang.T("팀의 다음 티어 파일럿 장비 해금") };
         upgrade.Detail = state.TopTier ? Lang.T("최고 단계") : "";
         upgrade.Warning = state.TopTier ? "" : reason ?? "";
     }
@@ -613,15 +613,15 @@ public partial class CommandPanel : PanelContainer
         var points = new List<string>(UnitPoints(type));
         if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return points.ToArray();
         if (d.Crews > 1)
-            points.Add(Lang.F("노동자 {0}명이 함께 조종", d.Crews));
+            points.Add(Lang.F("크루 {0}명이 함께 조종", d.Crews));
         if (d.PerHeadSeconds > 0)
             points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
-                ? Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)
-                : Lang.F("노동자·병력 1명당 +{0:0.##}초", d.PerHeadSeconds));
+                ? Lang.F("크루·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)
+                : Lang.F("크루·병력 1명당 +{0:0.##}초", d.PerHeadSeconds));
         if (d.PerCrewWood > 0)
-            points.Add(Lang.F("노동자 1명당 목재 +{0:N0}", d.PerCrewWood));
+            points.Add(Lang.F("크루 1명당 목재 +{0:N0}", d.PerCrewWood));
         if (d.RestSeconds > 0)
-            points.Add(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", d.RestSeconds));
+            points.Add(Lang.F("크루와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", d.RestSeconds));
         return points.ToArray();
     }
 
@@ -678,8 +678,8 @@ public partial class CommandPanel : PanelContainer
         foreach (var step in Buildings.GearUpgradeSteps)
             gearGains.Add($"{GearShortName(step.UnitType)} +{(attack ? step.Attack : step.Hp):0.##}");
         var points = new List<string>();
-        if (gearGains.Count > 0) points.Add(Lang.F("미니언 {0} 단계당 {1}", name, string.Join(" · ", gearGains)));
-        points.Add(Lang.F("병력 기본 {0} +{1}% (노동자·영웅 제외) · 현재 {2}/{3}단계", name, state.StepPercent, level, state.MaxLevel));
+        if (gearGains.Count > 0) points.Add(Lang.F("기어 {0} 단계당 {1}", name, string.Join(" · ", gearGains)));
+        points.Add(Lang.F("병력 기본 {0} +{1}% (크루·파일럿 제외) · 현재 {2}/{3}단계", name, state.StepPercent, level, state.MaxLevel));
         slot.Points = points.ToArray();
         slot.Warning = reason ?? "";
     }
@@ -732,7 +732,7 @@ public partial class CommandPanel : PanelContainer
         Lang.T("한 번만 연구 · 이후 생산한 병력에도 적용 · 비허가 실험실을 잃어도 유지");
 
     public static string ItemResearchDescription(ItemResearchSnapshot state) =>
-        Lang.F("우리 팀 영웅의 아이템 가격 {0}% 할인", state.Percent) + "\n" + Lang.T("연구가 끝나면 상점 가격에 바로 반영 · 기술연구소를 잃어도 유지");
+        Lang.F("우리 팀 파일럿의 아이템 가격 {0}% 할인", state.Percent) + "\n" + Lang.T("연구가 끝나면 상점 가격에 바로 반영 · 기술연구소를 잃어도 유지");
 
     private static uint BuildingTypeForSlot(DisplayMode menu, int number) => (menu, number) switch
     {
@@ -894,7 +894,7 @@ public partial class CommandPanel : PanelContainer
 
     private void RefreshPanelTraining()
     {
-        string rallyHint = Lang.T("지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 노동자 랠리");
+        string rallyHint = Lang.T("지형 우클릭: 병력 공용 랠리 · 나무 우클릭이나 Ctrl+우클릭: 크루 랠리");
         foreach (int number in new[] { 7, 8, 9, 10, 5 })
         {
             uint type = PanelUnit(number).Value;

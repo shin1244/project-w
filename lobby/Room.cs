@@ -178,7 +178,7 @@ public partial class Room : Control
     private static void ApplySeatText(SeatRow seat)
     {
         seat.RoleBox.TooltipText = Lang.T("대표는 팀에 한 명입니다. 고르지 않으면 시작할 때 남은 자리에 앉습니다.");
-        seat.PilotBox.TooltipText = Lang.T("같은 팀에서 한 용병은 한 명만 고를 수 있습니다.");
+        seat.PilotBox.TooltipText = Lang.T("같은 팀에서 한 파일럿은 한 명만 고를 수 있습니다.");
     }
 
     private Control TeamPanel(uint team)
@@ -298,7 +298,7 @@ public partial class Room : Control
         row.Ping.Text = member == null ? "" : member.Ping < 0 ? "-" : $"{member.Ping}ms";
         row.Ping.AddThemeColorOverride("font_color", member != null && member.Ping >= 150 ? Warn : Muted);
 
-        row.Role.Text = pilot ? Lang.T("용병") : Lang.T("대표");
+        row.Role.Text = pilot ? Lang.T("파일럿") : Lang.T("대표");
         row.Role.Visible = !open;
         row.RoleBox.Visible = open;
         if (open && !row.RoleBox.GetPopup().Visible)
@@ -307,7 +307,7 @@ public partial class Room : Control
             row.RoleBox.Clear();
             row.RoleBox.AddItem(Lang.T("대표"), CommanderItem);
             row.RoleBox.SetItemDisabled(0, commander.PlayerId != null && commander.PlayerId != room.You);
-            row.RoleBox.AddItem(Lang.T("용병"), PilotItem);
+            row.RoleBox.AddItem(Lang.T("파일럿"), PilotItem);
             row.RoleBox.SetItemDisabled(1, FreePilot(room, seat.Team) == 0);
             if (mine) row.RoleBox.AddItem(Lang.T("비우기"), StandItem);
             row.RoleBox.Select(pilot ? 1 : 0);
@@ -326,7 +326,7 @@ public partial class Room : Control
                 row.PilotBox.SetItemDisabled(i, TakenByOther(room, seat.Team, Pilots[i]));
             }
             row.PilotBox.Select(mine ? System.Array.IndexOf(Pilots, seat.Pilot) : -1);
-            if (!mine) row.PilotBox.Text = Lang.T("용병 선택");
+            if (!mine) row.PilotBox.Text = Lang.T("파일럿 선택");
         }
         row.PilotBox.AddThemeColorOverride("font_color", mine ? Accent : Muted);
     }

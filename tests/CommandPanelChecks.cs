@@ -79,7 +79,7 @@ public partial class CommandPanelChecks : Main
             }
 
             SelectBuilding(201);
-            Expect("The friendly town hall shows worker", (7, Cap("노동자", "Q")));
+            Expect("The friendly town hall shows worker", (7, Cap("크루", "Q")));
             Check(Cell(7) == 0 && Cell(1) == 8 && Cell(3) == 11,
                 "The town hall's worker takes the top row, Z upgrade its Z cell and Esc cancel the free bottom-right cell");
             Check(Units.SelectedUnitIds.Count == 0, "Building selection clears selected units");
@@ -125,14 +125,14 @@ public partial class CommandPanelChecks : Main
             Expect("Changing the selected hall's team clears worker immediately");
             CheckNoCrewTrain("Changing the hall's team prevents worker requests");
             Receive("BUILDING 0 201 1 -10 8 0");
-            Expect("A selected hall returning to our team restores worker", (7, Cap("노동자", "Q")));
+            Expect("A selected hall returning to our team restores worker", (7, Cap("크루", "Q")));
             Receive("REMOVE 201");
             Expect("Removing the selected hall clears worker");
             CheckNoCrewTrain("Removed halls cannot request workers");
 
             SelectBuilding(203);
             Receive("WELCOME 8 2 COMMANDER");
-            Expect("Changing the local team refreshes an already selected hall", (7, Cap("노동자", "Q")));
+            Expect("Changing the local team refreshes an already selected hall", (7, Cap("크루", "Q")));
             CheckCrewTrain();
             Receive("TEAM_TIER 2 1 203 0 0 0 37 11 13");
             Receive("STOCK 0 37");
@@ -207,7 +207,7 @@ public partial class CommandPanelChecks : Main
         if (Units.TryGetSelectedCrew(out _))
             Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")),
                 (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")),
-                (11, Cap("쉬는 노동자 채집", "`")), (12, Cap("작업 취소", "V")));
+                (11, Cap("쉬는 크루 채집", "`")), (12, Cap("작업 취소", "V")));
         else if (Units.LiveUnits.Any(unit => Units.SelectedUnitIds.Contains(unit.UnitId) && UnitCatalog.HasSiteMode(unit.UnitType)))
             Expect(message, (1, Cap("공성 전개", "Z")), (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
         else Expect(message, (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")));
@@ -275,7 +275,7 @@ public partial class CommandPanelChecks : Main
         // 아무것도 고르지 않은 지휘관은 빈 패널 대신 생산 패널(생산·건설·쉬는 크루 채집·작업 취소)을 봅니다.
         if (entries.Length == 0 && CommanderIdle && Commands.ProductionView) entries = PageEntries(Commands.Page);
         var expected = entries.ToDictionary(entry => entry.Slot, entry => entry.Text);
-        bool townHall = !Commands.ProductionView && expected.GetValueOrDefault(7) == Cap("노동자", "Q");
+        bool townHall = !Commands.ProductionView && expected.GetValueOrDefault(7) == Cap("크루", "Q");
         if (townHall) expected[1] = Lang.F("{0}티어 업그레이드", 2) + "(Z)";
         foreach ((int number, Button button) in _slots)
         {
@@ -568,7 +568,7 @@ public partial class CommandPanelChecks : Main
     // Production terms as the barracks and workshop buttons print them.
     // Units made from crews list how many with the cost.
     private static string TrainTerms(int wood, int oil, double seconds, int crews = 1) =>
-        Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초", wood, oil, crews, seconds);
+        Lang.F("목재 {0:N0} · 기름 {1:N0} · 크루 {2} · {3:0.##}초", wood, oil, crews, seconds);
 
     // The icons in a command's tooltip cost row, e.g. "wood,oil,time"; empty without a cost row.
     private static string TermIcons(Button slot)
@@ -774,7 +774,7 @@ public partial class CommandPanelChecks : Main
         int sent = _commands.Count;
         KeyStroke(GetNode<PlayerInput>("PlayerInput"), Key.Q);
         Check(_slots[7].Disabled && _commands.Count == sent && _slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 300, 120, 45)) &&
-            _slots[7].TooltipText.Contains(Lang.F("병력 기본 {0} +{1}% (노동자·영웅 제외) · 현재 {2}/{3}단계", Lang.T("공격력"), 15, 0, 5)),
+            _slots[7].TooltipText.Contains(Lang.F("병력 기본 {0} +{1}% (크루·파일럿 제외) · 현재 {2}/{3}단계", Lang.T("공격력"), 15, 0, 5)),
             "Research cost, step and maximum level come from the server and gate the button");
         string melee = Lang.T("근접"), healing = Lang.T("치유");
         Check(_slots[7].TooltipText.Contains($"{melee} +4 · {healing} +1.5") && _slots[8].TooltipText.Contains($"{melee} +40 · {healing} +20") &&
@@ -1082,7 +1082,7 @@ public partial class CommandPanelChecks : Main
         int beforeKey = _commands.Count;
         KeyStroke(GetNode<PlayerInput>("PlayerInput"), Key.Q);
         Check(_commands.Count == beforeKey + 1 && _commands[^1] == expected, "HQ Q trains a worker like its button");
-        Expect("Sending a worker request preserves the hall selection", (7, Cap("노동자", "Q")));
+        Expect("Sending a worker request preserves the hall selection", (7, Cap("크루", "Q")));
     }
 
     // Crews take longer the more crews and troops the commander has and cost more the more crews it has;
@@ -1091,12 +1091,12 @@ public partial class CommandPanelChecks : Main
     {
         Receive("TRAIN_DEF 0 0 0 0 6.5 0 0.25 0 7");
         Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 0, 0, 6.5)) &&
-            _slots[7].TooltipText.Contains(Lang.F("노동자·병력 1명당 +{0:0.##}초", 0.25)) &&
-            _slots[7].TooltipText.Contains(Lang.F("노동자 1명당 목재 +{0:N0}", 7)),
+            _slots[7].TooltipText.Contains(Lang.F("크루·병력 1명당 +{0:0.##}초", 0.25)) &&
+            _slots[7].TooltipText.Contains(Lang.F("크루 1명당 목재 +{0:N0}", 7)),
             "Before TRAIN_TIME the worker button shows the base terms and the per-head rules");
         Receive("TRAIN_TIME 0 9.75 13 63");
         Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 63, 0, 9.75)) &&
-            _slots[7].TooltipText.Contains(Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", 0.25, 13)),
+            _slots[7].TooltipText.Contains(Lang.F("크루·병력 1명당 +{0:0.##}초 (지금 {1}명)", 0.25, 13)),
             "The worker button shows the server's current time, price and headcount");
         foreach (string invalid in new[] { "TRAIN_TIME 0 -1 13 63", "TRAIN_TIME 0 NaN 13 63", "TRAIN_TIME 0 9 -1 63", "TRAIN_TIME 0 9 13 -1",
                      "TRAIN_TIME 99 9 1 63", "TRAIN_TIME 0 9 13", "TRAIN_TIME 0 9 13 63 extra" })
@@ -1131,9 +1131,9 @@ public partial class CommandPanelChecks : Main
             _slots[9].TooltipText.Contains(TrainTerms(47, 6, 11.5)), "Barracks buttons display the server's terms");
         // Troops with no production time come out as soon as the crew and its loads are in; the barracks then rests.
         Receive("TRAIN_DEF 1 4 41 0 0 1 0 7.5 0");
-        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · 즉시", 41, 0, 1)) &&
-            _slots[7].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)) &&
-            !_slots[8].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)),
+        Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 크루 {2} · 즉시", 41, 0, 1)) &&
+            _slots[7].TooltipText.Contains(Lang.F("크루와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)) &&
+            !_slots[8].TooltipText.Contains(Lang.F("크루와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)),
             "An instant troop shows no production time and the building's rest");
         Receive("TRAIN_DEF 1 4 41 0 9.5 1 0 0 0");
         int unitCount = Units.LiveUnits.Count;
@@ -1281,7 +1281,7 @@ public partial class CommandPanelChecks : Main
         Receive("QUEUE 601 0 9002:2:7:0 9003:1:9:1");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(!producer.ProductionJobs[0].Inside && producer.ProductionJobs[1].Inside &&
-            details.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text.Contains(Lang.T("노동자 오는 중"))),
+            details.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text.Contains(Lang.T("크루 오는 중"))),
             "A job whose worker is still walking is shown as on the way");
         before = _commands.Count;
         Units.RequestCancelTraining(producer, 9001);

@@ -67,7 +67,7 @@ public partial class GearPanel : Control
         _body.AddChild(content);
         var header = new HBoxContainer { Name = "Header", MouseFilter = MouseFilterEnum.Ignore };
         content.AddChild(header);
-        var title = Text(Lang.T("미니언 편성"), Hud.TitleSize, Hud.BrassLight);
+        var title = Text(Lang.T("기어 편성"), Hud.TitleSize, Hud.BrassLight);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(title);
         _stoneLabel = Text("", Hud.CaptionSize + 1, new Color("9ce7b5"));
@@ -105,7 +105,7 @@ public partial class GearPanel : Control
         _picker.AddChild(pickerContent);
         var pickerHeader = new HBoxContainer { Name = "Header", MouseFilter = MouseFilterEnum.Ignore };
         pickerContent.AddChild(pickerHeader);
-        _pickerTitle = Text(Lang.T("미니언 변경"), Hud.TitleSize, Hud.BrassLight);
+        _pickerTitle = Text(Lang.T("기어 변경"), Hud.TitleSize, Hud.BrassLight);
         _pickerTitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         pickerHeader.AddChild(_pickerTitle);
         var close = MakeButton("Close", "×", new Vector2(24, 24));
@@ -301,7 +301,7 @@ public partial class GearPanel : Control
         _slotButtons.Clear();
         if (_lanes.Count == 0)
         {
-            var empty = Text(Lang.T("라인별 미니언 편성을 불러오는 중…"), Hud.BodySize, Hud.Muted);
+            var empty = Text(Lang.T("라인별 기어 편성을 불러오는 중…"), Hud.BodySize, Hud.Muted);
             empty.CustomMinimumSize = new Vector2(0, 92);
             empty.VerticalAlignment = VerticalAlignment.Center;
             _rows.AddChild(empty);
@@ -322,7 +322,7 @@ public partial class GearPanel : Control
             if (_experienceRule is GearExperienceRuleSnapshot rule)
             {
                 name.MouseFilter = MouseFilterEnum.Pass;
-                name.TooltipText = Lang.F("상대 영웅이 미니언 한 기에서 받는 경험치\n기본 {0}칸에서 추가 1칸마다 {1}%p 감소\n다음 웨이브의 이 라인 모든 미니언에 적용",
+                name.TooltipText = Lang.F("상대 파일럿이 기어 한 기에서 받는 경험치\n기본 {0}칸에서 추가 1칸마다 {1}%p 감소\n다음 웨이브의 이 라인 모든 기어에 적용",
                     rule.BaseSlots, rule.ReductionPerSlot);
             }
             row.AddChild(name);
@@ -347,7 +347,7 @@ public partial class GearPanel : Control
             bool full = _rules is GearRulesSnapshot limit && lane.UnitTypes.Length >= limit.MaxSlots;
             add.Disabled = full || _pendingLane.HasValue || !_rules.HasValue || _options.Count == 0;
             add.TooltipText = full ? Lang.F("최대 {0}명까지 편성할 수 있습니다", _rules.Value.MaxSlots)
-                : Lang.T("미니언 영구 추가\n한 번 구매하면 이후 매 웨이브마다 생성됩니다");
+                : Lang.T("기어 영구 추가\n한 번 구매하면 이후 매 웨이브마다 생성됩니다");
             row.AddChild(add);
             _slotButtons.Add((add, index, true));
             add.Pressed += () => OpenPicker(index, -1, add);
@@ -364,14 +364,14 @@ public partial class GearPanel : Control
         if (slot >= 0 && !Choices(lane.UnitTypes[slot]).Any())
         {
             ClosePicker();
-            SetHint(Lang.T("근접 미니언만 2티어 강화 가능"));
+            SetHint(Lang.T("근접 기어만 2티어 강화 가능"));
             return;
         }
         _pickerLane = laneIndex;
         _pickerSlot = slot;
         _pickerRevision = lane.Revision;
         _pickerAnchor = anchor;
-        _pickerTitle.Text = slot < 0 ? Lang.F("{0} · 미니언 추가", LaneName(laneIndex)) : Lang.F("{0} · {1}번 2티어 강화", LaneName(laneIndex), slot + 1);
+        _pickerTitle.Text = slot < 0 ? Lang.F("{0} · 기어 추가", LaneName(laneIndex)) : Lang.F("{0} · {1}번 2티어 강화", LaneName(laneIndex), slot + 1);
         ClearChildren(_choices);
         _optionButtons.Clear();
         foreach (Choice option in Choices(slot < 0 ? null : lane.UnitTypes[slot]))
@@ -439,7 +439,7 @@ public partial class GearPanel : Control
                 _lanes.TryGetValue(laneIndex, out var lane) && lane.UnitTypes.Length >= rules.MaxSlots;
             button.Disabled = full || (add && !CanAffordAdd) || _pendingLane.HasValue || !_rules.HasValue || _options.Count == 0;
             if (add && !full) button.TooltipText = AddCost is not { } price ? Lang.T("슬롯 추가 가격을 받는 중")
-                : CanAffordAdd ? Lang.F("{0} {1:N0}으로 원하는 미니언을 이 라인에 영구 추가합니다\n보유 {0} {2:N0}",
+                : CanAffordAdd ? Lang.F("{0} {1:N0}으로 원하는 기어를 이 라인에 영구 추가합니다\n보유 {0} {2:N0}",
                     ResourceName(price.ResourceId), price.Amount, SlotFunds)
                 : Lang.F("{0} {1:N0}이 필요합니다 (보유 {2:N0})",
                     ResourceName(price.ResourceId), price.Amount, SlotFunds);
@@ -600,21 +600,21 @@ public partial class GearPanel : Control
     {
         0 => Lang.T("목재"), 2 => Lang.T("기름"), 3 => Lang.T("마석"), 4 => Lang.T("에테르"), _ => Lang.F("자원 {0}", resource)
     };
-    private static string GearName(uint type) => UnitCatalog.IsGear(type) ? UnitCatalog.Name(type) : Lang.F("미니언 {0}", type);
+    private static string GearName(uint type) => UnitCatalog.IsGear(type) ? UnitCatalog.Name(type) : Lang.F("기어 {0}", type);
     private static string Description(uint type) => type switch
     {
         100 => Lang.T("앞에서 적을 막는 근접 전투원"), 101 => Lang.T("뒤에서 공격하는 원거리 전투원"),
         102 => Lang.T("사망 시 주변 아군 최대 HP 10% 회복"),
         103 => Lang.T("등에 진 화로로 주변 적 유닛을 계속 태우는 근접 전투원"),
-        104 => Lang.T("주변 아군 영웅·병력이 받는 피해 일부를 대신 받는 근접 전투원"),
-        105 => Lang.T("맞힌 화살의 전기가 주변 적에게 튕기는 원거리 전투원"), _ => Lang.T("라인을 따라 전진하는 미니언")
+        104 => Lang.T("주변 아군 파일럿·병력이 받는 피해 일부를 대신 받는 근접 전투원"),
+        105 => Lang.T("맞힌 화살의 전기가 주변 적에게 튕기는 원거리 전투원"), _ => Lang.T("라인을 따라 전진하는 기어")
     };
 
     // Effect numbers come from MINION_UPGRADE; the server applies the effect.
     private static string Effect(GearUpgradeSnapshot upgrade) => upgrade.UnitType switch
     {
-        103 => Lang.F("주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·노동자·정글몹 제외)", upgrade.Radius, upgrade.Percent),
-        104 => Lang.F("주변 {0:0.#}m 아군 영웅·병력이 받는 피해의 {1:0.#}%를 대신 받음 (여러 기여도 가장 가까운 한 기만)", upgrade.Radius, upgrade.Percent),
+        103 => Lang.F("주변 {0:0.#}m의 적 유닛에게 1초마다 자기 최대 체력의 {1:0.#}% 피해 (건물·크루·정글몹 제외)", upgrade.Radius, upgrade.Percent),
+        104 => Lang.F("주변 {0:0.#}m 아군 파일럿·병력이 받는 피해의 {1:0.#}%를 대신 받음 (여러 기여도 가장 가까운 한 기만)", upgrade.Radius, upgrade.Percent),
         105 => Lang.F("공격이 맞으면 {0:0.#}m 안의 다른 적에게 공격력의 {1:0.#}%, 다시 {2:0.#}%로 튕김 (소수점 내림·최소 1, 이미 맞은 적 제외, 건물·정글몹 제외)",
             upgrade.Radius, upgrade.Percent, upgrade.Percent * upgrade.Percent / 100),
         _ => ""

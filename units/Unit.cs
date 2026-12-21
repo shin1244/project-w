@@ -290,7 +290,7 @@ public partial class Unit : Node3D
         direction.Y = 0f;
         GlobalPosition = next;
 
-        // 이동식 포격차는 추적 중에도 보행 차체를 이동 방향으로 향하게 하고, 아래에서 포탑만 표적에 맞춥니다.
+        // 이동식 타설포는 추적 중에도 보행 차체를 이동 방향으로 향하게 하고, 아래에서 포탑만 표적에 맞춥니다.
         bool mobilePourCannon = UnitType == UnitCatalog.PourCannon && Siege?.Mode is null or SiegeMode.Mobile;
         // 첫 스폰은 제외하고, 움직였을 때만 모델의 정면(-Z)을 이동 방향으로 돌립니다.
         if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobilePourCannon)
