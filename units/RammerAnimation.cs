@@ -479,7 +479,6 @@ public partial class RammerAnimation : Node
     {
         if (!_unit.IsVisibleInTree()) return;
         Sfx.At(heavy ? "rammer-drop-hit" : "rammer-slam", point);
-        CameraShake.Kick(this, point, heavy ? .26f : .13f);
         _impactSteam = heavy ? .42f : .22f;
         for (int i = 0; i < 3; i++)
             Stomp(point + new Vector3((float)GD.RandRange(-.6, .6), 0, (float)GD.RandRange(-.6, .6)));
