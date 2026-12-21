@@ -47,6 +47,7 @@ var _legs: Array[Dictionary] = []
 var _arm_r: Dictionary
 var _arm_l: Dictionary
 var _body_rest: Vector3
+var _torso_rest: Vector3
 var _time := 0.0
 var _prev_t := 0.0
 var _fixed_step := 0.0
@@ -82,6 +83,7 @@ func _ready() -> void:
 	_body = _model.find_child("Body", true, false) as Node3D
 	_body_rest = _body.position
 	_torso = _body.get_node("Torso") as Node3D
+	_torso_rest = _torso.position
 	_drum = _model.find_child("LiftDrum", true, false) as Node3D
 	_ball = _model.find_child("Ball", true, false) as Node3D
 	for link in (_model.find_child("Chain", true, false) as Node3D).get_children():
@@ -319,7 +321,7 @@ func _process(delta: float) -> void:
 	var drop_ball_y := -1.0
 	if walking:
 		torso_yaw = stride_weight * 0.112 * sin(gait * TAU - 0.52)
-		torso_lean = stride_weight * (-0.095 + 0.043 * cos(gait * TAU * 2.0 - 0.8))
+		torso_lean = stride_weight * (-0.035 + 0.026 * cos(gait * TAU * 2.0 - 0.8))
 		hand_r += stride_weight * Vector3(0.19, -0.05 + 0.11 * sin(gait * TAU - 0.92), sin(gait * TAU) * 0.32)
 		hand_l += stride_weight * Vector3(0, 0, -sin(gait * TAU) * 0.2)
 	elif t < SWING_END:
@@ -400,6 +402,8 @@ func _process(delta: float) -> void:
 		_ik(leg.thigh, leg.knee, THIGH, SHIN, targets[i], _model.global_basis * pole)
 		(leg.foot as Node3D).global_basis = _model.global_basis
 	# 상반신은 몸통보다 한 박자 늦게 따라온다.
+	var balance := (1.0 - brace) * (1.0 - smoothstep(0.0, 0.3, lurch))
+	_torso.position = _torso_rest + Vector3.BACK * (0.27 * balance)
 	_torso.rotation = Vector3(torso_lean + _dip * 0.4, torso_yaw, -_roll_lag * 3.0)
 	if _driver != null:
 		_driver.rotation = Vector3(-0.46 * _dip - 0.028 * sin(t * 3.0), -torso_yaw * 0.09, -roll * 0.58)

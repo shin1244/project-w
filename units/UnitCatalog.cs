@@ -43,13 +43,13 @@ public static class UnitCatalog
     // 화면 모델 크기(docs/art-direction.md#크기와-겹침). 모델이 서버 몸(반지름)의 두 배쯤이라 무리가 한 덩어리로
     // 겹쳐 보였으므로, 수가 많은 크루·병력·기어는 몸에 가깝게 줄인다. 파일럿·공성추·정글 몬스터는 그대로
     // 두어 크기만으로도 중요한 유닛이 먼저 보인다. 보이는 모습만 바뀌고 선택 범위·충돌·사거리는 같다.
-    // 기체(오토마타)는 멀리서도 육중해 보이게 1.2배(타설포는 원래 커서 1.1배)로 키우고 무게감 연출을 붙인다
+    // 기체(오토마타)는 멀리서도 육중해 보이게 1.08배(타설포는 .99배)로 키우고 무게감 연출을 붙인다
     // (2026-12-15 사용자 결정, MachineWeight). 기어도 잘 보이게 살짝 키웠다.
     public static float ModelScale(uint type) => type switch
     {
         // 크루(크루)는 장면 자체를 작고 길쭉하게(키 약 1, 원통 반지름 0.4) 만들어 줄이지 않는다(2026-12-15).
-        Rammer or Nailer or Ash => 1.2f,
-        PourCannon => 1.1f,
+        Rammer or Nailer or Ash => 1.08f,
+        PourCannon => .99f,
         _ when IsGear(type) => .95f,
         _ => 1f
     };

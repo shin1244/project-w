@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 // ASH (After-Sales Heavy, units/models/AshWalker.glb) animation controller.
 // The server selects the patient and site mode; only move the hardware and operator locally.
-//  - Mobile Mode: 4-legged spider-crane diagonal walk, crane folded behind back, close-range repair arm.
+//  - Mobile Mode: 4-legged spider-crane diagonal walk, rear-folded jib, close-range repair arm.
 //  - Site Mode: 4 outrigger legs splayed wide, chassis lowered, tall truss crane erected & yawed toward patient.
 public partial class QuackDoctorAnimation : Node
 {
@@ -22,12 +22,14 @@ public partial class QuackDoctorAnimation : Node
     private Unit _unit;
     private QuackDoctorRig _rig;
     private Node3D _body, _basket, _pilot, _wrench, _torch, _elbow, _clamp, _sparks;
-    private Node3D _turret, _mast, _jib, _hook;
+    private Node3D _turret, _mast, _slide, _headstock, _lift, _jib, _hook, _cable;
     private readonly List<Leg> _legs = new();
-    private Vector3 _last, _seat, _jibRest;
+    private Vector3 _last, _seat;
     private float _phase, _walk, _reach, _time, _jab = 1, _turretYaw;
     private bool _known;
     private SiegeMode _lastMode = SiegeMode.Mobile;
+    public bool PreviewSite { get; set; }
+    private float _previewDeployment;
 
     public override void _Ready()
     {
@@ -44,8 +46,11 @@ public partial class QuackDoctorAnimation : Node
         _sparks = _elbow.GetNode<Node3D>("Tool/BeamOrigin/Sparks");
         _turret = _body.GetNode<Node3D>("CraneTurret");
         _mast = _turret.GetNode<Node3D>("CraneMast");
+        _slide = _mast.GetNode<Node3D>("Slide");
+        _headstock = _mast.GetNode<Node3D>("Headstock");
+        _lift = _mast.GetNode<Node3D>("Lift");
         _jib = _mast.GetNode<Node3D>("CraneJib");
-        _jibRest = _jib.Position;
+        _cable = _jib.GetNode<Node3D>("Cable");
         _hook = _jib.GetNode<Node3D>("Hook");
 
         foreach (string name in LegNames)
@@ -83,7 +88,8 @@ public partial class QuackDoctorAnimation : Node
         if (mode == SiegeMode.Deploying && _lastMode != SiegeMode.Deploying && _unit.IsVisibleInTree())
             Sfx.At("ash-deploy", _unit.GlobalPosition);
         _lastMode = mode;
-        float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? 0;
+        _previewDeployment = Mathf.MoveToward(_previewDeployment, PreviewSite ? 1 : 0, dt);
+        float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? _previewDeployment;
         float site = Mathf.SmoothStep(0, 1, deploy);
         bool deployed = mode == SiegeMode.Deployed;
 
@@ -115,7 +121,7 @@ public partial class QuackDoctorAnimation : Node
             Leg leg = _legs[i];
             float sx = leg.Right ? 1 : -1, sz = leg.Front ? -1 : 1;
             Vector3 moveFoot = new(sx * .72f, 0, sz * .64f);
-            Vector3 siteFoot = new(sx * 1.05f, 0, sz * .95f);
+            Vector3 siteFoot = new(sx * 1.18f, 0, sz * 1.04f);
             Vector3 foot = moveFoot.Lerp(siteFoot, site);
 
             // Diagonal pairs (FL+RR vs FR+RL) alternate swing phase while walking.
@@ -130,30 +136,28 @@ public partial class QuackDoctorAnimation : Node
                 weight.Stomp(leg.Foot.GlobalPosition);
             leg.Landed = landed;
 
-            PlaceLeg(leg, _body.Position + leg.HipOffset, foot, new Vector3(sx, 0, sz));
+            PlaceLeg(leg, _body.Position + leg.HipOffset, foot, new Vector3(sx, 0, -sz * .6f));
         }
 
-        // 3-stage telescopic crane deployment:
-        //  - Mobile Mode (site == 0): mast retracted & jib tucked compactly behind the mast (zero overlap).
-        //  - Site Mode (site == 1): mast telescopes upright -> jib swings forward & extends -> hook drops.
-        float mastT = Mathf.SmoothStep(0, 1, Mathf.Clamp(site / .52f, 0, 1));
-        float jibT = Mathf.SmoothStep(0, 1, Mathf.Clamp((site - .32f) / .56f, 0, 1));
-        float hookT = Mathf.SmoothStep(0, 1, Mathf.Clamp((site - .68f) / .32f, 0, 1));
-        float mastScaleY = Mathf.Lerp(.42f, 1f, mastT);
-        _mast.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(18f, 0f, mastT)), 0, 0);
-        _mast.Scale = new Vector3(1, mastScaleY, 1);
-
-        // Keep jib cleanly behind the mast (+Z clearance) while stowed so the two trusses never intersect.
-        // Because the stowed jib is rotated -88 deg X, the mast's Y-scale naturally compacts the jib's length
-        // without distorting its square cross-section.
-        _jib.Position = new Vector3(_jibRest.X, _jibRest.Y, _jibRest.Z + Mathf.Lerp(.30f, 0f, jibT));
-        _jib.Rotation = new Vector3(Mathf.DegToRad(Mathf.Lerp(-88f, 0f, jibT)), 0, 0);
-        _jib.Scale = Vector3.One;
-
-        _hook.Visible = hookT > .05f;
+        // Slide the rigid stages inside one another. Only the hanging cable changes length.
+        // Fold the mast behind the hull. Counter-rotate the jib so its tip stays
+        // above the rear hinge until the pivot clears the deck.
+        float raise = Mathf.SmoothStep(0, .72f, site);
+        float unfold = Mathf.SmoothStep(.16f, .82f, site);
+        float mastAngle = 101f * (1 - raise);
+        float boomAngle = 90f * (1 - unfold);
+        _mast.Rotation = Vector3.Right * Mathf.DegToRad(mastAngle);
+        float travel = Mathf.Lerp(.20f, .44f, Mathf.SmoothStep(.5f, .88f, site));
+        _slide.Position = Vector3.Up * (-.14f + travel);
+        _lift.Position = Vector3.Up * (-.14f + 2 * travel);
+        _headstock.Position = _jib.Position = Vector3.Up * (.36f + 2 * travel);
+        _jib.Rotation = Vector3.Right * Mathf.DegToRad(boomAngle - mastAngle);
+        _hook.Visible = _cable.Visible = site > .87f;
         if (_hook.Visible)
         {
-            _hook.Scale = new Vector3(1, Mathf.Max(.05f, hookT), 1);
+            float hookScale = Mathf.Clamp((site - .87f) / .13f, .05f, 1f);
+            _cable.Scale = new Vector3(1, hookScale, 1);
+            _hook.Position = _cable.Position + Vector3.Up * (.62f * (1 - hookScale));
             _hook.Rotation = new Vector3(.08f * work * Mathf.Sin(_time * 2.5f), 0, .05f * Mathf.Cos(_time * 2.1f));
         }
 

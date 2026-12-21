@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// Actual gameplay scenes with synthetic HEALING snapshots. F6: T team, 1/2 camera, Space attack, H heal on/off.
+// Actual gameplay scenes with synthetic HEALING snapshots. F6: T team, V crane, 1/2 camera, Space attack, H heal on/off.
 // --capture saves docs/images/healer-units-preview.png; --overhead uses the high game camera.
 public partial class HealerUnitsPreview : Node3D
 {
@@ -119,6 +119,10 @@ public partial class HealerUnitsPreview : Node3D
             _healing = !_healing;
             foreach (var (healer, patient) in _pairs) healer.ApplyHealing(_healing ? patient.UnitId : 0);
         }
+        if (key.Keycode == Key.V)
+            foreach (Unit unit in _units.Values)
+                if (unit.GetNodeOrNull<QuackDoctorAnimation>("QuackDoctorAnimation") is { } animation)
+                    animation.PreviewSite = !animation.PreviewSite;
         if (key.Keycode == Key.G)
             foreach (Unit unit in _units.Values)
                 if (unit.GetNodeOrNull<Node3D>("Visual/Rig") is QuackDoctorRig rig) rig.Overtime = !rig.Overtime;

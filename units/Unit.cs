@@ -107,6 +107,8 @@ public partial class Unit : Node3D
             : HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsGear(UnitType)) AddGearTeamDisc();
         if (UnitType == UnitCatalog.Crew) AddCarryIcon();
+        if (UnitType is UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.PourCannon)
+            ShadeHeavyRig(visual.GetNode<Node3D>("Rig"));
         _teamMaterials = new TeamMaterials(visual);
         // 파일럿은 다른 AOS처럼 진영색 없이 파일럿마다 고유색을 입는다.
         if (_pilot) _teamMaterials.ApplyColor(UnitCatalog.PilotColor(UnitType));
@@ -122,7 +124,52 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    // 기체는 걸음 먼지로 무게를 보인다(docs/art-direction.md#크기와-겹침).
+    // Rammer shades its merged surfaces in RammerAnimation. The other rigs share
+    // original materials across joints, so keep upper and lower variants separate.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<StandardMaterial3D,
+        System.Collections.Generic.Dictionary<uint, StandardMaterial3D>> HeavyFinishes = new();
+
+    private void ShadeHeavyRig(Node3D rig)
+    {
+        foreach (MeshInstance3D mesh in rig.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            if (mesh.Mesh == null) continue;
+            string path = rig.GetPathTo(mesh).ToString();
+            bool low = path.Contains("Leg") || path.StartsWith("Undercarriage") ||
+                path.StartsWith("Stakes") || path.StartsWith("Hull/Jack") || path == "Hull/Mesh";
+            uint finishKey = low ? 0 : UnitType;
+            for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mesh.GetActiveMaterial(i) is not StandardMaterial3D source ||
+                    source.Transparency != BaseMaterial3D.TransparencyEnum.Disabled ||
+                    source.EmissionEnabled || source.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded) continue;
+                var variants = HeavyFinishes.GetOrCreateValue(source);
+                if (!variants.TryGetValue(finishKey, out var finish))
+                {
+                    finish = (StandardMaterial3D)source.Duplicate();
+                    finish.ResourceName = source.ResourceName;
+                    float light = finishKey switch
+                    {
+                        UnitCatalog.Nailer => 1.12f,
+                        UnitCatalog.Ash => 1.08f,
+                        UnitCatalog.PourCannon => .89f,
+                        _ => .58f
+                    };
+                    finish.AlbedoColor *= new Color(light, light, light);
+                    finish.Roughness = Mathf.Max(.55f, finish.Roughness);
+                    if (source.ResourceName == "team_enamel")
+                    {
+                        if (low) finish.SetMeta("enamel_value", .85f);
+                        else TeamMaterials.FinishUpperEnamel(finish);
+                    }
+                    variants[finishKey] = finish;
+                }
+                if (mesh.MaterialOverride != null) { mesh.MaterialOverride = finish; break; }
+                mesh.SetSurfaceOverrideMaterial(i, finish);
+            }
+        }
+    }
+
     private void AddMachineWeight(float scale)
     {
         (float radius, float stride) = UnitType switch

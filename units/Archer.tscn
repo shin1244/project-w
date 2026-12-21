@@ -5,6 +5,10 @@
 [ext_resource type="Script" path="res://units/PneumaticRifleAnimation.cs" id="3_animation"]
 [ext_resource type="Shader" path="res://visuals/SteamKnightShadow.gdshader" id="4_shadow"]
 
+[ext_resource type="PackedScene" path="res://units/models/foundry/TakaCowl.glb" id="mod_TakaCowl"]
+[ext_resource type="PackedScene" path="res://units/models/foundry/TakaRail.glb" id="mod_TakaRail"]
+[ext_resource type="PackedScene" path="res://units/models/foundry/TakaVisor.glb" id="mod_TakaVisor"]
+
 [sub_resource type="ShaderMaterial" id="Shade"]
 shader = ExtResource("4_shadow")
 shader_parameter/four_feet = true
@@ -20,7 +24,7 @@ height = 2.916
 [node name="Archer" instance=ExtResource("1_base")]
 UnitType = 2
 HealthBarHeight = 2.916
-BodyRadius = 0.85
+BodyRadius = 0.9775
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
 scale = Vector3(0.972, 0.972, 0.972)
@@ -36,7 +40,13 @@ position = Vector3(0, 1.458, 0)
 shape = SubResource("Selection")
 
 [node name="SelectionRing" parent="." index="2"]
-scale = Vector3(1.17, 1, 1.17)
+scale = Vector3(1.36, 1, 1.36)
 
 [node name="PneumaticRifleAnimation" type="Node" parent="."]
 script = ExtResource("3_animation")
+
+[node name="TakaCowl" parent="Visual/Rig/Body" instance=ExtResource("mod_TakaCowl")]
+
+[node name="TakaRail" parent="Visual/Rig/Rifle" instance=ExtResource("mod_TakaRail")]
+
+[node name="TakaVisor" parent="Visual/Rig/Head" instance=ExtResource("mod_TakaVisor")]

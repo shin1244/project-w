@@ -11,13 +11,21 @@ public sealed class TeamMaterials : IDisposable
     // 아군 도장만 채도를 더 남겨, 같은 밀집 장면에서 보이는 진영색 면적이 빨강의 약 1/3에서 비슷한 수준이 되게 한다.
     private const float FriendlyEnamelSaturation = 1.4f;
 
+    // Painted steel on the upper hull should retain its hue under the warm rim light.
+    public static void FinishUpperEnamel(BaseMaterial3D material)
+    {
+        material.Metallic = .28f;
+        material.SetMeta("enamel_value", 1.32f);
+        material.SetMeta("enamel_saturation", 1.6f);
+    }
+
     private sealed class TintMaterial
     {
         public StandardMaterial3D Material;
         public Color OriginalColor;
         public float Shade;
         public bool Enamel;
-        public float EnamelSaturation;
+        public float EnamelSaturation, EnamelValue;
     }
 
     private sealed class Binding
@@ -53,7 +61,7 @@ public sealed class TeamMaterials : IDisposable
             if (entry.Enamel)
             {
                 float saturation = color.S * .7f * entry.EnamelSaturation * (relationship == 1 ? FriendlyEnamelSaturation : 1f);
-                color = Color.FromHsv(color.H, Mathf.Min(saturation, 1f), color.V * .87f);
+                color = Color.FromHsv(color.H, Mathf.Min(saturation, 1f), Mathf.Min(1f, color.V * .87f * entry.EnamelValue));
             }
             entry.Material.AlbedoColor = relationship == 0
                 ? entry.OriginalColor
@@ -106,6 +114,7 @@ public sealed class TeamMaterials : IDisposable
                 Material = (StandardMaterial3D)source.Duplicate(),
                 OriginalColor = source.AlbedoColor,
                 Enamel = source.ResourceName == "team_enamel",
+                EnamelValue = source.GetMeta("enamel_value", 1f).AsSingle(),
                 EnamelSaturation = source.GetMeta("enamel_saturation", 1f).AsSingle(),
                 Shade = shade
             };
