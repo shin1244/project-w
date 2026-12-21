@@ -1,5 +1,4 @@
 using System.Globalization;
-using Godot;
 
 // 작업판의 작업 하나(JOB). 건설은 건물 중심 좌표,
 // 운반·줍기는 집을 더미(집은 뒤에는 나르는 노동자) 좌표를 씁니다.

@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using Godot;
 
 // PUMP_STAFF 건물ID 목표 지금 최대: 우리 시추탑·석탄 시추기의 일할 노동자 수(PUMP_WORKERS로 정함)와 지금 일하는 수.
 // 같은 팀에게만 오고, 서버가 노동자를 보내고 내보냅니다. 클라이언트는 패널에 보여 주기만 합니다.

@@ -126,7 +126,7 @@ internal sealed class SteamArtilleryPose
 
     private static float Ease(float value) => Mathf.SmoothStep(0, 1, Mathf.Clamp(value, 0, 1));
 
-    public void Apply(float deployment, float gait, float walk, float recoil, bool siegeShot, float siegeTravel, float dt, bool returnAim,
+    public void Apply(float deployment, float gait, float recoil, bool siegeShot, float siegeTravel, float dt, bool returnAim,
         bool mobileAttacking, Vector3? target)
     {
         // Tuck the legs, then lower the hull while keeping the underside vents clear. Equal ticks reproduce the same pose.

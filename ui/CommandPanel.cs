@@ -47,7 +47,6 @@ public partial class CommandPanel : PanelContainer
     private DisplayMode _display;
     private int _buildTier; // The worker's open construction menu: 0 none, 1 (Z) or 2 (X).
     private bool BuildMenu => _display is DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo;
-    private static bool IsProduction(DisplayMode mode) => mode is DisplayMode.ProductionBuild or DisplayMode.ProductionUnits or DisplayMode.ProductionUpgrades or DisplayMode.ProductionZones;
     private DisplayMode ProductionDisplay => Page switch
     {
         ProductionPage.Build => DisplayMode.ProductionBuild,

@@ -96,16 +96,6 @@ public partial class BuildingManager
         }
     }
 
-    public int VisibleRallyOverviewMarkers
-    {
-        get
-        {
-            int count = 0;
-            foreach (RallyMarker marker in _overviewMarkers) if (marker.Visible) count++;
-            return count;
-        }
-    }
-
     // 건물이 생기고 사라지거나 완성되는 것을 따로 듣지 않고, 보는 동안 0.25초마다 다시 그립니다.
     private void UpdateRallyOverview(double delta)
     {

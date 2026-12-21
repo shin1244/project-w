@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 
 // 지휘관 화면에서 우리 편 완성된 시추탑·석탄 시추기 위에 [-] [N] [+]를 띄웁니다. N은 서버 PUMP_STAFF의

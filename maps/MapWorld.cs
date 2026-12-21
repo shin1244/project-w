@@ -4,7 +4,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Linq;
-using System.Globalization;
 
 // 맵의 기본 상태를 로컬에서 생성하고 서버 변경분을 적용합니다.
 public partial class MapWorld : Node3D
@@ -221,7 +220,7 @@ public partial class MapWorld : Node3D
         _felledTexture = ImageTexture.CreateFromImage(_felled);
         var floor = terrain.GetNode<MeshInstance3D>("TerrainSurface");
         ((ShaderMaterial)floor.Mesh.SurfaceGetMaterial(0)).SetShaderParameter("felled_mask", _felledTexture);
-        CreateOverlays(terrain);
+        CreateOverlays();
         foreach (var area in map.ActivityAreas.Where(a=>a.Kind=="spawn"))
         {
             Vector3 center=new(area.Center[0],0,area.Center[1]);

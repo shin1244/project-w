@@ -8,7 +8,7 @@ using System.Collections.Generic;
 // 표시만 하며, 더미의 양과 자리는 서버가 정합니다.
 public partial class ResourcePiles : Node3D
 {
-    private const uint Wood = 0, Oil = 2;
+    private const uint Oil = 2;
     private const int FullBlock = 100; // 2×2 묶음이 가득 찬 양: 이만큼일 때 가장 큰 더미를 그립니다.
     private const int MaxLogs = 10;    // 4 + 3 + 2 + 1단
     private const int MaxDrums = 6;    // 3 × 2줄
@@ -40,7 +40,7 @@ public partial class ResourcePiles : Node3D
 
     public int Count => _piles.Count;
 
-    public void Configure(Vector2 origin, float cellSize, Vector2I gridSize)
+    public void Configure(Vector2 origin, float cellSize)
     {
         _origin = origin;
         _cellSize = cellSize;

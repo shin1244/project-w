@@ -34,7 +34,6 @@ public partial class RallyMarker : Node3D
     public void ShowPoint(Vector3 from, RallySnapshot rally) =>
         ShowLine(from, rally.Position, new Color(rally.ResourceId != 0 ? "72f1ac" : "ffda73"));
 
-    public Color LineColor => _material.AlbedoColor;
 
     public void ShowLine(Vector3 from, Vector3 to, Color color)
     {

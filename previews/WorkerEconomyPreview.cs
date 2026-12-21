@@ -91,7 +91,7 @@ public partial class WorkerEconomyPreview : Node3D
                 storage.SetZone(new Vector2I(x, z), true);
         var piles = new ResourcePiles { Name = "ResourcePiles" };
         AddChild(piles);
-        piles.Configure(origin, 1f, grid);
+        piles.Configure(origin, 1f);
         piles.Set(901, 0, new Rect2I(20, 14, 2, 2), 100, false);
         piles.Set(902, 0, new Rect2I(22, 14, 2, 2), 60, false);
         piles.Set(903, 2, new Rect2I(24, 14, 2, 2), 100, false);
