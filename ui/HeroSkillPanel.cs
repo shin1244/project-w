@@ -308,7 +308,7 @@ public partial class HeroSkillPanel : PanelContainer
     {
         if (Definition(slot) is not SkillDefinitionSnapshot definition || !GodotObject.IsInstanceValid(target) ||
             !target.IsInsideTree() || target.IsQueuedForDeletion()) return false;
-        if (target is Unit { UnitType: UnitCatalog.Worker }) return false;
+        if (target is Unit { UnitType: UnitCatalog.Crew }) return false;
         uint? team = target switch { Unit u when !u.IsDying => u.Team, Building b => b.SideId, _ => null };
         return team.HasValue && (definition.Target switch
         { SkillTargetMode.Enemy => team != _team, SkillTargetMode.Ally => team == _team, _ => false });

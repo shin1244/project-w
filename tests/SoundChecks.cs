@@ -37,7 +37,7 @@ public partial class SoundChecks : Node3D
             UnitCatalog.MinionFurnace, UnitCatalog.MinionWarden, UnitCatalog.MinionArc };
         Check(minions.All(type => SoundBank.Death(type) == null && SoundBank.Swing(type, UnitActivity.Attack) == null),
             "Minions neither die nor strike with a sound");
-        Check(SoundBank.Swing(UnitCatalog.Worker, UnitActivity.Attack) == null &&
+        Check(SoundBank.Swing(UnitCatalog.Crew, UnitActivity.Attack) == null &&
             SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Gather) == null, "Only attacks by fighting units strike with a sound");
         Check(SoundBank.Swing(UnitCatalog.Rammer, UnitActivity.Attack) == "hit-melee" &&
             SoundBank.Swing(UnitCatalog.Nailer, UnitActivity.Attack) == "hit-ranged" &&

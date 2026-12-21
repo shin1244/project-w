@@ -38,7 +38,7 @@ Intel Core i7-6700K, Windows, 실제 168×92 맵, 500유닛, 2진영, 수신 큐
 | 이동 대형의 도착 지점 | 서버가 명령 수신 때 계산 | 내 유닛별 목적지 제안과 미리보기 | 명령 처리 일부. 일반 틱의 주된 병목은 아님 |
 | 즉각적인 이동 반응 예측 | 없음 | 내 화면에서 먼저 반응하고 서버 결과로 보정 | 체감 지연 개선. 단독으로 서버 계산을 줄이지 않음 |
 
-관련 클라이언트 구현은 `maps/FogOfWar.cs`, `maps/FogLightMesh.cs`, `maps/MapWorld.cs`, `units/WorkerAnimation.cs`, `units/UnitDeathEffect.cs`, `buildings/Building.cs`다. 서버는 포탑의 명중·피해를 즉시 계산하고, 클라이언트 `Building.PlayShot`이 짧은 궤적만 만든다. 현재 서버에는 넘겨줄 투사체 비행 시뮬레이션이 없다.
+관련 클라이언트 구현은 `maps/FogOfWar.cs`, `maps/FogLightMesh.cs`, `maps/MapWorld.cs`, `units/CrewAnimation.cs`, `units/UnitDeathEffect.cs`, `buildings/Building.cs`다. 서버는 포탑의 명중·피해를 즉시 계산하고, 클라이언트 `Building.PlayShot`이 짧은 궤적만 만든다. 현재 서버에는 넘겨줄 투사체 비행 시뮬레이션이 없다.
 
 ### 이동 보간
 

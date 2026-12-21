@@ -1,12 +1,12 @@
 using Godot;
 using System;
 
-// F6: art for the worker economy. A gathering zone with a drag preview over a forest with a cut clearing,
-// a storage zone with wood and oil piles plus one spilled pile, and workers at work.
+// F6: art for the crew economy. A gathering zone with a drag preview over a forest with a cut clearing,
+// a storage zone with wood and oil piles plus one spilled pile, and crews at work.
 // Lit and graded like game/Main.tscn and seen from the game camera's angle.
-// --capture saves docs/images/worker-economy.png; add --workers for the worker close-up
-// (docs/images/worker-model.png).
-public partial class WorkerEconomyPreview : Node3D
+// --capture saves docs/images/crew-economy.png; add --crews for the crew close-up
+// (docs/images/crew-model.png).
+public partial class CrewEconomyPreview : Node3D
 {
     private static readonly string[] TreeScenes = { "Oak", "Pine", "Birch", "Linden" };
 
@@ -14,10 +14,10 @@ public partial class WorkerEconomyPreview : Node3D
     {
         string[] args = OS.GetCmdlineUserArgs();
         bool capture = Array.Exists(args, a => a == "--capture");
-        bool workers = Array.Exists(args, a => a == "--workers");
+        bool crews = Array.Exists(args, a => a == "--workers");
         AddLighting();
         AddGrass();
-        if (workers) BuildWorkerLineup();
+        if (crews) BuildCrewLineup();
         else BuildYard();
         GetViewport().Msaa3D = Viewport.Msaa.Msaa4X;
 
@@ -25,7 +25,7 @@ public partial class WorkerEconomyPreview : Node3D
         for (int i = 0; i < 12; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();
-        string path = workers ? "res://docs/images/worker-model.png" : "res://docs/images/worker-economy.png";
+        string path = crews ? "res://docs/images/worker-model.png" : "res://docs/images/worker-economy.png";
         Error result = image.SavePng(path);
         GD.Print($"Worker economy art captured: {path} {result}");
         GetTree().Quit(result == Error.Ok ? 0 : 1);
@@ -109,12 +109,12 @@ public partial class WorkerEconomyPreview : Node3D
             if (cell.X > 2 && cell.X < 13 && cell.Y > 2.5f) continue; // the felled clearing
             AddTree(species, origin + cell, id++);
         }
-        // Workers: two felling at the zone's edge, one carrying logs, two hauling to storage.
-        AddWorker(origin + new Vector2(14.5f, 5.2f), 1, UnitActivity.Gather, 0, 200, id++);
-        AddWorker(origin + new Vector2(16.2f, 3.6f), 1, UnitActivity.Gather, 0, 140, id++);
-        AddWorker(origin + new Vector2(5.5f, 12f), 1, UnitActivity.Idle, 5, 270, id++);
-        AddWorker(origin + new Vector2(16.5f, 12.4f), 2, UnitActivity.Idle, 5, 90, id++);
-        AddWorker(origin + new Vector2(18.5f, 13.6f), 2, UnitActivity.Idle, 0, 250, id++);
+        // Crews: two felling at the zone's edge, one carrying logs, two hauling to storage.
+        AddCrew(origin + new Vector2(14.5f, 5.2f), 1, UnitActivity.Gather, 0, 200, id++);
+        AddCrew(origin + new Vector2(16.2f, 3.6f), 1, UnitActivity.Gather, 0, 140, id++);
+        AddCrew(origin + new Vector2(5.5f, 12f), 1, UnitActivity.Idle, 5, 270, id++);
+        AddCrew(origin + new Vector2(16.5f, 12.4f), 2, UnitActivity.Idle, 5, 90, id++);
+        AddCrew(origin + new Vector2(18.5f, 13.6f), 2, UnitActivity.Idle, 0, 250, id++);
 
         // --look=x,z,size frames a closer view of the same yard.
         Vector3 target = new(0, 0, 1f);
@@ -131,14 +131,14 @@ public partial class WorkerEconomyPreview : Node3D
         camera.LookAtFromPosition(target + new Vector3(0, 30, 21f), target, Vector3.Up);
     }
 
-    private void BuildWorkerLineup()
+    private void BuildCrewLineup()
     {
         // Allies facing the camera, then enemies turned to show the back: idle, swing, carry wood, carry oil.
         uint id = 1;
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < 4; i++)
             {
-                var unit = AddWorker(new Vector2((i - 1.5f) * 2.1f + (row == 0 ? -.3f : .3f), row == 0 ? 1f : -1.2f), row == 0 ? 1u : 2u,
+                var unit = AddCrew(new Vector2((i - 1.5f) * 2.1f + (row == 0 ? -.3f : .3f), row == 0 ? 1f : -1.2f), row == 0 ? 1u : 2u,
                     i == 1 ? UnitActivity.Gather : UnitActivity.Idle, i >= 2 ? 5 : 0, row == 0 ? 200 : 30, id++);
                 if (i == 3) unit.ApplyServerState(new UnitState(UnitActivity.Idle, 5, 0, 0, ResourceType.Oil));
             }
@@ -156,7 +156,7 @@ public partial class WorkerEconomyPreview : Node3D
         tree.Position = new Vector3(at.X, 0, at.Y);
     }
 
-    private Unit AddWorker(Vector2 at, uint team, UnitActivity activity, int carrying, float facing, uint id)
+    private Unit AddCrew(Vector2 at, uint team, UnitActivity activity, int carrying, float facing, uint id)
     {
         var unit = GD.Load<PackedScene>("res://units/Worker.tscn").Instantiate<Unit>();
         unit.Initialize(id, 0, team);

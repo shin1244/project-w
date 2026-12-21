@@ -63,7 +63,7 @@ public partial class BattleStage : Main
         public float SentHp;
         public bool Moved, Deployed, Anchored, Blocks;
         // Scripted parts: a passive unit picks no target and only walks to March; a pose is the
-        // STATE it shows while it has nothing to fight (a worker chopping, a hero channelling).
+        // STATE it shows while it has nothing to fight (a crew chopping, a hero channelling).
         public bool Passive, Building;
         public string Pose;
         public uint PoseFocus;
@@ -211,7 +211,7 @@ public partial class BattleStage : Main
         await Run(length, capture == null ? null : $"{capture}/scene-{scene}", shots);
     }
 
-    // The blue hero buys an item mid-fight: the crate drops at the blue spawn, a worker carries it
+    // The blue hero buys an item mid-fight: the crate drops at the blue spawn, a crew carries it
     // across the base to the hero, and the hero, armed with it, finishes the red minions.
     private (Shot[], float) ItemDelivery()
     {
@@ -221,10 +221,10 @@ public partial class BattleStage : Main
             Spawn(type, 2, at).Hp = 520;
         foreach ((Vector2 at, uint tree) in new[] { (new Vector2(-56.1f, -4f), 11931u), (new Vector2(-57.1f, -1.5f), 12440u) })
         {
-            Fighter chopper = Spawn(UnitCatalog.Worker, 1, at);
+            Fighter chopper = Spawn(UnitCatalog.Crew, 1, at);
             (chopper.Passive, chopper.Pose, chopper.PoseFocus) = (true, "GATHER", tree);
         }
-        Fighter porter = Spawn(UnitCatalog.Worker, 1, new Vector2(-73.5f, -6f));
+        Fighter porter = Spawn(UnitCatalog.Crew, 1, new Vector2(-73.5f, -6f));
         porter.Passive = true;
         Vector2 drop = new(-77, -3); // 2m from the hero spawn point, one of the server's eight drop spots
         float pickedUp = -1;
@@ -388,7 +388,7 @@ public partial class BattleStage : Main
             UnitCatalog.Rammer => (1100f, 5.5f, 1f, 1.1f, 16f, 1f),
             UnitCatalog.Nailer => (600f, 5.5f, 5.5f, 1.4f, 19f, .85f),
             UnitCatalog.PourCannon => (2000f, 4f, 6f, 3f, 60f, 1f),
-            UnitCatalog.Worker => (300f, 5f, 1f, 1f, 5f, .45f),
+            UnitCatalog.Crew => (300f, 5f, 1f, 1f, 5f, .45f),
             UnitCatalog.HeroGolem => (3000f, 7f, 1f, .9f, 40f, 1f),
             >= 200 and <= 203 => (3000f, 7f, 1f, .9f, 40f, .85f),
             _ => (500f, 5f, 1f, 1f, 10f, .6f)

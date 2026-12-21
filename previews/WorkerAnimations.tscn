@@ -1,5 +1,5 @@
 [gd_scene format=3]
-[ext_resource type="Script" path="res://previews/WorkerAnimations.cs" id="1"]
+[ext_resource type="Script" path="res://previews/CrewAnimations.cs" id="1"]
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
 background_color = Color(0.065, 0.085, 0.12, 1)

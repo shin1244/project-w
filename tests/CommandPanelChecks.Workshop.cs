@@ -24,7 +24,7 @@ public partial class CommandPanelChecks
         Receive("STOCK 2 22");
         Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(TrainTerms(61, 23, 19.5, 3)),
             "Production shows server oil/time terms and locks insufficient oil");
-        // The crew is the server's too: a machine several workers become shows how many.
+        // The crew is the server's too: a machine several crews become shows how many.
         Check(_slots[8].TooltipText.Contains(Lang.F("노동자 {0}명이 함께 조종", 3)), "A crewed machine shows the server's worker count");
         KeyStroke(input, Key.W);
         Units.RequestTrain(UnitCatalog.PourCannon);
@@ -109,7 +109,7 @@ public partial class CommandPanelChecks
         Receive("SIEGE_STATE 9200 DEPLOYED 0 0");
         Receive("SIEGE_STATE 9205 DEPLOYED 0 0");
         Check(ash.Siege is { Mode: SiegeMode.Deployed }, "ASH follows its crane site mode");
-        Check(Units.TryGetUnit(9205, out Unit worker) && worker.Siege == null, "Unit types without a site mode ignore siege state");
+        Check(Units.TryGetUnit(9205, out Unit crew) && crew.Siege == null, "Unit types without a site mode ignore siege state");
         Receive("REMOVE 9205");
         SiegeSnapshot acceptedSiege = pourCannon.Siege.Value;
         foreach (string invalid in new[] { "SIEGE_STATE 9201 MOBILE 1 2", "SIEGE_STATE 9201 DEPLOYED 0 2",

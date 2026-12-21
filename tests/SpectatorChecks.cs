@@ -131,8 +131,8 @@ public partial class SpectatorChecks : Main
             Receive("TEAM_LEVEL 1 8");
             Check(TeamProgress(1).Text == "Lv.—", "Unsynchronized world cannot accept public level snapshots");
             Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); Receive("UNIT 0 200 7 0 0 1");
-            Units.TryGetUnit(200,out var worker);
-            Check(Units.CanControl(worker) && Commands.Visible && !Spectator.Visible && Fog.Visible, "Playing again restores controls and normal fog");
+            Units.TryGetUnit(200,out var crew);
+            Check(Units.CanControl(crew) && Commands.Visible && !Spectator.Visible && Fog.Visible, "Playing again restores controls and normal fog");
             Receive("TEAM_EXP 1 2 35 150 13525"); Receive("TEAM_EXP 2 9 100 500 999999");
             Check(TeamProgress(1).Visible && TeamProgress(1).Text.Contains("Lv.2") && TeamProgress(2).Visible &&
                 TeamProgress(2).Text.Contains("Lv.—") && TeamBar(1).Visible && !TeamBar(2).Visible &&

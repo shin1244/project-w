@@ -6,7 +6,7 @@ public static class BuildingCatalog
     public const uint Last = Tunnel;
 
     // Supply (3) was removed with the supply rule (2026-12-09) and the branch (2) once storage zones took the
-    // workers' cargo (2026-12-10). Their numbers stay unused; the scenes remain for old replays and tests.
+    // crews' cargo (2026-12-10). Their numbers stay unused; the scenes remain for old replays and tests.
     public static bool IsPlayerBuildable(uint type) => type is > Supply and <= Last;
     // Buildings the server opens at an HQ tier; their menu stays locked until REQUIRES_TIER arrives.
     public static bool IsTierTwo(uint type) => type is Workshop or ResearchLab or CoalDrill or Tunnel;

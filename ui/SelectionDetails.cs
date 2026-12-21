@@ -124,7 +124,7 @@ public partial class SelectionDetails : PanelContainer
             icon.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             _statIcons[kind] = icon;
         }
-        // A worker's load: the resource's picture and the amount.
+        // A crew's load: the resource's picture and the amount.
         _carryRow = new HBoxContainer { Name = "CarryRow", MouseFilter = MouseFilterEnum.Stop };
         _carryRow.AddThemeConstantOverride("separation", 4);
         information.AddChild(_carryRow);
@@ -395,7 +395,7 @@ public partial class SelectionDetails : PanelContainer
         Show(StatIcon.StatKind.Armor, mobile, F(s.Armor), Lang.T("방어력"));
     }
 
-    // A worker shows its load as the resource's picture and the amount.
+    // A crew shows its load as the resource's picture and the amount.
     private void ShowCarry(Unit unit)
     {
         _carryRow.Visible = unit.UnitType == 0;
@@ -464,7 +464,7 @@ public partial class SelectionDetails : PanelContainer
         }
     }
 
-    // The worker for the front order may still be on its way; nothing is produced until it is inside.
+    // The crew for the front order may still be on its way; nothing is produced until it is inside.
     private static bool FrontInside(Building building) => building.ProductionJobs.Count == 0 || building.ProductionJobs[0].Inside;
 
     // Army units have no production time (TRAIN_DEF seconds 0): once inside, the bar is the building's rest

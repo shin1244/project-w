@@ -28,7 +28,7 @@ public partial class RecoveryClientChecks : Main
             CheckManaSync(wire);
             Begin();
             CheckSkillProgression(wire);
-            CheckWorkerSkillTargets(wire);
+            CheckCrewSkillTargets(wire);
             CheckMarshalSkillTargets(wire);
             CheckItemTiers(wire);
             Begin();
@@ -97,7 +97,7 @@ public partial class RecoveryClientChecks : Main
         }
         catch (Exception error) { GD.PushError(error.ToString());GetTree().Quit(1); }
     }
-    private void CheckWorkerSkillTargets(MemoryStream wire)
+    private void CheckCrewSkillTargets(MemoryStream wire)
     {
         Begin();
         Receive("UNIT 0 711 8 0 0 2");Receive("HP 711 500 500");

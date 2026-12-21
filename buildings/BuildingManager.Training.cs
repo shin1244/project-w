@@ -8,9 +8,9 @@ public partial class BuildingManager
     public TrainingDefinition? TrainingTerms(uint type) => _trainingDefinitions.TryGetValue(type, out var terms) ? terms : null;
     // The server's current time for units that slow down with headcount (TRAIN_TIME); null until it arrives.
     public TrainingTime? TrainingTimeNow(uint type) => _trainingTimes.TryGetValue(type, out var time) ? time : null;
-    // The server's current wood price for a unit whose price grows with the commander's workers; null until TRAIN_TIME arrives.
+    // The server's current wood price for a unit whose price grows with the commander's crews; null until TRAIN_TIME arrives.
     public long? TrainingWoodNow(uint type) =>
-        TrainingTerms(type) is TrainingDefinition { PerWorkerWood: > 0 } && TrainingTimeNow(type) is TrainingTime now ? now.Wood : null;
+        TrainingTerms(type) is TrainingDefinition { PerCrewWood: > 0 } && TrainingTimeNow(type) is TrainingTime now ? now.Wood : null;
     public BuildingDefinition? BuildingTerms(uint type) => _buildingDefinitions.TryGetValue(type, out var terms) ? terms : null;
 
     public void HandleTrainingDefinition(string[] parts)

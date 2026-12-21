@@ -14,8 +14,8 @@ public static class Protocol
     public static string BuildRecall(uint heroId) => FormattableString.Invariant($"RECALL {heroId}");
     public static string BuildPickupCrate(uint heroId, uint crateId)
         => FormattableString.Invariant($"PICKUP_CRATE {heroId} {crateId}");
-    public static string BuildDeliverItem(uint crateId, uint workerId)
-        => FormattableString.Invariant($"DELIVER_ITEM {crateId} {workerId}");
+    public static string BuildDeliverItem(uint crateId, uint crewId)
+        => FormattableString.Invariant($"DELIVER_ITEM {crateId} {crewId}");
     public static string BuildTribute(uint heroId, uint eventId)
         => FormattableString.Invariant($"TRIBUTE {heroId} {eventId}");
     public static string BuildCollectGold(uint heroId, uint nuggetId)
@@ -61,21 +61,21 @@ public static class Protocol
     public static string BuildCancelConstruction(uint buildingId)
         => FormattableString.Invariant($"CANCEL_BUILD {buildingId}");
 
-    public static string BuildConstruct(uint buildingId, uint workerId)
-        => FormattableString.Invariant($"CONSTRUCT {buildingId} {workerId}");
+    public static string BuildConstruct(uint buildingId, uint crewId)
+        => FormattableString.Invariant($"CONSTRUCT {buildingId} {crewId}");
 
-    // BUILD 건물타입 x z [노동자ID]: 노동자ID 0이면 빼서 작업판이 가까운 노동자를 고르게 합니다.
-    public static string BuildConstruction(uint buildingType, float x, float z, uint workerId)
-        => workerId == 0 ? FormattableString.Invariant($"BUILD {buildingType} {x} {z}")
-            : FormattableString.Invariant($"BUILD {buildingType} {x} {z} {workerId}");
+    // BUILD 건물타입 x z [크루ID]: 크루ID 0이면 빼서 작업판이 가까운 크루를 고르게 합니다.
+    public static string BuildConstruction(uint buildingType, float x, float z, uint crewId)
+        => crewId == 0 ? FormattableString.Invariant($"BUILD {buildingType} {x} {z}")
+            : FormattableString.Invariant($"BUILD {buildingType} {x} {z} {crewId}");
 
     // JOB_CANCEL 작업ID: 작업판의 건설·길 작업 취소
     public static string BuildCancelJob(uint jobId) => FormattableString.Invariant($"JOB_CANCEL {jobId}");
 
-    // GATHER_IDLE: 쉬는 노동자 전부 벌목 구역으로
+    // GATHER_IDLE: 쉬는 크루 전부 벌목 구역으로
     public const string GatherIdle = "GATHER_IDLE";
-    // WORKER_TARGET n: 노동자가 n보다 적으면 서버가 HQ에서 노동자를 자동 생산합니다(0이면 끔).
-    public static string BuildWorkerTarget(int target) => FormattableString.Invariant($"WORKER_TARGET {target}");
+    // WORKER_TARGET n: 크루가 n보다 적으면 서버가 HQ에서 크루를 자동 생산합니다(0이면 끔).
+    public static string BuildCrewTarget(int target) => FormattableString.Invariant($"WORKER_TARGET {target}");
 
     // TRAIN 건물ID 유닛타입. 요청자의 ID는 서버 접속 정보로 판별합니다.
     public static string BuildTrain(uint buildingId, uint unitType)
@@ -111,7 +111,7 @@ public static class Protocol
     public static string BuildFollow(uint heroUnitId, IEnumerable<uint> unitIds)
         => FormattableString.Invariant($"FOLLOW {heroUnitId} {string.Join(" ", unitIds)}");
     public const string EscortRelease = "ESCORT_RELEASE";
-    public static string BuildPumpWorkers(uint buildingId, int count) => FormattableString.Invariant($"PUMP_WORKERS {buildingId} {count}");
+    public static string BuildPumpCrews(uint buildingId, int count) => FormattableString.Invariant($"PUMP_WORKERS {buildingId} {count}");
     public static string BuildTunnelExit(uint tunnelId, float x, float z)
         => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");
 

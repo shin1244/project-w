@@ -411,7 +411,7 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");
     }
 
-    // 작업판: 노동자를 고르지 않은 지휘관의 건설 명령, JOB 부지 표시, 작업 취소 도구. SetUpFogMap의 맵과 카메라를 씁니다.
+    // 작업판: 크루를 고르지 않은 지휘관의 건설 명령, JOB 부지 표시, 작업 취소 도구. SetUpFogMap의 맵과 카메라를 씁니다.
     private void CheckJobs()
     {
         BeginSession();
@@ -428,9 +428,9 @@ public partial class BuildingPlacementChecks : Main
         Check(Buildings.Jobs.Count == 1 && Buildings.HasJobGhost(900) && !Buildings.Jobs.ContainsKey(901),
             "A waiting build job shows a ghost site; the retired trimming kind (2) is refused");
         Receive("JOB 900 1 2 -16 10 101 0 0 0");
-        Check(Buildings.Jobs[900].Worker == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
+        Check(Buildings.Jobs[900].Crew == 101 && Buildings.HasJobGhost(900), "Assigning a worker updates the same job");
         Receive("JOB 900 1 2 -16 10 0 0 1 0");
-        Check(Buildings.Jobs[900].Danger && Buildings.Jobs[900].Worker == 0, "A job whose worker was hit is marked in danger");
+        Check(Buildings.Jobs[900].Danger && Buildings.Jobs[900].Crew == 0, "A job whose worker was hit is marked in danger");
         Receive("JOB 900 1 2 -16 10 101 0 0 0");
         Check(!Buildings.Jobs[900].Danger, "The danger mark clears with the next JOB");
         Receive("JOB 902 x");

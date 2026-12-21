@@ -28,7 +28,7 @@ public partial class CommanderHud : Main
             Buildings.TryGetBuilding(301, out Building hall);
             Invoke("SelectBuilding", hall);
             await Capture("hq");
-            // A busy headquarters (attack stats plus a full worker queue) and a researching lab are the
+            // A busy headquarters (attack stats plus a full crew queue) and a researching lab are the
             // tallest single selections; both must fit inside the low bottom panel.
             Receive("STATS 301 120 8 1.4 0 12 0"); Receive("QUEUE 301 48 800:0:7:1 801:0:7:1 802:0:7:0 803:0:7:0 804:0:7:0");
             await Capture("hq-busy");

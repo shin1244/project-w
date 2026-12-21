@@ -57,7 +57,7 @@ public partial class Unit : Node3D
     // 미니언 발밑의 옅은 진영색 바닥 원. 선택 링(청록 토러스)보다 작고 옅어 편만 읽힌다.
     private MeshInstance3D _minionTeamDisc;
     private StandardMaterial3D _minionTeamDiscMaterial;
-    // 노동자가 든 자원 표시: 손에 든 통나무·기름통은 줌아웃에서 작아 머리 위에 작은 마름모를 띄웁니다.
+    // 크루가 든 자원 표시: 손에 든 통나무·기름통은 줌아웃에서 작아 머리 위에 작은 마름모를 띄웁니다.
     private MeshInstance3D _carryIcon;
     private StandardMaterial3D _carryIconMaterial;
     // Main의 UnitRimLight가 비추는 렌더 층. 유닛 몸체 메시에만 켠다.
@@ -98,7 +98,7 @@ public partial class Unit : Node3D
             : UnitCatalog.IsTrainable(UnitType) ? HealthBar.Attach(this, HealthBarHeight, 42, 6)
             : HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsMinion(UnitType)) AddMinionTeamDisc();
-        if (UnitType == UnitCatalog.Worker) AddCarryIcon();
+        if (UnitType == UnitCatalog.Crew) AddCarryIcon();
         _teamMaterials = new TeamMaterials(visual);
         // 영웅은 다른 AOS처럼 진영색 없이 영웅마다 고유색을 입는다.
         if (_hero) _teamMaterials.ApplyColor(UnitCatalog.HeroColor(UnitType));
@@ -305,14 +305,14 @@ public partial class Unit : Node3D
 
     public void ApplyServerState(UnitState state)
     {
-        if (IsDying || (UnitType != UnitCatalog.Worker && state.CarryType != ResourceType.Wood)) return;
+        if (IsDying || (UnitType != UnitCatalog.Crew && state.CarryType != ResourceType.Wood)) return;
         // 첫 스냅샷의 과거 공격은 재생하지 않습니다. 이후 번호가 바뀔 때만 한 번 재생합니다.
         bool swung = HasServerState && state.SwingSequence != State.SwingSequence;
         if (state.FocusId != State.FocusId) _focusTarget = null;
         bool wasInside = State.Activity == UnitActivity.Inside;
         State = state;
         HasServerState = true;
-        // A worker inside a derrick leaves the world until it comes back out.
+        // A crew inside a derrick leaves the world until it comes back out.
         if ((state.Activity == UnitActivity.Inside) != wasInside) Visible = state.Activity != UnitActivity.Inside;
         UpdateCarryIcon();
         SetProcess(state.Activity != UnitActivity.Idle && state.FocusId != 0 || HealingTargetId != 0);

@@ -4,7 +4,7 @@ using Godot;
 public partial class CommandPanelChecks
 {
     // 영웅 호위대(서버 docs/hero-escort.md): 생산 패널에서 아군 영웅을 우클릭하면 병력 랠리가 그 영웅(ARMY_RALLY FOLLOW 영웅플레이어ID),
-    // 병력을 골라 아군 영웅을 우클릭하면 FOLLOW 영웅유닛ID 병력ID…입니다. 함께 고른 노동자는 그 자리로 이동하고, 노동자만이면 이동,
+    // 병력을 골라 아군 영웅을 우클릭하면 FOLLOW 영웅유닛ID 병력ID…입니다. 함께 고른 크루는 그 자리로 이동하고, 크루만이면 이동,
     // 적 영웅은 지금처럼 공격입니다. FOLLOW 랠리 선은 지금 보이는 영웅까지 긋습니다.
     private void CheckEscortOrders()
     {

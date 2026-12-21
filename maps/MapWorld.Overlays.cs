@@ -14,7 +14,7 @@ public partial class MapWorld
     private static readonly Color StorageZoneColor = new("51c9ee");
     // 채집 구역 색(LoggingZone.gdshader의 zone_color 기본값과 같은 황동)
     private static readonly Color GatheringZoneColor = new(0.85f, 0.68f, 0.27f);
-    // 구역 안 나무 테두리 두께(화면 픽셀). 구역 도구를 쥐었거나 노동자를 골랐을 때는 더 굵게 그립니다.
+    // 구역 안 나무 테두리 두께(화면 픽셀). 구역 도구를 쥐었거나 크루를 골랐을 때는 더 굵게 그립니다.
     private const float ZoneTreeOutline = 1.6f, ZoneTreeOutlineEmphasized = 2.8f;
     private static ShaderMaterial _gatherTreeOutline;
     public static ShaderMaterial GatherTreeOutline => _gatherTreeOutline ??= TreeOutline(GatheringZoneColor);

@@ -26,7 +26,7 @@ public static class SoundBank
         new("zone-erase", -14, 2, .06f, 0),
     };
 
-    // A unit's attack. Minions, workers, healers and the steam pourCannon stay silent, so lanes
+    // A unit's attack. Minions, crews, healers and the steam pourCannon stay silent, so lanes
     // that fight all game do not drown out the fights the players make.
     public static string Swing(uint type, UnitActivity activity) => activity != UnitActivity.Attack ? null : type switch
     {

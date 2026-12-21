@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 선택한 일꾼의 건설 메뉴, HQ·인력 사무소의 생산 버튼, 조병창 연구 버튼을 표시합니다. 생산 진행도는 정보 패널에 표시합니다.
+// 선택한 크루의 건설 메뉴, HQ·인력 사무소의 생산 버튼, 조병창 연구 버튼을 표시합니다. 생산 진행도는 정보 패널에 표시합니다.
 public partial class CommandPanel : PanelContainer
 {
     [Export] public UnitManager Units;
@@ -22,7 +22,7 @@ public partial class CommandPanel : PanelContainer
     public event Action<ZoneKind> ZoneRequested;
     public bool IsBuildMenuOpen => _buildTier != 0;
     // 한 패널(2026-12-14 사용자 결정으로 생산·명령 패널 나누기를 취소): 유닛이나 건물을 고르면 그 명령을, 아무것도 고르지
-    // 않았거나 F1~F4를 누르면 지휘관의 쪽(노동자·병력 생산, 건물, 업그레이드, 구역)을 보여 줍니다. 쪽을 보는 중에 무엇이든
+    // 않았거나 F1~F4를 누르면 지휘관의 쪽(크루·병력 생산, 건물, 업그레이드, 구역)을 보여 줍니다. 쪽을 보는 중에 무엇이든
     // 고르면(클릭·끌기·부대 호출, 이미 고른 것을 다시 골라도) 바로 그 명령으로 돌아옵니다. ProductionView는 쪽을 보는 중이라는 뜻입니다.
     // TAB은 이 패널이 아니라 미니언 배치(MinionPanel)를 엽니다.
     public bool ProductionView { get; private set; }
@@ -35,7 +35,7 @@ public partial class CommandPanel : PanelContainer
     // F1~F4 생산 탭 줄. 패널 위로 삐져나오지만 자식이 아니라 부모의 형제라, 화면 밖 알림이 피할 판에 따로 넣는다.
     public Control PageTabs => _pageTabs;
     private readonly Button[] _pageButtons = new Button[4];
-    private enum DisplayMode { Unset, Empty, ProductionBuild, ProductionUnits, ProductionUpgrades, ProductionZones, Units, Workers, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
+    private enum DisplayMode { Unset, Empty, ProductionBuild, ProductionUnits, ProductionUpgrades, ProductionZones, Units, Crews, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
     // Slots keep their old numpad numbers (7 8 9 / 4 5 6 / 1 2 3, plus 10 11 12) as identities for commands and
     // hotkeys; ArrangeSlots decides where each one sits in the 4x3 grid.
     private static readonly int[] SlotNumbers = { 7, 8, 9, 10, 4, 5, 6, 11, 1, 2, 3, 12 };
@@ -45,7 +45,7 @@ public partial class CommandPanel : PanelContainer
     private GridContainer _grid;
     private SelectionPortraits _portraits;
     private DisplayMode _display;
-    private int _buildTier; // The worker's open construction menu: 0 none, 1 (Z) or 2 (X).
+    private int _buildTier; // The crew's open construction menu: 0 none, 1 (Z) or 2 (X).
     private bool BuildMenu => _display is DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo;
     private DisplayMode ProductionDisplay => Page switch
     {
@@ -225,15 +225,15 @@ public partial class CommandPanel : PanelContainer
     // 역할을 새로 받으면(재접속 포함) 다음 갱신 때 아무것도 고르지 않은 지휘관은 생산 패널부터 다시 시작합니다.
     public void RestartProductionView() => _wasCommander = false;
 
-    // 노동자 패널: 건설 메뉴(Z·X)·쉬는 노동자 채집·작업 취소. 생산 패널은 쪽마다 나눠 둡니다.
-    private static bool BoardPanel(DisplayMode mode) => mode is DisplayMode.Workers;
+    // 크루 패널: 건설 메뉴(Z·X)·쉬는 크루 채집·작업 취소. 생산 패널은 쪽마다 나눠 둡니다.
+    private static bool BoardPanel(DisplayMode mode) => mode is DisplayMode.Crews;
 
     private void RefreshSelection()
     {
         DisplayMode next = ProductionView && CanProduce ? ProductionDisplay : DisplayMode.Empty;
         if (next == DisplayMode.Empty && GodotObject.IsInstanceValid(Units) && Units.LocalTeam != 0)
         {
-            if (Units.SelectedUnitIds.Count > 0) next = Units.TryGetSelectedWorker(out _) ? DisplayMode.Workers : DisplayMode.Units;
+            if (Units.SelectedUnitIds.Count > 0) next = Units.TryGetSelectedCrew(out _) ? DisplayMode.Crews : DisplayMode.Units;
             else if (Units.InspectedUnit == null && GodotObject.IsInstanceValid(Buildings))
             {
                 Building selected = Buildings.SelectedBuilding;
@@ -261,10 +261,10 @@ public partial class CommandPanel : PanelContainer
         {
             (string name, string key, Texture2D icon) = (next, SlotNumbers[i]) switch
             {
-                (DisplayMode.Units or DisplayMode.Workers, 4) => (Lang.T("공격"), "A", Icon("command-attack")),
-                (DisplayMode.Units or DisplayMode.Workers, 5) => (Lang.T("정지"), "S", Icon("command-stop")),
-                (DisplayMode.Units or DisplayMode.Workers, 6) => (Lang.T("홀드"), "D", Icon("command-hold")),
-                (DisplayMode.ProductionUnits, 7) => (UnitCatalog.Name(UnitCatalog.Worker), "Q", UnitIcon(UnitCatalog.Worker)),
+                (DisplayMode.Units or DisplayMode.Crews, 4) => (Lang.T("공격"), "A", Icon("command-attack")),
+                (DisplayMode.Units or DisplayMode.Crews, 5) => (Lang.T("정지"), "S", Icon("command-stop")),
+                (DisplayMode.Units or DisplayMode.Crews, 6) => (Lang.T("홀드"), "D", Icon("command-hold")),
+                (DisplayMode.ProductionUnits, 7) => (UnitCatalog.Name(UnitCatalog.Crew), "Q", UnitIcon(UnitCatalog.Crew)),
                 (DisplayMode.ProductionUnits, 8) => (UnitCatalog.Name(UnitCatalog.Rammer), "W", UnitIcon(UnitCatalog.Rammer)),
                 (DisplayMode.ProductionUnits, 9) => (UnitCatalog.Name(UnitCatalog.Nailer), "E", UnitIcon(UnitCatalog.Nailer)),
                 (DisplayMode.ProductionUnits, 10) => (UnitCatalog.Name(UnitCatalog.Ash), "R", UnitIcon(UnitCatalog.Ash)),
@@ -277,14 +277,14 @@ public partial class CommandPanel : PanelContainer
                 (DisplayMode.ProductionZones, 7) => (ZoneName(ZoneKind.Store), "Q", Icon(BuildingPlacement.ZoneIconName(ZoneKind.Store))),
                 (DisplayMode.ProductionZones, 8) => (ZoneName(ZoneKind.Gather), "W", Icon(BuildingPlacement.ZoneIconName(ZoneKind.Gather))),
                 (DisplayMode.ProductionZones, 9) => (ZoneName(BuildingPlacement.EraseZones), "E", Icon(BuildingPlacement.ZoneIconName(BuildingPlacement.EraseZones))),
-                (DisplayMode.Workers, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
-                (DisplayMode.Workers, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
-                (DisplayMode.Workers, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
-                (DisplayMode.Workers or DisplayMode.ProductionBuild, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
+                (DisplayMode.Crews, 1) => (Lang.T("1티어 건설"), "Z", Icon("command-build")),
+                (DisplayMode.Crews, 2) => (Lang.T("2티어 건설"), "X", Icon("command-build-advanced")),
+                (DisplayMode.Crews, 11) => (Lang.T("쉬는 노동자 채집"), "`", Icon("command-gather-idle")),
+                (DisplayMode.Crews or DisplayMode.ProductionBuild, 12) => (Lang.T("작업 취소"), "V", Icon("command-cancel-job")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo, 3) => (Lang.T("뒤로"), "C", Icon("command-back")),
                 (DisplayMode.BuildTierOne or DisplayMode.BuildTierTwo or DisplayMode.ProductionBuild, int number) when BuildingCatalog.IsPlayerBuildable(BuildingTypeForSlot(next, number)) =>
                     (BuildingCatalog.Name(BuildingTypeForSlot(next, number)), CellKey(number), BuildingIcon(BuildingTypeForSlot(next, number))),
-                (DisplayMode.TownHall, 7) => (UnitCatalog.Name(UnitCatalog.Worker), "Q", UnitIcon(UnitCatalog.Worker)),
+                (DisplayMode.TownHall, 7) => (UnitCatalog.Name(UnitCatalog.Crew), "Q", UnitIcon(UnitCatalog.Crew)),
                 (DisplayMode.TownHall, 1) => (Lang.T("업그레이드"), "Z", Icon("command-upgrade")),
                 (DisplayMode.Barracks, 7) => (UnitCatalog.Name(UnitCatalog.Rammer), "Q", UnitIcon(UnitCatalog.Rammer)),
                 (DisplayMode.Barracks, 8) => (UnitCatalog.Name(UnitCatalog.Nailer), "W", UnitIcon(UnitCatalog.Nailer)),
@@ -302,7 +302,7 @@ public partial class CommandPanel : PanelContainer
             };
             _slots[i].Set(name, key, icon);
         }
-        if (next is DisplayMode.Units or DisplayMode.Workers)
+        if (next is DisplayMode.Units or DisplayMode.Crews)
         {
             Slot(4).Detail = Lang.T("적 공격 · 지면 지정 시 공격 이동");
             Slot(5).Detail = Lang.T("현재 작업 중단 · 주변 적을 추격하고 제자리로 복귀");
@@ -312,8 +312,8 @@ public partial class CommandPanel : PanelContainer
             foreach (ZoneKind kind in ZoneTools) Slot(ZoneSlot(kind)).Detail = ZoneDetail(kind);
         if (BoardPanel(next) || next is DisplayMode.ProductionBuild or DisplayMode.ProductionUnits)
         {
-            string who = next == DisplayMode.Workers ? Lang.T("고른 노동자가 맡음") : Lang.T("가장 가까운 노동자가 맡음");
-            if (next == DisplayMode.Workers)
+            string who = next == DisplayMode.Crews ? Lang.T("고른 노동자가 맡음") : Lang.T("가장 가까운 노동자가 맡음");
+            if (next == DisplayMode.Crews)
             {
                 Slot(1).Detail = BuildingList(BuildingCatalog.OilDerrick, BuildingCatalog.Tower,
                     BuildingCatalog.Barracks, BuildingCatalog.Forge) + " · " + who;
@@ -380,7 +380,7 @@ public partial class CommandPanel : PanelContainer
         Key.Z => 1, Key.X => 2, Key.C => 3, Key.V => 12, _ => 0
     };
 
-    // 시추탑·석탄 시추기: Q는 일할 노동자 하나 더, W는 하나 덜(PUMP_WORKERS). 아래 띠에 지금/목표 인원을 보여 줍니다.
+    // 시추탑·석탄 시추기: Q는 일할 크루 하나 더, W는 하나 덜(PUMP_WORKERS). 아래 띠에 지금/목표 인원을 보여 줍니다.
     private void RefreshPumpStaff(Building pump)
     {
         PumpStaff? staff = pump.Staff;
@@ -511,15 +511,15 @@ public partial class CommandPanel : PanelContainer
             RefreshUnitTraining(Slot(9), producer, UnitCatalog.Ash, rallyHint);
             return;
         }
-        Slot(7).Terms = TrainingTermsOf(UnitCatalog.Worker);
-        Slot(7).Points = TrainingPoints(UnitCatalog.Worker);
+        Slot(7).Terms = TrainingTermsOf(UnitCatalog.Crew);
+        Slot(7).Points = TrainingPoints(UnitCatalog.Crew);
         Slot(7).Detail = Lang.T("나무 우클릭: 새 노동자 자동 채집") + "\n" + rallyHint;
         if (_display == DisplayMode.TownHall)
         {
             RefreshTownHallUpgrade(Slot(1), producer, "Z");
             if (Buildings.IsTownHallUpgrading(producer)) Slot(7).Warning = Lang.T("HQ 업그레이드 중에는 노동자를 생산할 수 없습니다.");
         }
-        ApplyUnitRequirement(Slot(7), UnitCatalog.Worker);
+        ApplyUnitRequirement(Slot(7), UnitCatalog.Crew);
     }
 
     // HQ 티어 업그레이드(팀 전체). HQ를 고른 패널(Z)과 생산 패널 F3(Q)이 같이 씁니다.
@@ -584,7 +584,7 @@ public partial class CommandPanel : PanelContainer
         }
     }
 
-    // Barracks and workshop buttons: costs, time and the worker come from the server's TRAIN_DEF.
+    // Barracks and workshop buttons: costs, time and the crew come from the server's TRAIN_DEF.
     private void RefreshUnitTraining(CommandSlot slot, Building producer, uint type, string rallyHint)
     {
         string reason = !Units.CommanderControl || Units.Spectating ? Lang.T("지휘관만 생산할 수 있습니다") :
@@ -603,23 +603,23 @@ public partial class CommandPanel : PanelContainer
         if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return null;
         TrainingTime? now = Buildings.TrainingTimeNow(type);
         return new CommandTerms(Buildings.TrainingWoodNow(type) ?? d.Wood, d.Oil,
-            d.PerHeadSeconds > 0 && now is TrainingTime t ? t.Seconds : d.Seconds, d.Workers);
+            d.PerHeadSeconds > 0 && now is TrainingTime t ? t.Seconds : d.Seconds, d.Crews);
     }
 
-    // What the unit does, then how its time works: workers take longer the more workers and army units the
-    // commander has; army units come out as soon as the workers and their loads are in, and the building then rests.
+    // What the unit does, then how its time works: crews take longer the more crews and army units the
+    // commander has; army units come out as soon as the crews and their loads are in, and the building then rests.
     private string[] TrainingPoints(uint type)
     {
         var points = new List<string>(UnitPoints(type));
         if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return points.ToArray();
-        if (d.Workers > 1)
-            points.Add(Lang.F("노동자 {0}명이 함께 조종", d.Workers));
+        if (d.Crews > 1)
+            points.Add(Lang.F("노동자 {0}명이 함께 조종", d.Crews));
         if (d.PerHeadSeconds > 0)
             points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
                 ? Lang.F("노동자·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)
                 : Lang.F("노동자·병력 1명당 +{0:0.##}초", d.PerHeadSeconds));
-        if (d.PerWorkerWood > 0)
-            points.Add(Lang.F("노동자 1명당 목재 +{0:N0}", d.PerWorkerWood));
+        if (d.PerCrewWood > 0)
+            points.Add(Lang.F("노동자 1명당 목재 +{0:N0}", d.PerCrewWood));
         if (d.RestSeconds > 0)
             points.Add(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", d.RestSeconds));
         return points.ToArray();
@@ -628,7 +628,7 @@ public partial class CommandPanel : PanelContainer
     // A few words on what each unit does, listed under its cost instead of a paragraph.
     private static string[] UnitPoints(uint type) => type switch
     {
-        UnitCatalog.Worker => new[] { Lang.T("자원 채집"), Lang.T("건물 건설") },
+        UnitCatalog.Crew => new[] { Lang.T("자원 채집"), Lang.T("건물 건설") },
         UnitCatalog.Rammer => new[] { Lang.T("근접 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Nailer => new[] { Lang.T("원거리 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Ash => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("공격도 함") },
@@ -762,7 +762,7 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
         int index = Array.IndexOf(SlotNumbers, number);
         if (index < 0 || _slots[index].Disabled) return;
-        if (_display is DisplayMode.Units or DisplayMode.Workers && number is 4 or 5 or 6)
+        if (_display is DisplayMode.Units or DisplayMode.Crews && number is 4 or 5 or 6)
         {
             if (number == 4) AttackRequested?.Invoke();
             else if (number == 5) StopRequested?.Invoke();
@@ -779,7 +779,7 @@ public partial class CommandPanel : PanelContainer
             Building producer = Buildings.SelectedBuilding;
             if (producer.ProductionJobs.Count > 0) Units.RequestCancelTraining(producer, producer.ProductionJobs[0].Id);
         }
-        else if (_display == DisplayMode.TownHall && number == 7) Units.RequestTrainWorker();
+        else if (_display == DisplayMode.TownHall && number == 7) Units.RequestTrainCrew();
         else if (_display == DisplayMode.TownHall && number == 1) Units.RequestUpgradeTownHall();
         else if (_display == DisplayMode.Forge && number is 7 or 8) Units.RequestUpgradeArmy(number == 7);
         else if (_display == DisplayMode.Forge && number == 9) Units.RequestRammerPlateResearch();
@@ -823,7 +823,7 @@ public partial class CommandPanel : PanelContainer
         // 건물 선택 직후 키 반복으로 A 공격이나 메뉴가 다시 실행되지 않도록 합니다.
         if (_heldMenuKeys.Contains(code)) return true;
         if (key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
-        // ` 키: 지휘관의 쉬는 노동자를 모두 채집으로 보냅니다(어느 패널을 보든).
+        // ` 키: 지휘관의 쉬는 크루를 모두 채집으로 보냅니다(어느 패널을 보든).
         if (code == Key.Quoteleft && CanProduce)
         {
             if (!key.Echo) GatherIdleRequested?.Invoke();
@@ -885,10 +885,10 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널의 유닛 칸: Q 노동자, W·E·R 인력 사무소, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
+    // 생산 패널의 유닛 칸: Q 크루, W·E·R 인력 사무소, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
     private static uint? PanelUnit(int number) => number switch
     {
-        7 => UnitCatalog.Worker, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,
+        7 => UnitCatalog.Crew, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,
         5 => UnitCatalog.PourCannon, _ => null
     };
 

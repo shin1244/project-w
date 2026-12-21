@@ -254,7 +254,7 @@ public partial class Main : Node3D
         if (LocalRole == PlayerRole.Commander) SendCommand(command);
     }
 
-    // 생산 패널에서는 우클릭이 랠리 지정입니다: 지형은 병력 공용 랠리, 나무나 Ctrl+우클릭은 노동자 랠리.
+    // 생산 패널에서는 우클릭이 랠리 지정입니다: 지형은 병력 공용 랠리, 나무나 Ctrl+우클릭은 크루 랠리.
     private void OnContextClicked(Node3D target, Vector3 point)
     {
         if (Commands is { ProductionView: true })
@@ -263,7 +263,7 @@ public partial class Main : Node3D
             Units.RequestContextOrder(target, point);
     }
 
-    // 명령 패널이 지휘관 쪽(F1~F4)을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(노동자 ID 없이)으로 보냅니다.
+    // 명령 패널이 지휘관 쪽(F1~F4)을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(크루 ID 없이)으로 보냅니다.
     private void OnProductionViewChanged(bool on)
     {
         Buildings?.SetRallyOverview(on);
@@ -780,7 +780,7 @@ public partial class Main : Node3D
                 Buildings?.HandleRally(parts);
                 break;
             case "WORKER_TARGET":
-                if (ArmyCount != null && !ArmyCount.HandleWorkerTarget(parts)) GD.PushWarning("잘못된 WORKER_TARGET 메시지: " + message);
+                if (ArmyCount != null && !ArmyCount.HandleCrewTarget(parts)) GD.PushWarning("잘못된 WORKER_TARGET 메시지: " + message);
                 break;
             case "ARMY_RALLY":
                 if (Buildings != null && !Buildings.HandleArmyRally(parts)) GD.PushWarning("잘못된 ARMY_RALLY 메시지: " + message);

@@ -18,7 +18,7 @@ public static class UnitBreakupEffect
 
     private static readonly Dictionary<uint, Recipe> Recipes = new()
     {
-        [UnitCatalog.Worker] = new(false, 5, new[]
+        [UnitCatalog.Crew] = new(false, 5, new[]
         {
             new[] { "Torso/Head", "Torso/Hat", "Torso/HatBrim" }, new[] { "Torso/LeftArm" },
             new[] { "Torso/RightArm" }, new[] { "LeftLeg" }, new[] { "RightLeg" }, new[] { "Torso" }

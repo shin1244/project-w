@@ -13,7 +13,7 @@ public partial class ProductionStatus : PanelContainer
     private const double PollSeconds = .25;
     private static readonly uint[] UnitOrder =
     {
-        UnitCatalog.Worker, UnitCatalog.Rammer, UnitCatalog.Nailer, UnitCatalog.Ash, UnitCatalog.PourCannon
+        UnitCatalog.Crew, UnitCatalog.Rammer, UnitCatalog.Nailer, UnitCatalog.Ash, UnitCatalog.PourCannon
     };
     private VBoxContainer _rows;
     private SelectionPortraits _portraits;

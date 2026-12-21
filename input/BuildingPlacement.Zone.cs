@@ -50,7 +50,7 @@ public partial class BuildingPlacement
         _zoneKind = kind;
         Active = true;
         _zoneTool = true;
-        _worker = _tunnel = 0;
+        _crew = _tunnel = 0;
         UpdatePreview(GetViewport().GetMousePosition());
         ZoneToolChanged?.Invoke();
         return true;
@@ -183,10 +183,10 @@ public partial class BuildingPlacement
         Mathf.FloorToInt((point.X - Map.GridOrigin.X) / Map.CellSize),
         Mathf.FloorToInt((point.Z - Map.GridOrigin.Y) / Map.CellSize));
 
-    // 구역 도구를 쥐었거나 노동자를 골랐을 때만 구역과 구역 안 나무 테두리를 진하게 보여 줍니다.
+    // 구역 도구를 쥐었거나 크루를 골랐을 때만 구역과 구역 안 나무 테두리를 진하게 보여 줍니다.
     private void UpdateZoneEmphasis()
     {
-        bool emphasis = PlacingZone || (GodotObject.IsInstanceValid(Units) && Units.TryGetSelectedWorker(out _));
+        bool emphasis = PlacingZone || (GodotObject.IsInstanceValid(Units) && Units.TryGetSelectedCrew(out _));
         if (emphasis == _zoneEmphasis || Map?.LoggingZoneLayer == null) return;
         _zoneEmphasis = emphasis;
         foreach (ZoneKind kind in ZoneKinds) Map.ZoneLayer(kind)?.SetEmphasis(emphasis);

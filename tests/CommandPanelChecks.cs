@@ -40,7 +40,7 @@ public partial class CommandPanelChecks : Main
                 "The panel holds twelve slots in rows of four");
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Expect("No selection leaves every slot empty");
-            CheckNoWorkerTrain("No player identity or selection cannot request a worker");
+            CheckNoCrewTrain("No player identity or selection cannot request a worker");
 
             BeginSession(7, 1);
             Receive("SIGHT UNIT 0 8");
@@ -75,7 +75,7 @@ public partial class CommandPanelChecks : Main
                 SelectUnit(101);
                 SelectUnit(id);
                 Expect($"Non-controllable unit {id} clears the prior unit command layout");
-                CheckNoWorkerTrain("Non-controllable units cannot request workers");
+                CheckNoCrewTrain("Non-controllable units cannot request workers");
             }
 
             SelectBuilding(201);
@@ -84,8 +84,8 @@ public partial class CommandPanelChecks : Main
                 "The town hall's worker takes the top row, Z upgrade its Z cell and Esc cancel the free bottom-right cell");
             Check(Units.SelectedUnitIds.Count == 0, "Building selection clears selected units");
             Receive("STOCK 0 100");
-            CheckWorkerTrain();
-            CheckWorkerTime();
+            CheckCrewTrain();
+            CheckCrewTime();
             CheckTownHallTiers();
             CheckForgeResearch();
             await CheckBarracksProduction();
@@ -99,13 +99,13 @@ public partial class CommandPanelChecks : Main
                 SelectBuilding(201);
                 SelectBuilding(id);
                 Expect($"Building {id} has no available commands");
-                CheckNoWorkerTrain("Towers and enemy halls cannot request workers");
+                CheckNoCrewTrain("Towers and enemy halls cannot request workers");
             }
             SelectBuilding(201);
             SelectUnit(101);
             Check(Buildings.SelectedBuilding == null, "Unit selection clears the selected building");
             ExpectUnit("Switching directly from a hall to a unit replaces its commands");
-            CheckNoWorkerTrain("Unit selection cannot retain the hall action");
+            CheckNoCrewTrain("Unit selection cannot retain the hall action");
             InvokeMain("ClearSelection");
             Expect("Clearing selection returns the commander to the production panel");
             CheckCommanderBoard();
@@ -123,17 +123,17 @@ public partial class CommandPanelChecks : Main
             SelectBuilding(201);
             Receive("BUILDING 0 201 2 -10 8 0");
             Expect("Changing the selected hall's team clears worker immediately");
-            CheckNoWorkerTrain("Changing the hall's team prevents worker requests");
+            CheckNoCrewTrain("Changing the hall's team prevents worker requests");
             Receive("BUILDING 0 201 1 -10 8 0");
             Expect("A selected hall returning to our team restores worker", (7, Cap("노동자", "Q")));
             Receive("REMOVE 201");
             Expect("Removing the selected hall clears worker");
-            CheckNoWorkerTrain("Removed halls cannot request workers");
+            CheckNoCrewTrain("Removed halls cannot request workers");
 
             SelectBuilding(203);
             Receive("WELCOME 8 2 COMMANDER");
             Expect("Changing the local team refreshes an already selected hall", (7, Cap("노동자", "Q")));
-            CheckWorkerTrain();
+            CheckCrewTrain();
             Receive("TEAM_TIER 2 1 203 0 0 0 37 11 13");
             Receive("STOCK 0 37");
             Receive("STOCK 2 11");
@@ -159,11 +159,11 @@ public partial class CommandPanelChecks : Main
             Check(Buildings.CommanderWood == 0 && Buildings.CommanderOil == 0 && !Buildings.TeamTier(2).HasUpgradeTerms,
                 "Map resynchronization clears upgrade terms and both commander resource balances");
             Receive("WORLD_READY");
-            CheckNoWorkerTrain("A new session cannot reuse the old player identity");
+            CheckNoCrewTrain("A new session cannot reuse the old player identity");
             Receive("WELCOME 8 2 COMMANDER");
             Receive("BUILDING 0 204 2 10 8 0");
             SelectBuilding(204);
-            CheckWorkerTrain();
+            CheckCrewTrain();
             Receive("STOCK 0 37");
             Receive("TEAM_TIER 2 1 204 0 0 0 37 11 13");
             int upgradeBeforeReconnect = _commands.Count;
@@ -192,7 +192,7 @@ public partial class CommandPanelChecks : Main
             Check(!Commands.IsBuildMenuOpen, "Disconnect exits the tier-two menu");
             Check(Buildings.CommanderWood == 0 && Buildings.CommanderOil == 0 && !Buildings.TeamTier(2).HasUpgradeTerms,
                 "Disconnect clears upgrade terms and balances");
-            CheckNoWorkerTrain("Disconnect prevents requests using stale identity or hall selection");
+            CheckNoCrewTrain("Disconnect prevents requests using stale identity or hall selection");
             CheckBuildingWork();
             CheckPumpStaff();
 
@@ -204,7 +204,7 @@ public partial class CommandPanelChecks : Main
 
     private void ExpectUnit(string message)
     {
-        if (Units.TryGetSelectedWorker(out _))
+        if (Units.TryGetSelectedCrew(out _))
             Expect(message, (1, Cap("1티어 건설", "Z")), (2, Cap("2티어 건설", "X")),
                 (4, Cap("공격", "A")), (5, Cap("정지", "S")), (6, Cap("홀드", "D")),
                 (11, Cap("쉬는 노동자 채집", "`")), (12, Cap("작업 취소", "V")));
@@ -272,7 +272,7 @@ public partial class CommandPanelChecks : Main
 
     private void Expect(string message, params (int Slot, string Text)[] entries)
     {
-        // 아무것도 고르지 않은 지휘관은 빈 패널 대신 생산 패널(생산·건설·쉬는 노동자 채집·작업 취소)을 봅니다.
+        // 아무것도 고르지 않은 지휘관은 빈 패널 대신 생산 패널(생산·건설·쉬는 크루 채집·작업 취소)을 봅니다.
         if (entries.Length == 0 && CommanderIdle && Commands.ProductionView) entries = PageEntries(Commands.Page);
         var expected = entries.ToDictionary(entry => entry.Slot, entry => entry.Text);
         bool townHall = !Commands.ProductionView && expected.GetValueOrDefault(7) == Cap("노동자", "Q");
@@ -294,23 +294,23 @@ public partial class CommandPanelChecks : Main
     }
 
     // 아무것도 고르지 않은 지휘관의 생산 패널: Q~D는 대기열이 가장 짧은 건물에서 생산, F는 GATHER_IDLE, V는 작업 취소 도구,
-    // Z는 노동자 없는 건설 메뉴. TAB은 명령 패널과 오가고, 유닛을 고르면 명령 패널, 선택을 풀면 생산 패널로 돌아갑니다.
+    // Z는 크루 없는 건설 메뉴. TAB은 명령 패널과 오가고, 유닛을 고르면 명령 패널, 선택을 풀면 생산 패널로 돌아갑니다.
     private void CheckCommanderBoard()
     {
         Check(CommanderIdle && Commands.ProductionView, "The cleared commander is on the production panel");
         Expect("A commander with nothing selected sees the production panel", CommanderBoard);
         int sent = _commands.Count;
-        Building hall = Units.PanelProducer(UnitCatalog.Worker);
+        Building hall = Units.PanelProducer(UnitCatalog.Crew);
         Check(hall?.BuildingId == 201, "The panel trains workers at the friendly hall");
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildTrain(201, UnitCatalog.Worker),
+        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildTrain(201, UnitCatalog.Crew),
             "Q on the production panel trains a worker without selecting the hall");
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands.Count == sent, "F1 has no idle-worker cell: ` sends idle workers from any panel");
         CheckProductionPages();
 
-        // 우클릭: 지형은 병력 공용 랠리, Ctrl(노동자)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
+        // 우클릭: 지형은 병력 공용 랠리, Ctrl(크루)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
         Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), false) && _commands[^1] == Protocol.BuildArmyRally(3, -4),
             "A production-panel right-click on the ground sets the shared army rally");
         Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), true) && _commands[^1] == Protocol.BuildRallyMove(201, 3, -4),
@@ -373,7 +373,7 @@ public partial class CommandPanelChecks : Main
             !Minions.TryToggleView(new InputEventKey { Pressed = true, Keycode = Key.Tab, PhysicalKeycode = Key.Tab }),
             "A hero player has no production pages or minion lineup");
         ArmyCount.Refresh();
-        Check(!ArmyCount.Visible && ArmyCount.WorkerTarget == 0, "A hero player has no unit counts and the worker target resets");
+        Check(!ArmyCount.Visible && ArmyCount.CrewTarget == 0, "A hero player has no unit counts and the worker target resets");
         Check(!Press(Key.F4) && !Commands.ProductionView, "A hero player has no production pages or zone shortcuts");
         Expect("A hero player with nothing selected sees an empty panel");
         sent = _commands.Count;
@@ -426,14 +426,14 @@ public partial class CommandPanelChecks : Main
             Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
     }
 
-    // 왼쪽 위 보유 유닛 수와 노동자 목표 수 [-] [n] [+]: 서버 WORKER_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
+    // 왼쪽 위 보유 유닛 수와 크루 목표 수 [-] [n] [+]: 서버 WORKER_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
     private void CheckArmyCount()
     {
         ArmyCount.Refresh();
-        int workers = Units.LiveUnits.Count(u => u.OwnerId == Units.LocalPlayerId && u.UnitType == UnitCatalog.Worker && !u.IsDying);
-        Check(ArmyCount.Visible && ArmyCount.CountOf(UnitCatalog.Worker) == workers, $"The commander sees their worker count ({workers})");
+        int crews = Units.LiveUnits.Count(u => u.OwnerId == Units.LocalPlayerId && u.UnitType == UnitCatalog.Crew && !u.IsDying);
+        Check(ArmyCount.Visible && ArmyCount.CountOf(UnitCatalog.Crew) == crews, $"The commander sees their worker count ({crews})");
         Receive("WORKER_TARGET 12");
-        Check(ArmyCount.WorkerTarget == 12 && ArmyCount.TargetText == "12", "WORKER_TARGET shows the server's target");
+        Check(ArmyCount.CrewTarget == 12 && ArmyCount.TargetText == "12", "WORKER_TARGET shows the server's target");
         int sent = _commands.Count;
         ArmyCount.Step(+1);
         Check(_commands.Count == sent + 1 && _commands[^1] == "WORKER_TARGET 13" && ArmyCount.TargetText == "13", "[+] sends the next target and shows it");
@@ -442,12 +442,12 @@ public partial class CommandPanelChecks : Main
         Receive("WORKER_TARGET 0");
         sent = _commands.Count;
         ArmyCount.Step(-1);
-        Check(_commands.Count == sent && ArmyCount.WorkerTarget == 0, "The target never goes below 0");
+        Check(_commands.Count == sent && ArmyCount.CrewTarget == 0, "The target never goes below 0");
         Receive("WORKER_TARGET x");
-        Check(ArmyCount.WorkerTarget == 0, "A malformed WORKER_TARGET is ignored");
+        Check(ArmyCount.CrewTarget == 0, "A malformed WORKER_TARGET is ignored");
     }
 
-    // ` 키: 어느 패널을 보든 쉬는 노동자를 보냅니다. F 칸 키는 더 이상 이 명령을 부르지 않습니다.
+    // ` 키: 어느 패널을 보든 쉬는 크루를 보냅니다. F 칸 키는 더 이상 이 명령을 부르지 않습니다.
     private void CheckGatherIdleKey()
     {
         int sent = _commands.Count;
@@ -460,11 +460,11 @@ public partial class CommandPanelChecks : Main
         Receive("QUEUE 201 40 9801:0:7:1 9802:0:7:1");
         ProductionQueue.Refresh();
         Check(ProductionQueue.Visible && ProductionQueue.Entries.Any(e =>
-                e.Name == UnitCatalog.Name(UnitCatalog.Worker) && e.State == Lang.F("×{0} · {1}%", 2, 40)),
+                e.Name == UnitCatalog.Name(UnitCatalog.Crew) && e.State == Lang.F("×{0} · {1}%", 2, 40)),
             "The production status lists two queued workers and the head's progress: " + string.Join(", ", ProductionQueue.Entries.Select(e => e.Name + " " + e.State)));
         Receive("QUEUE 201 0");
         ProductionQueue.Refresh();
-        Check(ProductionQueue.Entries.All(e => e.Name != UnitCatalog.Name(UnitCatalog.Worker)), "An emptied queue drops its line");
+        Check(ProductionQueue.Entries.All(e => e.Name != UnitCatalog.Name(UnitCatalog.Crew)), "An emptied queue drops its line");
     }
 
     private bool Press(Key key)
@@ -510,10 +510,10 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F1(기본): Q 노동자, W·E·R 인력 사무소, S 공장 유닛(A는 지운 화염기계 자리). 쉬는 노동자 채집은 ` 키로만 부릅니다.
+    // 생산 패널 F1(기본): Q 크루, W·E·R 인력 사무소, S 공장 유닛(A는 지운 화염기계 자리). 쉬는 크루 채집은 ` 키로만 부릅니다.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
-        (7, UnitCatalog.Name(UnitCatalog.Worker) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Rammer) + "(W)"),
+        (7, UnitCatalog.Name(UnitCatalog.Crew) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Rammer) + "(W)"),
         (9, UnitCatalog.Name(UnitCatalog.Nailer) + "(E)"), (10, UnitCatalog.Name(UnitCatalog.Ash) + "(R)"),
         (5, UnitCatalog.Name(UnitCatalog.PourCannon) + "(S)")
     };
@@ -558,7 +558,7 @@ public partial class CommandPanelChecks : Main
 
     private static uint? ProductionUnit(int number) => number switch
     {
-        7 => UnitCatalog.Worker, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,
+        7 => UnitCatalog.Crew, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,
         5 => UnitCatalog.PourCannon, _ => null
     };
 
@@ -566,9 +566,9 @@ public partial class CommandPanelChecks : Main
     private static string Cap(string name, string key) => Lang.T(name) + $"({key})";
 
     // Production terms as the barracks and workshop buttons print them.
-    // Units made from workers list how many with the cost.
-    private static string TrainTerms(int wood, int oil, double seconds, int workers = 1) =>
-        Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초", wood, oil, workers, seconds);
+    // Units made from crews list how many with the cost.
+    private static string TrainTerms(int wood, int oil, double seconds, int crews = 1) =>
+        Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · {3:0.##}초", wood, oil, crews, seconds);
 
     // The icons in a command's tooltip cost row, e.g. "wood,oil,time"; empty without a cost row.
     private static string TermIcons(Button slot)
@@ -709,7 +709,7 @@ public partial class CommandPanelChecks : Main
         sent = _commands.Count;
         _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
         Units.RequestUpgradeTownHall();
-        Units.RequestTrainWorker();
+        Units.RequestTrainCrew();
         var progress = GetNode<SelectionDetails>("SelectionUI/SelectionDetails").FindChildren("ProductionProgress", "ProgressBar", true, false).OfType<ProgressBar>().Single();
         Check(_slots[1].Disabled && _slots[7].Disabled && progress.Value == 50 && progress.IsVisibleInTree() &&
             _commands.Count == sent, "Server progress disables duplicate upgrade and worker production");
@@ -816,13 +816,13 @@ public partial class CommandPanelChecks : Main
     private void CheckCombatCommands()
     {
         var input = GetNode<PlayerInput>("PlayerInput");
-        Unit worker = Units.LiveUnits.Single(unit => unit.UnitId == 101);
+        Unit crew = Units.LiveUnits.Single(unit => unit.UnitId == 101);
         Unit rammer = Units.LiveUnits.Single(unit => unit.UnitId == 102);
         SelectUnit(101);
         Units.ToggleSelection(rammer);
         Receive("STATE 101 GATHER 17 0 1");
-        UnitState state = worker.State;
-        Vector3 position = worker.GlobalPosition;
+        UnitState state = crew.State;
+        Vector3 position = crew.GlobalPosition;
         foreach ((int slot, string verb) in new[] { (5, "STOP"), (6, "HOLD") })
         {
             int before = _commands.Count;
@@ -836,7 +836,7 @@ public partial class CommandPanelChecks : Main
                 parts.Skip(1).ToHashSet().SetEquals(new[] { "101", "102" }) &&
                 Encoding.UTF8.GetString(_wire.ToArray().AsSpan(bytes)) == _commands[^1] + System.Environment.NewLine,
                 "One button press sends selected IDs through Main/Net without client coordinates");
-            Check(!input.IsAttackTargeting && worker.State == state && worker.GlobalPosition == position,
+            Check(!input.IsAttackTargeting && crew.State == state && crew.GlobalPosition == position,
                 "Stop/hold exit targeting and wait for server state and position");
         }
         foreach (Key key in new[] { Key.S, Key.D })
@@ -881,7 +881,7 @@ public partial class CommandPanelChecks : Main
         Check(_commands.Count == sent, "Foreign inspection and empty selection cannot stop or hold units");
         SelectUnit(101);
         Receive("STATE 101 HOLD 17 0 1");
-        Check(worker.State.Activity == UnitActivity.Hold && SelectionDetails.ActivityText(worker.State, true).Contains(Lang.T("위치 사수")),
+        Check(crew.State.Activity == UnitActivity.Hold && SelectionDetails.ActivityText(crew.State, true).Contains(Lang.T("위치 사수")),
             "Server HOLD state reaches the selection display");
     }
 
@@ -1032,7 +1032,7 @@ public partial class CommandPanelChecks : Main
     private static InputEventKey KeyEvent(Key key, bool pressed, bool echo = false) =>
         new() { Keycode = key, PhysicalKeycode = key, Pressed = pressed, Echo = echo };
 
-    // 생산 패널 F4 구역 쪽: 고른 노동자가 있어도 F4가 생산 패널의 구역 쪽을 열고, Q 저장 · W 채집 · E 지우기
+    // 생산 패널 F4 구역 쪽: 고른 크루가 있어도 F4가 생산 패널의 구역 쪽을 열고, Q 저장 · W 채집 · E 지우기
     // 도구를 집습니다. 쥔 도구 칸은 강조되고, 같은 키를 다시 누르면 내려놓습니다. 끝나면 명령 패널로 돌아갑니다.
     private void CheckZonePage(PlayerInput input)
     {
@@ -1065,7 +1065,7 @@ public partial class CommandPanelChecks : Main
         input._Input(KeyEvent(key, false));
     }
 
-    private void CheckWorkerTrain()
+    private void CheckCrewTrain()
     {
         int commandsBefore = _commands.Count;
         int unitsBefore = Units.LiveUnits.Count;
@@ -1085,9 +1085,9 @@ public partial class CommandPanelChecks : Main
         Expect("Sending a worker request preserves the hall selection", (7, Cap("노동자", "Q")));
     }
 
-    // Workers take longer the more workers and troops the commander has and cost more the more workers it has;
+    // Crews take longer the more crews and troops the commander has and cost more the more crews it has;
     // the button shows the server's current time, price and headcount (TRAIN_TIME) instead of working them out.
-    private void CheckWorkerTime()
+    private void CheckCrewTime()
     {
         Receive("TRAIN_DEF 0 0 0 0 6.5 0 0.25 0 7");
         Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 0, 0, 6.5)) &&
@@ -1101,9 +1101,9 @@ public partial class CommandPanelChecks : Main
         foreach (string invalid in new[] { "TRAIN_TIME 0 -1 13 63", "TRAIN_TIME 0 NaN 13 63", "TRAIN_TIME 0 9 -1 63", "TRAIN_TIME 0 9 13 -1",
                      "TRAIN_TIME 99 9 1 63", "TRAIN_TIME 0 9 13", "TRAIN_TIME 0 9 13 63 extra" })
             Receive(invalid);
-        Check(Buildings.TrainingTimeNow(UnitCatalog.Worker) == new TrainingTime(UnitCatalog.Worker, 9.75, 13, 63),
+        Check(Buildings.TrainingTimeNow(UnitCatalog.Crew) == new TrainingTime(UnitCatalog.Crew, 9.75, 13, 63),
             "Malformed TRAIN_TIME lines are ignored");
-        Receive("TRAIN_TIME 0 9.75 13 0"); // The later checks train workers with whatever wood they set.
+        Receive("TRAIN_TIME 0 9.75 13 0"); // The later checks train crews with whatever wood they set.
     }
 
     private async Task CheckBarracksProduction()
@@ -1129,7 +1129,7 @@ public partial class CommandPanelChecks : Main
             (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
         Check(_slots[7].TooltipText.Contains(TrainTerms(41, 0, 9.5)) && _slots[8].TooltipText.Contains(TrainTerms(43, 0, 10.5)) &&
             _slots[9].TooltipText.Contains(TrainTerms(47, 6, 11.5)), "Barracks buttons display the server's terms");
-        // Troops with no production time come out as soon as the worker and its loads are in; the barracks then rests.
+        // Troops with no production time come out as soon as the crew and its loads are in; the barracks then rests.
         Receive("TRAIN_DEF 1 4 41 0 0 1 0 7.5 0");
         Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · 노동자 {2} · 즉시", 41, 0, 1)) &&
             _slots[7].TooltipText.Contains(Lang.F("노동자와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", 7.5)) &&
@@ -1159,7 +1159,7 @@ public partial class CommandPanelChecks : Main
             Check(_commands.Count == before + 1 && _commands[^1] == $"TRAIN 601 {type}", $"Barracks {key} trains its button's unit once");
         }
         int count = _commands.Count;
-        Units.RequestTrainWorker();
+        Units.RequestTrainCrew();
         Check(_commands.Count == count, "Barracks cannot train workers");
         Receive("QUEUE 601 25 1 2");
         var details = GetNode<SelectionDetails>("SelectionUI/SelectionDetails");
@@ -1331,12 +1331,12 @@ public partial class CommandPanelChecks : Main
         SelectBuilding(201);
     }
 
-    private void CheckNoWorkerTrain(string message)
+    private void CheckNoCrewTrain(string message)
     {
         int commandsBefore = _commands.Count;
         long bytesBefore = _wire.Length;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
-        Units.RequestTrainWorker();
+        Units.RequestTrainCrew();
         Check(_commands.Count == commandsBefore && _wire.Length == bytesBefore, message);
     }
 
@@ -1353,7 +1353,7 @@ public partial class CommandPanelChecks : Main
     private int Cell(int number) => _slots[number].GetIndex();
 
     // Every button sits on the cell of its hotkey, read Q W E R / A S D F / Z X C V; Esc takes the bottom-right cell
-    // and the idle-worker button (`) keeps the F cell.
+    // and the idle-crew button (`) keeps the F cell.
     private void ExpectKeyCells(string message)
     {
         foreach (CommandSlot slot in Commands.GetNode("Slots").GetChildren().OfType<CommandSlot>())

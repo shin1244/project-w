@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // Presentation only: the server removed an allied crate right next to its owner's hero, so the hero
-// took it. The crate flies from where it was (a worker's head or the ground) onto the hero, opens with
+// took it. The crate flies from where it was (a crew's head or the ground) onto the hero, opens with
 // a few gas-lamp glints and sinks in. No message is predicted; nothing here changes the inventory.
 public partial class ItemCrateHandoff : Node3D
 {

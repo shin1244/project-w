@@ -29,7 +29,7 @@ public partial class UnitSceneChecks : Main
             Units = new UnitManager { Name = "Units" };
             AddChild(Units);
             Units.CommandRequested += command => CommandHandler.Invoke(this, new object[] { command });
-            Units.WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn");
+            Units.CrewScene = GD.Load<PackedScene>("res://units/Worker.tscn");
             Units.RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn");
             Units.NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn");
             Check(Units.GetChildCount() == 0, "No units before server messages");
@@ -64,14 +64,14 @@ public partial class UnitSceneChecks : Main
             await CheckTeamOutlines();
 
             Receive("UNIT 0 707 7 1 2 1");
-            Unit worker = Units.GetNode<Unit>("Unit_707");
-            Check(worker.UnitType == 0, "Worker type spawns correctly");
+            Unit crew = Units.GetNode<Unit>("Unit_707");
+            Check(crew.UnitType == 0, "Worker type spawns correctly");
             Receive("UNIT 0 707 7 2 3 1");
-            Check(Units.GetNode<Unit>("Unit_707") == worker, "Worker duplicate updates without respawn");
+            Check(Units.GetNode<Unit>("Unit_707") == crew, "Worker duplicate updates without respawn");
             Receive("POS 707 3 4");
-            Check(worker.GlobalPosition.IsEqualApprox(new Vector3(3, 0, 4)), "Worker uses common movement");
-            Units.SelectSingle(worker);
-            Check(SelectedUnitId == 707 && worker.GetNode<MeshInstance3D>("SelectionRing").Visible,
+            Check(crew.GlobalPosition.IsEqualApprox(new Vector3(3, 0, 4)), "Worker uses common movement");
+            Units.SelectSingle(crew);
+            Check(SelectedUnitId == 707 && crew.GetNode<MeshInstance3D>("SelectionRing").Visible,
                 "Worker uses common selection");
             Receive("REMOVE 707");
             Check(SelectedUnitIds.Count == 0, "Worker removal clears selection");
@@ -173,7 +173,7 @@ public partial class UnitSceneChecks : Main
             gameScene.Resources == gameScene.GetNode<ResourceManager>("Resources") &&
             gameScene.Units.Resources == gameScene.Resources,
             "Main scene references both managers");
-        Check(gameScene.Units.WorkerScene != null && gameScene.Units.Camera != null &&
+        Check(gameScene.Units.CrewScene != null && gameScene.Units.Camera != null &&
             gameScene.Resources.OakScene != null, "Manager scenes and camera assigned");
         Check(gameScene.Resources.GetChildCount() == 0 && gameScene.Map.Resources == gameScene.Resources,
             "Trees are generated from the map instead of placed in Main.tscn");
@@ -412,10 +412,10 @@ public partial class UnitSceneChecks : Main
         Receive("UNIT 0 808 7 -10 -4 1");
         Receive("UNIT 0 809 7 -9 -4 1");
         Receive("UNIT 0 810 8 -8 -4 2");
-        Unit worker = Units.GetNode<Unit>("Unit_808");
+        Unit crew = Units.GetNode<Unit>("Unit_808");
         await FlushPhysics();
         Vector2 treePoint = camera.UnprojectPosition(tree.GlobalPosition + Vector3.Up * 1.9f);
-        Units.SelectSingle(worker);
+        Units.SelectSingle(crew);
         Click(input, treePoint, MouseButton.Right);
         await FlushPhysics();
         Check(Lines().SequenceEqual(new[] { "GATHER 9900 808" }) && SelectedUnitId == 808,
@@ -449,7 +449,7 @@ public partial class UnitSceneChecks : Main
             command.Skip(2).ToHashSet().SetEquals(expectedIds) && !command.Skip(2).Contains("810"),
             "Mixed selection sends own IDs only; server decides gather capability");
 
-        Units.SelectSingle(worker);
+        Units.SelectSingle(crew);
         Receive("UNIT 1 811 8 4 6 2");
         Unit behindTree = Units.GetNode<Unit>("Unit_811");
         await FlushPhysics();

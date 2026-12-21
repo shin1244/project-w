@@ -17,7 +17,7 @@ public partial class MinionSyncChecks : Main
             typeof(MapWorld).GetField("<IsSynchronized>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Map, true);
             Units = new UnitManager
             {
-                WorkerScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
+                CrewScene = GD.Load<PackedScene>("res://units/Worker.tscn"),
                 RammerScene = GD.Load<PackedScene>("res://units/Knight.tscn"),
                 NailerScene = GD.Load<PackedScene>("res://units/Archer.tscn")
             };
