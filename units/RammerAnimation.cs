@@ -34,18 +34,20 @@ public partial class RammerAnimation : Node
 
     private Unit _unit;
     private Node3D _rig, _body, _torso, _driver, _drum, _outer, _inner, _ball, _effects;
+    private Node3D _flywheelL, _flywheelR, _governor;
+    private StandardMaterial3D _fireboxMat;
     private readonly List<Node3D> _links = new();
     private readonly List<Leg> _legs = new();
     private readonly Arm _armRight = new(), _armLeft = new();
     private readonly List<MeshInstance3D> _rings = new();
     private readonly Vector3[] _targets = new Vector3[4];
-    private CpuParticles3D _smoke, _steam, _debris, _sparks;
+    private CpuParticles3D _smoke, _steam, _valveSteam, _debris, _sparks;
     private MeshInstance3D _impactFlash;
     private StandardMaterial3D _impactFlashMat;
     private ProjectileTrail _ballTrail;
     private MachineWeight _weight;
     private Vector3 _bodyRest, _torsoRest, _lastPosition, _lastAnchor, _siteAnchor = SiteAnchor;
-    private float _time, _gait, _walk, _dip, _rollLag, _ringAge = 10, _ringStrength = 1, _impactSteam;
+    private float _time, _gait, _walk, _dip, _rollLag, _ringAge = 10, _ringStrength = 1, _impactSteam, _flywheelSpin, _governorSpin;
     private float _swingAge = 10, _dropAge = 10, _swingSeconds = 1.15f, _dropSeconds = 1.2f;
     private bool _impactSeen = true, _ready;
 
@@ -84,7 +86,9 @@ public partial class RammerAnimation : Node
         // Two sliding sections live inside the winch forearm; the wrist carries the pulley.
         _outer = Sleeve(_armRight.Fore, .424f, new Color("494c50"));
         _inner = Sleeve(_armRight.Fore, .317f, new Color("85847b"));
-        BuildEffects(_body.GetNode<Node3D>("Boiler"));
+        Node3D boiler = _body.GetNode<Node3D>("Boiler");
+        BuildSteampunkHardware(boiler, chest);
+        BuildEffects(boiler);
         _lastPosition = _unit.GlobalPosition;
         _unit.StateChanged += OnStateChanged;
         ProcessPriority = 10;
@@ -183,6 +187,7 @@ public partial class RammerAnimation : Node
         if (_unit.IsDying)
         {
             _smoke.Emitting = false; _steam.Emitting = false;
+            if (_valveSteam != null) _valveSteam.Emitting = false;
             foreach (MeshInstance3D ring in _rings) ring.Visible = false;
             SetProcess(false);
             return;
@@ -232,6 +237,22 @@ public partial class RammerAnimation : Node
         _impactSteam = Mathf.Max(0, _impactSteam - dt);
         _steam.Emitting = (transition >= 0 && transition < .8f) || _impactSteam > 0;
         float w = _walk, cycle = _gait * Mathf.Tau;
+
+        // External-combustion boiler life: spinning brass flywheels, Watt governor, and breathing coal firebox.
+        float strikeHeat = (_swingAge < _swingSeconds || _dropAge < _dropSeconds) ? 1f : 0f;
+        float pressure = w * 2.4f + strikeHeat * 3.1f + (transition >= 0 ? 2.8f : 0f) + (deployed ? .6f : 0f);
+        _flywheelSpin = Mathf.PosMod(_flywheelSpin + dt * (1.35f + pressure), Mathf.Tau);
+        _governorSpin = Mathf.PosMod(_governorSpin + dt * (4.2f + pressure * 1.9f), Mathf.Tau);
+        if (_flywheelL != null) _flywheelL.Rotation = new Vector3(_flywheelSpin, 0, 0);
+        if (_flywheelR != null) _flywheelR.Rotation = new Vector3(_flywheelSpin, 0, 0);
+        if (_governor != null) _governor.Rotation = new Vector3(0, _governorSpin, 0);
+        if (_fireboxMat != null)
+        {
+            float pulse = .5f + .5f * Mathf.Sin(_time * 4.4f);
+            _fireboxMat.EmissionEnergyMultiplier = 1.25f + .35f * pulse + .45f * strikeHeat + .25f * w;
+        }
+        if (_valveSteam != null)
+            _valveSteam.SpeedScale = 1f + .35f * w + .55f * strikeHeat + (transition >= 0 ? .6f : 0f);
 
         // ── 다리 ──
         float roll = 0;
@@ -559,6 +580,33 @@ public partial class RammerAnimation : Node
             section.AddChild(new MeshInstance3D { Mesh = box, Position = new Vector3(0, 0, collar ? .08f : .66f) });
         }
         return section;
+    }
+
+    private void BuildSteampunkHardware(Node3D boiler, Node3D chest)
+    {
+        // Twin exposed spoked brass flywheels bolted to left/right end-caps of the horizontal boiler drum.
+        _flywheelL = SteampunkHardware.CreateSpokedGear("BoilerFlywheelL", .48f, .13f, 12, 4, axisX: true);
+        _flywheelL.Position = new Vector3(-.62f, 0, .02f);
+        boiler.AddChild(_flywheelL);
+
+        _flywheelR = SteampunkHardware.CreateSpokedGear("BoilerFlywheelR", .48f, .13f, 12, 4, axisX: true);
+        _flywheelR.Position = new Vector3(.62f, 0, .02f);
+        boiler.AddChild(_flywheelR);
+
+        // Iconic James Watt centrifugal flyball steam governor spinning atop the boiler crown.
+        _governor = SteampunkHardware.CreateSteamGovernor("BoilerGovernor", 1.08f);
+        _governor.Position = new Vector3(-.18f, .57f, .02f);
+        boiler.AddChild(_governor);
+
+        // Steady white pressurized steam venting from the boiler relief dome alongside coal chimney smoke.
+        _valveSteam = SteampunkHardware.CreateSteamPlume("BoilerValveSteam", new Vector3(-.18f, .76f, .02f), 10, .38f, .65f, 1.15f);
+        boiler.AddChild(_valveSteam);
+
+        // Recessed furnace-orange (#FF8A3D) coal firebox core right behind RammerMantle's 5 vertical steel bars.
+        (MeshInstance3D ember, StandardMaterial3D mat) = SteampunkHardware.CreateFireboxCore("FireboxEmber", new Vector3(.94f, .60f, .04f));
+        ember.Position = new Vector3(0, 1.04f, -1.265f);
+        chest.AddChild(ember);
+        _fireboxMat = mat;
     }
 
     private void BuildEffects(Node3D boiler)

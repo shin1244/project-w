@@ -3,6 +3,13 @@
 새 항목은 위에 추가합니다. 현재 동작은 `docs/`에 있고, 여기에는 무엇이 언제 바뀌었는지만 적습니다.
 게임 규칙의 변경 이력은 `project-w-server/CHANGELOG.md`에 있습니다.
 
+## 2026-12-22
+
+- **1티어 헤비 3종(ASH·램머·타카)에 스팀펑크 외연기관·회전 톱니 디테일을 보강했습니다.** 공통 절차적 부품 생성기(`units/SteampunkHardware.cs`)로 살대 황동 플라이휠·와트 원심 조속기·화로 주황(`#FF8A3D`) 화실 코어·상승 수증기 기둥을 공유합니다.
+  - **ASH**(`tools/build_ash_walker.py`, `units/models/AshWalker.glb`, `units/QuackDoctorAnimation.cs`): 후면 가로 황동 보일러·화실 창살, 상부 갑판 화실 통풍구, 황동 띠를 두른 높은 굴뚝·기적관과 상시 흰 수증기 파티클, 측면·상부·크레인 윈치에 실시간 회전하는 살대 황동 톱니 5종(`SteamGearL/R`, `TopGearL/R`, `WinchGear`)을 추가했습니다.
+  - **램머**(`units/RammerAnimation.cs`): 전면 그릴 안쪽에 호흡하듯 맥동하는 화로 주황 석탄 화실 코어(`FireboxEmber`)를 넣어 외연기관 화실 인상을 살리고, 후면 보일러 양 끝의 회전 황동 플라이휠(`BoilerFlywheelL/R`), 상부 와트 원심 조속기(`BoilerGovernor`), 밸브 수증기 배출을 추가했습니다.
+  - **타카**(`units/PneumaticRifleAnimation.cs`): 어깨 축 양옆 회전 황동 터빈 톱니(`BoilerGearL/R`), 보일러 상부 와트 조속기(`BoilerGovernor`), 굴뚝 상시 흰 수증기 배출을 추가하고, 기존 레일건 쌍 플라이휠이 대기 중에도 저속 공회전하다 발사 시 고속 회전하도록 개선했습니다.
+
 ## 2026-12-21
 
 - 밀집한 헤비를 구별하기 쉽게 램머 왼쪽 어깨와 후면 탱크까지 진영색을 넓히고 네 기체의 상부 도장과 병종별 명암을 조정했습니다.
