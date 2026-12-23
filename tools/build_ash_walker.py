@@ -463,10 +463,10 @@ class PartMesh:
             ni = (i + 1) % major_seg
             for j in range(minor_seg):
                 nj = (j + 1) % minor_seg
-                self.add_tri(mat, rings[i][j], rings[ni][j], rings[ni][nj],
-                             nrms[i][j], nrms[ni][j], nrms[ni][nj], (0, 0), (1, 0), (1, 1))
-                self.add_tri(mat, rings[i][j], rings[ni][nj], rings[i][nj],
-                             nrms[i][j], nrms[ni][nj], nrms[i][nj], (0, 0), (1, 1), (0, 1))
+                self.add_tri(mat, rings[i][j], rings[ni][nj], rings[ni][j],
+                             nrms[i][j], nrms[ni][nj], nrms[ni][j], (0, 0), (1, 1), (1, 0))
+                self.add_tri(mat, rings[i][j], rings[i][nj], rings[ni][nj],
+                             nrms[i][j], nrms[i][nj], nrms[ni][nj], (0, 0), (0, 1), (1, 1))
 
     def sphere(self, mat: str, center: Vec3, radius: float, segs: int = 12, rings: int = 8) -> None:
         pts = []
@@ -486,11 +486,11 @@ class PartMesh:
             for s in range(segs):
                 ns = (s + 1) % segs
                 if r > 0:
-                    self.add_tri(mat, pts[r][s], pts[r + 1][s], pts[r][ns],
-                                 nrms[r][s], nrms[r + 1][s], nrms[r][ns], (0, 0), (0, 1), (1, 0))
+                    self.add_tri(mat, pts[r][s], pts[r][ns], pts[r + 1][s],
+                                 nrms[r][s], nrms[r][ns], nrms[r + 1][s], (0, 0), (1, 0), (0, 1))
                 if r < rings - 1:
-                    self.add_tri(mat, pts[r][ns], pts[r + 1][s], pts[r + 1][ns],
-                                 nrms[r][ns], nrms[r + 1][s], nrms[r + 1][ns], (1, 0), (0, 1), (1, 1))
+                    self.add_tri(mat, pts[r][ns], pts[r + 1][ns], pts[r + 1][s],
+                                 nrms[r][ns], nrms[r + 1][ns], nrms[r + 1][s], (1, 0), (1, 1), (0, 1))
 
 
 # ---------------------------------------------------------------------------
