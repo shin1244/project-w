@@ -142,11 +142,11 @@ public partial class BakeSelectionPortraits : Node
         var camera = new Camera3D
         {
             Projection = Camera3D.ProjectionType.Orthogonal, Current = true,
-            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : ash ? 5.05f : walker ? 3.75f : rammer ? 5.05f : pourCannon ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
+            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : ash ? 5.05f : walker ? 3.75f : rammer ? 5.7f : pourCannon ? 5.2f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
             Position = building ? new Vector3(7, 6, -10) : ash ? new Vector3(-5f, 2.9f, -5) : pourCannon ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
         };
         viewport.AddChild(camera);
-        camera.LookAt(ash ? new Vector3(0,2.09f,.22f) : walker ? new Vector3(0, 1.47f, -.24f) : rammer ? new Vector3(0, 1.62f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
+        camera.LookAt(ash ? new Vector3(0,2.09f,.22f) : walker ? new Vector3(0, 1.47f, -.24f) : rammer ? new Vector3(0, 1.85f, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
         _cache.Add(key, viewport);
         return viewport.GetTexture();
     }

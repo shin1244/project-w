@@ -123,7 +123,7 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    // Rammer shades its merged surfaces in RammerAnimation. The other rigs share
+    // Rammer paints its own shared finishes in RammerRig. The other rigs share
     // original materials across joints, so keep upper and lower variants separate.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<StandardMaterial3D,
         System.Collections.Generic.Dictionary<uint, StandardMaterial3D>> HeavyFinishes = new();
