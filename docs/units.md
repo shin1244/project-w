@@ -3,7 +3,7 @@
 - `units/Worker.tscn`: 타입 0. 작업복, 모자, 배낭, 벌목용 도끼가 있는 임시 크루 모델.
 - `units/Knight.tscn`: 타입 1. 1티어 RTS 램머. 누운 증기 보일러 몸통에 굵은 다리 넷, 오른쪽 윈치 붐과 쇠공, 왼쪽에 크루가 앉는 열린 탑승석이 있습니다.
 - `units/Archer.tscn`: 타입 2. 1티어 RTS 타카. 구리 배관을 두른 선 증기 보일러 몸통에 다리 넷, 오른쪽 어깨 철근총, 등 뒤 철근 사출기, 왼쪽에 크루가 앉는 열린 탑승석이 있습니다.
-- `units/SteamArtillery.tscn`은 타입 5 타설포입니다. `SteamArtilleryRig.tscn`의 여덟 얀센 링크 다리(`JansenLinkage.cs`)와 늘 도는 가로 레미콘 드럼과 포미로 흐르는 콘크리트, 유압 지지대 네 개, 회전 상판과 포가를 `PourCannonPose.cs`에서 이동 거리와 서버 전환 진행률에 맞춰 움직입니다. 서버 충돌, 선택 영역, 체력바 위치는 그대로입니다. [양쪽에서 본 이동·공성 모드](images/steam-artillery-modes.png) · [보행과 모드 전환](images/steam-artillery-walker-cycle.gif)
+- `units/SteamArtillery.tscn`: 타입 5. 2티어 RTS 타설포. 얀센 링크 여덟 다리 위에서 포·레미콘 드럼·디젤 엔진·탑승석을 얹은 상체가 통째로 돕니다([자세한 동작](#타설포)).
 - `units/MinionKnight.tscn`: 타입 100. 근접 라인 기어. 소유자는 0입니다.
 - `units/MinionArcher.tscn`: 타입 101. 원거리 라인 기어. 소유자는 0입니다.
 - `units/HeroTest.tscn`: 타입 200. 첫 파일럿인 돌연변이 늑대. 네 다리와 오른쪽의 작은 팔 하나, 굽힌 손목과 세 갈래 발톱에 등의 약품 실린더와 왼쪽 앞다리 의족을 단 독립 모델·초상화를 사용합니다. 서버 호환을 위해 씬 경로와 타입 번호는 유지합니다.
@@ -70,6 +70,22 @@
 `tools/build_tier_one_units.gd`는 `units/models/*Rig.tscn`을 생성하는 수동 도구입니다. 각 모델은 머리·몸통·양팔·양다리로 나뉘고, 부위마다 기본 색상과 진영 색상 표면을 합쳐 저장합니다. 램머는 부품별 차폐 음영을 정점 색에 굽고 조종석 유리를 별도 메시로 저장합니다. 게임 중 메시를 다시 만들지 않습니다. 초상화 갱신은 `tools/BakeSelectionPortraits.tscn -- --soldiers-only`, 비교 이미지 저장은 `previews/TierOneUnits.tscn -- --capture`로 실행합니다.
 
 완성된 아군 인력 사무소를 선택하면 램머(타입 1)와 타카(타입 2)를 생산할 수 있습니다. 두 유닛 모두 `Mover`, `Attack`, `Production` 능력을 가지며, 서버 TRAIN_DEF에서 받은 비용·생산 시간과 크루 필요 여부를 사용합니다. 생산을 누르면 가장 가까운 노는(없으면 채집 중인) 크루가 건물로 걸어 들어가고, 비용 짐까지 다 오면 바로 그 유닛으로 나옵니다. 나온 뒤 건물은 서버가 정한 시간 동안 재정비합니다. 크루 생산(HQ)은 지휘관의 크루·병력이 많을수록 오래 걸리고, 지도 위·대기열의 크루가 많을수록 비쌉니다(`TRAIN_TIME`). 채집 능력은 없습니다. 인력 사무소 ID를 지정해 해당 건물의 독립 대기열에 예약하고 정면·양옆·뒤쪽 중 빈 자리에 생성합니다. 기어는 기존 웨이브에서 생성하며 크루를 쓰지 않습니다. [생산 요청과 표시](command-panel.md)를 참고하세요.
+
+## 타설포
+
+타설포는 증기에서 디젤로 넘어가는 2티어 포격 기체(`units/models/DieselPourCannon.glb`)입니다. `WorkshopMachineVisual.cs`가 서버 상태를 읽어 `PourCannonRig.cs`(자세)에 넘기고, 매연·증기·먼지는 `PourCannonEffects.cs`, 날아가는 포탄은 `WorkshopShellFlight.cs`가 맡습니다. 포구 화염은 `WorkshopMachineVisual.cs`가 그립니다.
+
+- 걷기: 이동한 거리만큼 크랭크 넷이 돌고, 크랭크 하나가 앞뒤로 마주 본 다리 한 쌍을 움직입니다. 다리의 모든 핀 위치는 `JansenLinkage.cs`가 테오 얀센의 막대 비율로 풉니다. 막대 길이는 변하지 않고, 디딘 발은 미끄러지지 않습니다. 앞뒤 축은 반 바퀴, 좌우는 4분의 1 바퀴 어긋납니다.
+- 하체와 상체: 하체는 걷던 쪽을 보고, 상체만 표적 쪽으로 돕니다. 표적이 없으면 상체는 앞을 봅니다.
+- 공격: 준비 동작 없이 바로 쏩니다. 상체가 아직 도는 중이면 표적을 볼 때까지 잠깐 기다립니다(`PourCannonRig.FirePatience`). 피해는 서버가 공격 순간에 정하므로 이때는 포탄보다 체력이 먼저 깎일 수 있습니다. 포신은 한 번에 밀려 들어갔다가 천천히 돌아옵니다.
+- 현장 모드: `SIEGE_STATE` 진행률대로 유압 받침 넷 뻗어 찍기 → 몸 들기 → 다리를 한 쌍씩 벌리기 → 주저앉기 → 포 세우기 → 포신을 두 번에 뽑기 순서로 폅니다. 접기는 반대입니다. 다리를 벌리고 모으는 동안에는 상체가 돌지 않습니다.
+- 현장 모드 공격: 하체와 받침은 고정하고 상체가 360도 돕니다. 표적이 STATS 사거리에 가까울수록 포를 눕히고, 가까우면 더 세웁니다.
+- 엔진: 서 있어도 피스톤 셋과 플라이휠이 돌고, 플라이휠이 드럼 톱니를 돌립니다. 걷거나 전환하거나 포격하면 빨라지고 매연이 짙어집니다. 콘크리트는 슈트를 타고 포미 깔때기로 흐르며, 쏘고 나면 잠깐 더 쏟아집니다.
+- 최초 스냅샷의 과거 공격, 같은 타격번호, 전환 중에 온 공격으로는 쏘지 않습니다.
+
+![타설포 걷기, 다리를 벌린 모드 전환, 현장 모드 포격, 경기 화면](images/pour-cannon.jpg)
+
+`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다. 외장 부품 `units/models/foundry/DrumBands.glb`·`MortarCab.glb`·`MortarJacket.glb`는 경기에서 더 쓰지 않습니다.
 
 ## 회복 유닛: ASH
 

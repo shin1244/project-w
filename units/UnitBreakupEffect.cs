@@ -64,9 +64,16 @@ public static class UnitBreakupEffect
             "Rig/Body/Key", "Rig/Body/Quiver", "Rig/Body")),
         [UnitCatalog.GearHealer] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
             "Rig/RightLeg", "Rig/Body/Key", "Rig/Body/Satchel", "Rig/Body")),
-        [UnitCatalog.PourCannon] = new(true, 0, Each("Rig/Legs/Left0", "Rig/Legs/Left1", "Rig/Legs/Left2", "Rig/Legs/Left3",
-            "Rig/Legs/Right0", "Rig/Legs/Right1", "Rig/Legs/Right2", "Rig/Legs/Right3", "Rig/Hull/MobileTurret",
-            "Rig/Hull/MainTurret/Drum", "Rig/Hull/MainTurret/Barrel", "Rig/Hull/MainTurret/LeftGear", "Rig/Hull/MainTurret/Cab", "Rig/Hull/MainTurret", "Rig/Hull"))
+        // Pour cannon (DieselPourCannon.glb): all eight linkage legs, the drum, the gun and the four jacks fly on their own,
+        // and the engine house drops onto the hull. The concrete on the chute is gone (PourCannonRig.Stop).
+        [UnitCatalog.PourCannon] = new(true, 0, new[]
+        {
+            new[] { "Rig/Leg0" }, new[] { "Rig/Leg1" }, new[] { "Rig/Leg2" }, new[] { "Rig/Leg3" },
+            new[] { "Rig/Leg4" }, new[] { "Rig/Leg5" }, new[] { "Rig/Leg6" }, new[] { "Rig/Leg7" },
+            new[] { "Rig/Jack0" }, new[] { "Rig/Jack1" }, new[] { "Rig/Jack2" }, new[] { "Rig/Jack3" },
+            new[] { "Rig/House/Drum" }, new[] { "Rig/House/Barrel", "Rig/House/Tube" }, new[] { "Rig/House/Flywheel" },
+            new[] { "Rig/House" }, new[] { "Rig/Hull", "Rig/Crank0", "Rig/Crank1", "Rig/Crank2", "Rig/Crank3" }
+        })
     };
 
     // How hard pieces fly. Severed parts hop off and roll along the ground while the body falls.

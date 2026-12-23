@@ -1,12 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://units/models/SteamArtilleryRig.tscn" id="2_model"]
+[ext_resource type="PackedScene" path="res://units/models/DieselPourCannon.glb" id="2_model"]
 [ext_resource type="Script" path="res://units/WorkshopMachineVisual.cs" id="3_animation"]
-
-[ext_resource type="PackedScene" path="res://units/models/foundry/DrumBands.glb" id="mod_DrumBands"]
-[ext_resource type="PackedScene" path="res://units/models/foundry/MortarCab.glb" id="mod_MortarCab"]
-[ext_resource type="PackedScene" path="res://units/models/foundry/MortarJacket.glb" id="mod_MortarJacket"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
 radius = 1.65
@@ -16,7 +12,6 @@ height = 3.5
 UnitType = 5
 HealthBarHeight = 3.85
 BodyRadius = 1.15
-AimNodePath = NodePath("Visual/Rig/Aim")
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
 
@@ -29,9 +24,3 @@ scale = Vector3(2.25, 1, 2.65)
 
 [node name="WorkshopMachineVisual" type="Node3D" parent="."]
 script = ExtResource("3_animation")
-
-[node name="DrumBands" parent="Visual/Rig/Hull/MainTurret/Drum" instance=ExtResource("mod_DrumBands")]
-
-[node name="MortarCab" parent="Visual/Rig/Hull/MainTurret/Cab" instance=ExtResource("mod_MortarCab")]
-
-[node name="MortarJacket" parent="Visual/Rig/Hull/MainTurret/Barrel" instance=ExtResource("mod_MortarJacket")]

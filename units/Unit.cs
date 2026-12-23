@@ -123,8 +123,8 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    // The tier-one walkers paint their shared finishes in SteamWalker. The other rigs share
-    // original materials across joints, so keep upper and lower variants separate.
+    // SteamWalker paints every walker's shared finishes. The pour cannon's legs use the same materials as its
+    // engine house, so keep darker variants for the legs: the drum and the gun must read first.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<StandardMaterial3D,
         System.Collections.Generic.Dictionary<uint, StandardMaterial3D>> HeavyFinishes = new();
 
@@ -134,8 +134,7 @@ public partial class Unit : Node3D
         {
             if (mesh.Mesh == null) continue;
             string path = rig.GetPathTo(mesh).ToString();
-            bool low = path.Contains("Leg") || path.StartsWith("Undercarriage") ||
-                path.StartsWith("Stakes") || path.StartsWith("Hull/Jack") || path == "Hull/Mesh";
+            bool low = path.StartsWith("Leg");
             uint finishKey = low ? 0 : UnitType;
             for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
             {
@@ -343,10 +342,8 @@ public partial class Unit : Node3D
         direction.Y = 0f;
         GlobalPosition = next;
 
-        // 이동식 타설포는 추적 중에도 보행 차체를 이동 방향으로 향하게 하고, 아래에서 포탑만 표적에 맞춥니다.
-        bool mobilePourCannon = UnitType == UnitCatalog.PourCannon && Siege?.Mode is null or SiegeMode.Mobile;
         // 첫 스폰은 제외하고, 움직였을 때만 모델의 정면(-Z)을 이동 방향으로 돌립니다.
-        if (_hasServerPosition && (State.Activity is UnitActivity.Idle or UnitActivity.Guard || mobilePourCannon)
+        if (_hasServerPosition && State.Activity is UnitActivity.Idle or UnitActivity.Guard
             && direction.LengthSquared() > 0.000001f)
         {
             TurnToward(GetNode<Node3D>("Visual"), direction, delta);
