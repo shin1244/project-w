@@ -1,16 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://units/models/WinchRammer.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://units/models/SteamRammer.glb" id="2_model"]
 [ext_resource type="Script" path="res://units/RammerAnimation.cs" id="3_animation"]
 
-[ext_resource type="PackedScene" path="res://units/models/foundry/RammerMantle.glb" id="mod_RammerMantle"]
-[ext_resource type="PackedScene" path="res://units/models/foundry/RammerWinch.glb" id="mod_RammerWinch"]
-[ext_resource type="PackedScene" path="res://units/models/foundry/RammerProw.glb" id="mod_RammerProw"]
-
 [sub_resource type="CapsuleShape3D" id="Selection"]
-radius = 0.95
-height = 3.46
+radius = 1.2
+height = 3.5
 
 [node name="Knight" instance=ExtResource("1_base")]
 UnitType = 1
@@ -18,10 +14,10 @@ HealthBarHeight = 3.82
 BodyRadius = 1.15
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
-scale = Vector3(0.78, 0.78, 0.78)
+scale = Vector3(0.83, 0.83, 0.83)
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
-position = Vector3(0, 1.73, 0)
+position = Vector3(0, 1.75, 0)
 shape = SubResource("Selection")
 
 [node name="SelectionRing" parent="." index="2"]
@@ -29,9 +25,3 @@ scale = Vector3(1.6, 1, 1.6)
 
 [node name="RammerAnimation" type="Node" parent="."]
 script = ExtResource("3_animation")
-
-[node name="RammerMantle" parent="Visual/Rig/RammerRig/Body/Torso/Chest" instance=ExtResource("mod_RammerMantle")]
-
-[node name="RammerWinch" parent="Visual/Rig/RammerRig/Body/Torso/Chest/ArmR" instance=ExtResource("mod_RammerWinch")]
-
-[node name="RammerProw" parent="Visual/Rig/RammerRig/Body" instance=ExtResource("mod_RammerProw")]

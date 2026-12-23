@@ -1,34 +1,32 @@
 using Godot;
 using System.Collections.Generic;
 
-// Presentation only: when a model's health drops it flashes its outline hot white, gives a quick squash,
-// and throws a small puff at the body (ash for people and beasts, sparks for machines and buildings).
+// Presentation only: when a model's health drops it flashes its outline hot white and throws a small
+// puff at the body (ash for people and beasts, sparks for machines and buildings). The model itself never moves: in an RTS
+// a unit that flinches on every hit reads as stunned or shoved.
 // Nothing here reads or changes game state; the server's HP message is only the trigger (docs/combat-feedback.md).
 public sealed class HitReaction
 {
     // A model hit by many attackers at once reacts at most this often, so a melee knot does not strobe.
     private const ulong MinimumIntervalMs = 140;
-    private const float FlashSeconds = .2f, SquashIn = .045f, SquashOut = .13f;
+    private const float FlashSeconds = .2f;
 
     private static readonly StringName FlashParameter = "hit_flash";
     private static StandardMaterial3D _ash, _spark;
 
     private readonly Node3D _visual;
     private readonly IReadOnlyList<MeshInstance3D> _meshes;
-    private readonly Vector3 _restScale;
     private readonly bool _metal;
-    private readonly float _squash, _puffHeight;
+    private readonly float _puffHeight;
     private Tween _tween;
     private float _lastHealth = float.NaN;
     private ulong _lastHitMs;
 
-    public HitReaction(Node3D visual, IReadOnlyList<MeshInstance3D> meshes, bool metal, float squash, float puffHeight)
+    public HitReaction(Node3D visual, IReadOnlyList<MeshInstance3D> meshes, bool metal, float puffHeight)
     {
         _visual = visual;
         _meshes = meshes;
-        _restScale = visual.Scale;
         _metal = metal;
-        _squash = squash;
         _puffHeight = puffHeight;
     }
 
@@ -45,12 +43,11 @@ public sealed class HitReaction
         return true;
     }
 
-    // Death, reset or reconnect: stop mid-reaction and put the model back.
+    // Death, reset or reconnect: stop mid-reaction.
     public void Stop()
     {
         if (GodotObject.IsInstanceValid(_tween)) _tween.Kill();
         _tween = null;
-        if (GodotObject.IsInstanceValid(_visual)) _visual.Scale = _restScale;
         SetFlash(0);
         _lastHealth = float.NaN;
     }
@@ -58,16 +55,8 @@ public sealed class HitReaction
     private void Play()
     {
         if (GodotObject.IsInstanceValid(_tween)) _tween.Kill();
-        _visual.Scale = _restScale;
         _tween = _visual.CreateTween();
-        _tween.SetParallel();
         _tween.TweenMethod(Callable.From<float>(SetFlash), 1f, 0f, FlashSeconds);
-        if (_squash > 0)
-        {
-            Vector3 squashed = _restScale * new Vector3(1 + _squash, 1 - _squash * 1.4f, 1 + _squash);
-            _tween.TweenProperty(_visual, "scale", squashed, SquashIn).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-            _tween.Chain().TweenProperty(_visual, "scale", _restScale, SquashOut).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        }
         Puff();
     }
 
