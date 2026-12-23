@@ -73,16 +73,15 @@
 
 ## 회복 유닛: ASH
 
-![ASH](images/ash-walker-preview.png)
+![ASH 이동 모드 수리, 모드 전환, 고치는 아군을 따라가는 크레인, 경기 화면](images/steam-ash.jpg)
 
-- ASH(타입 3, `units/Medic.tscn`)는 `AshWalker.glb`을 씁니다. 이동 거리에 맞춰 대각선 두 다리씩 번갈아 딛고, 회복 중에는 작업 바구니를 내밀며 정비공이 몸을 숙입니다. 후면 황동 보일러·화실 창살과 상부 화실 통풍구, 굴뚝 수증기, 그리고 이동·전개·수리 부하에 따라 회전하는 측면·상부·크레인 윈치 황동 톱니를 갖춥니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
-- ASH의 등짐 가스통은 업그레이드 여부와 관계없이 항상 보입니다. 미리보기에서 G를 누르면 정비공의 렌치 자세만 바뀝니다. 구매와 공격 속도 효과는 구현하지 않았습니다. 치유 대상과 판정은 기존 서버 규칙을 따릅니다.
-- ASH도 램머·타카·타설포처럼 Z로 현장 모드를 켜고 끕니다. `SIEGE_STATE`에 맞춰 다리를 벌리고 크레인을 펴며, 현장 모드 수리 빔은 크레인 갈고리에서 나갑니다. 수리 사거리·마나·연결 아군 버프는 서버가 정합니다. 이동할 때는 기둥을 뒤로 눕히고 붐을 등 뒤에 수직으로 세웁니다. 전개하면 기둥을 들어 올리고 붐을 앞으로 돌린 뒤 갈고리를 내립니다. HealerUnits 미리보기에서 V로 비교합니다.
-- [4족 크레인 모델](images/ash-walker-preview.png)
-- 모델 생성기는 `tools/build_ash_walker.py`입니다. 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다.
-- `HEALING`이 정한 환자에게 [회복 줄기](combat-feedback.md#회복-줄기)를 그립니다. 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 표시만 합니다.
+- ASH(타입 3, `units/Medic.tscn`)는 `units/models/SteamAsh.glb`를 씁니다. 자세는 `units/AshRig.cs`, 증기와 수리 효과는 `units/AshEffects.cs`가 맡고, `units/AshAnimation.cs`가 서버 상태를 이어 줍니다. 네 다리는 타카와 같은 `units/SteamLegs.cs`로 걷습니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
+- **이동 모드 수리:** `HEALING`을 받으면 멈춰 선 하체는 그대로 두고 상체만 아군 쪽으로 돌립니다. 수리용 전선을 관절마다 감아 묶은 구리관 팔을 뻗어 아군 몸의 몇 자리를 옮겨 가며 붙듭니다. 공격 이동 중에 다친 아군에게 다가가 멈추는 것은 서버가 정합니다([공격 이동](attack-move.md)).
+- **현장 모드:** 램머·타카·타설포처럼 Z로 켜고 끕니다. `SIEGE_STATE`에 맞춰 다리를 하나씩 벌리고 받침판을 내린 뒤 기둥을 올리고 등에 눕힌 붐을 위로 넘겨 세웁니다. 붐이 돌고 늘고 줄며 갈고리가 `HEALING`이 정한 아군 머리 위를 따라갑니다. 붐이 닿지 않는 거리는 약품 줄기가 잇습니다. 수리 사거리·마나·연결 아군 버프는 서버가 정합니다.
+- 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/build_steam_ash.py`로 다시 만듭니다. 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다.
+- 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 [수리 효과](combat-feedback.md#ash-수리-효과)만 그립니다.
 - 기계를 고치던 급유 기계(타입 6)는 2026-12-10에 서버와 함께 지웠습니다. 모델(`Refueler.tscn`, `RefuelerRig`, `RefuelerVisual`)과 아이콘도 지웠습니다.
-- 미리보기: `previews/HealerUnits.tscn`(T 진영색, 1/2 시점, Space 공격, H 회복 켜기/끄기). `-- --capture`는 위 이미지를, `-- --capture --overhead`는 게임 카메라 높이의 확인용 이미지를 `.godot/`에 저장합니다.
+- 미리보기: `previews/Ash.tscn`(T 진영색, 1/2 시점). 이동 모드 수리, 펴기, 크레인이 도는 아군을 따라가는 수리, 접기를 되풀이합니다.
 
 ## 메시지
 

@@ -59,9 +59,9 @@ public partial class UnitSceneChecks
         foreach (var (type, id, cause, part) in new[] {
             (UnitCatalog.Rammer, 9620u, "SHOT", "Ball"),
             (UnitCatalog.Nailer, 9621u, "FIRE", "Box"),
-            (UnitCatalog.Ash, 9622u, "BLADE", "CraneJib"),
+            (UnitCatalog.Ash, 9622u, "BLADE", "Boom1"),
             (UnitCatalog.PourCannon, 9623u, "BLAST", "Drum"),
-            (UnitCatalog.Ash, 9624u, "", "Basket") })
+            (UnitCatalog.Ash, 9624u, "", "ArmFore") })
         {
             Receive($"UNIT {type} {id} 8 0 9 2");
             Units.TryGetUnit(id, out Unit heavy);

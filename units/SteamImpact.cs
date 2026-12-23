@@ -10,6 +10,9 @@ public sealed class SteamImpact
     private static TorusMesh _ringMesh;
     private static StandardMaterial3D _crackMaterial, _starMaterial, _ringMaterial, _sparkMaterial, _stoneMaterial;
 
+    // 뾰족한 섬광. 수리 불꽃도 같은 모양을 쓴다.
+    public static Mesh FlashMesh => _starMesh ??= Star();
+
     private readonly Node3D _ground;
     private readonly MeshInstance3D _ring, _flash, _cracks;
     private readonly CpuParticles3D _wave, _rocks, _sparks, _smallDust;
@@ -30,7 +33,7 @@ public sealed class SteamImpact
             _starMaterial.BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
             _starMaterial.BillboardKeepScale = true;
         }
-        _flash = Shape("Flash", _starMesh ??= Star(), _starMaterial);
+        _flash = Shape("Flash", FlashMesh, _starMaterial);
         if (_crackMaterial == null)
         {
             _crackMaterial = SteamEffects.Glow("2b2620");
