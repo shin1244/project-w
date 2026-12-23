@@ -385,7 +385,7 @@ public partial class BattleStage : Main
             100 => (900f, 5f, 1f, 1f, 15f, .55f),
             101 => (420f, 5f, 6f, 1.2f, 8f, .5f),
             102 => (420f, 5f, 3f, 1.1f, 6f, .5f),
-            UnitCatalog.Rammer => (1100f, 5.5f, 1f, 1.1f, 16f, 1.8f),
+            UnitCatalog.Rammer => (1100f, 5.5f, 1f, 1.1f, 16f, 1.15f),
             UnitCatalog.Nailer => (600f, 5.5f, 5.5f, 1.4f, 19f, .9775f),
             UnitCatalog.PourCannon => (2000f, 4f, 6f, 3f, 60f, 1.15f),
             UnitCatalog.Crew => (300f, 5f, 1f, 1f, 5f, .45f),
