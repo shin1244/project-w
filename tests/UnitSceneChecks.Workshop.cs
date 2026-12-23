@@ -8,162 +8,128 @@ public partial class UnitSceneChecks
     {
         Receive("UNIT 5 9501 7 -7 3 1");
         Receive("UNIT 1 9502 8 -6 3 2");
-        Units.TryGetUnit(9501, out Unit pourCannon);
-        var pourCannonFire = pourCannon.GetNode<Node3D>("WorkshopMachineVisual/MuzzleFire");
-        var motion = pourCannon.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
-        var pressureSteam = motion.GetNode<MultiMeshInstance3D>("PressureSteam");
-        MultiMesh cloudPool = pressureSteam.Multimesh;
-        int cloudCount = cloudPool.InstanceCount;
-        var hull = pourCannon.GetNode<Node3D>("Visual/Rig/Hull");
-        var vents = hull.GetNode<Node3D>("MainTurret/ChimneyVents").GetChildren().OfType<Node3D>().ToArray();
-        var legs = pourCannon.GetNode<Node3D>("Visual/Rig/Legs").GetChildren().OfType<Node3D>().ToArray();
-        var smallMuzzle = hull.GetNode<Node3D>("MobileTurret/Barrel/Tube/Muzzle");
-        var largeMuzzle = hull.GetNode<Node3D>("MainTurret/Barrel/Tube/Muzzle");
-        var tank = hull.GetNode<Node3D>("WaterTank");
-        var gear = hull.GetNode<Node3D>("MainTurret/LeftGear");
-        var cab = hull.GetNode<Node3D>("MainTurret/Cab");
-        var barrel = hull.GetNode<Node3D>("MainTurret/Barrel");
-        var extension = barrel.GetNode<Node3D>("Tube");
-        float mobileLength = extension.Position.Length();
-        float carryAngle = gear.Rotation.X;
-        Check(cab.Position.X * gear.Position.X < 0 && !hull.HasNode("Blade") && tank.GlobalPosition.Y > 0,
-            "The cab and gear flank the drum and the front carries a water tank instead of a dozer blade");
-        var pads = hull.GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Jack"))
-            .Select(n => n.GetNode<Node3D>("Shoe")).ToArray();
-        var stowed = pads.Select(n => n.Position).ToArray();
-        Check(pads.Length == 4 && pads.All(n => n.GlobalPosition.Y > 0), "All four jacks clear the ground in transit");
-        float mobileHeight = hull.Position.Y;
-        int Shells() => pourCannon.GetChildren().OfType<WorkshopShellFlight>().Count(shell => !shell.IsQueuedForDeletion());
-        Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
-        Check(gear.Rotation.X > carryAngle && gear.Basis.IsEqualApprox(barrel.Basis) &&
-            extension.Position.Length() > mobileLength && tank.GlobalPosition.Y > 0,
-            "Deploying turns the elevation gear with the extending barrel and the water tank stays clear of the ground");
-        Check(pads.Select((pad, i) => Mathf.IsZeroApprox(pad.GlobalPosition.Y)
-            && Mathf.Abs(pad.Position.X) > Mathf.Abs(stowed[i].X)).All(ok => ok), "All four jacks spread and touch down");
-        float deployedHeight = hull.Position.Y;
-        Check(deployedHeight < mobileHeight && legs.All(leg =>
+        Units.TryGetUnit(9501, out Unit cannon);
+        Units.TryGetUnit(9502, out Unit target);
+        var motion = cannon.GetNode<WorkshopMachineVisual>("WorkshopMachineVisual");
+        var fire = motion.GetNode<Node3D>("MuzzleFire");
+        var rig = cannon.GetNode<Node3D>("Visual/Rig");
+        var hull = rig.GetNode<Node3D>("Hull");
+        var house = rig.GetNode<Node3D>("House");
+        var muzzle = house.GetNode<Node3D>("Tube/Muzzle");
+        Node3D[] pads = Enumerable.Range(0, 8).Select(i => rig.GetNode<Node3D>($"Leg{i}/Pad")).ToArray();
+        Node3D[] shoes = Enumerable.Range(0, 4).Select(i => rig.GetNode<Node3D>($"Jack{i}/JackShoe")).ToArray();
+        cannon.SetProcess(false);
+        motion.SetProcess(false);
+        void Run(float seconds) { for (float t = 0; t < seconds; t += 1 / 30f) { cannon._Process(1 / 30f); motion._Process(1 / 30f); } }
+        int Shells() => cannon.GetChildren().OfType<WorkshopShellFlight>().Count(shell => !shell.IsQueuedForDeletion());
+        void PlaceTarget(float x, float z) => target.ApplyServerPosition(cannon.GlobalPosition.X + x, cannon.GlobalPosition.Z + z);
+        // 포구가 표적을 똑바로 지나는 정도(1이 정확).
+        float Bore()
         {
-            float bottom = leg.GetNode<Node3D>("Foot").GetChildren().OfType<MeshInstance3D>()
-                .Min(mesh => (mesh.GlobalTransform * mesh.GetAabb().Position).Y);
-            return bottom >= -.005f && bottom <= .025f;
-        }), "A deployed snapshot lowers the hull and grounds every supporting pad without sinking or floating");
-        Check(!pressureSteam.Visible && vents.Length == 2 && vents.All(vent => vent.GlobalPosition.Y > hull.GlobalPosition.Y),
-            "Stable siege emits no pressure burst and the steam vents sit on the chimney tops above the hull");
+            Vector3 to = (target.GlobalPosition - muzzle.GlobalPosition).Slide(Vector3.Up), along = (-muzzle.GlobalBasis.Z).Slide(Vector3.Up);
+            return along.Normalized().Dot(to.Normalized());
+        }
+
+        // 이동 모드로 처음 보인 자세.
+        Run(.1f);
+        float mobileHeight = hull.Position.Y, stowed = shoes.Min(shoe => shoe.GlobalPosition.Y), level = pads.Min(pad => pad.GlobalPosition.Y);
+        float gunLength = house.GetNode<Node3D>("Tube").Position.DistanceTo(house.GetNode<Node3D>("Barrel").Position);
+
+        // 이미 펴진 채로 보이면 전환을 되풀이하지 않고 바로 그 자세다.
+        PlaceTarget(3, -8);
+        Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
         Receive("STATE 9501 ATTACK 0 9502 80");
-        Check(!pourCannonFire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical artillery shots");
+        Run(1);
+        float siteHeight = hull.Position.Y;
+        Check(siteHeight < mobileHeight && shoes.All(shoe => shoe.GlobalPosition.Y < stowed)
+            && pads.All(pad => Mathf.Abs(pad.GlobalPosition.Y - level) < .02f), "A deployed pour cannon squats with all legs and jacks on the ground");
+        Check(-muzzle.GlobalBasis.Z.Normalized().Y > .5f
+            && house.GetNode<Node3D>("Tube").Position.DistanceTo(house.GetNode<Node3D>("Barrel").Position) > gunLength, "The deployed gun is raised and run out");
+        Check(!fire.Visible && Shells() == 0, "Initial machine snapshots do not replay historical artillery shots");
         Receive("STATE 9501 ATTACK 0 9502 81");
-        Check(pourCannonFire.Visible && Shells() == 1, "New authoritative swing numbers trigger the actual machine controller once");
-        Check(pourCannon.GetChildren().OfType<WorkshopShellFlight>().Single().GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition)
-            && pourCannonFire.GlobalPosition.IsEqualApprox(largeMuzzle.GlobalPosition),
-            "A deployed shot and its flash both start at the aimed large gun muzzle");
+        Check(fire.Visible && Shells() == 1
+            && cannon.GetChildren().OfType<WorkshopShellFlight>().Single().GlobalPosition.IsEqualApprox(fire.GlobalPosition), "A new swing number fires one shell from the muzzle flash");
         Receive("STATE 9501 ATTACK 0 9502 81");
         Check(Shells() == 1, "Duplicate artillery snapshots do not duplicate a projectile");
 
-        Units.TryGetUnit(9502, out Unit target);
-        var mainTurret = hull.GetNode<Node3D>("MainTurret");
-        var pinion = hull.GetNode<Node3D>("TraversePinion");
-        var bearing = hull.GetNode<Node3D>("TraverseBearing");
-        var traverseRing = mainTurret.GetNode<Node3D>("TraverseRing");
-        Basis ringLocalBasis = traverseRing.Basis;
-        Transform3D fixedHull = hull.GlobalTransform, fixedBearing = bearing.GlobalTransform;
-        Transform3D[] fixedLegs = legs.Select(leg => leg.GlobalTransform).ToArray();
-        Vector3 originalTarget = target.GlobalPosition;
-        float previousYaw = 0;
-        foreach (int side in new[] { -1, 1 })
+        // 하체는 디딘 자리에 두고 상체만 표적을 따라 한 바퀴 돈다.
+        Run(1.5f);
+        Transform3D[] planted = pads.Concat(shoes).Append(hull).Select(part => part.GlobalTransform).ToArray();
+        foreach (var (x, z) in new[] { (-8f, -2f), (-3f, 8f), (8f, 2f) })
         {
-            target.ApplyServerPosition(pourCannon.GlobalPosition.X + side * 2.5f, pourCannon.GlobalPosition.Z - 8);
-            pourCannon._Process(0); motion._Process(0);
-            Vector3 bore = -largeMuzzle.GlobalBasis.Z;
-            bore.Y = 0;
-            Vector3 toTarget = target.GlobalPosition - largeMuzzle.GlobalPosition;
-            toTarget.Y = 0;
-            Check(bore.Normalized().Dot(toTarget.Normalized()) > .9999f,
-                "The deployed gun's actual bore tracks a lateral target from its own offset pivot");
-            Check(hull.GlobalTransform.IsEqualApprox(fixedHull) && bearing.GlobalTransform.IsEqualApprox(fixedBearing)
-                && legs.Select((leg, i) => leg.GlobalTransform.IsEqualApprox(fixedLegs[i])).All(same => same),
-                "Traversing the siege gun leaves the grounded hull, bearing and folded legs fixed");
-            Check(hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
-                "The mobile gun stays forward while the deployed siege gun tracks lateral targets");
-            Check(Mathf.Sign(pinion.Rotation.Y) == -Mathf.Sign(mainTurret.Rotation.Y)
-                && traverseRing.GlobalBasis.IsEqualApprox(mainTurret.GlobalBasis * ringLocalBasis),
-                "The horizontal carriage ring follows the gun and the meshing pinion turns the opposite way");
-            if (side == 1) Check(previousYaw * mainTurret.Rotation.Y < 0, "Opposite lateral targets turn the gun to opposite sides");
-            previousYaw = mainTurret.Rotation.Y;
+            PlaceTarget(x, z);
+            Run(1.5f);
+            Check(Bore() > .999f, "The gun bore tracks a target all the way round");
+            Check(pads.Concat(shoes).Append(hull).Select((part, i) => part.GlobalTransform.Origin.DistanceTo(planted[i].Origin) < .02f).All(same => same),
+                "Turning the engine house leaves the hull, legs and jacks planted");
         }
-        target.ApplyServerPosition(originalTarget.X, originalTarget.Z);
-        pourCannon._Process(0); motion._Process(0);
 
-        pourCannon.EffectTick = 120;
-        Receive("SIEGE_STATE 9501 DEPLOYING 100 140");
-        Check(pressureSteam.Visible && hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
-            "An active deployment puffs chimney steam while the mobile gun remains neutral");
-        pourCannon.Hide(); motion._Process(0);
-        Check(!pressureSteam.Visible, "An invisible machine immediately clears its chimney steam");
-        pourCannon.Show(); motion._Process(0);
-        Check(pressureSteam.Visible, "A visible machine reconstructs pressure steam from the current transition tick");
-        Vector3 halfwayHull = hull.Position;
-        Vector3[] halfwayLegs = legs.Select(leg => leg.GetNode<Node3D>("Foot").Position).ToArray();
-        Check(!pourCannonFire.Visible && legs.All(leg => leg.GetNode<Node3D>("Foot").GlobalPosition.Y >= 0),
-            "Beginning a mode change clears the old muzzle flash and keeps folding feet above ground");
+        // 전환: 서버 틱만 따른다. 늦게 온 공격으로는 쏘지 않고, 어느 순간에도 발이 땅을 뚫지 않는다.
+        bool clear = true;
+        void Play(string mode, uint begin)
+        {
+            uint length = (uint)(SteamWalker.TransitionSeconds * 30);
+            cannon.EffectTick = begin;
+            Receive($"SIEGE_STATE 9501 {mode} {begin} {begin + length}");
+            for (uint tick = begin; tick <= begin + length; tick++)
+            {
+                cannon.EffectTick = tick;
+                Run(1 / 30f);
+                clear &= pads.All(pad => pad.GlobalPosition.Y > level - .02f);
+            }
+        }
+        int before = Shells();
+        cannon.EffectTick = 100;
+        Receive("SIEGE_STATE 9501 PACKING 100 175");
         Receive("STATE 9501 ATTACK 0 9502 82");
-        Check(Shells() == 1 && !pourCannonFire.Visible, "A delayed attack state cannot fire while the artillery changes mode");
-        Receive("SIEGE_STATE 9501 PACKING 100 140");
-        Check(hull.Position.IsEqualApprox(halfwayHull) && legs.Select((leg, i) => leg.GetNode<Node3D>("Foot").Position.IsEqualApprox(halfwayLegs[i])).All(same => same),
-            "Deployment and packing at the same authoritative fraction reproduce the same rig pose");
-        Check(pressureSteam.Visible && pressureSteam.Multimesh == cloudPool && cloudPool.InstanceCount == cloudCount,
-            "Packing reuses the same bounded cloud pool rather than allocating another burst");
-        Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
-        Check(!pressureSteam.Visible, "A stable-mode snapshot immediately clears an ongoing pressure burst");
-        Receive("SIEGE_STATE 9501 PACKING 100 140");
-
-        pourCannon.EffectTick = 140;
-        motion._Process(0);
-        Check(!pressureSteam.Visible, "An expired transition stops venting even before its stable-mode message arrives");
-        Receive("SIEGE_STATE 9501 DEPLOYING 100 140");
-        Check(Mathf.IsEqualApprox(hull.Position.Y, deployedHeight),
-            "Joining with an already completed transition reconstructs the final pose without replaying a tween");
-        Check(!pressureSteam.Visible, "A late historical transition snapshot cannot replay pressure steam");
+        Run(.1f);
+        Check(!fire.Visible && Shells() <= before, "A delayed attack state cannot fire while the artillery changes mode");
+        Play("PACKING", 100);
         Receive("SIEGE_STATE 9501 MOBILE 0 0");
-        Check(pads.Select((pad, i) => pad.Position.IsEqualApprox(stowed[i])).All(ok => ok), "Packing retracts every jack");
-        Check(Mathf.IsEqualApprox(hull.Position.Y, mobileHeight), "The mobile snapshot restores the raised hull immediately");
-        target.ApplyServerPosition(pourCannon.GlobalPosition.X + 3, pourCannon.GlobalPosition.Z - 8);
-        Receive("STATE 9501 ATTACK 0 9502 83");
-        Check(Shells() == 2 && pourCannon.GetChildren().OfType<WorkshopShellFlight>().Last().GlobalPosition.IsEqualApprox(smallMuzzle.GlobalPosition)
-            && pourCannonFire.GlobalPosition.IsEqualApprox(smallMuzzle.GlobalPosition),
-            "After packing, a new swing fires only from the small mobile turret");
-        Vector3 mobileBore = -smallMuzzle.GlobalBasis.Z, mobileTarget = target.GlobalPosition - smallMuzzle.GlobalPosition;
-        mobileBore.Y = mobileTarget.Y = 0;
-        Check(mobileBore.Normalized().Dot(mobileTarget.Normalized()) > .9999f,
-            "The mobile gun also aims from its own pivot instead of inheriting the siege gun's offset");
-        foreach (string activity in new[] { "IDLE", "GUARD" })
-        {
-            Receive($"STATE 9501 {activity} 0 9502 83");
-            Check(hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
-                "A non-attacking mobile gun remains neutral even when the state contains a focus target");
-        }
-        Receive("STATE 9501 ATTACK 0 9502 83");
-        Check(!hull.GetNode<Node3D>("MobileTurret").Rotation.IsEqualApprox(Vector3.Zero),
-            "The small turret reacquires its target only when mobile attack resumes");
+        Receive("STATE 9501 IDLE 0 0 82");
+        Run(3);
+        Check(Mathf.Abs(hull.Position.Y - mobileHeight) < .02f && shoes.All(shoe => shoe.GlobalPosition.Y > stowed - .02f), "Packing restores the raised hull and retracts every jack");
+        Play("DEPLOYING", 300);
+        Receive("SIEGE_STATE 9501 DEPLOYED 0 0");
+        Run(3);
+        Check(Mathf.Abs(hull.Position.Y - siteHeight) < .02f, "Deploying ends in the same pose as a deployed snapshot");
+        Check(clear, "No foot sinks into the ground at any point of a mode change");
+        Receive("SIEGE_STATE 9501 MOBILE 0 0");
+        Run(1);
 
-        pourCannon.ApplyServerPosition(pourCannon.GlobalPosition.X + .15f, pourCannon.GlobalPosition.Z);
-        // Facing only: the model may be drawn smaller than 1 (UnitCatalog.ModelScale).
-        Vector3 hullFacing = -pourCannon.GetNode<Node3D>("Visual").GlobalBasis.Z.Normalized();
-        Vector3 aimFacing = -pourCannon.GetNode<Node3D>(pourCannon.AimNodePath).GlobalBasis.Z.Normalized();
-        Vector3 targetDirection = (pourCannon.ActionTarget.GlobalPosition - pourCannon.GlobalPosition).Normalized();
-        Check(hullFacing.IsEqualApprox(Vector3.Right) && aimFacing.Dot(targetDirection) > .999f,
-            "A pursuing mobile artillery faces its walking direction while the turret keeps aiming at its target");
+        // 이동 모드: 하체는 걷던 쪽을 보고, 상체가 표적 쪽으로 돈 다음에 쏜다.
+        cannon.ApplyServerPosition(cannon.GlobalPosition.X, cannon.GlobalPosition.Z - .1f);
+        Run(.5f);
+        Vector3 forward = -hull.GlobalBasis.Z;
+        PlaceTarget(8, 0);
+        before = Shells();
+        Receive("STATE 9501 ATTACK 0 9502 83");
+        Check(Shells() == before, "The gun does not fire sideways before the engine house has turned");
+        Run(.8f);
+        Check(Shells() == before + 1, "The shot leaves once the engine house has turned");
+        Run(1);
+        Check(Bore() > .999f && forward.Normalized().Dot(-hull.GlobalBasis.Z.Normalized()) > .99f,
+            "A standing pour cannon turns only its engine house toward the target");
 
+        // 걷기: 걸은 거리만큼 크랭크가 돌고, 디딘 발은 미끄러지지 않는다.
         Receive("STATE 9501 IDLE 0 0 83");
-        motion.SetProcess(false);
-        // Ignore the original spawn jump, then render a small authoritative movement.
-        motion._Process(.1);
-        Vector3 footBefore = legs[0].GetNode<Node3D>("Foot").Position;
-        pourCannon.ApplyServerPosition(pourCannon.GlobalPosition.X, pourCannon.GlobalPosition.Z - .15f);
-        motion._Process(.1);
-        Vector3 footAfter = legs[0].GetNode<Node3D>("Foot").Position;
-        motion._Process(.1);
-        Check(!footBefore.IsEqualApprox(footAfter) && footAfter.IsEqualApprox(legs[0].GetNode<Node3D>("Foot").Position),
-            "Walking linkages advance with rendered movement and stop cycling when the unit stops");
+        void Step(float distance) { cannon.ApplyServerPosition(cannon.GlobalPosition.X, cannon.GlobalPosition.Z - distance); motion._Process(1 / 30f); }
+        for (int i = 0; i < 40; i++) Step(.1f);
+        Node3D standing = pads.OrderBy(pad => pad.GlobalPosition.Y).ThenBy(pad => pad.GlobalPosition.Z).First();
+        const float stride = .04f;
+        int slid = 0;
+        for (int i = 0; i < 60; i++)
+        {
+            Vector3[] from = pads.Select(pad => pad.GlobalPosition).ToArray();
+            Step(stride);
+            float least = pads.Select((pad, k) => Mathf.Abs(pad.GlobalPosition.Z - from[k].Z)).Min();
+            if (least > stride * .4f) slid++;
+        }
+        Check(slid == 0, "Some Jansen foot always stays planted while the walker moves forward");
+        Run(1);
+        Vector3 resting = standing.Position;
+        Run(.5f);
+        Check(standing.Position.IsEqualApprox(resting), "The legs stop cycling when the unit stops");
         var pins = new Vector2[JansenLinkage.PinCount];
         bool rigid = true;
         for (int step = 0; step < 72; step++)
@@ -173,24 +139,17 @@ public partial class UnitSceneChecks
                 rigid &= Mathf.Abs(pins[from].DistanceTo(pins[to]) - length) < .01f;
         }
         Check(rigid, "The Jansen linkage keeps every bar at its own length through a whole crank turn");
-        // The lowest pad is the planted one: walking turns the cranks so it stays put while the hull moves on.
-        Node3D planted = legs.Select(leg => leg.GetNode<Node3D>("Foot")).OrderBy(foot => foot.GlobalPosition.Y).First();
-        Vector3 plantedBefore = planted.GlobalPosition;
-        pourCannon.ApplyServerPosition(pourCannon.GlobalPosition.X, pourCannon.GlobalPosition.Z - .05f);
-        motion._Process(.1);
-        Vector3 slip = planted.GlobalPosition - plantedBefore;
-        slip.Y = 0;
-        Check(slip.Length() < .05f * .25f, "A planted Jansen foot barely slides while the walker moves forward");
+
+        cannon.SetProcess(true);
         motion.SetProcess(true);
         Receive("HIDE 9502");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Check(!pourCannonFire.Visible && Shells() == 0, "Hidden targets stop the muzzle flash and discard cosmetic shells");
-        pourCannon.EffectTick = 220;
-        Receive("SIEGE_STATE 9501 DEPLOYING 200 240");
-        Check(pressureSteam.Visible, "A later distinct transition can vent through the existing cloud pool");
-        pourCannon.BeginDeath();
-        Check(!pressureSteam.Visible, "Death immediately stops pressure steam during a mode transition");
+        Check(!fire.Visible && Shells() == 0, "Hidden targets stop the muzzle flash and discard cosmetic shells");
+        cannon.BeginDeath();
+        motion._Process(1 / 30f);
+        Check(cannon.FindChildren("*", nameof(CpuParticles3D), true, false).Cast<CpuParticles3D>().Where(smoke => !smoke.OneShot).All(smoke => !smoke.Emitting),
+            "Death stops the exhaust smoke");
         Receive("HIDE 9501");
         Receive("SIEGE_STATE 9501 MOBILE 0 0");
         Check(!Units.TryGetUnit(9501, out _), "Late siege state cannot resurrect a hidden machine");
