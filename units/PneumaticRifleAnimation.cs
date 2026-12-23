@@ -127,12 +127,12 @@ public partial class PneumaticRifleAnimation : Node
     public override void _Process(double delta)
     {
         if (!_ready) return;
-        if (_unit.IsDying) { _walker?.Shadow.Hide(); ClearShot(); SetProcess(false); return; }
+        if (_unit.IsDying) { _walker?.StopSteam(); _walker?.Shadow.Hide(); ClearShot(); SetProcess(false); return; }
         float dt = Mathf.Max(0, (float)delta);
         Vector3 position = _unit.GlobalPosition;
         float distance = position.DistanceTo(_lastPosition);
         _lastPosition = position;
-        if (!_unit.IsVisibleInTree()) { ClearShot(); return; }
+        if (!_unit.IsVisibleInTree()) { _walker?.SetSteamEmitting(false); ClearShot(); return; }
         float moving = dt > 0 && distance > .00001f && distance < 1
             ? (_walker != null ? 1 : Mathf.Clamp(distance / dt / 4, 0, 1)) : 0;
         _walk = Mathf.MoveToward(_walk, moving, dt * 8);
@@ -147,6 +147,7 @@ public partial class PneumaticRifleAnimation : Node
         float deploy = _unit.Siege?.DeploymentAt(_unit.RenderTick) ?? 0;
         float reach = _unit.Stats is { Range: > 0 } stats ? stats.Range : 7;
         _walker?.Track(dt, deploy, target != null ? AimPoint(target) : null, reach);
+        _walker?.TickSteampunk(dt, _walk, _shotAge, _reloadDuration);
         Pose();
         AnimateAirBurst();
     }
@@ -476,7 +477,9 @@ public partial class PneumaticRifleAnimation : Node
             var pos = leg.Position + leg.Basis * knee.Position + b*foot.Position;
             leg.Position += Vector3.Up * (.16f - pos.Y);
         }
-        private float _lastFall;
+        private float _lastFall, _gearSpin, _governorSpin, _wheelSpin;
+        private readonly Node3D _gearL, _gearR, _governor;
+        private readonly CpuParticles3D _boilerSteam;
         private readonly Vector3 _loaded;
         private readonly float _scale;
         public readonly MeshInstance3D Bar;
@@ -526,6 +529,45 @@ public partial class PneumaticRifleAnimation : Node
             Shadow = rig.GetParent().GetNode<MeshInstance3D>("Contacts");
             Shadow.Scale = rig.Scale;
             Shadow.Show();
+
+            // Exposed Tier 1 external-combustion brass turbines, Watt steam governor, and stack plume.
+            _gearL = SteampunkHardware.CreateSpokedGear("BoilerGearL", .26f, .075f, 12, 4, axisX: true);
+            _gearL.Position = new Vector3(-.975f, .835f, .008f);
+            _body.AddChild(_gearL);
+            _gearR = SteampunkHardware.CreateSpokedGear("BoilerGearR", .26f, .075f, 12, 4, axisX: true);
+            _gearR.Position = new Vector3(.975f, .835f, .008f);
+            _body.AddChild(_gearR);
+            _governor = SteampunkHardware.CreateSteamGovernor("BoilerGovernor", .64f);
+            _governor.Position = new Vector3(0, 1.19f, .14f);
+            _body.AddChild(_governor);
+            Node3D exhaust = _body.GetNodeOrNull<Node3D>("Exhaust");
+            Vector3 stackOrigin = exhaust?.Position ?? new Vector3(.238f, 1.47f, .18f);
+            _boilerSteam = SteampunkHardware.CreateSteamPlume("BoilerSteam", stackOrigin, 12, .36f, .7f, 1.25f);
+            _body.AddChild(_boilerSteam);
+        }
+
+        public void SetSteamEmitting(bool emitting) => _boilerSteam.Emitting = emitting;
+        public void StopSteam() => _boilerSteam.Emitting = false;
+
+        public void TickSteampunk(float dt, float walk, float shotAge, float reloadDuration)
+        {
+            float progress = Mathf.Clamp(shotAge / Mathf.Max(.01f, reloadDuration), 0, 1);
+            float shotBurst = progress < 1 ? (1 - progress) * (1 - progress) : 0f;
+            float load = walk * 2.6f + _deploy * 1.4f + shotBurst * 4.5f;
+            _gearSpin = Mathf.PosMod(_gearSpin + dt * (1.4f + load), Mathf.Tau);
+            _governorSpin = Mathf.PosMod(_governorSpin + dt * (4.4f + load * 1.8f), Mathf.Tau);
+            _gearL.Rotation = new Vector3(_gearSpin, 0, 0);
+            _gearR.Rotation = new Vector3(_gearSpin, 0, 0);
+            _governor.Rotation = new Vector3(0, _governorSpin, 0);
+
+            // Continuous pressurized flywheel idle hum + explosive burst spin on every rebar shot.
+            float wheelRate = 2.1f + walk * 1.4f + (!MortarShot ? shotBurst * 38f : 0f);
+            _wheelSpin = Mathf.PosMod(_wheelSpin + dt * wheelRate, Mathf.Tau);
+            _leftWheel.Rotation = Vector3.Up * _wheelSpin;
+            _rightWheel.Rotation = Vector3.Down * _wheelSpin;
+
+            _boilerSteam.Emitting = true;
+            _boilerSteam.SpeedScale = 1f + .35f * walk + .4f * _deploy + .85f * shotBurst;
         }
 
         // 0 just after a foot lands, 1 at the bottom of the drop, back to 0 as the cab rises.
@@ -589,12 +631,7 @@ public partial class PneumaticRifleAnimation : Node
             _head.Transform = pivot * _headRest;
             Settle = Drop * .6f * Impact(fall - .09f) * walk;
 
-            // Fast explosive flywheel spin on release, coasting smoothly back to the indexed pose.
             float t = Mathf.Min(progress, 1);
-            float spin = 1 - (1 - t) * (1 - t) * (1 - t);
-            float angle = MortarShot ? 0 : 5 * Mathf.Tau * spin;
-            _leftWheel.Rotation = Vector3.Up * angle;
-            _rightWheel.Rotation = Vector3.Down * angle;
             Round.Visible = !MortarShot || t >= .32f;
             Round.Position = Vector3.Back * (MortarShot ? .61f * (1-Ease((t-.32f)/.62f)) : 0);
             Bar.Visible = MortarShot || t >= .32f;
