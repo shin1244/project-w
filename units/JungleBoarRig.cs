@@ -78,9 +78,11 @@ public partial class JungleBoarRig : JungleMonsterRig
             _legs[i].Rotation = new Vector3(phase * .55f, 0, 0);
         }
         // 들이받기: 머리를 숙이며 몸을 앞으로 내민다.
-        _body.Position = new Vector3(0, .78f + Mathf.Sin(time * 2.6f) * .015f + Mathf.Abs(Mathf.Sin(stride)) * .05f * walk, -strike * .22f);
-        _body.Rotation = new Vector3(-strike * .12f, 0, Mathf.Sin(stride) * .03f * walk);
-        _head.Rotation = new Vector3(-strike * .45f + Mathf.Sin(time * 1.3f) * .03f, Mathf.Sin(time * .8f) * .05f, 0);
+        // 서 있을 때는 체중을 옮기며 고개를 돌려 살피고, 이따금 땅에 코를 박는다.
+        float graze = Mathf.Max(0, Idle.Breath) * .45f;
+        _body.Position = new Vector3(Idle.Shift * .05f, .78f + Mathf.Sin(time * 2.6f) * .015f + Mathf.Abs(Mathf.Sin(stride)) * .05f * walk, -strike * .22f);
+        _body.Rotation = new Vector3(-strike * .12f, 0, Mathf.Sin(stride) * .03f * walk - Idle.Shift * .04f);
+        _head.Rotation = new Vector3(-strike * .45f - graze + Mathf.Sin(time * 1.3f) * .03f, Idle.Look * .55f, 0);
         _tail.Rotation = new Vector3(0, Mathf.Sin(time * 6f) * .4f, 0);
     }
 }

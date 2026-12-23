@@ -10,6 +10,10 @@ public partial class CrewAnimation : Node
     private Node3D _oil;
     private bool _attackSwing;
     private Node3D _gatherTarget;
+    // 이만큼 가만히 서 있으면 쉬는 동작을 튼다. 걷는 동안과 잠깐 멈춘 사이에는 Idle 자세로 있다.
+    private const float RestAfter = .7f;
+    private Vector3 _lastPosition;
+    private float _still;
 
     public override void _Ready()
     {
@@ -42,7 +46,6 @@ public partial class CrewAnimation : Node
     {
         if (_unit.IsDying) return;
         bool gathering = _unit.State.Activity == UnitActivity.Gather;
-        SetProcess(gathering);
         _gatherTarget = gathering ? _unit.ActionTarget : null;
         if (gathering && IsPumpGather)
         {
@@ -50,11 +53,11 @@ public partial class CrewAnimation : Node
             Play(_unit.State.Carrying > 0 && _unit.State.CarryType != PumpResource ? "Carry" : "OilWork");
         }
         else if (gathering && _unit.State.FocusId != 0 && _gatherTarget == null)
-            Play(_unit.State.Carrying > 0 ? "Carry" : "Idle");
+            Stand();
         else if (_attackSwing || _unit.State.Activity is UnitActivity.Gather or UnitActivity.Build)
             Play("Swing");
         else
-            Play(_unit.State.Carrying > 0 ? "Carry" : "Idle");
+            Stand();
     }
 
     // 시추탑(기름)과 석탄 시추기(목재)에서는 도끼 대신 펌프를 밟습니다.
@@ -66,7 +69,24 @@ public partial class CrewAnimation : Node
     // STATE가 먼저 온 재접속에서도 건물이 나타나는 즉시 채집 자세를 갱신합니다.
     public override void _Process(double delta)
     {
-        if (_unit.ActionTarget != _gatherTarget) RefreshPose();
+        if (_unit.IsDying) { SetProcess(false); return; }
+        bool resting = _still > RestAfter;
+        _still = _unit.GlobalPosition.IsEqualApprox(_lastPosition) ? _still + (float)delta : 0;
+        _lastPosition = _unit.GlobalPosition;
+        bool gathering = _unit.State.Activity == UnitActivity.Gather;
+        if (gathering && _unit.ActionTarget != _gatherTarget || resting != _still > RestAfter) RefreshPose();
+    }
+
+    private void Stand()
+    {
+        if (_unit.State.Carrying > 0) Play("Carry");
+        else if (_still <= RestAfter) Play("Idle");
+        else if (_player.CurrentAnimation != "Rest")
+        {
+            Play("Rest");
+            // 모여 쉬는 크루들이 똑같이 움직이지 않게 한다.
+            _player.Seek(GD.Randf() * _player.CurrentAnimationLength);
+        }
     }
 
     private void Play(StringName animation, bool restart = false)

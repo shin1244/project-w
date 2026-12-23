@@ -63,7 +63,8 @@ public sealed class RammerRig
     private readonly StandardMaterial3D _ember;
     private float _time, _lastClock = -1, _gait, _walk, _sink, _sinkSpeed, _chuff, _heat;
     private float _swingAge = 9, _dropAge = 9, _swingRate = 1, _dropRate = 1, _freeze, _slack, _jolt, _joltAge = 9, _strain, _tremble;
-    private bool _struck = true, _pilesIn, _ballOut, _carry;
+    private bool _struck = true, _pilesIn, _ballOut, _carry, _aimed;
+    private readonly IdleMotion _idle = new(4.6f, 1.5f);
     private Vector3 _aim = GroundAim, _aimGoal = GroundAim, _siteAim = GroundSiteAim, _siteGoal = GroundSiteAim;
     private Vector3 _pendulum, _pendulumSpeed, _lastTip, _plumb, _landed, _lastBall, _carried;
 
@@ -150,6 +151,7 @@ public sealed class RammerRig
     // target은 표적의 발밑(모델 기준), top은 표적의 키. 키 큰 표적은 앞면이나 지붕을, 작은 표적은 그 자리 바닥을 친다.
     public void AimAt(Vector3 target, float top)
     {
+        _aimed = true;
         float tall = Smooth(1.6f, 3, top);
         _aimGoal = new Vector3(
             Mathf.Clamp(target.X, -.6f, .6f) + Mathf.Lerp(.25f, .8f, tall),
@@ -164,6 +166,7 @@ public sealed class RammerRig
     // 표적이 없을 때. 이미 시작한 공격은 마지막으로 겨눈 자리를 친다.
     public void AimAhead()
     {
+        _aimed = false;
         if (Swinging || Dropping) return;
         _aimGoal = GroundAim;
         _siteGoal = GroundSiteAim;
@@ -197,6 +200,7 @@ public sealed class RammerRig
         _dropAge += dt * _dropRate;
         // 화면이 끊겨도 용수철 계산이 튀지 않게 한다.
         dt = Mathf.Min(dt, .05f);
+        _idle.Advance(_walk < .01f && !_aimed && !Swinging && !Dropping && !Moving(clock), dt);
         FollowAim(dt);
 
         Stage stage = packing ? Packing(clock) : Deploying(clock);
@@ -352,6 +356,11 @@ public sealed class RammerRig
         position += new Vector3(sway * .05f, _sink * 1.5f - .05f * _walk, Mathf.Cos(cycle * 2 - .9f) * .06f * _walk);
         rotation += new Vector3(-.035f * _walk + _sink * .5f + Mathf.Cos(cycle * 2 - .4f) * .014f * _walk,
             Mathf.Sin(cycle - .9f) * .05f * _walk, -sway * .042f);
+
+        // 서 있을 때: 무거운 몸을 이쪽저쪽 다리에 번갈아 싣고 천천히 둘러본다. 말뚝을 박은 뒤에는 조금만 움직인다.
+        float loose = Mathf.Lerp(1, .4f, lowered);
+        position += new Vector3(_idle.Shift * .13f, -Mathf.Abs(_idle.Shift) * .05f, _idle.Breath * .03f) * loose;
+        rotation += new Vector3(_idle.Breath * .012f, _idle.Look * .17f, -_idle.Shift * .05f) * loose;
 
         if (Swinging)
         {
@@ -577,7 +586,8 @@ public sealed class RammerRig
         float follow = 1 - Mathf.Exp(-dt * 14), windUp = WindEnd * SwingSeconds;
         if (!Swinging) _aim = _aim.Lerp(_aimGoal, follow);
         else if (_swingAge < SwingHit * SwingSeconds) _aim = _aim.Lerp(_aimGoal, dt / (Mathf.Max(0, windUp - _swingAge) + dt + .0001f));
-        if (!Dropping || _dropAge > Haul) _siteAim = _siteAim.Lerp(_siteGoal, follow);
+        // 할 일이 없으면 붐이 천천히 좌우로 돌고, 쇠공이 그 뒤를 따라 흔들린다.
+        if (!Dropping || _dropAge > Haul) _siteAim = _siteAim.Lerp(_siteGoal + Vector3.Left * (_idle.Look * 1.15f), follow);
         else if (_struck) _siteAim = _root.ToLocal(_landed);
         else _siteAim = _siteAim.Lerp(_siteGoal, Mathf.Min(1, 2 * dt / (Mathf.Max(0, Release - _dropAge) + dt + .0001f)));
     }

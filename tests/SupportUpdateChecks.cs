@@ -48,7 +48,9 @@ public partial class SupportUpdateChecks : Main
             doctor.SetProcess(false); rammer.SetProcess(false); motion.SetProcess(false);
             rammer.GlobalPosition = doctor.GlobalPosition + new Vector3(2.6f, 0, 0);
             Pass(1);
+            // 서 있는 동안 몸은 천천히 움직이므로 접은 팔은 몸 기준으로 잰다.
             float carried = Apart(tool);
+            Vector3 folded = tool.Position;
             Receive("HEALING 951 952");
             Pass(1.5f);
             Check(Apart(tool) < carried - .5f, "Healing turns the body and reaches the repair arm toward the patient");
@@ -73,7 +75,7 @@ public partial class SupportUpdateChecks : Main
             doctor.ApplySiege(new SiegeSnapshot(951, SiegeMode.Mobile, 0, 0));
             rammer.GlobalPosition = doctor.GlobalPosition + new Vector3(2.6f, 0, 0);
             Pass(2);
-            Check(Apart(tool) > carried - .1f, "Without a patient the arm returns to its carried pose");
+            Check(tool.Position.DistanceTo(folded) < .1f, "Without a patient the arm returns to its carried pose");
 
             ConfigureGears();
             CheckLaneExperience(0,100);CheckLaneExperience(1,100);

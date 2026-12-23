@@ -45,7 +45,9 @@ public sealed class PourCannonRig
     private bool _siteShot, _jacksDown, _settled, _extended, _site;
     private Vector3 _aim;
     private bool _aimed;
+    private readonly IdleMotion _idle = new(4.8f, 1.7f);
     // 마지막으로 겨눈 쪽. 표적이 없으면 상체가 여기를 가운데로 둘러본다.
+    private float _restYaw, _turning;
 
     // 포구(앞이 -Z). 섬광과 포탄이 여기서 나온다.
     public Node3D Muzzle { get; }
@@ -167,6 +169,7 @@ public sealed class PourCannonRig
         _site = packing ? clock < .4f : clock > 1.5f;
 
         Stage stage = packing ? Packing(clock) : Deploying(clock);
+        _idle.Advance(_legs.Walking < .01f && !_aimed && _shotAge > SiteShotSeconds && !Between(0, TransitionSeconds, clock), dt);
         // 볼 수 없던 사이에 끝난 일은 충격으로 치지 않는다.
         bool seen = _lastClock >= 0 && dt > 0;
         if (Arrived(stage.JackDown, ref _jacksDown) && seen) PlantJacks();
@@ -289,7 +292,7 @@ public sealed class PourCannonRig
     // 포가 상체 가운데에서 오른쪽으로 비켜 있어, 포구가 표적을 지나도록 그만큼 더 돈다.
     private float WantedYaw()
     {
-        if (!_aimed) return _site ? _yaw : 0;
+        if (!_aimed) return _restYaw + _idle.Look * .38f;
         Vector3 to = _aim - _house.Position;
         float distance = new Vector2(to.X, to.Z).Length();
         return distance < .5f ? _yaw : Mathf.Atan2(-to.X, -to.Z) + Mathf.Asin(Mathf.Min(1, GunSide / distance));
@@ -299,19 +302,25 @@ public sealed class PourCannonRig
 
     private void PoseHouse(float clock, bool packing, in Stage stage, float dt)
     {
+        if (_aimed) _restYaw = _yaw;
+        else if (!_site) _restYaw = 0;
         // 다리를 벌리고 모으는 동안에는 상체를 묶어 둔다.
         bool locked = Between(.3f, 1.5f, clock) && !packing || Between(.3f, 2.1f, clock) && packing;
+        float before = _yaw;
         if (!locked)
         {
             float limit = 5.5f * dt;
             _yaw = Mathf.Wrap(_yaw + Mathf.Clamp(YawError() * (1 - Mathf.Exp(-dt * 12)), -limit, limit), -Mathf.Pi, Mathf.Pi);
         }
+        _turning = dt > 0 ? Mathf.Abs(Mathf.AngleDifference(before, _yaw)) / dt : 0;
         float kick = Smooth(0, .04f, _shotAge) * (1 - Smooth(.08f, _siteShot ? .75f : .45f, _shotAge));
         var turn = new Basis(Vector3.Up, _yaw);
-        _house.Transform = _hull.Transform * new Transform3D(turn * new Basis(Vector3.Right, kick * (_siteShot ? .05f : .035f)),
+        // 서 있을 때: 다리는 쇠막대로 땅에 묶여 있으니 상체만 회전대 위에서 좌우로 무겁게 기운다.
+        var lean = Basis.FromEuler(new Vector3(kick * (_siteShot ? .05f : .035f) + _idle.Breath * .01f, 0, -_idle.Shift * .03f));
+        _house.Transform = _hull.Transform * new Transform3D(turn * lean,
             HouseOffset + turn * Vector3.Back * (kick * .06f));
 
-        float pitch = Mathf.Lerp(LevelGun, _pitch, stage.Lift);
+        float pitch = Mathf.Lerp(LevelGun, _pitch, stage.Lift) + _idle.Breath * .035f;
         // 큰 포는 쏘는 순간 포구가 들썩인다.
         pitch += kick * (_siteShot ? .05f : .03f) - _jolt * Mathf.Exp(-_joltAge * 8) * Mathf.Sin(_joltAge * 22) * .02f;
         var tilt = new Basis(Vector3.Right, pitch);
@@ -361,7 +370,7 @@ public sealed class PourCannonRig
     {
         bool moving = Between(0, TransitionSeconds, clock);
         float shot = _siteShot && _shotAge < 1.2f ? .8f : 0;
-        _rev = Mathf.MoveToward(_rev, Mathf.Max(moving ? 1 : _legs.Walking * .65f, Mathf.Max(shot, .2f)), dt * 3);
+        _rev = Mathf.MoveToward(_rev, Mathf.Max(moving ? 1 : _legs.Walking * .65f, Mathf.Max(shot, .2f + Mathf.Min(.4f, _turning))), dt * 3);
         _enginePhase = Mathf.PosMod(_enginePhase + dt * Mathf.Lerp(3, 17, _rev), Mathf.Tau);
         for (int i = 0; i < _pistons.Length; i++)
             _pistons[i].Position = _pistonRest[i] + Vector3.Up * (.22f + .2f * Mathf.Sin(_enginePhase + i * Mathf.Tau / 3));

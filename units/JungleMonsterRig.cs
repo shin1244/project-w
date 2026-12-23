@@ -11,6 +11,8 @@ public abstract partial class JungleMonsterRig : Node3D
     private float _time, _stride, _walk, _strike = 1;
     private readonly Dictionary<Color, StandardMaterial3D> _materials = new();
 
+    protected readonly IdleMotion Idle = new(4, 1);
+
     protected abstract float StrideScale { get; }
     protected abstract float StrikeSeconds { get; }
     protected abstract void Build();
@@ -42,6 +44,7 @@ public abstract partial class JungleMonsterRig : Node3D
         _walk = Mathf.MoveToward(_walk, stepping ? Mathf.Clamp(distance / dt / 4, 0, 1) : 0, dt * 8);
         if (distance < 1) _stride += distance * StrideScale;
         _strike = Mathf.Min(1, _strike + dt / StrikeSeconds);
+        Idle.Advance(_walk <= 0 && _strike >= 1 && _unit.State.Activity != UnitActivity.Stun, dt);
         Pose(_time, _stride, _walk, Mathf.Sin(_strike * Mathf.Pi));
     }
 

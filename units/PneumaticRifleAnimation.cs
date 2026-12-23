@@ -28,6 +28,9 @@ public partial class PneumaticRifleAnimation : Node
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
     };
 
+    private readonly IdleMotion _idle = new(3.4f, .7f);
+    private Node3D _body, _head;
+
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
@@ -40,6 +43,8 @@ public partial class PneumaticRifleAnimation : Node
         _tankExit = _rig.GetNode<Node3D>("Body/HoseTankExit");
         _gunInlet = _rifle.GetNode<Node3D>("HoseGunInlet");
         _hose = _rig.GetNode<Node3D>("Hose");
+        _body = _rig.GetNode<Node3D>("Body");
+        _head = _rig.GetNode<Node3D>("Head");
         foreach (Node child in _hose.GetChildren()) if (child is Node3D segment) _hoseSegments.Add(segment);
         _leftArm = new Arm(_rig.GetNode<Node3D>("LeftArm"), -1);
         _rightArm = new Arm(_rig.GetNode<Node3D>("RightArm"), 1);
@@ -108,6 +113,7 @@ public partial class PneumaticRifleAnimation : Node
         Node3D target = VisibleTarget();
         if (_shotTarget != null && !Available(_shotTarget)) ClearShot();
         _aim = Mathf.MoveToward(_aim, _unit.State.Activity == UnitActivity.Attack && target != null ? 1 : 0, dt * 6);
+        _idle.Advance(_walk <= 0 && _aim <= 0 && _shotAge > _reloadDuration && _unit.State.Activity != UnitActivity.Stun, dt);
         Pose();
         AnimateAirBurst();
     }
@@ -121,6 +127,10 @@ public partial class PneumaticRifleAnimation : Node
         _rig.Position = _rigRest + Vector3.Up * (Mathf.Abs(Mathf.Sin(_stride)) * .025f * _walk);
         _rifle.Position = _rifleRest.Origin + Vector3.Back * (recoil * .085f);
         Quaternion rest = _rifleRest.Basis.GetRotationQuaternion() * new Quaternion(Vector3.Right, -.12f * (1 - _aim));
+        // 서 있을 때: 고개를 돌려 살피고 총이 반쯤 따라간다. 두 손은 총을 쥔 채 따라온다.
+        rest = new Quaternion(Vector3.Up, _idle.Look * .16f) * rest * new Quaternion(Vector3.Right, _idle.Breath * .05f);
+        _body.Rotation = new Vector3(0, _idle.Look * .1f, -_idle.Shift * .04f);
+        _head.Rotation = new Vector3(0, _idle.Look * .55f, 0);
         _rifle.Quaternion = rest;
         Node3D target = VisibleTarget();
         if (target != null && _aim > 0)

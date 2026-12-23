@@ -11,6 +11,19 @@ func _initialize() -> void:
 	track(idle, "Visual/Torso/RightArm/Axe:rotation", [0.0], [Vector3(-.15, PI / 2, -.15)])
 	library.add_animation("Idle", idle)
 
+	# 가만히 서 있을 때(CrewAnimation이 멈춘 뒤에 튼다): 왼쪽을 보고, 오른쪽을 보고, 팔을 들어 이마의 땀을 닦는다.
+	var rest := clip(9, true)
+	var rest_times := [0.0, .5, 2.3, 2.9, 4.8, 5.3, 5.8, 6.3, 6.8, 7.3, 9.0]
+	var left := Vector3(.02, .22, .07)
+	var right := Vector3(.02, -.22, -.07)
+	var wipe := Vector3(-.09, .08, .05)
+	track(rest, "Visual/Torso:position", rest_times, [Vector3(0, .36, 0), Vector3(-.03, .352, 0), Vector3(-.03, .352, 0), Vector3(.03, .352, 0), Vector3(.03, .352, 0), Vector3(-.015, .36, 0), Vector3(-.015, .36, 0), Vector3(-.015, .36, 0), Vector3(-.015, .36, 0), Vector3(0, .36, 0), Vector3(0, .36, 0)])
+	track(rest, "Visual/Torso:rotation", rest_times, [Vector3.ZERO, left, left, right, right, wipe, wipe, wipe, wipe, Vector3.ZERO, Vector3.ZERO])
+	track(rest, "Visual/Torso/LeftArm:rotation", rest_times, [Vector3(0, 0, -.06), Vector3(.1, 0, -.12), Vector3(.1, 0, -.12), Vector3(-.12, 0, -.1), Vector3(-.12, 0, -.1), Vector3(2.5, 0, .5), Vector3(2.5, 0, .15), Vector3(2.5, 0, .5), Vector3(2.5, 0, .15), Vector3(0, 0, -.06), Vector3(0, 0, -.06)])
+	track(rest, "Visual/Torso/RightArm:rotation", rest_times, [Vector3(.05, 0, .04), Vector3(-.06, 0, .1), Vector3(-.06, 0, .1), Vector3(.2, 0, .08), Vector3(.2, 0, .08), Vector3(.05, 0, .1), Vector3(.05, 0, .1), Vector3(.05, 0, .1), Vector3(.05, 0, .1), Vector3(.05, 0, .04), Vector3(.05, 0, .04)])
+	track(rest, "Visual/Torso/RightArm/Axe:rotation", [0.0], [Vector3(-.15, PI / 2, -.15)])
+	library.add_animation("Rest", rest)
+
 	# 준비 → 내려치기 → 복귀. 다리와 유닛 루트 위치는 움직이지 않습니다.
 	var swing := clip(.8, false)
 	var times := [0.0, .3, .43, .53, .8]

@@ -86,10 +86,10 @@ public partial class JungleTreantRig : JungleMonsterRig
         float step = Mathf.Sin(stride) * walk;
         _legLeft.Rotation = new Vector3(step * .38f, 0, 0);
         _legRight.Rotation = new Vector3(-step * .38f, 0, 0);
-        _body.Position = new Vector3(0, 1.0f + Mathf.Abs(Mathf.Sin(stride)) * .06f * walk, -strike * .15f);
-        _body.Rotation = new Vector3(-strike * .2f, 0, step * .05f + Mathf.Sin(time * .9f) * .015f);
+        _body.Position = new Vector3(Idle.Shift * .07f, 1.0f + Mathf.Abs(Mathf.Sin(stride)) * .06f * walk, -strike * .15f);
+        _body.Rotation = new Vector3(-strike * .2f, Idle.Look * .22f, step * .05f - Idle.Shift * .05f);
         // 두 팔을 머리 위에서 앞으로 내리친다. 쉬는 동안은 가지가 바람에 흔들린다.
-        float swing = Mathf.Sin(time * 1.4f) * .06f;
+        float swing = Mathf.Sin(time * 1.4f) * .06f + Idle.Breath * .12f;
         _armLeft.Rotation = new Vector3(strike * 1.4f - step * .3f + swing, 0, 0);
         _armRight.Rotation = new Vector3(strike * 1.4f + step * .3f - swing, 0, 0);
         _crown.Rotation = new Vector3(Mathf.Sin(time * .7f) * .04f, 0, Mathf.Sin(time * 1.1f) * .05f);
