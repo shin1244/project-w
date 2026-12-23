@@ -23,12 +23,15 @@ public static class UnitBreakupEffect
             new[] { "Torso/Head", "Torso/Hat", "Torso/HatBrim" }, new[] { "Torso/LeftArm" },
             new[] { "Torso/RightArm" }, new[] { "LeftLeg" }, new[] { "RightLeg" }, new[] { "Torso" }
         }),
-        // Winch wrecking-ball rammer (WinchRammer.glb): cab, arms and legs come off; the ball and chain go on
-        // their own; the hull stays as the core.
-        [UnitCatalog.Rammer] = new(true, 0, Each("Rig/RammerRig/Body/Torso/Chest/Head", "Rig/RammerRig/Body/Torso/Chest/ArmL",
-            "Rig/RammerRig/Body/Torso/Chest/ArmR", "Rig/RammerRig/Body/LegFL", "Rig/RammerRig/Body/LegFR",
-            "Rig/RammerRig/Body/LegRR", "Rig/RammerRig/Ball", "Rig/RammerRig/Chain", "Rig/RammerRig/Body/LegRL",
-            "Rig/RammerRig/Body/Torso/Chest/RammerMantle", "Rig/RammerRig/Body/Boiler", "Rig/RammerRig/Body/Torso", "Rig/RammerRig/Body")),
+        // Steam rammer (SteamRammer.glb): each leg comes off whole, the boom breaks at the elbow, the ball flies on its
+        // own, and the boiler stays as the core with the chain still wound round it (RammerChain.Snap).
+        [UnitCatalog.Rammer] = new(true, 0, new[]
+        {
+            RammerLeg("LF"), RammerLeg("RF"), RammerLeg("LB"), RammerLeg("RB"), new[] { "Rig/Ball" },
+            new[] { "Rig/Body/ForeOut", "Rig/Body/ForeMid", "Rig/Body/ForeTip", "Rig/Body/Pulley" },
+            new[] { "Rig/Body/UpperOut", "Rig/Body/UpperIn", "Rig/Body/Elbow", "Rig/Body/RamOut", "Rig/Body/RamIn" },
+            new[] { "Rig/Body/Winch" }, new[] { "Rig/Body/FireRing" }, new[] { "Rig/Body" }
+        }),
         [UnitCatalog.Nailer] = new(true, 0, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
             "Rig/RearLeftLeg", "Rig/RearRightLeg", "Rig/Rifle", "Rig/Hose", "Rig/Mortar", "Rig/MortarLift",
             "Rig/Body/TakaCowl", "Rig/Body", "Rig/Turntable", "Rig/Stakes", "Rig/Undercarriage")),
@@ -150,7 +153,7 @@ public static class UnitBreakupEffect
     private sealed class Breakup
     {
         private readonly List<Piece> _pieces = new();
-        private readonly List<MeshInstance3D> _meshes = new();
+        private readonly List<GeometryInstance3D> _meshes = new();
         private readonly List<(MeshInstance3D Mesh, Vector3 Start, Vector3 Drift, float From, float To, float Life)> _puffs = new();
         private readonly Style _style;
         private readonly float _fadeFrom;
@@ -184,7 +187,10 @@ public static class UnitBreakupEffect
                 unit.AddChild(pivot);
                 pivot.GlobalPosition = box.GetCenter();
                 foreach (Node3D node in groups[i]) node.Reparent(pivot);
-                CollectMeshes(pivot, _meshes);
+                var meshes = new List<MeshInstance3D>();
+                CollectMeshes(pivot, meshes);
+                _meshes.AddRange(meshes);
+                foreach (Node chain in pivot.FindChildren("*", nameof(MultiMeshInstance3D), true, false)) _meshes.Add((GeometryInstance3D)chain);
                 bool core = i == groups.Count - 1;
                 Vector3 away = box.GetCenter() - origin;
                 away.Y = 0;
@@ -248,7 +254,7 @@ public static class UnitBreakupEffect
                 foreach (Piece piece in _pieces) Step(piece, dt, _style.Roll);
             }
             float fade = Mathf.Clamp((_time - _fadeFrom) / (Seconds - _fadeFrom), 0, 1);
-            foreach (MeshInstance3D mesh in _meshes)
+            foreach (GeometryInstance3D mesh in _meshes)
                 if (GodotObject.IsInstanceValid(mesh)) mesh.Transparency = fade;
             foreach (var (mesh, start, drift, from, to, life) in _puffs)
             {
@@ -324,6 +330,11 @@ public static class UnitBreakupEffect
         if (node is MeshInstance3D mesh) meshes.Add(mesh);
         foreach (Node child in node.GetChildren()) CollectMeshes(child, meshes);
     }
+
+    private static string[] RammerLeg(string side) => new[]
+    {
+        "Rig/Thigh" + side, "Rig/Knee" + side, "Rig/Cog" + side, "Rig/Shin" + side, "Rig/Foot" + side, "Rig/Pile" + side
+    };
 
     private static string[][] Each(params string[] paths)
     {
