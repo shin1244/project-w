@@ -7,6 +7,7 @@ public partial class Loading : Control
     private const string GamePath = "res://game/Main.tscn";
     private MatchSession _session;
     private Main _game;
+    private UnitWarmUp _warmUp;
     private ProgressBar _progress;
     private Label _status, _percent;
     private bool _finished, _failed, _instantiating, _loadedSent;
@@ -61,9 +62,13 @@ public partial class Loading : Control
             return;
         }
         if (_game.Map.SyncError != null) { Fail(_game.Map.SyncError); return; }
-        SetProgress(_game.Map.IsSynchronized ? 90 : 75,
+        // Drawing every unit once here is what keeps its first appearance in the match from stalling a frame,
+        // so this client is not ready (LOADED) before that is done.
+        bool unitsReady = _warmUp.Finished;
+        if (!unitsReady) SetProgress(65 + 20 * _warmUp.Progress, Lang.T("유닛을 준비하고 있어요"));
+        else SetProgress(_game.Map.IsSynchronized ? 90 : 85,
             _game.Map.IsSynchronized ? Lang.T("다른 플레이어 대기 중") : Lang.T("게임 서버 연결 및 맵 확인 중…"));
-        if (!_loadedSent && _game.Map.IsSynchronized && _game.LocalRole != PlayerRole.None)
+        if (!_loadedSent && unitsReady && _game.Map.IsSynchronized && _game.LocalRole != PlayerRole.None)
         {
             _loadedSent = true;
             GetNode<NetClient>("/root/Net").Send("LOADED");
@@ -82,6 +87,8 @@ public partial class Loading : Control
         _game = ((PackedScene)ResourceLoader.LoadThreadedGet(GamePath)).Instantiate<Main>();
         _game.ProcessMode = ProcessModeEnum.Disabled;
         GetTree().Root.AddChild(_game);
+        _warmUp = new UnitWarmUp { Name = "UnitWarmUp", Units = _game.Units };
+        _game.AddChild(_warmUp);
     }
 
     private void SetProgress(double value, string status)

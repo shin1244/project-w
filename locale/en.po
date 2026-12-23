@@ -240,6 +240,9 @@ msgstr "Everyone starts together once every player has the map ready."
 msgid "전장 리소스를 불러오고 있어요"
 msgstr "Loading battlefield resources"
 
+msgid "유닛을 준비하고 있어요"
+msgstr "Preparing units"
+
 msgid "게임 서버 연결 및 맵 확인 중…"
 msgstr "Connecting to the game server and checking the map…"
 

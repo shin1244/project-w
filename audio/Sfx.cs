@@ -17,6 +17,8 @@ public partial class Sfx : Node
     private static readonly bool Silent = DisplayServer.GetName() == "headless";
 
     public static Sfx Instance { get; private set; }
+    // UnitWarmUp plays every attack behind the loading screen.
+    public static bool Muted { get; set; }
     // Name and volume of every sound that started.
     public event Action<string, float> Played;
 
@@ -85,7 +87,10 @@ public partial class Sfx : Node
         }
     }
 
-    public static void At(string name, Vector3 position) => Instance?.PlayWorld(name, position);
+    public static void At(string name, Vector3 position)
+    {
+        if (!Muted) Instance?.PlayWorld(name, position);
+    }
 
     public static void Alert(string name) => Instance?.PlayAlert(name);
 

@@ -6,6 +6,8 @@ using Godot;
 public partial class CameraShake : Node
 {
     private const float MaxOffset = .55f, Decay = 2.4f, Frequency = 31;
+    // UnitWarmUp blows units up behind the loading screen.
+    public static bool Muted { get; set; }
     private float _trauma, _time;
     private Camera3D _camera;
 
@@ -13,7 +15,7 @@ public partial class CameraShake : Node
     public static void Kick(Node from, Vector3 at, float strength)
     {
         Camera3D camera = from?.GetViewport()?.GetCamera3D();
-        if (camera == null || !camera.IsInsideTree() || !Settings.CameraShakeEnabled) return;
+        if (Muted || camera == null || !camera.IsInsideTree() || !Settings.CameraShakeEnabled) return;
         Vector2 screen = camera.UnprojectPosition(at);
         Vector2 size = camera.GetViewport().GetVisibleRect().Size;
         if (camera.IsPositionBehind(at) || screen.X < 0 || screen.Y < 0 || screen.X > size.X || screen.Y > size.Y) return;
