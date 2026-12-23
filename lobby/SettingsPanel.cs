@@ -1,7 +1,7 @@
 using Godot;
 
 // The lobby screens' settings: a header button opens a card over the screen with the interface
-// language, the fullscreen, camera shake, block graphics and sharp rendering switches and the edge scrolling speed. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
+// language, the fullscreen, camera shake, block graphics and sharp rendering switches, the edge scrolling speed and the keys of the commander's production pages. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
 public partial class SettingsPanel : Control
 {
     private Settings _settings;
@@ -11,6 +11,10 @@ public partial class SettingsPanel : Control
     private CheckButton _fullscreen, _shake, _blocks, _sharp;
     private Label _edgeCaption, _edgeValue;
     private HSlider _edgeSpeed;
+    private Label _keysCaption, _keysHint;
+    private Button _keysReset;
+    private readonly Button[] _pageKeys = new Button[4];
+    private int? _capturing; // The page waiting for its new key.
 
     public Button OpenButton => _open;
     public OptionButton LanguagePicker => _language;
@@ -19,6 +23,8 @@ public partial class SettingsPanel : Control
     public CheckButton BlockLookToggle => _blocks;
     public CheckButton SharpRenderToggle => _sharp;
     public HSlider EdgeScrollSlider => _edgeSpeed;
+    public Button PageKeyButton(int page) => _pageKeys[page];
+    public Button PageKeyReset => _keysReset;
 
     // Adds the button to the screen's header and the hidden panel over the whole screen.
     public static SettingsPanel Attach(Control screen)
@@ -96,10 +102,75 @@ public partial class SettingsPanel : Control
         _edgeValue.AddThemeFontSizeOverride("font_size", 15);
         edgeRow.AddChild(_edgeValue);
         content.AddChild(edgeRow);
+        BuildPageKeys(content);
         content.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         _close = new Button { CustomMinimumSize = new Vector2(0, 42) };
         _close.Pressed += Close;
         content.AddChild(_close);
+    }
+
+    // One button per production page: press it, then the new key. The line under them says what to do or what was refused.
+    private void BuildPageKeys(VBoxContainer content)
+    {
+        var head = new HBoxContainer();
+        _keysCaption = LobbyPalette.Caption("", 14, LobbyPalette.Brass);
+        _keysCaption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        head.AddChild(_keysCaption);
+        _keysReset = new Button { Name = "PageKeyReset", ThemeTypeVariation = "SecondaryButton" };
+        _keysReset.AddThemeFontSizeOverride("font_size", 12);
+        _keysReset.Pressed += () => { _settings?.ResetPageKeys(); StopCapture(); };
+        head.AddChild(_keysReset);
+        content.AddChild(head);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 6);
+        for (int i = 0; i < _pageKeys.Length; i++)
+        {
+            int page = i;
+            var button = new Button
+            {
+                Name = $"PageKey{page + 1}", ThemeTypeVariation = "SecondaryButton", ClipText = true,
+                CustomMinimumSize = new Vector2(0, 46), SizeFlagsHorizontal = SizeFlags.ExpandFill
+            };
+            button.AddThemeFontSizeOverride("font_size", 12);
+            button.Pressed += () => { _capturing = page; ShowPageKeys(); };
+            row.AddChild(button);
+            _pageKeys[i] = button;
+        }
+        content.AddChild(row);
+        _keysHint = LobbyPalette.Caption("", 12);
+        content.AddChild(_keysHint);
+    }
+
+    private void StopCapture()
+    {
+        _capturing = null;
+        ShowPageKeys();
+    }
+
+    private void ShowPageKeys(string refused = null)
+    {
+        string[] names = { Lang.T("생산"), Lang.T("건물"), Lang.T("업그레이드"), Lang.T("구역") };
+        for (int page = 0; page < _pageKeys.Length; page++)
+        {
+            _pageKeys[page].TooltipText = Settings.PageKey(page).ToString(); // A long one is cut on the button.
+            _pageKeys[page].Text = $"{names[page]}\n{(_capturing == page ? "…" : Settings.PageKey(page))}";
+        }
+        _keysHint.Text = refused ?? (_capturing != null ? Lang.T("새 키를 누르세요 (Esc 취소)") : Lang.T("칸을 누른 뒤 쓸 키를 누르세요"));
+        _keysHint.AddThemeColorOverride("font_color", refused != null ? LobbyPalette.Ember : _capturing != null ? LobbyPalette.BrassLight : LobbyPalette.Muted);
+    }
+
+    // Read before the focused button, which would take Space and Enter as a press.
+    public override void _Input(InputEvent input)
+    {
+        if (_capturing is not int page || !IsVisibleInTree()) return;
+        if (input is InputEventMouseButton { Pressed: true }) { StopCapture(); return; }
+        if (input is not InputEventKey { Pressed: true } key) return;
+        GetViewport().SetInputAsHandled();
+        var shortcut = Shortcut.From(key);
+        if (key.Echo || Shortcut.IsModifier(shortcut.Key)) return;
+        if (shortcut.Key == Key.Escape) StopCapture();
+        else if (!key.MetaPressed && _settings?.SetPageKey(page, shortcut) == true) StopCapture();
+        else ShowPageKeys(Lang.F("{0}: 경기에서 이미 쓰는 키입니다", shortcut));
     }
 
     public override void _Ready()
@@ -127,6 +198,9 @@ public partial class SettingsPanel : Control
         _blocks.Text = Lang.T("블록 그래픽");
         _sharp.Text = Lang.T("선명한 화면");
         _edgeCaption.Text = Lang.T("화면 가장자리 스크롤 속도");
+        _keysCaption.Text = Lang.T("지휘관 생산 패널 단축키");
+        _keysReset.Text = Lang.T("기본값");
+        ShowPageKeys();
         _close.Text = Lang.T("닫기");
     }
 
@@ -140,13 +214,18 @@ public partial class SettingsPanel : Control
         _sharp.SetPressedNoSignal(_settings?.SharpRender ?? true);
         _edgeSpeed.SetValueNoSignal(_settings?.EdgeScrollSpeed ?? 1f);
         ShowEdgeValue();
+        StopCapture();
         Show();
         _close.GrabFocus();
     }
 
     private void ShowEdgeValue() => _edgeValue.Text = $"{_edgeSpeed.Value:0.0}x";
 
-    public void Close() => Hide();
+    public void Close()
+    {
+        StopCapture();
+        Hide();
+    }
 
     public override void _UnhandledInput(InputEvent input)
     {

@@ -58,6 +58,21 @@ msgstr "Block graphics"
 msgid "선명한 화면"
 msgstr "Sharp rendering"
 
+msgid "지휘관 생산 패널 단축키"
+msgstr "Director page keys"
+
+msgid "칸을 누른 뒤 쓸 키를 누르세요"
+msgstr "Click a page, then press a key"
+
+msgid "새 키를 누르세요 (Esc 취소)"
+msgstr "Press the new key (Esc to cancel)"
+
+msgid "{0}: 경기에서 이미 쓰는 키입니다"
+msgstr "{0} is already used in a match"
+
+msgid "기본값"
+msgstr "Reset"
+
 msgid "화면 가장자리 스크롤 속도"
 msgstr "Edge scroll speed"
 
@@ -2273,8 +2288,8 @@ msgstr "Pilot items −{0}%"
 msgid "Shift 제외 · Ctrl 같은 종류 선택\nCtrl+Shift 같은 종류 제외"
 msgstr "Shift deselect · Ctrl select type\nCtrl+Shift deselect type"
 
-msgid "F4 → W → 숲 드래그"
-msgstr "F4 → W → Drag over trees"
+msgid "{0} → W → 숲 드래그"
+msgstr "{0} → W → Drag over trees"
 
 msgid "크루 → Z → A"
 msgstr "Crew → Z → A"

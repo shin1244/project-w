@@ -22,17 +22,17 @@ public partial class CommandPanel : PanelContainer
     public event Action<ZoneKind> ZoneRequested;
     public bool IsBuildMenuOpen => _buildTier != 0;
     // 한 패널(2026-12-14 사용자 결정으로 생산·명령 패널 나누기를 취소): 유닛이나 건물을 고르면 그 명령을, 아무것도 고르지
-    // 않았거나 F1~F4를 누르면 지휘관의 쪽(크루·병력 생산, 건물, 업그레이드, 구역)을 보여 줍니다. 쪽을 보는 중에 무엇이든
+    // 않았거나 쪽 키(Settings.PageKey)를 누르면 지휘관의 쪽(크루·병력 생산, 건물, 업그레이드, 구역)을 보여 줍니다. 쪽을 보는 중에 무엇이든
     // 고르면(클릭·끌기·부대 호출, 이미 고른 것을 다시 골라도) 바로 그 명령으로 돌아옵니다. ProductionView는 쪽을 보는 중이라는 뜻입니다.
     // TAB은 이 패널이 아니라 기어 배치(GearPanel)를 엽니다.
     public bool ProductionView { get; private set; }
     private bool _wasCommander;
-    // 생산 패널의 네 쪽: F1 유닛 생산, F2 건물, F3 업그레이드, F4 구역(2026-12-14 사용자 결정). 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다.
-    // F1~F4는 명령 패널을 보고 있어도 생산 패널의 그 쪽을 엽니다. 숫자 키는 늘 부대 호출입니다.
+    // 생산 패널의 네 쪽: 유닛 생산, 건물, 업그레이드, 구역. 각 쪽은 Q W E R / A S D F / Z X C V를 씁니다. 쪽 키는 설정에서
+    // 고르며 기본은 Ctrl+Q·W·E·R이고(2026-12-23 사용자 결정), 명령 패널을 보고 있어도 그 쪽을 엽니다. 숫자 키는 늘 부대 호출입니다.
     public enum ProductionPage { Units = 1, Build = 2, Upgrades = 3, Zones = 4 }
     public ProductionPage Page { get; private set; } = ProductionPage.Units;
     private HBoxContainer _pageTabs;
-    // F1~F4 생산 탭 줄. 패널 위로 삐져나오지만 자식이 아니라 부모의 형제라, 화면 밖 알림이 피할 판에 따로 넣는다.
+    // 생산 쪽 탭 줄. 패널 위로 삐져나오지만 자식이 아니라 부모의 형제라, 화면 밖 알림이 피할 판에 따로 넣는다.
     public Control PageTabs => _pageTabs;
     private readonly Button[] _pageButtons = new Button[4];
     private enum DisplayMode { Unset, Empty, ProductionBuild, ProductionUnits, ProductionUpgrades, ProductionZones, Units, Crews, BuildTierOne, BuildTierTwo, TownHall, Barracks, Workshop, Forge, ResearchLab, Tunnel, Pump, Construction }
@@ -109,7 +109,7 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 지휘관은 선택 중에도 F1~F4로 생산 쪽을 열 수 있습니다.
+    // 지휘관은 선택 중에도 탭과 쪽 키로 생산 쪽을 열 수 있습니다.
     private void BuildPageTabs()
     {
         _pageTabs = new HBoxContainer { Name = "ProductionPages", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
@@ -119,22 +119,25 @@ public partial class CommandPanel : PanelContainer
         _pageTabs.OffsetRight = OffsetRight - 5;
         _pageTabs.GrowHorizontal = GrowDirection.Begin;
         _pageTabs.GrowVertical = GrowDirection.Begin;
-        (ProductionPage Page, string Key, string Name, string Icon)[] pages =
+        (ProductionPage Page, string Name, string Icon)[] pages =
         {
-            (ProductionPage.Units, "F1", Lang.T("생산"), "page-units"), (ProductionPage.Build, "F2", Lang.T("건물"), "page-build"),
-            (ProductionPage.Upgrades, "F3", Lang.T("업그레이드"), "page-upgrades"), (ProductionPage.Zones, "F4", Lang.T("구역"), "page-zones")
+            (ProductionPage.Units, Lang.T("생산"), "page-units"), (ProductionPage.Build, Lang.T("건물"), "page-build"),
+            (ProductionPage.Upgrades, Lang.T("업그레이드"), "page-upgrades"), (ProductionPage.Zones, Lang.T("구역"), "page-zones")
         };
         for (int i = 0; i < pages.Length; i++)
         {
             ProductionPage page = pages[i].Page;
             var button = new Button
             {
-                Name = $"Page{(int)page}", Text = pages[i].Key, Icon = Icon(pages[i].Icon),
-                TooltipText = pages[i].Name, AccessibilityName = pages[i].Name,
+                Name = $"Page{(int)page}", Text = Settings.PageKey((int)page - 1).ToString(), Icon = Icon(pages[i].Icon),
+                TooltipText = $"{pages[i].Name} ({Settings.PageKey((int)page - 1)})", AccessibilityName = pages[i].Name,
                 IconAlignment = HorizontalAlignment.Right, FocusMode = FocusModeEnum.None,
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, Theme = Theme, Alignment = HorizontalAlignment.Left
             };
-            button.AddThemeFontSizeOverride("font_size", 11);
+            // "Ctrl+Q" and the icon together just fit a quarter of the panel; a longer key grows the row to the left.
+            button.AddThemeFontSizeOverride("font_size", 10);
+            button.AddThemeConstantOverride("icon_max_width", 14);
+            button.AddThemeConstantOverride("h_separation", 2);
             button.Pressed += () => SetProductionPage(page);
             _pageTabs.AddChild(button);
             _pageButtons[i] = button;
@@ -162,7 +165,7 @@ public partial class CommandPanel : PanelContainer
         }
     }
 
-    // 생산 패널의 그 쪽을 엽니다(탭이나 F1~F4). 명령 패널을 보고 있었으면 생산 패널로 바꿉니다.
+    // 생산 패널의 그 쪽을 엽니다(탭이나 쪽 키). 명령 패널을 보고 있었으면 생산 패널로 바꿉니다.
     public bool SetProductionPage(ProductionPage page)
     {
         if (!CanProduce) return false;
@@ -327,7 +330,7 @@ public partial class CommandPanel : PanelContainer
         RefreshProduction();
     }
 
-    // 생산 패널 F4: Q 저장 · W 채집 · E 구역 지우기. 누르면 그 구역 도구를 쥐고(Main → BuildingPlacement.BeginZone),
+    // 생산 패널 구역 쪽: Q 저장 · W 채집 · E 구역 지우기. 누르면 그 구역 도구를 쥐고(Main → BuildingPlacement.BeginZone),
     // 쥔 도구의 칸에는 '사용 중'을 띄웁니다. 같은 키를 다시 누르면 내려놓습니다.
     private static readonly ZoneKind[] ZoneTools = { ZoneKind.Store, ZoneKind.Gather, BuildingPlacement.EraseZones };
     private static int ZoneSlot(ZoneKind kind) => 7 + Array.IndexOf(ZoneTools, kind);
@@ -522,7 +525,7 @@ public partial class CommandPanel : PanelContainer
         ApplyUnitRequirement(Slot(7), UnitCatalog.Crew);
     }
 
-    // HQ 티어 업그레이드(팀 전체). HQ를 고른 패널(Z)과 생산 패널 F3(Q)이 같이 씁니다.
+    // HQ 티어 업그레이드(팀 전체). HQ를 고른 패널(Z)과 생산 패널 업그레이드 쪽(Q)이 같이 씁니다.
     private void RefreshTownHallUpgrade(CommandSlot upgrade, Building hall, string key)
     {
         var state = Buildings.TeamTier(Units.LocalTeam);
@@ -538,7 +541,7 @@ public partial class CommandPanel : PanelContainer
         upgrade.Warning = state.TopTier ? "" : reason ?? "";
     }
 
-    // 생산 패널 F3: 건물을 고르지 않아도 쓸 수 있는 우리 건물(ID 순)로 업그레이드·연구합니다.
+    // 생산 패널 업그레이드 쪽: 건물을 고르지 않아도 쓸 수 있는 우리 건물(ID 순)로 업그레이드·연구합니다.
     private Building PanelHall() => Units.PanelPick(BuildingCatalog.TownHall, Units.TownHallUpgradeBlockReason);
     private Building PanelForge(bool attack) => Units.PanelPick(BuildingCatalog.Forge, forge => Units.ArmyUpgradeBlockReason(forge, attack));
     private Building PanelPlateForge() => Units.PanelPick(BuildingCatalog.Forge, Units.RammerPlateBlockReason);
@@ -744,8 +747,8 @@ public partial class CommandPanel : PanelContainer
         (DisplayMode.BuildTierTwo, 8) => BuildingCatalog.Tunnel,
         (DisplayMode.BuildTierTwo, 4) => BuildingCatalog.Workshop,
         (DisplayMode.BuildTierTwo, 5) => BuildingCatalog.ResearchLab,
-        // 생산 패널 F2: 1티어 E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q 브랜치·W 다듬기는 지운 자리라 비움),
-        // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, V 작업 취소(C는 구역이 F4로 옮겨 비움)
+        // 생산 패널 건물 쪽: 1티어 E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q 브랜치·W 다듬기는 지운 자리라 비움),
+        // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, V 작업 취소(C는 구역이 따로 쪽을 가져 비움)
         (DisplayMode.ProductionBuild, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.ProductionBuild, 10) => BuildingCatalog.Tower,
         (DisplayMode.ProductionBuild, 4) => BuildingCatalog.Barracks,
@@ -815,6 +818,15 @@ public partial class CommandPanel : PanelContainer
         }
     }
 
+    // 설정에서 고른 키(기본 Ctrl+Q·W·E·R)가 먼저이고, 그 키로 쓰지 않은 F1~F4도 같은 순서로 쪽을 엽니다.
+    private static ProductionPage? PageOfKey(Shortcut shortcut)
+    {
+        foreach (ProductionPage page in Enum.GetValues<ProductionPage>())
+            if (Settings.PageKey((int)page - 1) == shortcut) return page;
+        return shortcut is { Key: >= Key.F1 and <= Key.F4, Ctrl: false, Shift: false, Alt: false }
+            ? (ProductionPage)((int)(shortcut.Key - Key.F1) + 1) : null;
+    }
+
     public bool TryHandleShortcut(InputEvent @event)
     {
         if (@event is not InputEventKey key) return false;
@@ -822,17 +834,21 @@ public partial class CommandPanel : PanelContainer
         if (!key.Pressed) return _heldMenuKeys.Remove(code);
         // 건물 선택 직후 키 반복으로 A 공격이나 메뉴가 다시 실행되지 않도록 합니다.
         if (_heldMenuKeys.Contains(code)) return true;
+        // 생산 · 건물 · 업그레이드 · 구역 쪽 키: 고른 것이 있어도 그 쪽을 엽니다.
+        if (CanProduce && !key.MetaPressed && PageOfKey(Shortcut.From(key)) is ProductionPage page)
+        {
+            if (!key.Echo)
+            {
+                _heldMenuKeys.Add(code); // Ctrl을 먼저 떼어도 누르고 있는 Q가 칸을 실행하지 않습니다.
+                SetProductionPage(page);
+            }
+            return true;
+        }
         if (key.CtrlPressed || key.AltPressed || key.MetaPressed || key.ShiftPressed) return false;
         // ` 키: 지휘관의 쉬는 크루를 모두 채집으로 보냅니다(어느 패널을 보든).
         if (code == Key.Quoteleft && CanProduce)
         {
             if (!key.Echo) GatherIdleRequested?.Invoke();
-            return true;
-        }
-        // F1 생산 · F2 건물 · F3 업그레이드 · F4 구역: 고른 것이 있어도 그 쪽을 엽니다.
-        if (code is Key.F1 or Key.F2 or Key.F3 or Key.F4 && CanProduce)
-        {
-            if (!key.Echo) SetProductionPage((ProductionPage)((int)(code - Key.F1) + 1));
             return true;
         }
         RefreshSelection();

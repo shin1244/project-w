@@ -13,7 +13,7 @@ public partial class FirstMatchGuide : PanelContainer
     {
         PlayerRole.Commander => new Step[]
         {
-            new(Lang.T("나무 캐기"), Lang.T("F4 → W → 숲 드래그")),
+            new(Lang.T("나무 캐기"), Lang.F("{0} → W → 숲 드래그", Settings.PageKey((int)CommandPanel.ProductionPage.Zones - 1))),
             new(Lang.T("인력 사무소 짓기"), Lang.T("크루 → Z → A")),
             new(Lang.T("병력 뽑기"), Lang.T("인력 사무소 선택 → Q")),
         },
