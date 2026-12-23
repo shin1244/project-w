@@ -212,8 +212,54 @@ public partial class SettingsChecks : Node
         _settings.SetEdgeScrollSpeed(99);
         Check(_settings.EdgeScrollSpeed == Settings.EdgeScrollMax, "Edge scrolling speed stays inside the slider's range");
         _settings.SetEdgeScrollSpeed(1);
+        CheckPageKeys(panel);
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    // The commander's page keys: pick a page, press a key. Keys the match needs are refused and a taken one is swapped.
+    private void CheckPageKeys(SettingsPanel panel)
+    {
+        void Type(Key key, bool ctrl = false, bool shift = false)
+        {
+            using var input = new InputEventKey { Pressed = true, Keycode = key, PhysicalKeycode = key, CtrlPressed = ctrl, ShiftPressed = shift };
+            panel._Input(input);
+        }
+        void Pick(int page) => panel.PageKeyButton(page).EmitSignal(BaseButton.SignalName.Pressed);
+        Shortcut Default(int page) => Shortcut.DefaultPages[page];
+        Check(Enumerable.Range(0, 4).All(page => Settings.PageKey(page) == Default(page)), "Page keys start on the defaults");
+        Type(Key.T);
+        Check(Settings.PageKey(0) == Default(0), "A key without a picked page changes nothing");
+        Pick(1);
+        Type(Key.Ctrl, ctrl: true);
+        foreach (Key key in new[] { Key.A, Key.Key1, Key.Space, Key.Tab, Key.Quoteleft }) Type(key);
+        Type(Key.Key1, ctrl: true);
+        Check(Settings.PageKey(1) == Default(1), "Keys the match already uses are refused");
+        Type(Key.B, shift: true);
+        _settings.Load(Path);
+        Check(Settings.PageKey(1) == new Shortcut(Key.B, Shift: true) && panel.PageKeyButton(1).Text.EndsWith("Shift+B"),
+            "A free key is taken after a refusal, saved and read back");
+        Type(Key.T);
+        Check(Settings.PageKey(1) == new Shortcut(Key.B, Shift: true), "Picking ends with the key");
+        Pick(0);
+        Type(Key.B, shift: true);
+        Check(Settings.PageKey(0) == new Shortcut(Key.B, Shift: true) && Settings.PageKey(1) == Default(0), "Another page's key is swapped");
+        Pick(2);
+        Type(Key.Escape);
+        Check(panel.Visible && Settings.PageKey(2) == Default(2), "Esc only cancels picking");
+
+        var file = new ConfigFile();
+        file.Load(Path);
+        file.SetValue("keys", "page_zones", "Shift+B");
+        file.Save(Path);
+        _settings.Load(Path);
+        Check(Enumerable.Range(0, 4).All(page => Settings.PageKey(page) == Default(page)), "A file with a repeated key falls back to the defaults");
+        foreach (Key key in new[] { Key.F6, Key.Kp5, Key.Bracketleft })
+            Check(Shortcut.TryParse(new Shortcut(key, Alt: true).ToString(), out var read) && read == new Shortcut(key, Alt: true), $"{key} reads back from its text");
+        _settings.SetPageKey(3, new Shortcut(Key.T));
+        panel.PageKeyReset.EmitSignal(BaseButton.SignalName.Pressed);
+        _settings.Load(Path);
+        Check(Settings.PageKey(3) == Default(3), "Reset puts the defaults back and saves them");
     }
 
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }

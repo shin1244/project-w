@@ -419,11 +419,38 @@ public partial class CommandPanelChecks : Main
         Check(Press(Key.F4) && Commands.Page == CommandPanel.ProductionPage.Zones, "F4 opens the zone page");
         Expect("F4 lists the storage and gathering zones and the eraser", ZoneBoard);
         Check(Press(Key.F1) && Commands.Page == CommandPanel.ProductionPage.Units, "F1 opens the units page");
+        CheckPageKeys();
         Commands.ToggleProductionView();
         Check(!Commands.ProductionView && Press(Key.F3) && Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Upgrades,
             "On the command panel an F key opens the production panel at that page");
         Check(Press(Key.F1) && Commands.ToggleProductionView() && !Commands.ProductionView && Commands.ToggleProductionView() &&
             Commands.Page == CommandPanel.ProductionPage.Units, "TAB returns to the last page");
+    }
+
+    // 쪽 키(기본 Ctrl+Q·W·E·R)는 고른 것이 있어도 그 쪽을 열고, 칸 키는 그대로 명령을 실행합니다. 설정에서 바꾼 키는 바로 듣습니다.
+    private void CheckPageKeys()
+    {
+        const string path = "user://page-key-checks.cfg";
+        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(path));
+        Settings.Instance.Load(path);
+        bool Chord(Key key, bool ctrl, bool pressed = true) => Commands.TryHandleShortcut(
+            new InputEventKey { Pressed = pressed, Keycode = key, PhysicalKeycode = key, CtrlPressed = ctrl });
+        int sent = _commands.Count;
+        foreach (var (key, page) in new[] { (Key.W, CommandPanel.ProductionPage.Build), (Key.E, CommandPanel.ProductionPage.Upgrades),
+            (Key.R, CommandPanel.ProductionPage.Zones), (Key.Q, CommandPanel.ProductionPage.Units) })
+        {
+            Commands.SetProductionView(false);
+            Check(Chord(key, true) && Commands.ProductionView && Commands.Page == page, $"Ctrl+{key} opens {page} from the command panel");
+            Check(Chord(key, false) && _commands.Count == sent && !Placement.Active, "Letting go of Ctrl first does not run the cell under the held key");
+            Chord(key, false, pressed: false);
+        }
+        Check(Settings.Instance.SetPageKey(1, new Shortcut(Key.T)) && Chord(Key.T, false) && Commands.Page == CommandPanel.ProductionPage.Build,
+            "A page key chosen in the settings opens its page");
+        Chord(Key.T, false, pressed: false);
+        Check(!Chord(Key.W, true) && Commands.Page == CommandPanel.ProductionPage.Build, "The replaced key no longer opens a page");
+        Settings.Instance.Load(Settings.DefaultPath);
+        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(path));
+        Commands.SetProductionPage(CommandPanel.ProductionPage.Units);
     }
 
     // 왼쪽 위 보유 유닛 수와 크루 목표 수 [-] [n] [+]: 서버 CREW_TARGET을 보여 주고 버튼은 새 목표를 보냅니다.
@@ -928,7 +955,7 @@ public partial class CommandPanelChecks : Main
             ExpectUnit("C leaves the tier-two menu");
             KeyStroke(input, Key.Z);
             Check(_slots[9].TooltipText.Contains(Lang.T("유전 지대에만 건설")), "The derrick menu explains its oilfield-only restriction");
-            Check(!Commands.TryHandleShortcut(new InputEventKey { Pressed = true, Keycode = Key.Q, CtrlPressed = true }),
+            Check(!Commands.TryHandleShortcut(new InputEventKey { Pressed = true, Keycode = Key.Q, ShiftPressed = true }),
                 "Modified keys are not reinterpreted as plain building shortcuts");
             KeyStroke(input, Key.C);
             ExpectUnit("C returns to the default worker panel");
