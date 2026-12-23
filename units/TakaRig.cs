@@ -1,6 +1,5 @@
 using Godot;
 using System;
-using System.Collections.Generic;
 using static SteamWalker;
 
 // 타카(units/models/SteamTaka.glb, tools/build_steam_taka.py)의 자세 계산. 서버를 모르고, TakaAnimation이 알려 준
@@ -11,35 +10,16 @@ using static SteamWalker;
 public sealed class TakaRig
 {
     public const float ShotSeconds = 1.1f, VolleySeconds = 1;
-    // 발이 앞뒤로 움직이는 반폭과, 한 주기에서 발을 드는 비율.
-    private const float StrideHalf = .92f, LiftPart = .38f;
     private const float MobileHeight = 1.25f, SiteHeight = .92f;
     // 현장 모드에서 앞으로 숙인 각(라디안).
     private const float Tip = .54f;
-    // 정강이 피스톤이 늘어나는 한계.
-    private const float ShinReach = 1.99f;
     private const int RowLength = 4, RowCount = 3, HoseRibs = 24;
     // 표적이 뒤에 있으면 사출기가 도는 동안 이만큼까지 발사를 늦춘다.
     private const float VolleyPatience = .4f;
 
     private static readonly Vector3 BodyRest = new(0, MobileHeight, 0), Shoulder = new(1.1f, 1.5f, -.1f);
     private static readonly Vector3 MastFoot = new(.04f, .6f, 1.02f), HoseOutlet = new(.62f, 1.22f, .6f);
-    private static readonly string[] LegNames = { "LF", "RF", "LB", "RB" };
     private static readonly string[] GunParts = { "Gun", "GunGear", "Barrel", "Spike" };
-    // 걸을 때는 대각선 두 다리가 아주 조금 어긋나게 디딘다. 전환 때는 하나씩 옮긴다.
-    private static readonly float[] LegBeats = { 0, .5f, .56f, .06f };
-    private static readonly float[] LegDeployStarts = { .2f, .4f, .62f, .8f }, LegPackStarts = { 1.72f, 1.92f, 1.34f, 1.52f };
-
-    private sealed class Leg
-    {
-        public Node3D Thigh, Knee, Shin, Rod, Foot, Pins;
-        public CpuParticles3D Jet, Dust;
-        // Out은 몸에서 바깥으로 향하는 방향, Hip은 몸통 기준.
-        public Vector3 Out, Side, Hip, FootRest, PinOffset;
-        public Basis ThighRest, ShinRest;
-        public float ThighLength, Beat, DeployStart, PackStart;
-        public bool Front, Down = true;
-    }
 
     // 전환 시각 하나에서 정해지는 값들(0..1). Strain은 힘에 겨운 정도, GunStowed는 총을 앞으로 밀어 비켜 둔 정도.
     private readonly record struct Stage(float Tipped, float Pins, float Lift, float Swing, float Ready, float Strain, float GunStowed);
@@ -47,11 +27,11 @@ public sealed class TakaRig
     private readonly Node3D _root, _body, _gun, _gear, _barrel, _spike, _table, _mastLow, _mastHigh, _box;
     private readonly MultiMesh _rack, _hose;
     private readonly MultiMeshInstance3D _hoseView;
-    private readonly List<Leg> _legs = new();
+    private readonly SteamLegs _legs;
     private readonly TakaEffects _effects;
     private readonly StandardMaterial3D _ember;
     private readonly float[] _loaded = new float[RowLength * RowCount];
-    private float _time, _lastClock = -1, _gait, _walk, _sink, _sinkSpeed, _chuff, _heat, _jolt, _joltAge = 9, _strain, _tremble;
+    private float _time, _lastClock = -1, _sink, _sinkSpeed, _chuff, _heat, _jolt, _joltAge = 9, _strain, _tremble;
     private float _shotAge = 9, _volleyAge = 9, _shotRate = 1, _volleyRate = 1, _waiting = -1;
     private float _yaw, _pitch = Mathf.DegToRad(62), _gearTurn;
     private bool _pinsIn, _tipped, _racked;
@@ -82,35 +62,23 @@ public sealed class TakaRig
         _gun = _body.GetNode<Node3D>("Gun"); _gear = _body.GetNode<Node3D>("GunGear");
         _barrel = _body.GetNode<Node3D>("Barrel"); _spike = _body.GetNode<Node3D>("Spike");
         _table = Part("Turntable"); _mastLow = Part("MastLow"); _mastHigh = Part("MastHigh"); _box = Part("Box");
-        for (int i = 0; i < LegNames.Length; i++) _legs.Add(CreateLeg(LegNames[i], i));
+        _legs = new SteamLegs(root, BodyRest, "Pins", 1.99f);
+        _legs.Landed += walking =>
+        {
+            if (!walking)
+            {
+                Jolt(.5f);
+                return;
+            }
+            _sinkSpeed -= .85f;
+            _chuff = .13f;
+        };
         _ember = Paint(root);
         (_rack, _) = Repeat("Rebar", _box, "Rebars", _loaded.Length);
         (_hose, _hoseView) = Repeat("Rib", root, "Hose", HoseRibs);
         Rebar = _rack.Mesh;
         Array.Fill(_loaded, 1);
         _effects = new TakaEffects(root, _body, _box);
-    }
-
-    private Leg CreateLeg(string name, int order)
-    {
-        Node3D Part(string part) => _root.GetNode<Node3D>(part + name);
-        var leg = new Leg
-        {
-            Thigh = Part("Thigh"), Knee = Part("Knee"), Shin = Part("Shin"), Rod = Part("Rod"), Foot = Part("Foot"), Pins = Part("Pins"),
-            Beat = LegBeats[order], DeployStart = LegDeployStarts[order], PackStart = LegPackStarts[order], Front = order < 2
-        };
-        Vector3 hip = leg.Thigh.Position, knee = leg.Knee.Position, foot = leg.Foot.Position;
-        leg.Out = (foot * new Vector3(1, 0, 1)).Normalized();
-        leg.Side = leg.Out.Cross(Vector3.Up).Normalized();
-        leg.Hip = hip - BodyRest;
-        leg.FootRest = foot;
-        leg.PinOffset = leg.Pins.Position - foot;
-        leg.ThighLength = hip.DistanceTo(knee);
-        leg.ThighRest = BoneBasis(knee - hip, leg.Side).Inverse();
-        leg.ShinRest = BoneBasis(foot - knee, leg.Side).Inverse();
-        leg.Jet = SteamEffects.Steam(leg.Knee, leg.Out * .25f, leg.Out + Vector3.Up * .3f, 17, .42f, 4, 6.5f);
-        leg.Dust = SteamEffects.Dust(_root, 22, .55f);
-        return leg;
     }
 
     // 모델에 한 개만 들어 있는 부품을 여러 개로 늘려 그린다. 원본은 지운다.
@@ -137,12 +105,7 @@ public sealed class TakaRig
     // ── 바깥에서 부르는 것 ──
 
     // 걸은 거리(모델 단위)만큼 걸음을 넘긴다.
-    public void Walk(float distance, float dt)
-    {
-        bool moving = distance > .0001f;
-        _walk = Mathf.MoveToward(_walk, moving ? 1 : 0, dt * (moving ? 5 : 3.2f));
-        _gait = Mathf.PosMod(_gait + distance * (1 - LiftPart) / (2 * StrideHalf), 1);
-    }
+    public void Walk(float distance, float dt) => _legs.Walk(distance, dt);
 
     // 총과 사출기가 겨눌 자리(모델 기준)와 사거리.
     public void AimAt(Vector3 gun, Vector3 site, float reach)
@@ -190,7 +153,7 @@ public sealed class TakaRig
     {
         CancelAttack();
         _effects.Stop();
-        foreach (Leg leg in _legs) leg.Jet.Emitting = false;
+        _legs.Stop();
         _hoseView.Visible = false;
     }
 
@@ -209,10 +172,10 @@ public sealed class TakaRig
         Stage stage = packing ? Packing(clock) : Deploying(clock);
         // 재장전할 때 톱니가 굵은 철근을 밀어 넣느라 힘을 쓴다.
         float crank = Smooth(.4f, .55f, _shotAge) * (1 - Smooth(.8f, .95f, _shotAge));
-        _strain = Mathf.Clamp(Mathf.Max(Mathf.Max(stage.Strain, _walk * .4f), crank * .5f), 0, 1.1f);
+        _strain = Mathf.Clamp(Mathf.Max(Mathf.Max(stage.Strain, _legs.Walking * .4f), crank * .5f), 0, 1.1f);
         _tremble = _strain * .02f;
 
-        float lowered = StepLegs(clock, packing, out Vector3 lean);
+        float lowered = _legs.Step(clock, packing, .55f, .3f, out Vector3 lean);
         // 볼 수 없던 사이에 끝난 일은 충격으로 치지 않는다.
         bool seen = _lastClock >= 0 && !packing;
         if (Arrived(stage.Pins, ref _pinsIn) && seen) DrivePins();
@@ -256,97 +219,20 @@ public sealed class TakaRig
 
     // ── 다리 ──
 
-    // 발을 놓고, 몸이 얼마나 내려앉았는지(0..1)와 든 다리 반대쪽으로 기우는 정도를 돌려준다.
-    private float StepLegs(float clock, bool packing, out Vector3 lean)
-    {
-        const float span = .3f;
-        float lowered = 0;
-        lean = Vector3.Zero;
-        foreach (Leg leg in _legs)
-        {
-            float start = packing ? leg.PackStart : leg.DeployStart;
-            float k = Mathf.Clamp((clock - start) / span, 0, 1), moved = Smooth(0, 1, k), spread = packing ? 1 - moved : moved;
-            float lift = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.Pi * Mathf.Pow(k, .8f))), .8f) * .34f;
-            bool down = k <= 0 || k >= 1;
-            Vector3 stride = _walk > .001f ? Stride(leg, ref down) * _walk : Vector3.Zero;
-            Vector3 foot = leg.FootRest + leg.Out * ((leg.Front ? .55f : .3f) * spread) + stride;
-            if (down && !leg.Down)
-            {
-                if (_walk > .3f)
-                {
-                    _sinkSpeed -= .85f;
-                    _chuff = .13f;
-                }
-                else Jolt(.5f);
-                leg.Dust.Position = foot;
-                SteamEffects.Burst(leg.Dust);
-            }
-            leg.Down = down;
-            // 몸은 발이 디딘 만큼만 내려앉는다.
-            float settle = Mathf.Clamp((clock - start - .25f) / .16f, 0, 1);
-            settle *= settle;
-            lowered += (packing ? 1 - settle : settle) * .25f;
-            lean -= leg.Out * lift;
-            leg.Foot.Position = foot + Vector3.Up * lift;
-        }
-        return lowered;
-    }
-
-    // 걷는 발의 자리. 천천히 들어 올렸다가 빠르게 내려 박는다.
-    private Vector3 Stride(Leg leg, ref bool down)
-    {
-        float phase = Mathf.PosMod(_gait + leg.Beat, 1);
-        if (phase >= LiftPart)
-            return new Vector3(0, 0, Mathf.Lerp(-StrideHalf, StrideHalf, (phase - LiftPart) / (1 - LiftPart)));
-        float q = phase / LiftPart;
-        if (_walk > .4f) down = false;
-        float height = q < .62f ? Mathf.Sin(q / .62f * Mathf.Pi / 2) : 1 - Mathf.Pow((q - .62f) / .38f, 2);
-        return new Vector3(0, height * .42f, Mathf.Lerp(StrideHalf, -StrideHalf, Smooth(.08f, .9f, q)));
-    }
-
     private void DrivePins()
     {
         Jolt(1);
         SteamEffects.Burst(_effects.Skirt);
-        foreach (Leg leg in _legs)
-        {
-            leg.Dust.Position = leg.Foot.Position + leg.Out * .4f;
-            SteamEffects.Burst(leg.Dust);
-        }
+        _legs.Stamp(.4f);
     }
 
     private void SolveLegs(float clock, bool packing, in Stage stage)
     {
-        Transform3D body = _body.Transform;
+        // 무릎은 총과 탑승석보다 낮게 묶어 둔다.
+        _legs.Solve(_body.Transform, Mathf.DegToRad(Mathf.Lerp(33, 10, stage.Tipped)), Mathf.DegToRad(Mathf.Lerp(33, 30, stage.Tipped)), _time, _tremble);
         // 박기 직전에 철근을 한 번 더 들어 올린다.
-        float cocked = packing ? 0 : Smooth(1.2f, 1.36f, clock) * .14f, raised = (1 - stage.Pins) * (.62f + cocked);
-        foreach (Leg leg in _legs)
-        {
-            Vector3 hip = body * leg.Hip, foot = leg.Foot.Position;
-            Vector3 toward = ((foot - hip) * new Vector3(1, 0, 1)).Normalized(), outward = (leg.Out + toward).Normalized();
-            // 정강이가 늘어나는 피스톤이라 무릎은 총과 탑승석보다 낮게 묶어 두고, 모자란 길이는 막대가 채운다.
-            float angle = Mathf.DegToRad(Mathf.Lerp(33, leg.Front ? 10 : 30, stage.Tipped));
-            Vector3 KneeAt(float up) => hip + (outward * Mathf.Cos(up) + Vector3.Up * Mathf.Sin(up)) * leg.ThighLength;
-            if (KneeAt(angle).DistanceTo(foot) > ShinReach)
-            {
-                // 막대로도 모자라면 닿을 때까지 무릎을 낮춘다.
-                float low = -.7f, high = angle;
-                for (int i = 0; i < 14; i++)
-                {
-                    float middle = (low + high) * .5f;
-                    if (KneeAt(middle).DistanceTo(foot) > ShinReach) high = middle;
-                    else low = middle;
-                }
-                angle = low;
-            }
-            Vector3 knee = KneeAt(angle) + leg.Side * (Mathf.Sin(_time * 67 + leg.Out.X * 5) * _tremble * 1.1f);
-            Basis shin = BoneBasis(foot - knee, leg.Side) * leg.ShinRest;
-            leg.Thigh.Transform = new Transform3D(BoneBasis(knee - hip, leg.Side) * leg.ThighRest, hip);
-            leg.Knee.Position = knee;
-            leg.Shin.Transform = new Transform3D(shin, knee);
-            leg.Rod.Transform = new Transform3D(shin, foot);
-            leg.Pins.Position = foot + leg.PinOffset + Vector3.Up * raised;
-        }
+        float cocked = packing ? 0 : Smooth(1.2f, 1.36f, clock) * .14f;
+        _legs.DropPins((1 - stage.Pins) * (.62f + cocked));
     }
 
     // ── 몸통 ──
@@ -378,9 +264,9 @@ public sealed class TakaRig
         // 걸음: 디딜 때마다 꺼졌다가 천천히 돌아오고, 디딘 다리 쪽으로 기운다.
         _sinkSpeed += (-_sink * 210 - _sinkSpeed * 17) * dt;
         _sink += _sinkSpeed * dt;
-        float cycle = _gait * Mathf.Tau, sway = Mathf.Sin(cycle - .4f) * _walk;
-        at += new Vector3(sway * .05f, _sink * 1.4f - .05f * _walk, Mathf.Cos(cycle * 2 - .9f) * .06f * _walk);
-        turn += new Vector3(-.045f * _walk + _sink * .5f, Mathf.Sin(cycle - .9f) * .05f * _walk, -sway * .042f);
+        float walk = _legs.Walking, cycle = _legs.Cycle, sway = Mathf.Sin(cycle - .4f) * walk;
+        at += new Vector3(sway * .05f, _sink * 1.4f - .05f * walk, Mathf.Cos(cycle * 2 - .9f) * .06f * walk);
+        turn += new Vector3(-.045f * walk + _sink * .5f, Mathf.Sin(cycle - .9f) * .05f * walk, -sway * .042f);
 
         // 반동: 온몸이 뒤로 밀렸다가 천천히 돌아온다.
         float shot = Kick(_shotAge, .62f), volley = Kick(_volleyAge, .55f);
@@ -422,7 +308,7 @@ public sealed class TakaRig
         _barrel.Transform = new Transform3D(_gun.Basis, Shoulder - forward * (recoil - .05f * stowed));
         _spike.Transform = new Transform3D(_gun.Basis, Shoulder - forward * (recoil + .3f * stowed + 1.35f * (1 - next)));
         _spike.Visible = next > .02f;
-        float speed = .35f + _walk * 1.6f;
+        float speed = .35f + _legs.Walking * 1.6f;
         if (Between(.01f, .99f, next)) speed += 7.5f;
         if (Between(.01f, .99f, stowed)) speed += 6;
         _gearTurn = Mathf.PosMod(_gearTurn + speed * dt, Mathf.Tau);
@@ -514,21 +400,17 @@ public sealed class TakaRig
     private void Vent(float clock, bool packing, float dt)
     {
         bool moving = Between(0, TransitionSeconds, clock);
+        float walk = _legs.Walking;
         _chuff -= dt;
         // 걸을 때는 디딜 때마다 한 번씩 칙칙거린다.
-        bool hard = moving || _walk > .3f;
-        _effects.Stack.Emitting = moving || _walk < .1f || _chuff > 0;
+        bool hard = moving || walk > .3f;
+        _effects.Stack.Emitting = moving || walk < .1f || _chuff > 0;
         _effects.Stack.InitialVelocityMin = hard ? 2.4f : 1;
         _effects.Stack.InitialVelocityMax = hard ? 3.4f : 1.6f;
         _effects.LeftValve.Emitting = _effects.RightValve.Emitting = packing
             ? Between(.02f, .36f, clock) || Between(.98f, 1.24f, clock) || Between(2.2f, 2.46f, clock)
             : Between(.04f, .4f, clock) || Between(1.02f, 1.36f, clock) || Between(2.22f, 2.46f, clock);
-        foreach (Leg leg in _legs)
-        {
-            float start = packing ? leg.PackStart : leg.DeployStart;
-            leg.Jet.Emitting = Between(start - .06f, start + .16f, clock)
-                || (packing ? Between(.96f, 1.12f, clock) : Between(1.46f, 1.7f, clock));
-        }
+        _legs.Vent(clock, packing, 1.46f, 1.7f);
         _heat = Mathf.MoveToward(_heat, moving ? 1 : 0, dt * 3);
         _ember.EmissionEnergyMultiplier = .75f + _heat * (.5f + .18f * Mathf.Sin(_time * 23));
     }
