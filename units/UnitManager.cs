@@ -170,13 +170,13 @@ public partial class UnitManager : Node3D
     public string ArmyUpgradeBlockReason(Building forge, bool attack)
     {
         if (!CommanderControl || Spectating || _controlledPilotType.HasValue || !CanUseSelectedBuilding(forge) ||
-            forge.BuildingType != BuildingCatalog.Forge) return Lang.T("아군 조병창을 선택하세요");
-        if (forge.IsUnderConstruction) return Lang.T("조병창 건설 중");
+            forge.BuildingType != BuildingCatalog.Forge) return Lang.T("아군 병기연구소를 선택하세요");
+        if (forge.IsUnderConstruction) return Lang.T("병기연구소 건설 중");
         var state = Buildings.ArmyUpgrade(forge.SideId);
         if (state.MaxLevel == 0) return Lang.T("연구 정보 수신 대기");
         if (state.Research(attack).Researching) return Lang.T("연구 중");
         if (state.Level(attack) >= state.MaxLevel) return Lang.T("최고 단계");
-        if (Buildings.ForgeBusy(forge)) return Lang.T("이 조병창은 다른 연구 중");
+        if (Buildings.ForgeBusy(forge)) return Lang.T("이 병기연구소는 다른 연구 중");
         var next = state.Research(attack);
         return Buildings.CommanderWood < next.NextWood ? Lang.T("나무 부족") : Buildings.CommanderOil < next.NextOil ? Lang.T("기름 부족") : null;
     }

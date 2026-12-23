@@ -39,7 +39,7 @@ English(기본)와 한국어 중에서 고릅니다. 고르는 즉시 열려 있
 - 컨트롤이 자기 글자를 스스로 번역하는 Godot 자동 번역은 루트에서 껐습니다. 번역은 `Lang`을 거친 곳에서만 일어나므로, 플레이어·방 이름이 번역 문장과 같아도 그대로 보입니다.
 - 화면은 `Settings.LanguageChanged`를 받아 한 번만 넣는 글자(`ApplyText`)를 다시 넣고 `Refresh`합니다. 매 갱신마다 글자를 다시 만드는 곳은 따로 할 일이 없습니다.
 - 용어: 대표 = Director, 파일럿 = Pilot, 크루 = Crew, 기어 = Gear, 마석 = Mana Stone. 지역은 Korea·US·Germany·Australia입니다. 경기 화면의 `지휘관`도 같은 자리라 Director입니다. 대표가 인력 사무소·공장에서 뽑는 유닛은 한국어 **병력**, 영어 **troops**입니다(연구 툴팁 `병력 기본 공격력 +n%`, 스킬·유닛 설명의 `기어·병력` 등). 서버 코드에서는 이 병력의 등급을 헤비(`ClassHeavy`, 크루 포함)라고 부릅니다. 파일럿 아이템은 기어와 헷갈리지 않게 영어로 equipment라고 씁니다.
-- 건물 영어 이름은 [건물 문서의 추천 이름](../buildings/README.md#영어-이름-추천)을 따르고(브랜치 = Supply Depot, 숙소 = House, 인력 사무소 = Barracks, 비허가 실험실 = Forge, 감시탑 = Watchtower, 시추탑 = Oil Derrick), HQ는 두 언어 모두 HQ입니다. 표에 없는 건물·유닛·스킬 이름은 `locale/en.po`의 이름 묶음에 있습니다.
+- 건물 영어 이름은 [건물 문서의 추천 이름](../buildings/README.md#영어-이름-추천)을 따르고(브랜치 = Supply Depot, 숙소 = House, 인력 사무소 = Barracks, 병기연구소 = Ordnance Lab, 감시탑 = Watchtower, 시추탑 = Oil Derrick), HQ는 두 언어 모두 HQ입니다. 표에 없는 건물·유닛·스킬 이름은 `locale/en.po`의 이름 묶음에 있습니다.
 - 한 번만 넣는 글자를 다시 넣을 일은 로비 화면에만 있습니다. 설정 창은 로비에만 있어 경기 중에는 언어가 바뀌지 않으므로, 경기 HUD는 만들 때 한 번 번역하면 됩니다.
 
 ### 번역한 범위

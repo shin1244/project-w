@@ -28,7 +28,7 @@ func _ready() -> void:
 	add_child(layout)
 	for entry in [
 		["res://previews/Barracks.tscn", "인력 사무소", "파일럿 계약 · 1티어 병력", "4 × 3", "7fa4b9"],
-		["res://previews/Forge.tscn", "조병창", "증기 해머 · 용광로 · 병기 연구", "4 × 3", "c9956f"]
+		["res://previews/Forge.tscn", "병기연구소", "장갑판 시험대 · 증기 해머", "4 × 3", "c9956f"]
 	]:
 		add_card(layout, entry)
 	update_cameras()
