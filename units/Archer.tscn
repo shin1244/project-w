@@ -1,52 +1,27 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://units/models/RebarWalkerRig.tscn" id="2_model"]
-[ext_resource type="Script" path="res://units/PneumaticRifleAnimation.cs" id="3_animation"]
-[ext_resource type="Shader" path="res://visuals/SteamKnightShadow.gdshader" id="4_shadow"]
-
-[ext_resource type="PackedScene" path="res://units/models/foundry/TakaCowl.glb" id="mod_TakaCowl"]
-[ext_resource type="PackedScene" path="res://units/models/foundry/TakaRail.glb" id="mod_TakaRail"]
-[ext_resource type="PackedScene" path="res://units/models/foundry/TakaVisor.glb" id="mod_TakaVisor"]
-
-[sub_resource type="ShaderMaterial" id="Shade"]
-shader = ExtResource("4_shadow")
-shader_parameter/four_feet = true
-
-[sub_resource type="PlaneMesh" id="Ground"]
-material = SubResource("Shade")
-size = Vector2(4.7, 4.8)
+[ext_resource type="PackedScene" path="res://units/models/SteamTaka.glb" id="2_model"]
+[ext_resource type="Script" path="res://units/TakaAnimation.cs" id="3_animation"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
-radius = 0.78
-height = 2.916
+radius = 1
+height = 3.1
 
 [node name="Archer" instance=ExtResource("1_base")]
 UnitType = 2
-HealthBarHeight = 2.916
+HealthBarHeight = 3.4
 BodyRadius = 0.9775
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
-scale = Vector3(0.972, 0.972, 0.972)
-
-[node name="Contacts" type="MeshInstance3D" parent="Visual"]
-visible = false
-position = Vector3(0, 0.012, -0.207)
-cast_shadow = 0
-mesh = SubResource("Ground")
+scale = Vector3(0.83, 0.83, 0.83)
 
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
-position = Vector3(0, 1.458, 0)
+position = Vector3(0, 1.55, 0)
 shape = SubResource("Selection")
 
 [node name="SelectionRing" parent="." index="2"]
-scale = Vector3(1.36, 1, 1.36)
+scale = Vector3(1.4, 1, 1.4)
 
-[node name="PneumaticRifleAnimation" type="Node" parent="."]
+[node name="TakaAnimation" type="Node" parent="."]
 script = ExtResource("3_animation")
-
-[node name="TakaCowl" parent="Visual/Rig/Body" instance=ExtResource("mod_TakaCowl")]
-
-[node name="TakaRail" parent="Visual/Rig/Rifle" instance=ExtResource("mod_TakaRail")]
-
-[node name="TakaVisor" parent="Visual/Rig/Head" instance=ExtResource("mod_TakaVisor")]

@@ -93,7 +93,7 @@ public partial class RammerPreview : Node3D
         unit.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
         unit.SetProcess(false);
         if (unit.UnitType == UnitCatalog.Rammer) unit.GetNode<RammerAnimation>("RammerAnimation").SetProcess(false);
-        if (unit.UnitType == UnitCatalog.Nailer) unit.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation").SetProcess(false);
+        if (unit.UnitType == UnitCatalog.Nailer) unit.GetNode<TakaAnimation>("TakaAnimation").SetProcess(false);
         return unit;
     }
 
@@ -189,7 +189,7 @@ public partial class RammerPreview : Node3D
         rammer._Process(1.0 / FramesPerSecond);
         _target._Process(1.0 / FramesPerSecond);
         rammer.GetNode<RammerAnimation>("RammerAnimation")._Process(1.0 / FramesPerSecond);
-        _target.GetNode<PneumaticRifleAnimation>("PneumaticRifleAnimation")._Process(1.0 / FramesPerSecond);
+        _target.GetNode<TakaAnimation>("TakaAnimation")._Process(1.0 / FramesPerSecond);
         _phase.Text = frame < LaunchFrame ? "경계 대기" :
             frame < ArrivalFrame ? "대상에게 걸어감" : "망치 공격";
     }

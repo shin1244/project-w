@@ -411,8 +411,8 @@ msgstr "Crew"
 msgid "램머"
 msgstr "Rammer"
 
-msgid "철근을 발사하는 레일건을 든 원거리 기체"
-msgstr "Ranged walker carrying a rebar railgun"
+msgid "철근총과 등 뒤 철근 사출기를 단 원거리 기체"
+msgstr "Ranged walker with a rebar gun and a rebar launcher on its back"
 
 msgid "타카"
 msgstr "Rebar Nailer"

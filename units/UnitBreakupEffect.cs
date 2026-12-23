@@ -32,9 +32,14 @@ public static class UnitBreakupEffect
             new[] { "Rig/Body/UpperOut", "Rig/Body/UpperIn", "Rig/Body/Elbow", "Rig/Body/RamOut", "Rig/Body/RamIn" },
             new[] { "Rig/Body/Winch" }, new[] { "Rig/Body/FireRing" }, new[] { "Rig/Body" }
         }),
-        [UnitCatalog.Nailer] = new(true, 0, Each("Rig/Head", "Rig/LeftArm", "Rig/RightArm", "Rig/LeftLeg", "Rig/RightLeg",
-            "Rig/RearLeftLeg", "Rig/RearRightLeg", "Rig/Rifle", "Rig/Hose", "Rig/Mortar", "Rig/MortarLift",
-            "Rig/Body/TakaCowl", "Rig/Body", "Rig/Turntable", "Rig/Stakes", "Rig/Undercarriage")),
+        // Steam taka (SteamTaka.glb): the rebar gun and the launcher fly on their own, the loaded rebars stay in the rack
+        // and the steam hose is gone (TakaRig.Stop).
+        [UnitCatalog.Nailer] = new(true, 0, new[]
+        {
+            TakaLeg("LF"), TakaLeg("RF"), TakaLeg("LB"), TakaLeg("RB"), new[] { "Rig/Box" },
+            new[] { "Rig/MastLow", "Rig/MastHigh", "Rig/Turntable" }, new[] { "Rig/Body/GunGear" },
+            new[] { "Rig/Body/Gun", "Rig/Body/Barrel", "Rig/Body/Spike" }, new[] { "Rig/Body" }
+        }),
         [UnitCatalog.Ash] = new(true, 0, Each("Rig/Body/LegFL", "Rig/Body/LegFR", "Rig/Body/LegRL", "Rig/Body/LegRR",
             "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/Body/Basket", "Rig/Body/CraneTurret/CraneMast/CraneJib",
             "Rig/Body/CraneTurret", "Rig/Body/Overtime", "Rig/Body/AshSaddle", "Rig/Body")),
@@ -334,6 +339,11 @@ public static class UnitBreakupEffect
     private static string[] RammerLeg(string side) => new[]
     {
         "Rig/Thigh" + side, "Rig/Knee" + side, "Rig/Cog" + side, "Rig/Shin" + side, "Rig/Foot" + side, "Rig/Pile" + side
+    };
+
+    private static string[] TakaLeg(string side) => new[]
+    {
+        "Rig/Thigh" + side, "Rig/Knee" + side, "Rig/Shin" + side, "Rig/Rod" + side, "Rig/Foot" + side, "Rig/Pins" + side
     };
 
     private static string[][] Each(params string[] paths)

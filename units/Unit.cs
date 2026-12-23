@@ -107,7 +107,7 @@ public partial class Unit : Node3D
             : HealthBar.Attach(this, HealthBarHeight);
         if (UnitCatalog.IsGear(UnitType)) AddGearTeamDisc();
         if (UnitType == UnitCatalog.Crew) AddCarryIcon();
-        if (UnitType is UnitCatalog.Nailer or UnitCatalog.Ash or UnitCatalog.PourCannon)
+        if (UnitType is UnitCatalog.Ash or UnitCatalog.PourCannon)
             ShadeHeavyRig(visual.GetNode<Node3D>("Rig"));
         _teamMaterials = new TeamMaterials(visual);
         // 파일럿은 다른 AOS처럼 진영색 없이 파일럿마다 고유색을 입는다.
@@ -123,7 +123,7 @@ public partial class Unit : Node3D
         RefreshTeamPresentation();
     }
 
-    // Rammer paints its own shared finishes in RammerRig. The other rigs share
+    // Rammer and Taka paint their shared finishes in SteamWalker. The other rigs share
     // original materials across joints, so keep upper and lower variants separate.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<StandardMaterial3D,
         System.Collections.Generic.Dictionary<uint, StandardMaterial3D>> HeavyFinishes = new();
@@ -149,7 +149,6 @@ public partial class Unit : Node3D
                     finish.ResourceName = source.ResourceName;
                     float light = finishKey switch
                     {
-                        UnitCatalog.Nailer => 1.12f,
                         UnitCatalog.Ash => 1.08f,
                         UnitCatalog.PourCannon => .89f,
                         _ => .58f
@@ -174,7 +173,7 @@ public partial class Unit : Node3D
         (float radius, float stride) = UnitType switch
         {
             UnitCatalog.PourCannon => (1.6f, .55f),
-            UnitCatalog.Rammer => (.95f, .45f),
+            UnitCatalog.Rammer or UnitCatalog.Nailer => (.95f, .45f),
             _ => (.8f, .4f)
         };
         AddChild(new MachineWeight { Name = "MachineWeight", Radius = radius * scale, Stride = stride });
