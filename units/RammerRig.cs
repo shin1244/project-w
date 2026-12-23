@@ -193,11 +193,11 @@ public sealed class RammerRig
         _aimGoal = new Vector3(
             Mathf.Clamp(target.X, -.6f, .6f) + Mathf.Lerp(.25f, .8f, tall),
             Mathf.Lerp(GroundedBall, Mathf.Clamp(top * .55f, .9f, 2.25f), tall),
-            Mathf.Clamp(target.Z + 1.62f * tall, Mathf.Lerp(-3.6f, -2.5f, tall), -2.05f));
+            Mathf.Clamp(target.Z + 1.62f * tall, -3.6f, -2.05f));
         _siteGoal = new Vector3(
             Mathf.Clamp(target.X, -1.6f, 2.4f) + .1f,
             Mathf.Lerp(GroundedBall, Mathf.Min(top * .79f, 3.32f), tall),
-            Mathf.Clamp(target.Z + .48f * tall, Mathf.Lerp(-5, -4.4f, tall), -2.6f));
+            Mathf.Clamp(target.Z + .48f * tall, Mathf.Lerp(-5, -5.8f, tall), -2.6f));
     }
 
     // 표적이 없을 때. 이미 시작한 공격은 마지막으로 겨눈 자리를 친다.
@@ -452,7 +452,7 @@ public sealed class RammerRig
         fore += over * .13f;
         // 쇠공이 표적 바로 위에 오도록 앞마디 길이를 맞춘다.
         float reach = new Vector2(offset.X, offset.Z).Length() - .1f - boom.Upper * Mathf.Cos(upper) - .34f;
-        boom.Fore = Mathf.Lerp(boom.Fore, Mathf.Clamp(reach / Mathf.Cos(fore), 1.7f, 3.7f), over);
+        boom.Fore = Mathf.Lerp(boom.Fore, Mathf.Clamp(reach / Mathf.Cos(fore), 1.7f, 4.7f), over);
         boom.UpperDirection = boom.Turn * Pitched(upper + light * .03f - tense * .04f);
         boom.ForeDirection = boom.Turn * Pitched(fore + light * .06f - tense * .09f);
         return boom;
