@@ -9,7 +9,7 @@ using System.Collections.Generic;
 public partial class ResourcePiles : Node3D
 {
     private const uint Oil = 2;
-    private const int FullBlock = 100; // 2×2 묶음이 가득 찬 양: 이만큼일 때 가장 큰 더미를 그립니다.
+    private const int FullBlock = 200; // 2×2 묶음이 가득 찬 양: 이만큼일 때 가장 큰 더미를 그립니다.
     private const int MaxLogs = 10;    // 4 + 3 + 2 + 1단
     private const int MaxDrums = 6;    // 3 × 2줄
 
