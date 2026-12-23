@@ -100,7 +100,7 @@ public static class Hud
             style.CornerRadiusTopLeft = style.CornerRadiusTopRight = 5;
             style.ShadowSize = 2;
             style.ShadowColor = new Color("101010");
-            style.ContentMarginLeft = style.ContentMarginRight = 7;
+            style.ContentMarginLeft = style.ContentMarginRight = 4;
         }
         return style;
     }

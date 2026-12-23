@@ -1,8 +1,9 @@
 using Godot;
 using System;
+using System.Linq;
 
 // The player's own preferences, kept in user://settings.cfg across restarts: the interface
-// language, camera shake, block graphics, sharp rendering, fullscreen and edge scrolling speed the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
+// language, camera shake, block graphics, sharp rendering, fullscreen, edge scrolling speed and production page keys the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
 // language (docs/settings.md). Autoloaded first, so the other autoloads already see the chosen
 // language.
 public partial class Settings : Node
@@ -35,6 +36,12 @@ public partial class Settings : Node
     public const float EdgeScrollMin = 0.5f, EdgeScrollMax = 2.5f;
     // Read by Main when a match starts; 1 when there is no autoload (checks, previews).
     public static float EdgeScrollSpeedNow => Instance?.EdgeScrollSpeed ?? 1f;
+
+    // The keys that open the commander's production pages, in CommandPanel.ProductionPage order
+    // (units, buildings, upgrades, zones). F1-F4 also open them unless a page here uses the key.
+    private readonly Shortcut[] _pageKeys = (Shortcut[])Shortcut.DefaultPages.Clone();
+    // Read by the command panel and the first-match guide; the defaults when there is no autoload (checks, previews).
+    public static Shortcut PageKey(int page) => (Instance?._pageKeys ?? Shortcut.DefaultPages)[page];
 
     private string _path = DefaultPath;
     // Roles whose first-match guide (FirstMatchGuide) was finished or closed: "commander", "pilot".
@@ -72,6 +79,7 @@ public partial class Settings : Node
         Fullscreen = config.GetValue("display", "fullscreen", false).AsBool();
         EdgeScrollSpeed = ClampEdgeScroll((float)config.GetValue("camera", "edge_scroll_speed", 1f).AsDouble());
         ApplyWindowMode();
+        LoadPageKeys(config);
         _guidesDone.Clear();
         if (config.HasSection("guide"))
             foreach (string role in config.GetSectionKeys("guide"))
@@ -87,6 +95,7 @@ public partial class Settings : Node
         config.SetValue("display", "sharp_render", SharpRender);
         config.SetValue("display", "fullscreen", Fullscreen);
         config.SetValue("camera", "edge_scroll_speed", EdgeScrollSpeed);
+        for (int page = 0; page < _pageKeys.Length; page++) config.SetValue("keys", PageKeyNames[page], _pageKeys[page].ToString());
         foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
     }
@@ -135,6 +144,38 @@ public partial class Settings : Node
         speed = ClampEdgeScroll(speed);
         if (Mathf.IsEqualApprox(EdgeScrollSpeed, speed)) return;
         EdgeScrollSpeed = speed;
+        Save();
+    }
+
+    private static readonly string[] PageKeyNames = { "page_units", "page_build", "page_upgrades", "page_zones" };
+
+    // An unusable or repeated key (a hand-edited file) puts all four back, so no page is left without its own key.
+    private void LoadPageKeys(ConfigFile config)
+    {
+        var keys = (Shortcut[])Shortcut.DefaultPages.Clone();
+        bool valid = true;
+        for (int page = 0; page < keys.Length; page++)
+            if (config.HasSectionKey("keys", PageKeyNames[page]))
+                valid &= Shortcut.TryParse(config.GetValue("keys", PageKeyNames[page]).AsString(), out keys[page]);
+        valid &= keys.Distinct().Count() == keys.Length;
+        (valid ? keys : Shortcut.DefaultPages).CopyTo(_pageKeys, 0);
+    }
+
+    // Gives the page this key. A key another page has is swapped with it. False when the match needs the key.
+    public bool SetPageKey(int page, Shortcut shortcut)
+    {
+        if (!shortcut.Usable) return false;
+        int other = Array.IndexOf(_pageKeys, shortcut);
+        if (other == page) return true;
+        if (other >= 0) _pageKeys[other] = _pageKeys[page];
+        _pageKeys[page] = shortcut;
+        Save();
+        return true;
+    }
+
+    public void ResetPageKeys()
+    {
+        Shortcut.DefaultPages.CopyTo(_pageKeys, 0);
         Save();
     }
 

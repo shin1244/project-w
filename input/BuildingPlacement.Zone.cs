@@ -1,6 +1,6 @@
 using Godot;
 
-// 구역 도구: 생산 패널 F4 쪽의 Q 저장 · W 채집 · E 구역 지우기 중 하나를 집은 뒤
+// 구역 도구: 생산 패널 구역 쪽의 Q 저장 · W 채집 · E 구역 지우기 중 하나를 집은 뒤
 // 땅을 눌러 끌고 놓으면 그 칸 사각형을 STORE_ZONE(저장)·LOG_ZONE(채집)으로 보냅니다.
 // 저장·채집 도구는 늘 더합니다(다른 종류 칸은 덮어씁니다). 기존 구역 위에서 시작해도 빼지 않습니다.
 // 구역 지우기는 사각형 안의 모든 종류 구역을 뺍니다(있는 종류마다 해제 명령 하나). 도구는 우클릭·Esc나
@@ -26,7 +26,7 @@ public partial class BuildingPlacement
     private const float CursorIconSize = 26;
     private static readonly Vector2 CursorIconOffset = new(14, 20);
 
-    // 커서 아이콘 이름: 생산 패널 F4 버튼과 같은 ui/icons 그림입니다.
+    // 커서 아이콘 이름: 생산 패널 구역 쪽 버튼과 같은 ui/icons 그림입니다.
     public static string ZoneIconName(ZoneKind kind) => kind switch
     {
         ZoneKind.Store => "zone-store",

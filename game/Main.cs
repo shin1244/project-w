@@ -224,7 +224,7 @@ public partial class Main : Node3D
         Placement?.Begin(type);
     }
 
-    // 생산 패널 F4 쪽(Q 저장 · W 채집 · E 지우기)의 구역 도구를 집습니다. 쥔 도구와 같은 것을 다시 누르면 내려놓습니다.
+    // 생산 패널 구역 쪽(Q 저장 · W 채집 · E 지우기)의 구역 도구를 집습니다. 쥔 도구와 같은 것을 다시 누르면 내려놓습니다.
     private void BeginZonePlacement(ZoneKind kind)
     {
         bool putDown = Placement?.PlacingZone == true && Placement.ZoneTool == kind;
@@ -263,7 +263,7 @@ public partial class Main : Node3D
             Units.RequestContextOrder(target, point);
     }
 
-    // 명령 패널이 지휘관 쪽(F1~F4)을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(크루 ID 없이)으로 보냅니다.
+    // 명령 패널이 지휘관의 생산 패널 쪽을 보는 동안 랠리 선·작업 목록을 보이고, 건설은 작업판(크루 ID 없이)으로 보냅니다.
     private void OnProductionViewChanged(bool on)
     {
         Buildings?.SetRallyOverview(on);

@@ -221,7 +221,7 @@ public partial class UnitManager : Node3D
         }
     }
 
-    // 생산 패널(F3)이 고른 건물은 선택하지 않아도 그 건물의 업그레이드·연구 조건과 요청을 씁니다(ForPanelBuilding).
+    // 생산 패널(업그레이드 쪽)이 고른 건물은 선택하지 않아도 그 건물의 업그레이드·연구 조건과 요청을 씁니다(ForPanelBuilding).
     private bool CanUseSelectedBuilding(Building building) => _localPlayerId != 0 && _localTeam != 0 &&
         GodotObject.IsInstanceValid(Buildings) && GodotObject.IsInstanceValid(building) && Buildings.CanInspect(building) &&
         building.SideId == _localTeam &&
@@ -237,7 +237,7 @@ public partial class UnitManager : Node3D
         finally { _panelBuilding = old; }
     }
 
-    // 생산 패널(F3): 이 타입의 우리 건물 중 지금 쓸 수 있는 첫 건물(ID 순, 완성된 것 먼저). 쓸 수 있는 게 없으면 첫 건물,
+    // 생산 패널(업그레이드 쪽): 이 타입의 우리 건물 중 지금 쓸 수 있는 첫 건물(ID 순, 완성된 것 먼저). 쓸 수 있는 게 없으면 첫 건물,
     // 하나도 없으면 null. reason은 그 건물로 했을 때 막히는 이유입니다.
     public Building PanelPick(uint buildingType, Func<Building, string> reason)
     {
