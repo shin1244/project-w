@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// F6: the actual pneumatic rifleman and bow gear repeatedly fire. No server connection.
+// F6: the actual Taka and bow gear repeatedly fire. No server connection.
 public partial class NailerAttackPreview : Node3D
 {
     private readonly List<Unit> _nailers = new();
@@ -66,8 +66,8 @@ public partial class NailerAttackPreview : Node3D
         }
         foreach (Unit nailer in _nailers)
         {
-            nailer.GetNode(nailer.UnitType == UnitCatalog.Nailer ? "PneumaticRifleAnimation" : "ArcherAnimation").SetProcess(false);
-            foreach (Node child in nailer.GetChildren()) if (child is ArrowFlight or PneumaticPelletFlight) child.SetProcess(false);
+            nailer.GetNode(nailer.UnitType == UnitCatalog.Nailer ? "TakaAnimation" : "ArcherAnimation").SetProcess(false);
+            foreach (Node child in nailer.GetChildren()) if (child is ArrowFlight or TakaRebar) child.SetProcess(false);
         }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = GetViewport().GetTexture().GetImage();

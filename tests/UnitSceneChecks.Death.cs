@@ -58,7 +58,7 @@ public partial class UnitSceneChecks
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         foreach (var (type, id, cause, part) in new[] {
             (UnitCatalog.Rammer, 9620u, "SHOT", "Ball"),
-            (UnitCatalog.Nailer, 9621u, "FIRE", "Mortar"),
+            (UnitCatalog.Nailer, 9621u, "FIRE", "Box"),
             (UnitCatalog.Ash, 9622u, "BLADE", "CraneJib"),
             (UnitCatalog.PourCannon, 9623u, "BLAST", "Drum"),
             (UnitCatalog.Ash, 9624u, "", "Basket") })
@@ -71,7 +71,7 @@ public partial class UnitSceneChecks
             Check(Detached(part) && Burns(heavy) == 0 && heavy.HasNode("BreakupPuff0"),
                 $"Heavy {type} ejects {part} on {cause}");
             if (type == UnitCatalog.Nailer)
-                Check(Detached("RearLeftLeg") && Detached("RearRightLeg"), "Both rear legs detach");
+                Check(Detached("ThighLB") && Detached("ShinRB"), "Both rear legs detach");
         }
         Receive("UNIT 3 9625 8 0 9 2");
         Units.TryGetUnit(9625, out Unit hidden);

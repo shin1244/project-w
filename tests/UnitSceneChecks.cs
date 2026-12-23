@@ -103,7 +103,7 @@ public partial class UnitSceneChecks : Main
     {
         Receive("UNIT 101 930 0 3 2 1");
         Unit gear = Units.GetNode<Unit>("Unit_930");
-        int Shots(Unit unit) => unit.GetChildren().Count(child => child is ArrowFlight or PneumaticPelletFlight);
+        int Shots(Unit unit) => unit.GetChildren().Count(child => child is ArrowFlight or TakaRebar);
         foreach (Unit shooter in new[] { nailer, gear })
         {
             uint target = shooter == nailer ? gear.UnitId : 101u;
@@ -114,9 +114,9 @@ public partial class UnitSceneChecks : Main
             Receive($"STATE {shooter.UnitId} ATTACK 0 {target} 8");
             Check(Shots(shooter) == 1, "Repeated attack state cannot duplicate ranged shots");
         }
-        Check(nailer.GetChildren().OfType<PneumaticPelletFlight>().Count() == 1 &&
+        Check(nailer.GetChildren().OfType<TakaRebar>().Count() == 1 &&
             !nailer.GetChildren().OfType<ArrowFlight>().Any(), "Barracks walker fires rebar while the ranged minion keeps its arrow");
-        CheckPneumaticReload(nailer);
+        CheckTakaShots(nailer);
         CheckHunterReload(nailer);
         ArrowFlight gearShot = gear.GetChildren().OfType<ArrowFlight>().Single();
         Receive("HIDE 930");
