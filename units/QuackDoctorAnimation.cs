@@ -23,9 +23,11 @@ public partial class QuackDoctorAnimation : Node
     private QuackDoctorRig _rig;
     private Node3D _body, _basket, _pilot, _wrench, _torch, _elbow, _clamp, _sparks;
     private Node3D _turret, _mast, _slide, _headstock, _lift, _jib, _hook, _cable;
+    private Node3D _gearL, _gearR, _topGearL, _topGearR, _winchGear;
+    private CpuParticles3D _steam;
     private readonly List<Leg> _legs = new();
     private Vector3 _last, _seat;
-    private float _phase, _walk, _reach, _time, _jab = 1, _turretYaw;
+    private float _phase, _walk, _reach, _time, _jab = 1, _turretYaw, _gearSpin, _winchSpin, _lastDeploy;
     private bool _known;
     private SiegeMode _lastMode = SiegeMode.Mobile;
     public bool PreviewSite { get; set; }
@@ -52,6 +54,12 @@ public partial class QuackDoctorAnimation : Node
         _jib = _mast.GetNode<Node3D>("CraneJib");
         _cable = _jib.GetNode<Node3D>("Cable");
         _hook = _jib.GetNode<Node3D>("Hook");
+        _gearL = _body.GetNodeOrNull<Node3D>("SteamGearL");
+        _gearR = _body.GetNodeOrNull<Node3D>("SteamGearR");
+        _topGearL = _body.GetNodeOrNull<Node3D>("TopGearL");
+        _topGearR = _body.GetNodeOrNull<Node3D>("TopGearR");
+        _winchGear = _turret.GetNodeOrNull<Node3D>("WinchGear");
+        BuildSteamPlume();
 
         foreach (string name in LegNames)
         {
@@ -72,7 +80,13 @@ public partial class QuackDoctorAnimation : Node
 
     public override void _Process(double delta)
     {
-        if (_unit.IsDying) { _sparks.Hide(); SetProcess(false); return; }
+        if (_unit.IsDying)
+        {
+            _sparks.Hide();
+            if (_steam != null) _steam.Emitting = false;
+            SetProcess(false);
+            return;
+        }
         Pose((float)delta);
     }
 
@@ -90,6 +104,8 @@ public partial class QuackDoctorAnimation : Node
         _lastMode = mode;
         _previewDeployment = Mathf.MoveToward(_previewDeployment, PreviewSite ? 1 : 0, dt);
         float deploy = siege?.DeploymentAt(_unit.RenderTick) ?? _previewDeployment;
+        float deployDelta = Mathf.Abs(deploy - _lastDeploy);
+        _lastDeploy = deploy;
         float site = Mathf.SmoothStep(0, 1, deploy);
         bool deployed = mode == SiegeMode.Deployed;
 
@@ -112,6 +128,22 @@ public partial class QuackDoctorAnimation : Node
         float bodyY = Mathf.Lerp(BodyMoveY, BodySiteY, site) - .07f * impact;
         _body.Position = new Vector3(0, bodyY, 0);
         _body.Rotation = new Vector3((-.09f * work * (1 - site)) - .025f * impact, .03f * roll, -.045f * roll);
+
+        // Continuous external-combustion flywheel, top-deck turbine gear, crane winch, and chimney steam.
+        float load = _walk * 2.8f + work * 2.6f + (deployDelta > .0001f ? 3.2f : 0f) + site * .65f;
+        _gearSpin = Mathf.PosMod(_gearSpin + dt * (1.25f + load), Mathf.Tau);
+        if (_gearL != null) _gearL.Rotation = new Vector3(_gearSpin, 0, 0);
+        if (_gearR != null) _gearR.Rotation = new Vector3(_gearSpin, 0, 0);
+        if (_topGearL != null) _topGearL.Rotation = new Vector3(0, _gearSpin * 1.2f, 0);
+        if (_topGearR != null) _topGearR.Rotation = new Vector3(0, -_gearSpin * 1.2f, 0);
+        float winchRate = (deployDelta > .0001f ? 7.5f : 0f) + (deployed && working ? 2.4f : .45f);
+        _winchSpin = Mathf.PosMod(_winchSpin + dt * winchRate, Mathf.Tau);
+        if (_winchGear != null) _winchGear.Rotation = new Vector3(_winchSpin, 0, 0);
+        if (_steam != null)
+        {
+            _steam.Emitting = _unit.IsVisibleInTree();
+            _steam.SpeedScale = 1f + .35f * _walk + .45f * work + (deployDelta > .0001f ? .7f : 0f);
+        }
 
         // 4-legged spider-crane 2-joint IK (diagonal trot in Mobile Mode, wide outriggers in Site Mode).
         MachineWeight weight = _unit.GetNodeOrNull<MachineWeight>("MachineWeight");
@@ -181,6 +213,14 @@ public partial class QuackDoctorAnimation : Node
         _clamp.Rotation = new Vector3(.42f * work + .10f * roll, .18f * work, 0);
         _sparks.Visible = working && !deployed && work > .78f && Mathf.Sin(_time * 33) > -.18f;
         _sparks.Rotation = new Vector3(0, 0, _time * 5);
+    }
+
+    private void BuildSteamPlume()
+    {
+        Node3D stack = _body.GetNodeOrNull<Node3D>("SteamStack");
+        Vector3 origin = stack?.Position ?? new Vector3(.36f, 1.16f, .43f);
+        _steam = SteampunkHardware.CreateSteamPlume("BoilerSteam", origin);
+        _body.AddChild(_steam);
     }
 
     private void PlaceLeg(Leg leg, Vector3 hipRig, Vector3 footRig, Vector3 outward)

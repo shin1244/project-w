@@ -418,6 +418,26 @@ class PartMesh:
             tc = v_add(center, mat3_vec(tb, (radius * 0.88, 0.0, 0.0)))
             self.box(mat, tc, (tooth_r, width * 0.88, tooth_w), basis=tb)
 
+    def spoked_gear(self, mat: str, center: Vec3, axis: Vec3, radius: float, width: float,
+                    teeth: int = 12, spokes: int = 4) -> None:
+        """Chunky spoked brass flywheel-gear whose rotation reads clearly at RTS zoom."""
+        basis = basis_from_y(axis)
+        self.torus(mat, center, radius * 0.74, width * 0.46, major_seg=14, minor_seg=6, basis=basis)
+        self.cylinder("cast_iron", center, radius * 0.28, radius * 0.28, width * 1.15, sides=10, basis=basis)
+        self.cylinder("bronze", center, radius * 0.16, radius * 0.16, width * 1.38, sides=8, basis=basis)
+        for i in range(spokes):
+            a = (i / spokes) * math.tau
+            sb = mat3_mul(basis, mat3_rot_y(a))
+            sc = v_add(center, mat3_vec(sb, (radius * 0.42, 0.0, 0.0)))
+            self.box("cast_iron", sc, (radius * 0.56, width * 0.52, max(0.032, radius * 0.17)), basis=sb)
+        tooth_w = max(0.036, (math.tau * radius / teeth) * 0.44)
+        tooth_r = radius * 0.24
+        for i in range(teeth):
+            a = (i / teeth) * math.tau
+            tb = mat3_mul(basis, mat3_rot_y(a))
+            tc = v_add(center, mat3_vec(tb, (radius * 0.88, 0.0, 0.0)))
+            self.box(mat, tc, (tooth_r, width * 0.86, tooth_w), basis=tb)
+
     def torus(self, mat: str, center: Vec3, major_r: float, minor_r: float,
               major_seg: int = 16, minor_seg: int = 8,
               basis: Optional[Tuple[Vec3, Vec3, Vec3]] = None) -> None:
@@ -443,10 +463,10 @@ class PartMesh:
             ni = (i + 1) % major_seg
             for j in range(minor_seg):
                 nj = (j + 1) % minor_seg
-                self.add_tri(mat, rings[i][j], rings[ni][j], rings[ni][nj],
-                             nrms[i][j], nrms[ni][j], nrms[ni][nj], (0, 0), (1, 0), (1, 1))
-                self.add_tri(mat, rings[i][j], rings[ni][nj], rings[i][nj],
-                             nrms[i][j], nrms[ni][nj], nrms[i][nj], (0, 0), (1, 1), (0, 1))
+                self.add_tri(mat, rings[i][j], rings[ni][nj], rings[ni][j],
+                             nrms[i][j], nrms[ni][nj], nrms[ni][j], (0, 0), (1, 1), (1, 0))
+                self.add_tri(mat, rings[i][j], rings[i][nj], rings[ni][nj],
+                             nrms[i][j], nrms[i][nj], nrms[ni][nj], (0, 0), (0, 1), (1, 1))
 
     def sphere(self, mat: str, center: Vec3, radius: float, segs: int = 12, rings: int = 8) -> None:
         pts = []
@@ -466,11 +486,11 @@ class PartMesh:
             for s in range(segs):
                 ns = (s + 1) % segs
                 if r > 0:
-                    self.add_tri(mat, pts[r][s], pts[r + 1][s], pts[r][ns],
-                                 nrms[r][s], nrms[r + 1][s], nrms[r][ns], (0, 0), (0, 1), (1, 0))
+                    self.add_tri(mat, pts[r][s], pts[r][ns], pts[r + 1][s],
+                                 nrms[r][s], nrms[r][ns], nrms[r + 1][s], (0, 0), (1, 0), (0, 1))
                 if r < rings - 1:
-                    self.add_tri(mat, pts[r][ns], pts[r + 1][s], pts[r + 1][ns],
-                                 nrms[r][ns], nrms[r + 1][s], nrms[r + 1][ns], (1, 0), (0, 1), (1, 1))
+                    self.add_tri(mat, pts[r][ns], pts[r + 1][ns], pts[r + 1][s],
+                                 nrms[r][ns], nrms[r + 1][ns], nrms[r + 1][s], (1, 0), (1, 1), (0, 1))
 
 
 # ---------------------------------------------------------------------------
@@ -606,6 +626,14 @@ def export_glb(root_nodes: List[SceneNode], out_path: str) -> None:
                 "roughnessFactor": 0.25,
             },
             "emissiveFactor": [0.95, 0.62, 0.14],
+        }),
+        ("furnace_ember", {
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [1.0, 0.44, 0.14, 1.0],
+                "metallicFactor": 0.02,
+                "roughnessFactor": 0.35,
+            },
+            "emissiveFactor": [1.0, 0.48, 0.14],
         }),
         ("pilot_skin", {
             "pbrMetallicRoughness": {
@@ -855,11 +883,16 @@ def build_body_mesh() -> PartMesh:
     # Team-colored shoulder plates & rear collar (clearly readable from top-down camera)
     pm.chamfered_box("team_enamel", (0.0, 0.49, 0.04), (0.76, 0.70), (0.64, 0.60), 0.09, bevel=0.10)
     for sx in (-1, 1):
-        # Side mechanical gear clusters & brass flywheel
-        pm.gear("brass", (sx * 0.50, 0.22, 0.06), (sx * 1.0, 0.0, 0.0), 0.17, 0.07, teeth=10)
+        # Side gearbox bearing housing (spinning spoked gears attach as separate child nodes)
+        pm.cylinder("cast_iron", (sx * 0.48, 0.25, 0.04), 0.13, 0.13, 0.10, sides=10,
+                    basis=basis_from_y((sx * 1.0, 0.0, 0.0)))
         pm.cylinder("cast_iron", (sx * 0.48, 0.24, -0.16), 0.12, 0.12, 0.16, sides=10,
                     basis=basis_from_y((sx * 1.0, 0.0, 0.0)))
         pm.box("team_enamel", (sx * 0.48, 0.22, -0.22), (0.09, 0.24, 0.18))
+        # Copper steam feed pipe from rear boiler into flank gearbox
+        pm.rod("bronze", (sx * 0.34, 0.20, 0.44), (sx * 0.49, 0.25, 0.16), 0.036, sides=8)
+        # Top-deck gear collar boss (hosts TopGearL / TopGearR)
+        pm.cylinder("cast_iron", (sx * 0.38, 0.49, -0.18), 0.085, 0.095, 0.05, sides=10)
         # Structural support struts to front operator basket
         pm.beam("cast_iron", (sx * 0.24, 0.02, -0.34), (sx * 0.24, -0.02, -0.58), 0.08, 0.08)
 
@@ -867,8 +900,29 @@ def build_body_mesh() -> PartMesh:
     pm.cylinder("brass", (0.0, 0.50, 0.12), 0.29, 0.26, 0.10, sides=16)
     pm.cylinder("cast_iron", (0.0, 0.55, 0.12), 0.22, 0.22, 0.06, sides=14)
 
-    # Rear-left alchemical mint-teal vapor tank (brass-framed glowing glass cylinder + exhaust)
-    tx, ty, tz = -0.50, 0.38, 0.32
+    # Rear external-combustion brass steam boiler drum & glowing coal firebox grate (clears folded crane at Z >= 0.65)
+    ax_x = basis_from_y((1.0, 0.0, 0.0))
+    pm.cylinder("brass", (0.0, 0.19, 0.44), 0.165, 0.165, 0.64, sides=14, basis=ax_x)
+    for bx in (-0.31, 0.31):
+        pm.cylinder("cast_iron", (bx, 0.19, 0.44), 0.172, 0.172, 0.06, sides=14, basis=ax_x)
+    for bx in (-0.17, 0.17):
+        pm.cylinder("bronze", (bx, 0.19, 0.44), 0.174, 0.174, 0.045, sides=14, basis=ax_x)
+    # Recessed furnace-orange (#FF8A3D) coal firebox grate on rear boiler face (exposed in Site Mode)
+    pm.box("cast_iron", (0.0, 0.16, 0.585), (0.34, 0.20, 0.06))
+    pm.box("furnace_ember", (0.0, 0.16, 0.602), (0.27, 0.14, 0.03))
+    for gx in (-0.09, -0.03, 0.03, 0.09):
+        pm.box("soot", (gx, 0.16, 0.618), (0.022, 0.15, 0.024))
+    # Top-deck recessed boiler furnace vent grate between TopGearL/R (always readable from RTS top-down view)
+    pm.box("cast_iron", (0.0, 0.505, -0.24), (0.38, 0.05, 0.22))
+    pm.box("furnace_ember", (0.0, 0.522, -0.24), (0.30, 0.024, 0.14))
+    for gx in (-0.10, -0.033, 0.033, 0.10):
+        pm.box("soot", (gx, 0.536, -0.24), (0.022, 0.02, 0.15))
+    # Brass steam dome + relief valve on rear-right boiler shoulder
+    pm.cylinder("brass", (0.24, 0.37, 0.44), 0.085, 0.095, 0.13, sides=12)
+    pm.sphere("brass", (0.24, 0.435, 0.44), 0.085, segs=10, rings=6)
+
+    # Rear-left alchemical mint-teal vapor tank (symmetric Z=0.39 with Overtime tank to clear spinning flank gear)
+    tx, ty, tz = -0.50, 0.38, 0.39
     pm.box("cast_iron", (tx, ty - 0.22, tz), (0.30, 0.10, 0.30))
     pm.cylinder("mint_glass", (tx, ty + 0.10, tz), 0.155, 0.155, 0.50, sides=14)
     # Brass cage rings & bars around the glowing tank
@@ -879,10 +933,16 @@ def build_body_mesh() -> PartMesh:
         pm.rod("cast_iron", (tx + math.cos(a) * 0.165, ty - 0.14, tz + math.sin(a) * 0.165),
                (tx + math.cos(a) * 0.165, ty + 0.34, tz + math.sin(a) * 0.165), 0.024, sides=6)
     pm.cylinder("bronze", (tx, ty + 0.37, tz), 0.12, 0.16, 0.08, sides=12)
-    # Pipe from vapor tank into hull + small exhaust stack
-    pm.rod("bronze", (tx, ty + 0.36, tz), (-0.16, ty + 0.32, 0.30), 0.042, sides=8)
-    pm.cylinder("bronze", (0.36, 0.52, 0.42), 0.07, 0.08, 0.38, sides=10)
-    pm.cylinder("soot", (0.36, 0.72, 0.42), 0.085, 0.095, 0.07, sides=10)
+    # Pipe from vapor tank into hull + tall riveted brass-banded steam chimney & whistle
+    pm.rod("bronze", (tx, ty + 0.36, tz), (-0.16, ty + 0.32, 0.34), 0.042, sides=8)
+    pm.cylinder("cast_iron", (0.36, 0.44, 0.43), 0.105, 0.092, 0.14, sides=12)
+    pm.cylinder("bronze", (0.36, 0.78, 0.43), 0.068, 0.086, 0.62, sides=12)
+    for cy in (0.58, 0.88):
+        pm.cylinder("brass", (0.36, cy, 0.43), 0.088, 0.088, 0.055, sides=12)
+    pm.cylinder("soot", (0.36, 1.11, 0.43), 0.108, 0.084, 0.09, sides=12)
+    # Small brass steam whistle beside chimney
+    pm.cylinder("brass", (0.28, 0.86, 0.44), 0.026, 0.026, 0.24, sides=8)
+    pm.sphere("brass", (0.28, 0.99, 0.44), 0.032, segs=8, rings=6)
     # Pressure gauge on tank
     pm.cylinder("brass", (tx + 0.10, ty + 0.28, tz - 0.12), 0.068, 0.068, 0.05, sides=12,
                 basis=basis_from_y((0.0, 0.0, -1.0)))
@@ -1076,6 +1136,11 @@ def build_folding_crane() -> SceneNode:
     jib.add(hook)
     mast.add(jib)
     turret.add(mast)
+
+    # Exposed spoked brass crane winch gear on right end of turret axle (spins during deploy & tether)
+    wg = PartMesh("WinchGear")
+    wg.spoked_gear("brass", (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 0.175, 0.06, teeth=10, spokes=4)
+    turret.add(SceneNode("WinchGear", pos=(0.22, 0.16, 0.0), mesh=wg))
     return turret
 
 
@@ -1095,6 +1160,23 @@ def build_overtime_pack() -> SceneNode:
     om.cylinder("brass", (tx,ty+.26,tz-.15), .076, .076, .082, basis=basis_from_y((0,0,-1)))
     om.cylinder("ivory_paint", (tx,ty+.26,tz-.2), .057, .057, .03, basis=basis_from_y((0,0,-1)))
     return SceneNode("Overtime", mesh=om)
+
+
+def build_steam_gears() -> List[SceneNode]:
+    """Animated external brass flywheels, top-deck turbine cogs, and chimney mouth marker."""
+    nodes: List[SceneNode] = []
+    for sx, side in ((-1, "L"), (1, "R")):
+        fg = PartMesh(f"SteamGear{side}")
+        fg.spoked_gear("brass", (0.0, 0.0, 0.0), (sx * 1.0, 0.0, 0.0), 0.19, 0.072, teeth=12, spokes=4)
+        nodes.append(SceneNode(f"SteamGear{side}", pos=(sx * 0.55, 0.25, 0.04), mesh=fg))
+
+        tg = PartMesh(f"TopGear{side}")
+        tg.spoked_gear("brass", (0.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.13, 0.052, teeth=10, spokes=4)
+        nodes.append(SceneNode(f"TopGear{side}", pos=(sx * 0.38, 0.525, -0.18), mesh=tg))
+
+    # Chimney mouth marker for QuackDoctorAnimation rising white steam particles
+    nodes.append(SceneNode("SteamStack", pos=(0.36, 1.16, 0.43)))
+    return nodes
 
 
 def build_ash_walker() -> List[SceneNode]:
@@ -1119,6 +1201,10 @@ def build_ash_walker() -> List[SceneNode]:
 
     # Permanent gas tank
     body.add(build_overtime_pack())
+
+    # Spinning exposed steampunk flywheels, top-deck turbine gears & chimney steam stack marker
+    for gear_node in build_steam_gears():
+        body.add(gear_node)
 
     return [body]
 
