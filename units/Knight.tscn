@@ -11,7 +11,7 @@ height = 3.5
 [node name="Knight" instance=ExtResource("1_base")]
 UnitType = 1
 HealthBarHeight = 3.82
-BodyRadius = 1.8
+BodyRadius = 1.15
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_model")]
 scale = Vector3(0.83, 0.83, 0.83)
