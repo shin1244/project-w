@@ -103,8 +103,8 @@ public partial class Building : Node3D
         _turret = GetNodeOrNull<Node3D>("Turret");
         _outline = new ModelOutline(_visual, _turret);
         _outline.ApplyNeutral();
-        // Brick and iron: the outline flashes and chips fly; a building does not squash.
-        _hit = new HitReaction(_visual, _outline.Meshes, metal: true, squash: 0, puffHeight: HealthBarHeight * .4f);
+        // Brick and iron: the outline flashes and chips fly.
+        _hit = new HitReaction(_visual, _outline.Meshes, metal: true, puffHeight: HealthBarHeight * .4f);
         _completedTurretVisible = _turret?.Visible ?? false;
         _ballista = GetNodeOrNull<Node3D>("Turret/Ballista");
         // HQ처럼 회전 포탑이 없는 건물은 고정된 발사 위치를 씁니다.

@@ -116,10 +116,9 @@ public partial class Unit : Node3D
         // 뒤 위쪽에서 비추는 따뜻한 역광(Main의 UnitRimLight)은 이 층의 메시만 밝힌다. 경기 줌에서도 어깨·투구·포신
         // 가장자리가 옆 기체와 구분된다.
         foreach (MeshInstance3D mesh in _outline.Meshes) mesh.Layers |= RimLightLayer;
-        bool machine = UnitCatalog.IsMechanical(UnitType);
-        // Clockwork gears are tin: hits throw sparks, but they keep the light squash of small units.
-        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, machine || UnitCatalog.IsGear(UnitType),
-            machine ? .025f : .06f, HealthBarHeight * .5f);
+        // Clockwork gears are tin: hits throw sparks like a machine's.
+        _hit = new HitReaction(GetNode<Node3D>("Visual"), _outline.Meshes, UnitCatalog.IsMechanical(UnitType) || UnitCatalog.IsGear(UnitType),
+            HealthBarHeight * .5f);
         if (UnitCatalog.IsHeavyMachine(UnitType)) AddMachineWeight(scale);
         RefreshTeamPresentation();
     }
