@@ -38,6 +38,9 @@ public sealed class TakaRig
     private int _row;
     private Vector3 _gunAim, _siteAim;
     private bool _gunAimed, _siteAimed;
+    private readonly IdleMotion _idle = new(4.2f, 1.3f);
+    // 표적이 없을 때 사출기가 둘러보느라 더 돌아간 각.
+    private float _survey;
 
     // 날아가는 철근이 나눠 쓰는 메시(끝이 원점, 앞이 -Z).
     public Mesh Rebar { get; }
@@ -110,6 +113,9 @@ public sealed class TakaRig
     // 총과 사출기가 겨눌 자리(모델 기준)와 사거리.
     public void AimAt(Vector3 gun, Vector3 site, float reach)
     {
+        // 둘러보던 자리에서 이어서 표적 쪽으로 돈다.
+        _yaw += _survey;
+        _survey = 0;
         _gunAim = gun;
         _siteAim = site;
         _gunAimed = _siteAimed = true;
@@ -170,6 +176,7 @@ public sealed class TakaRig
         dt = Mathf.Min(dt, .05f);
 
         Stage stage = packing ? Packing(clock) : Deploying(clock);
+        _idle.Advance(_legs.Walking < .01f && !_gunAimed && _shotAge > ShotSeconds && !Between(0, TransitionSeconds, clock), dt);
         // 재장전할 때 톱니가 굵은 철근을 밀어 넣느라 힘을 쓴다.
         float crank = Smooth(.4f, .55f, _shotAge) * (1 - Smooth(.8f, .95f, _shotAge));
         _strain = Mathf.Clamp(Mathf.Max(Mathf.Max(stage.Strain, _legs.Walking * .4f), crank * .5f), 0, 1.1f);
@@ -268,6 +275,11 @@ public sealed class TakaRig
         at += new Vector3(sway * .05f, _sink * 1.4f - .05f * walk, Mathf.Cos(cycle * 2 - .9f) * .06f * walk);
         turn += new Vector3(-.045f * walk + _sink * .5f, Mathf.Sin(cycle - .9f) * .05f * walk, -sway * .042f);
 
+        // 서 있을 때: 체중을 이쪽저쪽 다리에 번갈아 싣고 천천히 둘러본다. 발을 박은 뒤에는 사출기가 대신 둘러본다.
+        float loose = Mathf.Lerp(1, .3f, stage.Tipped);
+        at += new Vector3(_idle.Shift * .12f, -Mathf.Abs(_idle.Shift) * .05f, _idle.Breath * .03f) * loose;
+        turn += new Vector3(_idle.Breath * .014f, _idle.Look * .2f * (1 - stage.Tipped), -_idle.Shift * .05f * loose);
+
         // 반동: 온몸이 뒤로 밀렸다가 천천히 돌아온다.
         float shot = Kick(_shotAge, .62f), volley = Kick(_volleyAge, .55f);
         at += new Vector3(-.05f, -.05f, .36f) * shot;
@@ -344,11 +356,14 @@ public sealed class TakaRig
         else _yaw = Mathf.Wrap(_yaw + Mathf.Clamp(YawError() * (1 - Mathf.Exp(-dt * 11)), -limit, limit), -Mathf.Pi, Mathf.Pi);
         _pitch = Mathf.Lerp(_pitch, Mathf.DegToRad(Mathf.Lerp(28, 62, Loft)), 1 - Mathf.Exp(-dt * 7));
 
+        _survey = _gunAimed ? 0 : Mathf.MoveToward(_survey, _idle.Look * .55f * hold, dt);
+        float yaw = _yaw + _survey;
+
         // 접으면 등에 누워 철근 끝이 뒤를 보고, 거기서 위로 넘어와 선다.
         float raised = Mathf.Lerp(Mathf.DegToRad(162), _pitch, stage.Swing);
         if (Between(.05f, .95f, stage.Lift)) raised += Mathf.Sin(_time * 57) * _tremble * .8f;
-        Basis level = new Basis(new Quaternion(Vector3.Up, up)) * new Basis(Vector3.Up, _yaw), tilt = level * new Basis(Vector3.Right, raised);
-        _table.Transform = new Transform3D(body.Basis * new Basis(Vector3.Up, _yaw), foot);
+        Basis level = new Basis(new Quaternion(Vector3.Up, up)) * new Basis(Vector3.Up, yaw), tilt = level * new Basis(Vector3.Right, raised);
+        _table.Transform = new Transform3D(body.Basis * new Basis(Vector3.Up, yaw), foot);
         _mastLow.Transform = new Transform3D(level, foot);
         _mastHigh.Transform = new Transform3D(level, pivot);
         _box.Transform = new Transform3D(tilt, pivot + tilt * Vector3.Back * (.42f * kick));

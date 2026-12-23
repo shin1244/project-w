@@ -40,6 +40,9 @@ public sealed class AshRig
     private Vector3 _tool = ArmCarried, _hookAt, _hookSpeed, _tip;
     private bool _padsDown, _raised, _unfolded, _hookKnown;
     private Patient? _patient;
+    private readonly IdleMotion _idle = new(4.4f, 1.5f);
+    // 마지막으로 고치던 쪽. 크레인은 여기를 가운데로 둘러본다.
+    private float _boomRest;
 
     public AshRig(Node3D root)
     {
@@ -127,6 +130,7 @@ public sealed class AshRig
         dt = Mathf.Min(dt, .05f);
 
         Stage stage = packing ? Packing(clock) : Deploying(clock);
+        _idle.Advance(_legs.Walking < .01f && _patient == null && !Between(0, TransitionSeconds, clock), dt);
         _strain = Mathf.Clamp(Mathf.Max(stage.Strain, _legs.Walking * .4f), 0, 1.1f);
         _tremble = _strain * .018f;
         float lowered = _legs.Step(clock, packing, Spread, Spread, out Vector3 lean);
@@ -194,7 +198,7 @@ public sealed class AshRig
 
         // 상체는 큰 톱니 위에서 고치는 아군 쪽으로 무겁게 돈다. 현장 모드에서는 앞을 보고 크레인만 돈다.
         bool mending = _patient != null && stage.ArmAway < .01f && walk < .5f;
-        float want = 0;
+        float want = _idle.Look * .32f * (1 - stage.ArmAway);
         if (mending) want = Mathf.Atan2(-_patient.Value.Foot.X, -_patient.Value.Foot.Z);
         float turn = Mathf.AngleDifference(_yaw, want) * (1 - Mathf.Exp(-dt * 8)), limit = 3.4f * dt;
         _yaw = Mathf.Wrap(_yaw + Mathf.Clamp(turn, -limit, limit), -Mathf.Pi, Mathf.Pi);
@@ -209,6 +213,10 @@ public sealed class AshRig
             lean.Z * .28f + shakeZ * _tremble * .6f + Mathf.Cos(cycle * 2 - .9f) * .06f * walk) + ahead * (.12f * _reach);
         var tilt = new Vector3(lean.Z * .1f + shakeZ * _tremble * .22f - dip * .35f - .045f * walk + _sink * .5f, 0,
             -lean.X * .12f + shakeX * _tremble * .3f - sway * .042f) + new Vector3(ahead.Z, 0, -ahead.X) * (.085f * _reach);
+        // 서 있을 때: 체중을 이쪽저쪽 다리에 번갈아 싣는다. 받침판을 내린 뒤에는 조금만 움직인다.
+        float loose = Mathf.Lerp(1, .3f, stage.Pads);
+        at += new Vector3(_idle.Shift * .12f, -Mathf.Abs(_idle.Shift) * .05f, _idle.Breath * .03f) * loose;
+        tilt += new Vector3(_idle.Breath * .012f, 0, -_idle.Shift * .048f) * loose;
         // 크레인이 뻗은 쪽으로 온몸이 조금 끌려간다.
         Vector3 load = new Basis(Vector3.Up, _boomYaw) * Vector3.Forward * (.022f * stage.Follow * Mathf.Min(3, Mathf.Max(0, _boomOut - 1.6f)));
         tilt += new Vector3(load.Z, 0, -load.X);
@@ -278,19 +286,19 @@ public sealed class AshRig
         _mastMid.Position = Mast + Vector3.Up * middle;
         _mastTop.Position = Mast + Vector3.Up * top;
 
-        // 고치는 아군이 있으면 붐이 돌고 뻗어 그 머리 위로 간다. 없으면 앞을 보고 쉰다.
+        // 고치는 아군이 있으면 붐이 돌고 뻗어 그 머리 위로 간다. 없으면 고치던 쪽에서 천천히 좌우를 살핀다.
         Vector3 head = Mast + Vector3.Up * top, hinge = head + Hinge;
-        float wantYaw = _boomYaw, wantOut = 2.9f, tall = 0;
+        float wantYaw = _boomRest + _idle.Look * .5f, wantOut = 2.9f + _idle.Breath * .25f, tall = 0;
         if (_patient is { } patient)
         {
             Vector3 foot = _body.Transform.AffineInverse() * patient.Foot - head;
-            wantYaw = Mathf.Atan2(-foot.X, -foot.Z);
+            wantYaw = _boomRest = Mathf.Atan2(-foot.X, -foot.Z);
             wantOut = new Vector2(foot.X, foot.Z).Length();
             tall = patient.Height;
         }
         if (stage.Follow < .02f)
         {
-            wantYaw = 0;
+            wantYaw = _boomRest = 0;
             wantOut = 1.7f;
         }
         float follow = stage.Follow < .02f ? 1 : stage.Follow;

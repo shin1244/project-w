@@ -16,6 +16,8 @@ public partial class MarshalAnimation : Node3D, ISkillPresentation
     private Vector3 _shotPoint;
     private bool _hasShotTarget;
 
+    private readonly IdleMotion _idle = new(3.8f, .8f);
+
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
@@ -73,20 +75,23 @@ public partial class MarshalAnimation : Node3D, ISkillPresentation
             if (facing.DistanceSquaredTo(visual.GlobalPosition) > .0001f) visual.LookAt(facing, Vector3.Up);
         }
         float gait = Mathf.Sin(_stride) * _walk;
+        _idle.Advance(_walk <= 0 && Mathf.Min(_attack, _shot) >= 1 && Mathf.Min(_bulwark, Mathf.Min(_march, _rally)) >= 1
+            && _unit.State.Activity != UnitActivity.Stun, dt);
+        float shift = _idle.Shift, look = _idle.Look;
         float load = Window(_attack, 0, .19f, .34f), cut = Window(_attack, .12f, .38f, 1);
         float aim = Window(_shot, 0, .09f, 1), recoil = Window(_shot, .08f, .18f, .5f);
         float guard = Window(_bulwark, 0, .3f, 1), order = Window(_march, 0, .25f, 1), rally = Window(_rally, 0, .3f, 1);
         float rifleArm = aim * 1.07f - recoil * .20f;
-        _body.Position = _rest + new Vector3(cut * .06f, Mathf.Abs(gait) * .065f + Mathf.Sin(_time * 1.7f) * .012f - cut * .05f + rally * .045f,
+        _body.Position = _rest + new Vector3(cut * .06f + shift * .05f, Mathf.Abs(gait) * .065f + Mathf.Sin(_time * 1.7f) * .012f - cut * .05f + rally * .045f,
             load * .045f - cut * .13f + recoil * .095f);
         _body.Rotation = new Vector3(-_walk * .065f - cut * .10f + recoil * .06f - rally * .045f,
-            load * -.28f + cut * .45f - aim * .14f, gait * .025f - guard * .02f);
-        _head.Rotation = new Vector3(recoil * .035f - rally * .10f, -cut * .17f + aim * .11f + Mathf.Sin(_time * .65f) * .028f, 0);
+            load * -.28f + cut * .45f - aim * .14f + look * .14f, gait * .025f - guard * .02f - shift * .035f);
+        _head.Rotation = new Vector3(recoil * .035f - rally * .10f, -cut * .17f + aim * .11f + look * .5f, 0);
         _leftLeg.Rotation = new Vector3(gait * .52f - cut * .18f, 0, -.035f - guard * .04f);
         _rightLeg.Rotation = new Vector3(-gait * .52f + cut * .15f, 0, .035f + guard * .04f);
-        _rightArm.Rotation = new Vector3(-gait * .25f - load * .8f + cut * 1.8f + guard * .55f + order * .95f + rally * 2.8f,
+        _rightArm.Rotation = new Vector3(-gait * .25f + _idle.Breath * .06f - load * .8f + cut * 1.8f + guard * .55f + order * .95f + rally * 2.8f,
             load * -.35f - cut * .65f, -.12f - load * .65f - cut * .18f - guard * .45f - rally * .19f);
-        _leftArm.Rotation = new Vector3(gait * .24f + rifleArm + guard * .65f + order * .35f,
+        _leftArm.Rotation = new Vector3(gait * .24f - _idle.Breath * .08f + rifleArm + guard * .65f + order * .35f,
             aim * -.12f, .13f + guard * .30f + recoil * .045f);
         // Counter-rotate the pistol so raising the elbow still aims the barrel at the target.
         _pistol.Rotation = new Vector3(-rifleArm + recoil * .13f, aim * .12f, -aim * .11f);

@@ -15,6 +15,8 @@ public partial class BeastAnimation : Node, ISkillPresentation
     private UnitActivity _lastActivity;
     private bool _positionKnown;
 
+    private readonly IdleMotion _idle = new(3, .6f);
+
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
@@ -66,12 +68,14 @@ public partial class BeastAnimation : Node, ISkillPresentation
         float twist = _attackSide * (windup * -.035f + bite * .055f - recoil * .025f);
         float pitch = windup * -.07f + bite * .13f - recoil * .035f - _dash * .13f + q * .05f - howl * .12f;
         float gait = Mathf.Sin(_stride) * _walk;
+        _idle.Advance(_walk <= 0 && _dash <= 0 && Mathf.Min(_attack, _skill) >= 1 && _unit.State.Activity != UnitActivity.Stun, dt);
+        float shift = _idle.Shift, look = _idle.Look;
 
         // 시각 리그만 전진한다. Unit 루트·서버 위치·선택 영역은 건드리지 않는다.
         _rig.Position = _rigRest + Vector3.Forward * (bite * .23f - windup * .075f - recoil * .025f + q * .12f + devour * .1f);
-        _body.Position = _bodyRest + Vector3.Up * (Mathf.Sin(_time * 2.4f) * .012f
+        _body.Position = _bodyRest + Vector3.Right * (shift * .05f) + Vector3.Up * (Mathf.Sin(_time * 2.4f) * .012f
             + Mathf.Abs(gait) * .04f - crouch + q * .085f + drain * .025f + howl * .09f + swallow * .05f);
-        _body.Rotation = new Vector3(pitch, twist, gait * .022f - twist * .45f);
+        _body.Rotation = new Vector3(pitch, twist + look * .08f, gait * .022f - twist * .45f - shift * .03f);
         for (int i = 0; i < _legs.Length; i++)
         {
             // 대각선 앞·뒷발이 함께 나가는 네발 보행. 뒷발은 꺾인 발목을 유지한다.
@@ -89,7 +93,7 @@ public partial class BeastAnimation : Node, ISkillPresentation
         }
         _head.Rotation = new Vector3(windup * .1f - bite * .25f + recoil * .09f - q * .18f
             + drain * .12f + howl * .36f - devour * .24f + swallow * .18f + Mathf.Sin(_time * 1.4f) * .02f,
-            Mathf.Sin(_time * .7f) * .028f - twist * .7f, _attackSide * recoil * .045f);
+            look * .6f - twist * .7f, _attackSide * recoil * .045f);
         float mouth = Mathf.Max(Pulse(_attack, 0, .2f, .51f) * .5f,
             q * .62f + _dash * .15f + drain * .2f + howl * .52f + devour * .65f);
         _jaw.Rotation = new Vector3(-.05f - mouth, 0, 0);
@@ -98,7 +102,7 @@ public partial class BeastAnimation : Node, ISkillPresentation
         _forearm.Rotation = new Vector3(-bite * .43f - q * .25f - devour * .4f,
             Mathf.Sin(_time * 2.2f) * .08f + recoil * .16f, 0);
         _tail.Rotation = new Vector3(Mathf.Sin(_time * 1.6f) * .05f + windup * .09f - bite * .14f - q * .15f,
-            Mathf.Sin(_time * 2.2f) * .13f - gait * .13f + _attackSide * (bite * -.21f + recoil * .25f), 0);
+            Mathf.Sin(_time * 2.2f) * .13f - look * .3f - gait * .13f + _attackSide * (bite * -.21f + recoil * .25f), 0);
     }
 
     private static float Pulse(float t, float start, float peak, float end)

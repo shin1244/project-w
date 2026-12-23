@@ -18,6 +18,8 @@ public partial class GolemAnimation : Node3D, ISkillPresentation
     private readonly MeshInstance3D[] _smoke = new MeshInstance3D[6];
     private StandardMaterial3D _ringMaterial, _shieldMaterial, _runeMaterial, _stoneMaterial, _dustMaterial, _plateMaterial, _smokeMaterial;
 
+    private readonly IdleMotion _idle = new(4.4f, 1.2f);
+
     public override void _Ready()
     {
         _unit = GetParent<Unit>();
@@ -131,24 +133,27 @@ public partial class GolemAnimation : Node3D, ISkillPresentation
         float awaken = Envelope(_awaken, .3f, 1);
         float hand = _leftPunch ? -1 : 1;
         float gait = Mathf.Sin(_stride) * _walk;
+        _idle.Advance(_walk <= 0 && _dash <= 0 && Mathf.Min(_attack, _slam) >= 1 && Mathf.Min(_armor, _awaken) >= 1
+            && _unit.State.Activity != UnitActivity.Stun, dt);
+        float shift = _idle.Shift, look = _idle.Look;
         float brace = Mathf.Max(slam, Mathf.Max(punch * .65f, armor * .5f));
-        _body.Position = _rest + new Vector3(hand * (punch * .045f - load * .025f),
+        _body.Position = _rest + new Vector3(hand * (punch * .045f - load * .025f) + shift * .07f,
             Mathf.Sin(_time * 1.7f) * .018f + Mathf.Abs(gait) * .055f + raise * .08f
                 - slam * .2f - punch * .065f - armor * .07f + awaken * .075f,
             load * .065f - punch * .15f - slam * .075f - _dash * .09f);
         _body.Rotation = new Vector3(load * .07f - punch * .13f + raise * .12f - slam * .3f - _dash * .3f - awaken * .065f,
-            hand * (load * .19f - punch * .29f), gait * .05f - hand * punch * .045f);
+            hand * (load * .19f - punch * .29f) + look * .15f, gait * .05f - hand * punch * .045f - shift * .055f);
         _head.Rotation = new Vector3(punch * .1f - raise * .1f + slam * .15f + _dash * .18f - awaken * .1f,
-            Mathf.Sin(_time) * .025f + hand * punch * .12f, 0);
+            look * .42f + hand * punch * .12f, 0);
         _leftLeg.Rotation = new Vector3(gait * .46f - brace * .12f + _dash * .2f, 0, -brace * .075f);
         _rightLeg.Rotation = new Vector3(-gait * .46f + brace * .13f - _dash * .22f, 0, brace * .075f);
         float leftPunch = _leftPunch ? punch : punch * .12f;
         float rightPunch = _leftPunch ? punch * .12f : punch;
         float leftLoad = _leftPunch ? load : 0, rightLoad = _leftPunch ? 0 : load;
         float skillArm = raise * 2.3f + slam * .52f + armor * .78f + _dash * .95f + awaken * .25f;
-        _leftArm.Rotation = new Vector3(-gait * .26f - leftLoad * .38f + leftPunch * 1.7f + skillArm,
+        _leftArm.Rotation = new Vector3(-gait * .26f + _idle.Breath * .1f - leftLoad * .38f + leftPunch * 1.7f + skillArm,
             armor * -.28f, .08f + armor * .43f - awaken * .27f);
-        _rightArm.Rotation = new Vector3(gait * .26f - rightLoad * .38f + rightPunch * 1.7f + skillArm,
+        _rightArm.Rotation = new Vector3(gait * .26f - _idle.Breath * .1f - rightLoad * .38f + rightPunch * 1.7f + skillArm,
             armor * .28f, -.08f - armor * .43f + awaken * .27f);
         _leftFist.Rotation = new Vector3(leftPunch * .38f + raise * .3f + armor * .35f, 0, 0);
         _rightFist.Rotation = new Vector3(rightPunch * .38f + raise * .3f + armor * .35f, 0, 0);

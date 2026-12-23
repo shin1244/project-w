@@ -1,9 +1,9 @@
 using Godot;
 
-// 1티어 증기 자동기계(램머·타카)가 함께 쓰는 증기·먼지·파편. 언제 내는지는 유닛마다의 Rig가 정한다.
+// 헤비가 함께 쓰는 증기·매연·먼지·파편. 언제 내는지는 유닛마다의 Rig가 정한다.
 public static class SteamEffects
 {
-    private static Gradient _dustRamp;
+    private static Gradient _dustRamp, _sootRamp;
 
     public static void Burst(CpuParticles3D particles)
     {
@@ -25,6 +25,23 @@ public static class SteamEffects
         steam.Emitting = false;
         parent.AddChild(steam, true);
         return steam;
+    }
+
+    // 디젤 굴뚝의 검은 매연.
+    public static CpuParticles3D Soot(Node3D parent, Vector3 at, int amount, float size, float slow, float fast)
+    {
+        if (_sootRamp == null)
+        {
+            _sootRamp = new Gradient();
+            _sootRamp.SetColor(0, new Color(.02f, .019f, .018f, 1));
+            _sootRamp.SetColor(1, new Color(.07f, .066f, .062f, 0));
+        }
+        CpuParticles3D soot = SteampunkHardware.CreateSteamPlume("Soot", at, amount, size, slow, fast);
+        soot.ColorRamp = _sootRamp;
+        soot.Lifetime = 1.6f;
+        soot.Emitting = false;
+        parent.AddChild(soot, true);
+        return soot;
     }
 
     // 한 번에 터지는 증기.

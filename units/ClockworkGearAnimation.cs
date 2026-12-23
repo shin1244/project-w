@@ -8,7 +8,8 @@ public partial class ClockworkGearAnimation : Node
     private const float SwingSeconds = .42f;
 
     private Unit _unit;
-    private Node3D _body, _leftArm, _rightArm, _leftLeg, _rightLeg;
+    private readonly IdleMotion _idle = new(2.4f, .4f);
+    private Node3D _head, _body, _leftArm, _rightArm, _leftLeg, _rightLeg;
     private Vector3 _rest, _leftRest, _rightRest, _lastPosition;
     private bool _positionKnown;
     private float _stride, _walk, _swing = 1;
@@ -18,6 +19,7 @@ public partial class ClockworkGearAnimation : Node
         _unit = GetParent<Unit>();
         var rig = _unit.GetNode<Node3D>("Visual/Rig");
         _body = rig.GetNode<Node3D>("Body");
+        _head = _body.GetNode<Node3D>("Head");
         _leftArm = _body.GetNode<Node3D>("LeftArm");
         _rightArm = _body.GetNode<Node3D>("RightArm");
         _leftLeg = rig.GetNode<Node3D>("LeftLeg");
@@ -44,6 +46,7 @@ public partial class ClockworkGearAnimation : Node
         _walk = Mathf.MoveToward(_walk, moving, dt * 8);
         if (distance < 1) _stride += distance * 5.5f;
         _swing = Mathf.Min(1, _swing + dt / SwingSeconds);
+        _idle.Advance(_walk <= 0 && _swing >= 1 && _unit.State.Activity is UnitActivity.Idle or UnitActivity.Guard, dt);
         Pose(Mathf.Sin(_stride) * _walk, Chop(_swing));
     }
 
@@ -57,10 +60,12 @@ public partial class ClockworkGearAnimation : Node
         // Wind-up toys walk on stiff legs and rock from side to side.
         _leftLeg.Rotation = new Vector3(gait * .5f, 0, 0);
         _rightLeg.Rotation = new Vector3(-gait * .5f, 0, 0);
-        _body.Position = _rest + Vector3.Up * Mathf.Abs(gait) * .03f;
-        _body.Rotation = new Vector3(Mathf.Max(0, chop) * -.06f, chop * .12f, gait * .07f);
-        _leftArm.Rotation = _leftRest + new Vector3(-gait * .15f, 0, 0);
-        _rightArm.Rotation = _rightRest + new Vector3(gait * .25f + chop * 1.5f, 0, -Mathf.Abs(chop) * .15f);
+        // Standing, one tips from leg to leg and turns its head to look about, weapon lagging behind.
+        _body.Position = _rest + Vector3.Up * Mathf.Abs(gait) * .03f + Vector3.Right * _idle.Shift * .03f;
+        _body.Rotation = new Vector3(Mathf.Max(0, chop) * -.06f, chop * .12f + _idle.Look * .12f, gait * .07f - _idle.Shift * .07f);
+        _head.Rotation = new Vector3(0, _idle.Look * .6f, 0);
+        _leftArm.Rotation = _leftRest + new Vector3(-gait * .15f + _idle.Breath * .06f, 0, 0);
+        _rightArm.Rotation = _rightRest + new Vector3(gait * .25f + chop * 1.5f - _idle.Breath * .12f, 0, -Mathf.Abs(chop) * .15f);
     }
 
     private void OnStateChanged(UnitState state, bool swung)
