@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using static SteamWalker;
 
 // 램머(units/models/SteamRammer.glb, tools/build_steam_rammer.py)의 자세 계산. 서버를 모르고, RammerAnimation이 알려 준
 // 전환 시각·이동 거리·공격 시작만으로 다리·몸통·붐·쇠공을 맞춘다. 좌표는 모델 단위이고 앞이 -Z다.
@@ -8,8 +9,6 @@ using System.Collections.Generic;
 //  - 이동 모드 공격은 쇠공을 뒤로 끌어올렸다가 휘두르고, 현장 모드 공격은 표적 바로 위에서 떨어뜨린다.
 public sealed class RammerRig
 {
-    // 모드 전환 동작의 길이. 실제 시간은 서버가 정하고 RammerAnimation이 진행률을 이 눈금에 맞춘다.
-    public const float TransitionSeconds = 2.5f;
     public const float SwingSeconds = 1.15f, DropSeconds = 1.32f;
     // 발이 앞뒤로 움직이는 반폭과, 한 주기에서 발을 드는 비율.
     private const float StrideHalf = 1, LiftPart = .38f;
@@ -30,7 +29,6 @@ public sealed class RammerRig
     {
         "GearA", "GearB", "FireRing", "Winch", "UpperOut", "UpperIn", "Elbow", "ForeOut", "ForeMid", "ForeTip", "Pulley", "RamOut", "RamIn"
     };
-    private static readonly Dictionary<string, StandardMaterial3D> Finishes = new();
 
     private sealed class Leg
     {
@@ -96,7 +94,8 @@ public sealed class RammerRig
         _pulley = OnBody("Pulley"); _ramOut = OnBody("RamOut"); _ramIn = OnBody("RamIn");
         _ball = Part("Ball");
         for (int i = 0; i < LegNames.Length; i++) _legs.Add(CreateLeg(LegNames[i], i));
-        _ember = Paint();
+        // 검은 쇠공은 검은 헤비 위에서 묻혀 밝은 강철색으로 둔다.
+        _ember = SteamWalker.Paint(root, _ball);
         _effects = new RammerEffects(root, _body);
         _chain = new RammerChain(_body);
         _trail = new ProjectileTrail { Name = "BallTrail", Life = .16f, Width = .6f, HeadColor = new Color(1, .82f, .5f, .55f), Recording = false };
@@ -121,47 +120,9 @@ public sealed class RammerRig
         leg.ShinLength = knee.DistanceTo(foot);
         leg.ThighRest = BoneBasis(knee - hip, leg.Side).Inverse();
         leg.ShinRest = BoneBasis(foot - knee, leg.Side).Inverse();
-        leg.Jet = RammerEffects.Steam(leg.Knee, leg.Out * .25f, leg.Out + Vector3.Up * .3f, 29, .55f, 4.4f, 7);
-        leg.Dust = RammerEffects.Dust(_root, 26, .62f);
+        leg.Jet = SteamEffects.Steam(leg.Knee, leg.Out * .25f, leg.Out + Vector3.Up * .3f, 29, .55f, 4.4f, 7);
+        leg.Dust = SteamEffects.Dust(_root, 26, .62f);
         return leg;
-    }
-
-    // 녹·그을음 질감을 입힌 재질은 모든 램머가 나눠 쓴다. 진영색은 TeamMaterials가 team_enamel 이름을 보고 칠한다.
-    // 화실 불빛만 기체마다 따로 밝아지므로 복제해 돌려준다.
-    private StandardMaterial3D Paint()
-    {
-        StandardMaterial3D ember = null;
-        foreach (Node node in _root.FindChildren("*", nameof(MeshInstance3D), true, false))
-        {
-            var mesh = (MeshInstance3D)node;
-            for (int surface = 0; surface < mesh.Mesh.GetSurfaceCount(); surface++)
-            {
-                if (mesh.Mesh.SurfaceGetMaterial(surface) is not StandardMaterial3D source) continue;
-                if (source.ResourceName == "ember")
-                    mesh.SetSurfaceOverrideMaterial(surface, ember ??= (StandardMaterial3D)source.Duplicate());
-                else if (Finish(source, mesh.GetParent() == _ball) is { } finish)
-                    mesh.SetSurfaceOverrideMaterial(surface, finish);
-            }
-        }
-        return ember;
-    }
-
-    private static StandardMaterial3D Finish(StandardMaterial3D source, bool ball)
-    {
-        string name = source.ResourceName;
-        if (name is "suit" or "skin" or "canvas" or "coal" or "leather" or "gauge") return null;
-        // 검은 쇠공은 검은 헤비 위에서 묻혀 밝은 강철색으로 둔다.
-        bool bright = ball && name == "dark";
-        string key = bright ? "ball" : name;
-        if (Finishes.TryGetValue(key, out StandardMaterial3D finish)) return finish;
-        finish = (StandardMaterial3D)source.Duplicate();
-        finish.ResourceName = name;
-        finish.AlbedoTexture = GD.Load<Texture2D>("res://units/models/WinchRammer_Oxidation.png");
-        finish.Uv1Triplanar = true;
-        finish.Uv1Scale = Vector3.One * .55f;
-        finish.AlbedoColor = bright ? new Color("80878c") : finish.AlbedoColor * new Color(1.15f, 1.15f, 1.15f);
-        if (name == "team_enamel") TeamMaterials.FinishUpperEnamel(finish);
-        return Finishes[key] = finish;
     }
 
     // ── 바깥에서 부르는 것 ──
@@ -228,7 +189,7 @@ public sealed class RammerRig
     // packing: 현장 모드를 접는 중이거나 접고 난 뒤.
     public void Pose(float clock, bool packing, float dt)
     {
-        _effects.Advance(dt);
+        _effects.Hit.Advance(dt);
         if (_freeze > 0) { _freeze -= dt; dt *= .1f; }
         _time = (_time + dt) % 3600;
         _joltAge += dt;
@@ -278,7 +239,6 @@ public sealed class RammerRig
         Strain: .2f + Smooth(0, .25f, t) * .3f + Smooth(1.2f, 1.45f, t) * .55f - Smooth(2.3f, 2.8f, t) * 1.05f,
         Crouch: 0);
 
-    private static bool Between(float from, float to, float t) => t > from && t < to;
     private static bool Moving(float clock) => clock > 0 && clock < TransitionSeconds;
 
     // ── 다리 ──
@@ -306,7 +266,7 @@ public sealed class RammerRig
                 }
                 else Jolt(.55f);
                 leg.Dust.Position = foot;
-                RammerEffects.Burst(leg.Dust);
+                SteamEffects.Burst(leg.Dust);
             }
             leg.Down = down;
             // 몸은 발이 디딘 만큼만 내려앉는다.
@@ -337,11 +297,11 @@ public sealed class RammerRig
         if (driven && !_pilesIn && _lastClock >= 0)
         {
             Jolt(1.1f);
-            RammerEffects.Burst(_effects.Skirt);
+            SteamEffects.Burst(_effects.Skirt);
             foreach (Leg leg in _legs)
             {
                 leg.Dust.Position = leg.Foot.Position + leg.Out * .5f;
-                RammerEffects.Burst(leg.Dust);
+                SteamEffects.Burst(leg.Dust);
             }
         }
         _pilesIn = driven;
@@ -606,7 +566,7 @@ public sealed class RammerRig
         Jolt(heavy ? 1.7f : 1.1f);
         _chain.Rattle(1);
         Vector3 ground = _root.ToGlobal(new Vector3(at.X, .06f, at.Z));
-        _effects.Impact(ground, _root.GlobalBasis.X.Length(), at.Y, heavy);
+        _effects.Hit.Strike(ground, _root.GlobalBasis.X.Length(), at.Y, heavy);
         Struck?.Invoke(at, heavy);
     }
 
@@ -665,33 +625,7 @@ public sealed class RammerRig
 
     // ── 계산 도구 ──
 
-    private static float Smooth(float from, float to, float t)
-    {
-        t = Mathf.Clamp((t - from) / (to - from), 0, 1);
-        return t * t * (3 - 2 * t);
-    }
-
-    private static float Cubic(float from, float to, float t)
-    {
-        t = Mathf.Clamp((t - from) / (to - from), 0, 1);
-        return t * t * t;
-    }
-
-    // 너무 무거운 것은 걸리면서 움직인다: 버티고, 미끄러지고, 다시 버틴다.
-    private static float Hitch(float from, float to, float t, int catches)
-    {
-        t = Mathf.Clamp((t - from) / (to - from), 0, 1) * catches;
-        float whole = Mathf.Floor(t);
-        return Mathf.Clamp((whole + Smooth(.18f, .86f, t - whole)) / catches, 0, 1);
-    }
-
     private static Vector3 Pitched(float angle) => new(0, Mathf.Sin(angle), -Mathf.Cos(angle));
-
-    private static Basis BoneBasis(Vector3 along, Vector3 side)
-    {
-        Vector3 y = along.Normalized(), x = (side - y * side.Dot(y)).Normalized();
-        return new Basis(x, y, x.Cross(y));
-    }
 
     // 부품의 -Z를 along으로 돌린다. 윗면은 위를 본다.
     private static Transform3D Along(Vector3 at, Vector3 along, Vector3 across)

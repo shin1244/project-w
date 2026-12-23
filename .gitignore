@@ -11,3 +11,6 @@ obj/
 
 # Local sound audition page (python tools/synth_sfx.py --preview)
 audio/sfx-preview.html
+
+# Python bytecode of the tools' shared modules
+__pycache__/

@@ -10,9 +10,8 @@ public partial class RammerAnimation : Node
     private Node3D _model;
     private RammerRig _rig;
     private Vector3 _lastPosition;
-    // RammerRig.Pose에 넘기는 전환 시각. 전환이 끝난 뒤에도 흔들림이 가라앉을 때까지 흐른다.
-    private float _clock = -1;
-    private bool _packing, _shown;
+    private readonly SiteModeClock _mode = new();
+    private bool _shown;
 
     public override void _Ready()
     {
@@ -20,7 +19,7 @@ public partial class RammerAnimation : Node
         _model = _unit.GetNode<Node3D>("Visual/Rig");
         _rig = new RammerRig(_model);
         _rig.Struck += OnStruck;
-        _rig.Pose(_clock, _packing, 0);
+        _rig.Pose(_mode.Seconds, _mode.Packing, 0);
         _lastPosition = _unit.GlobalPosition;
         _unit.StateChanged += OnStateChanged;
         ProcessPriority = 10;
@@ -39,40 +38,16 @@ public partial class RammerAnimation : Node
         bool shown = _unit.IsVisibleInTree();
         if (shown && !_shown) _rig.Resume();
         _shown = shown;
-        FollowMode(dt);
+        if (_mode.Follow(_unit.Siege, _unit.RenderTick, dt)) _rig.CancelAttack();
         if (!shown) return;
         // 발 먼지는 RammerRig가 디디는 순간에 낸다.
         if (_unit.GetNodeOrNull<MachineWeight>("MachineWeight") is { } weight) weight.FootfallDriven = true;
         _rig.Walk(distance < 1 ? distance / Scale : 0, dt);
         Aim();
-        _rig.Pose(_clock, _packing, dt);
+        _rig.Pose(_mode.Seconds, _mode.Packing, dt);
     }
 
     private float Scale => _model.GlobalBasis.X.Length();
-
-    private void FollowMode(float dt)
-    {
-        const float length = RammerRig.TransitionSeconds, settled = length + 6;
-        SiegeSnapshot? siege = _unit.Siege;
-        SiegeMode mode = siege?.Mode ?? SiegeMode.Mobile;
-        if (siege is { Transitioning: true } moving)
-        {
-            bool packing = mode == SiegeMode.Packing;
-            if (packing != _packing || _clock < 0 || _clock >= length) _rig.CancelAttack();
-            _packing = packing;
-            float deployed = moving.DeploymentAt(_unit.RenderTick);
-            _clock = (packing ? 1 - deployed : deployed) * length;
-            return;
-        }
-        // 전환을 보지 못했으면(재접속, 시야 밖) 그 모드로 이미 서 있는 자세에서 시작한다.
-        bool arrived = _clock >= 0 && _packing == (mode == SiegeMode.Mobile);
-        if (arrived) _clock = Mathf.Min(settled, Mathf.Max(length, _clock + dt));
-        else
-        {
-            _packing = false;
-            _clock = mode == SiegeMode.Deployed ? settled : -1;
-        }
-    }
 
     private void Aim()
     {
