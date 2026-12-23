@@ -38,51 +38,42 @@ public partial class SupportUpdateChecks : Main
 
             Receive("UNIT 3 951 7 -2 2 1");Receive("UNIT 1 952 7 -1 2 1");Receive("UNIT 1 953 7 0 2 1");
             Units.TryGetUnit(951,out Unit doctor);Units.TryGetUnit(952,out Unit rammer);
-            var rig = doctor.GetNode<QuackDoctorRig>("Visual/Rig");
-            var tank = rig.GetNode<Node3D>("Body/Overtime");
-            Check(tank.Visible && !rig.Overtime && rig.HasNode("Body/RightArm/Forearm/Tool/BeamOrigin"),
-                "The base walker carries the welder and gas tank without enabling overtime");
-            rig.Overtime = true;
-            Check(tank.Visible, "The tank stays visible during overtime");
-            rig.Overtime = false;
-            Check(tank.Visible, "Leaving overtime keeps the tank visible");
-            var basket = rig.GetNode<Node3D>("Body/Basket");
-            var stowed = basket.Position;
-            var motion = doctor.GetNode<QuackDoctorAnimation>("QuackDoctorAnimation");
-            var mast = rig.GetNode<Node3D>("Body/CraneTurret/CraneMast");
-            var pivot = mast.GetNode<Node3D>("Headstock");
-            var jib = mast.GetNode<Node3D>("CraneJib");
-            float travelHeight = pivot.Position.Y;
-            foreach (bool extend in new[] { true, false })
-            {
-                motion.PreviewSite = extend;
-                for (int step = 0; step < 4; step++)
-                {
-                    motion._Process(.25);
-                    Check(mast.GetChildren().OfType<Node3D>().All(part => part.Scale.IsEqualApprox(Vector3.One)),
-                        "ASH mast sections and speaker retain their shape");
-                    Check(pivot.Position.IsEqualApprox(jib.Position),
-                        "The jib stays seated on the pivot");
-                }
-                Vector3 direction = rig.GlobalBasis.Inverse() * -jib.GlobalBasis.Z;
-                Check(extend ? direction.Z < -.99f : direction.Y > .99f && mast.ToLocal(jib.GlobalPosition).Y > 0 &&
-                    rig.ToLocal(jib.GlobalPosition).Z > .6f, "ASH boom faces forward on site and stands behind the cab in transit");
-                Check(extend ? pivot.Position.Y > travelHeight : Mathf.IsEqualApprox(pivot.Position.Y, travelHeight),
-                    "The mast rises and returns to travel height");
-            }
+            var rig = doctor.GetNode<Node3D>("Visual/Rig");
+            var motion = doctor.GetNode<AshAnimation>("AshAnimation");
+            var tool = rig.GetNode<Node3D>("Body/ArmTool");
+            var hook = rig.GetNode<Node3D>("Hook");
+            // 화면이 여러 번 그려진 것처럼 잘게 나눠 흘린다.
+            void Pass(float seconds) { for (float t = 0; t < seconds; t += .04f) motion._Process(.04); }
+            float Apart(Node3D part) => (part.GlobalPosition - rammer.GlobalPosition).Slide(Vector3.Up).Length();
+            doctor.SetProcess(false); rammer.SetProcess(false); motion.SetProcess(false);
+            rammer.GlobalPosition = doctor.GlobalPosition + new Vector3(2.6f, 0, 0);
+            Pass(1);
+            float carried = Apart(tool);
             Receive("HEALING 951 952");
-            motion._Process(.6);
-            Check(basket.Position.Z < stowed.Z, "Healing extends the work platform");
+            Pass(1.5f);
+            Check(Apart(tool) < carried - .5f, "Healing turns the body and reaches the repair arm toward the patient");
             Check(doctor.HealingTargetId==952 && doctor.HealingTarget==rammer,"HEALING names the doctor's patient");
+            doctor.ApplySiege(new SiegeSnapshot(951, SiegeMode.Deployed, 0, 0));
+            Pass(3);
+            Vector3 planted = rig.GetNode<Node3D>("FootLF").GlobalPosition;
+            foreach (Vector3 place in new[] { new Vector3(4, 0, 0), new Vector3(0, 0, 4), new Vector3(-3, 0, -2) })
+            {
+                rammer.GlobalPosition = doctor.GlobalPosition + place;
+                Pass(3);
+                Check(Apart(hook) < rammer.BodyRadius, "The crane hook follows the patient around the planted walker");
+                Check(rig.GetNode<Node3D>("FootLF").GlobalPosition.DistanceTo(planted) < .01f, "The feet stay planted while the crane turns");
+            }
             foreach (string malformed in new[]{"HEALING 951","HEALING 951 953 1","HEALING 951 -1","HEALING 951 951","HEALING x 953"}) Receive(malformed);
             Receive("HEALING 952 953");
-            Check(doctor.HealingTargetId==952 && rammer.HealingTargetId==0,"Malformed lines and non-healers never move a beam");
+            Check(doctor.HealingTargetId==952 && rammer.HealingTargetId==0,"Malformed lines and non-healers never change a patient");
             Receive("MANA 951 37 200");
             Check(doctor.Mana is { Current: 37, Maximum: 200 },"The quack doctor keeps its mana for the information panel");
             Receive("HEALING 951 0");
-            motion._Process(.6);
-            Check(basket.Position.IsEqualApprox(stowed), "Stopping healing stows the platform");
-            Check(doctor.HealingTargetId==0 && doctor.HealingTarget==null,"HEALING 0 stops the beam");
+            Check(doctor.HealingTargetId==0 && doctor.HealingTarget==null,"HEALING 0 stops the repair");
+            doctor.ApplySiege(new SiegeSnapshot(951, SiegeMode.Mobile, 0, 0));
+            rammer.GlobalPosition = doctor.GlobalPosition + new Vector3(2.6f, 0, 0);
+            Pass(2);
+            Check(Apart(tool) > carried - .1f, "Without a patient the arm returns to its carried pose");
 
             ConfigureGears();
             CheckLaneExperience(0,100);CheckLaneExperience(1,100);

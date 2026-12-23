@@ -468,8 +468,8 @@ msgstr "Unit"
 msgid "윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"
 msgstr "Melee walker that swings a winch wrecking ball\nIn site mode it drops the ball from its boom, gaining range but unable to move"
 
-msgid "정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고치며 공격도 함\n파일럿 > 병력 > 기어 순 · 기계도 고침, 크루는 못 고침 · 비허가 실험실 필요"
-msgstr "An unlicensed mechanic in a repair walker · spends mana to fix one ally in range and attacks too\nPilots > troops > gears · fixes machines too, but not crews · requires a Forge"
+msgid "정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고침 · 공격하지 않음\n파일럿 > 병력 > 기어 순 · 기계도 고침, 크루는 못 고침 · 비허가 실험실 필요"
+msgstr "An unlicensed mechanic in a repair walker · spends mana to fix one ally in range · does not attack\nPilots > troops > gears · fixes machines too, but not crews · requires a Forge"
 
 msgid "일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"
 msgstr "Single-target attack in normal mode · long-range area bombardment when deployed\nDeployed: cannot move or hit close targets · switching: cannot move or attack\nShells also hit your own units · automatic fire skips enemies next to them"
@@ -1995,8 +1995,8 @@ msgstr "Site mode: longer range · cannot move"
 msgid "아군 치유 (마나 사용)"
 msgstr "Heals allies (uses mana)"
 
-msgid "공격도 함"
-msgstr "Also attacks"
+msgid "현장 모드: 치유 거리 증가 · 이동 불가"
+msgstr "Site mode: longer healing range · cannot move"
 
 msgid "전개 시 장거리 범위 포격"
 msgstr "Long-range area shelling when deployed"

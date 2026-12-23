@@ -631,7 +631,7 @@ public partial class CommandPanel : PanelContainer
         UnitCatalog.Crew => new[] { Lang.T("자원 채집"), Lang.T("건물 건설") },
         UnitCatalog.Rammer => new[] { Lang.T("근접 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
         UnitCatalog.Nailer => new[] { Lang.T("원거리 보병"), Lang.T("현장 모드: 사거리 증가 · 이동 불가") },
-        UnitCatalog.Ash => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("공격도 함") },
+        UnitCatalog.Ash => new[] { Lang.T("아군 치유 (마나 사용)"), Lang.T("현장 모드: 치유 거리 증가 · 이동 불가") },
         UnitCatalog.PourCannon => new[] { Lang.T("전개 시 장거리 범위 포격"), Lang.T("전개 중 이동 불가"), Lang.T("포격은 내 병력도 맞힘") },
         _ => Array.Empty<string>()
     };

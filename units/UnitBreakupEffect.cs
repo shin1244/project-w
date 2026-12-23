@@ -40,9 +40,16 @@ public static class UnitBreakupEffect
             new[] { "Rig/MastLow", "Rig/MastHigh", "Rig/Turntable" }, new[] { "Rig/Body/GunGear" },
             new[] { "Rig/Body/Gun", "Rig/Body/Barrel", "Rig/Body/Spike" }, new[] { "Rig/Body" }
         }),
-        [UnitCatalog.Ash] = new(true, 0, Each("Rig/Body/LegFL", "Rig/Body/LegFR", "Rig/Body/LegRL", "Rig/Body/LegRR",
-            "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/Body/Basket", "Rig/Body/CraneTurret/CraneMast/CraneJib",
-            "Rig/Body/CraneTurret", "Rig/Body/Overtime", "Rig/Body/AshSaddle", "Rig/Body")),
+        // Steam ASH (SteamAsh.glb): the boom, its hook and the repair arm fly on their own, and the medicine hose is gone
+        // (AshRig.Stop).
+        [UnitCatalog.Ash] = new(true, 0, new[]
+        {
+            AshLeg("LF"), AshLeg("RF"), AshLeg("LB"), AshLeg("RB"), new[] { "Rig/Hook", "Rig/Cable" },
+            new[] { "Rig/Body/Boom1", "Rig/Body/Boom2", "Rig/Body/Boom3", "Rig/Body/Boom4", "Rig/Body/BoomGear" },
+            new[] { "Rig/Body/MastMid", "Rig/Body/MastTop", "Rig/Body/Head" },
+            new[] { "Rig/Body/ArmBase", "Rig/Body/ArmUpper", "Rig/Body/ArmFore", "Rig/Body/ArmTool" },
+            new[] { "Rig/Body/TopGear" }, new[] { "Rig/Body", "Rig/Hull" }
+        }),
         // Clockwork gears (ClockworkGearRig): weapons go with the arm that holds them, and a shell
         // also pops the wind-up key out of the back.
         [UnitCatalog.GearMelee] = new(false, 5, Each("Rig/Body/Head", "Rig/Body/LeftArm", "Rig/Body/RightArm", "Rig/LeftLeg",
@@ -344,6 +351,11 @@ public static class UnitBreakupEffect
     private static string[] TakaLeg(string side) => new[]
     {
         "Rig/Thigh" + side, "Rig/Knee" + side, "Rig/Shin" + side, "Rig/Rod" + side, "Rig/Foot" + side, "Rig/Pins" + side
+    };
+
+    private static string[] AshLeg(string side) => new[]
+    {
+        "Rig/Thigh" + side, "Rig/Knee" + side, "Rig/Shin" + side, "Rig/Rod" + side, "Rig/Foot" + side, "Rig/Pad" + side
     };
 
     private static string[][] Each(params string[] paths)
