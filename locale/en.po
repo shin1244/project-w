@@ -502,8 +502,8 @@ msgstr "Supply Depot"
 msgid "숙소"
 msgstr "House"
 
-msgid "인력 사무소"
-msgstr "Barracks"
+msgid "격납고"
+msgstr "Hangar"
 
 msgid "비허가 실험실"
 msgstr "Forge"
@@ -1882,8 +1882,8 @@ msgstr "Gather wood"
 msgid "F4 다음 W를 누르고 숲을 끌어 채집 구역 칠하기"
 msgstr "Press F4, then W, and drag over a forest to paint a gathering zone"
 
-msgid "인력 사무소 짓기"
-msgstr "Build a Barracks"
+msgid "격납고 짓기"
+msgstr "Build a Hangar"
 
 msgid "크루 선택 → Z → A, 빈 땅을 클릭"
 msgstr "Select a crew → Z → A, then click open ground"
@@ -1891,8 +1891,8 @@ msgstr "Select a crew → Z → A, then click open ground"
 msgid "병력 뽑기"
 msgstr "Train troops"
 
-msgid "인력 사무소 선택 → Q"
-msgstr "Select the Barracks → Q"
+msgid "격납고 선택 → Q"
+msgstr "Select the Hangar → Q"
 
 msgid "파일럿 움직이기"
 msgstr "Move your pilot"

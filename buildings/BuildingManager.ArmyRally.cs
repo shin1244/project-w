@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 
-// ARMY_RALLY CLEAR | MOVE x z | FOLLOW 파일럿플레이어ID: 지휘관의 병력 공용 랠리(그 지휘관에게만). 인력 사무소·공장에 건물 랠리가
+// ARMY_RALLY CLEAR | MOVE x z | FOLLOW 파일럿플레이어ID: 지휘관의 병력 공용 랠리(그 지휘관에게만). 격납고·공장에 건물 랠리가
 // 없으면 새 병력이 여기로 가고, FOLLOW면 그 아군 파일럿의 호위대가 됩니다. 생산 패널을 보는 동안에는 병력 랠리를 흰 선(FOLLOW는
 // 지금 보이는 파일럿까지), HQ의 크루 랠리를 주황 선으로 모두 그립니다.
 public partial class BuildingManager

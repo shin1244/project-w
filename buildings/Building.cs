@@ -41,6 +41,9 @@ public partial class Building : Node3D
         BuildingType == BuildingCatalog.Barracks && UnitCatalog.IsBarracksUnit(type) ||
         BuildingType == BuildingCatalog.Workshop && UnitCatalog.IsWorkshopUnit(type);
 
+    private const int HangarOpenPercent = 85;
+    private bool ReadyToDispatch => ProductionQueue.Count > 0 && ProductionPercent >= HangarOpenPercent;
+
     public bool ApplyProduction(ProductionSnapshot snapshot)
     {
         ProductionJob[] jobs = snapshot.Jobs ?? snapshot.UnitTypes.Select(type => new ProductionJob(0, type, 0)).ToArray();
@@ -48,10 +51,16 @@ public partial class Building : Node3D
         // 첫 작업이 끝나 다음 작업으로 넘어가거나 대기열이 비면 완료 반짝임을 한 번 보여 줍니다.
         bool completed = _productionSeen && ProductionJobs.Count > 0 &&
             (jobs.Length == 0 || jobs[0].Id != ProductionJobs[0].Id);
+        bool wasOpening = ReadyToDispatch;
         _productionSeen = true;
         ProductionPercent = snapshot.Percent;
         ProductionQueue = snapshot.UnitTypes;
         ProductionJobs = jobs;
+        if (_shutter != null && wasOpening != ReadyToDispatch)
+        {
+            if (ReadyToDispatch) _shutter.Play("open");
+            else _shutter.PlayBackwards("open");
+        }
         UpdateProgressRing();
         if (completed && IsInsideTree()) FlashProgressRing();
         return true;
@@ -84,6 +93,7 @@ public partial class Building : Node3D
     private readonly List<MeshInstance3D> _progressSegments = new();
     private ShaderMaterial _progressMaterial;
     private bool _productionSeen;
+    private AnimationPlayer _shutter;
     private Tween _progressFlash;
     private readonly List<(StandardMaterial3D Material, bool Banner, int Seed)> _propaganda = new();
     private readonly List<Node> _workParts = new();
@@ -95,6 +105,11 @@ public partial class Building : Node3D
         HealthBar = HealthBar.Attach(this, HealthBarHeight, 76);
         _visual = GetNode<MeshInstance3D>("Visual");
         _completedVisualVisible = _visual.Visible;
+        if (BuildingType == BuildingCatalog.Barracks)
+        {
+            _shutter = _visual.GetNode<AnimationPlayer>("Shutter");
+            if (ReadyToDispatch) _shutter.Play("open");
+        }
         ContactShadow.Attach(this, (MeshInstance3D)_visual);
         _teamMaterials = new TeamMaterials((MeshInstance3D)_visual);
         _teamMaterials.Apply(SideId, _localTeam);
@@ -125,13 +140,13 @@ public partial class Building : Node3D
         if (IsUnderConstruction) UpdateConstructionVisuals();
     }
 
-    // HQ·인력 사무소 앞면의 선전 포스터와 현수막. 글자는 가상 문자 글리프다(PropagandaPoster).
+    // HQ·격납고 앞면의 선전 포스터와 현수막. 글자는 가상 문자 글리프다(PropagandaPoster).
     // Visual의 자식이라 카메라 쪽 회전과 공사 중 숨김을 그대로 따른다. 앞면은 -Z다.
     private void AddPropaganda()
     {
         if (BuildingType is not (BuildingCatalog.TownHall or BuildingCatalog.Barracks)) return;
         bool hall = BuildingType == BuildingCatalog.TownHall;
-        // Visual 배율이 건물마다 달라(HQ 1.25, 인력 사무소 1.33/1.5) 로컬 좌표로 맞춘다.
+        // Visual 배율이 건물마다 달라(HQ 1.25, 격납고 1.33/1.5) 로컬 좌표로 맞춘다.
         (Vector3 At, Vector2 Size, bool Banner, int Seed)[] pieces = hall
             ? new[]
             {
@@ -141,8 +156,8 @@ public partial class Building : Node3D
             }
             : new[]
             {
-                (new Vector3(-.98f, .72f, -1.02f), new Vector2(.48f, .66f), false, 31),
-                (new Vector3(.98f, .72f, -1.02f), new Vector2(.48f, .66f), false, 41)
+                (new Vector3(-.91f, .62f, -.594f), new Vector2(.185f, .30f), false, 31),
+                (new Vector3(.91f, .62f, -.594f), new Vector2(.185f, .30f), false, 41)
             };
         foreach ((Vector3 at, Vector2 size, bool banner, int seed) in pieces)
         {

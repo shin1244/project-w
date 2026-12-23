@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 선택한 크루의 건설 메뉴, HQ·인력 사무소의 생산 버튼, 조병창 연구 버튼을 표시합니다. 생산 진행도는 정보 패널에 표시합니다.
+// 선택한 크루의 건설 메뉴, HQ·격납고의 생산 버튼, 조병창 연구 버튼을 표시합니다. 생산 진행도는 정보 패널에 표시합니다.
 public partial class CommandPanel : PanelContainer
 {
     [Export] public UnitManager Units;
@@ -744,7 +744,7 @@ public partial class CommandPanel : PanelContainer
         (DisplayMode.BuildTierTwo, 8) => BuildingCatalog.Tunnel,
         (DisplayMode.BuildTierTwo, 4) => BuildingCatalog.Workshop,
         (DisplayMode.BuildTierTwo, 5) => BuildingCatalog.ResearchLab,
-        // 생산 패널 F2: 1티어 E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q 브랜치·W 다듬기는 지운 자리라 비움),
+        // 생산 패널 F2: 1티어 E 시추탑 · R 감시탑 · A 격납고 · S 비허가 실험실(Q 브랜치·W 다듬기는 지운 자리라 비움),
         // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, V 작업 취소(C는 구역이 F4로 옮겨 비움)
         (DisplayMode.ProductionBuild, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.ProductionBuild, 10) => BuildingCatalog.Tower,
@@ -885,7 +885,7 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널의 유닛 칸: Q 크루, W·E·R 인력 사무소, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
+    // 생산 패널의 유닛 칸: Q 크루, W·E·R 격납고, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
     private static uint? PanelUnit(int number) => number switch
     {
         7 => UnitCatalog.Crew, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,

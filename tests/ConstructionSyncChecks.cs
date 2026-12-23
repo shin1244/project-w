@@ -80,7 +80,7 @@ public partial class ConstructionSyncChecks : Main
                 "Main CONSTRUCTION branch activates the zero-percent common site");
             Receive("HP 504 60 400");
             Invoke("SelectBuilding", site);
-            Check(Detail("_title").Text == Lang.T("인력 사무소") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
+            Check(Detail("_title").Text == Lang.T("격납고") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
                 Detail("_extra").Text == Lang.T("크루 우클릭 · 이어 짓기"),
                 "Selected barracks site shows its construction percentage and continuation hint");
             Receive("CONSTRUCTION 504 37");
