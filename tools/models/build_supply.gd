@@ -12,7 +12,7 @@ func _initialize() -> void:
 	quit()
 
 # ── Lodgings (숙소, server type 3) ──
-# A low, ramshackle doss-house row for the company's day labourers: patched brick and plank huts
+# A low, ramshackle doss-house row for the crews: patched brick and plank huts
 # under rusted corrugated sheets, a sagging tarp lean-to, boarded windows and a door hanging askew,
 # bent stovepipes, a crude painted "beds" board, and lodgers warming their hands at a burning drum.
 # Kept low on purpose so it never reads like the tall labour office. Source grid 2x2, scaled to 3x3.
@@ -26,7 +26,7 @@ func setup_lodging_materials() -> void:
 	material("tarp", Color("6d6857"))
 	material("soot", Color("1e2226"))
 	material("iron", Color("2f363d"), 0.4, 0.6)
-	material("roof", Color("3d5f77"), 0.15, 0.75) # One painted sheet, company colour.
+	material("roof", Color("3d5f77"), 0.15, 0.75) # One painted sheet, team colour.
 	material("banner", Color("376a94"))
 	material("glass", Color("6e5c3c"), 0.0, 0.5, 0.1)
 	material("coat", Color("4a4642"))
@@ -81,7 +81,7 @@ func huts() -> void:
 		box("plank", Vector3(x, 0.52, z0 - 0.02), Vector3(0.26, 0.04, 0.008), Basis(Vector3.FORWARD, -0.45))
 
 func hut_roofs() -> void:
-	# Rusted corrugated sheets laid unevenly as a shed roof, one tar patch, one company-painted sheet.
+	# Rusted corrugated sheets laid unevenly as a shed roof, one tar patch, one team-painted sheet.
 	var sheets := [[-0.72, 0.0, "rust"], [-0.4, 0.06, "rust"], [-0.08, -0.04, "roof"], [0.24, 0.05, "rust"]]
 	for s in sheets:
 		var x: float = s[0]
@@ -116,7 +116,7 @@ func stovepipes() -> void:
 	cylinder("iron", Vector3(-0.55, 1.33, 0.45), 0.07, 0.0, 0.06, Basis.IDENTITY, 6) # A tin hat.
 
 func lodging_sign() -> void:
-	# A crude board painted in the company colour, nailed on crooked over the doors.
+	# A crude board painted in the team colour, nailed on crooked over the doors.
 	var at := Vector3(0.0, 0.88, -0.25)
 	var basis := Basis(Vector3.FORWARD, 0.07)
 	box("plank", at, Vector3(0.62, 0.14, 0.02), basis)

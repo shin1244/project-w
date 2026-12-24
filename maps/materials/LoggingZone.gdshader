@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
 
 // Logging zones (maps/LoggingZones.cs): brass hatching with a solid border, painted on the ground
-// under the trees, like a surveyor's chalk on a company plot. While dragging, cells to add glow
+// under the trees, like a surveyor's chalk on a plot. While dragging, cells to add glow
 // in their zone color and cells to remove show red cross-hatching. Visual only.
 uniform sampler2D cells : filter_nearest, repeat_disable; // R zone, G preview add, B preview remove
 uniform vec2 map_origin;

@@ -1,7 +1,7 @@
 @tool
 extends Node3D
 
-# What is left of a felled tree: a stump with a fresh cut, chips and the logging company's tag.
+# What is left of a felled tree: a stump with a fresh cut, chips and a logging tag.
 # Like Dota 2 there are no in-between stages: the stump stays until the server regrows the tree,
 # then the full tree returns at once. A felled cell is open ground that can be built on, and
 # a building or road on it removes this node. Visual only.
@@ -65,7 +65,7 @@ static func _stump_mesh(tree: int, variant: int) -> ArrayMesh:
 		var angle := fall + PI + (i - 1) * 0.35
 		var base := Vector3(cos(angle) * radius * 0.55, height, sin(angle) * radius * 0.55)
 		Sculpt._bough(wood, base, base + Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(0.1, 0.18), rng.randf_range(-0.03, 0.03)), 0.045, 0.006, face_light * 0.92, rng)
-	# The logging company's tin tally tag, nailed to the side.
+	# A tin tally tag, nailed to the side.
 	var tag_angle := fall + PI * 0.5
 	var out := Vector3(cos(tag_angle), 0, sin(tag_angle))
 	var side := out.cross(Vector3.UP)

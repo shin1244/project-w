@@ -1,7 +1,7 @@
 extends "res://tools/models/build_tier_two_base.gd"
 ## The research lab (기술연구소, server type 9): an academy's octagonal observatory gone a little
 ## shabby. Faded limestone, marble pilasters and arched windows glowing a faint arcane cyan, a
-## columned portico with a company-lacquered door, a copper dome streaked with verdigris and a
+## columned portico with a team-lacquered door, a copper dome streaked with verdigris and a
 ## glowing crystal spire. Fine city dust lies on every sill, step and ledge and grime runs down
 ## under them. A tesla coil crackles at the front left; a gilt armillary turns at the front right.
 
@@ -66,7 +66,7 @@ func research_house() -> void:
 			# Grime runs down from the cornice between the window and the pilasters.
 			for sx in [-.36, .36]:
 				streak(center, basis, sx, .93, 1.05 if i % 2 == 0 else .8, .075)
-	# Marble cornice under the company-slate collar; dust collects in the gutter.
+	# Marble cornice under the team-slate collar; dust collects in the gutter.
 	cylinder("stone_light", Vector3(0, 2.72, .10), 1.36, 1.36, .14)
 	cylinder("roof", Vector3(0, 2.91, .10), 1.08, 1.48, .30)
 	cylinder("dust", Vector3(0, 2.79, .10), 1.418, 1.474, .04)
@@ -179,7 +179,7 @@ func portico() -> void:
 		box("dust", Vector3(x, .323, -1.47), Vector3(.2, .006, .2))
 	for x in [-.6, .6]:
 		box("dust", Vector3(x, .463, -1.25), Vector3(.1, .006, .3))
-	# A company-lacquered double door in gilt frames.
+	# A team-lacquered double door in gilt frames.
 	box("dark", Vector3(0, 1.30, -1.17), Vector3(.73, 1.40, .05))
 	box("banner", Vector3(0, 1.28, -1.20), Vector3(.64, 1.30, .03))
 	box("gold", Vector3(0, 1.28, -1.218), Vector3(.022, 1.30, .01))
@@ -189,7 +189,7 @@ func portico() -> void:
 		sphere("gold", Vector3(x, 1.28, -1.225), .025)
 	for x in [-.43, .43]:
 		box("stone_light", Vector3(x, 1.30, -1.18), Vector3(.12, 1.53, .20))
-	# Two marble columns under a pediment carrying the company roundel.
+	# Two marble columns under a pediment carrying the roundel.
 	for x in [-.56, .56]:
 		box("stone_light", Vector3(x, .49, -1.33), Vector3(.17, .06, .17))
 		cylinder("stone_light", Vector3(x, 1.24, -1.33), .058, .068, 1.44, Basis.IDENTITY, 10)

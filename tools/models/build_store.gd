@@ -1,8 +1,8 @@
 extends "res://tools/models/build_supply.gd"
-## The company branch (브랜치, server type 2, key "store"): a forward drop-off where workers return
+## The branch (브랜치, server type 2, key "store"): a forward drop-off where workers return
 ## wood and oil (docs/art-direction.md). A logistics depot, kept bright and unlike the black arsenal:
 ## a galvanised barrel-vault warehouse with a painted sliding door, a tall lattice jib crane over a
-## rail spur and loaded flatcar, a small brick branch office with the company board and one smoking
+## rail spur and loaded flatcar, a small brick branch office with a painted board and one smoking
 ## chimney. The front right stays open as the return lane. Modelled directly on the 4x4 footprint.
 
 const SCENE := "res://buildings/Store.tscn"
@@ -22,7 +22,7 @@ func _initialize() -> void:
 	material("soot", Color("1e2226"))
 	material("glass", Color("9c7f4a"), 0.0, 0.35, 0.2)
 	material("paper", Color("d9cfb4"))
-	material("roof", Color("3d5f77"), 0.35, 0.55) # Painted iron, company colour.
+	material("roof", Color("3d5f77"), 0.35, 0.55) # Painted iron, team colour.
 	material("roof_light", Color("466b84"), 0.35, 0.55)
 	material("banner", Color("376a94"))
 	yard()
@@ -48,7 +48,7 @@ func yard() -> void:
 			cylinder("iron", Vector3(side * 1.88, 0.22, z), 0.05, 0.06, 0.26, Basis.IDENTITY, 8)
 
 func warehouse() -> void:
-	# A bright galvanised warehouse under a barrel-vault roof in the company colour: a logistics
+	# A bright galvanised warehouse under a barrel-vault roof in the team colour: a logistics
 	# shed, not a works. Its round gable faces the street with a big painted sliding door.
 	var x0 := -1.9
 	var x1 := 0.28
@@ -90,7 +90,7 @@ func warehouse() -> void:
 			var b: Vector2 = arc[i + 1]
 			face("iron_light", Vector3(a.x, a.y, z), Vector3(b.x, b.y, z), Vector3(b.x, eave, z), Vector3(a.x, eave, z))
 		face("iron_light", Vector3(x0, 0.52, z), Vector3(x1, 0.52, z), Vector3(x1, eave, z), Vector3(x0, eave, z))
-	# Company roundel in the arch and a big sliding door painted in the company colour.
+	# Roundel in the arch and a big sliding door painted in the team colour.
 	cylinder("wood_dark", Vector3(cx, eave + 0.5, z0 - 0.03), 0.2, 0.2, 0.03, Basis(Vector3.RIGHT, PI * 0.5), 16)
 	cylinder("banner", Vector3(cx, eave + 0.5, z0 - 0.05), 0.16, 0.16, 0.012, Basis(Vector3.RIGHT, PI * 0.5), 16)
 	box("paper", Vector3(cx, eave + 0.5, z0 - 0.058), Vector3(0.18, 0.05, 0.004))
@@ -169,7 +169,7 @@ func office() -> void:
 		box("plaster_trim", Vector3(x, top + 0.07, cz), Vector3(0.06, 0.14, z1 - z0 + 0.02))
 	box("soot", Vector3(cx, top + 0.02, cz), Vector3(x1 - x0 - 0.06, 0.02, z1 - z0 - 0.06))
 	box("soot", Vector3(cx, top - 0.06, z0 - 0.012), Vector3(x1 - x0, 0.12, 0.006))
-	# Door with the company board over it, windows either side and above.
+	# Door with a painted board over it, windows either side and above.
 	box("wood_dark", Vector3(cx - 0.2, 0.47, z0 - 0.02), Vector3(0.32, 0.76, 0.03))
 	box("glass", Vector3(cx - 0.2, 0.68, z0 - 0.04), Vector3(0.16, 0.16, 0.006))
 	box("wood_dark", Vector3(cx, 0.94, z0 - 0.03), Vector3(1.24, 0.15, 0.03))

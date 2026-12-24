@@ -47,7 +47,7 @@ func build_lattice() -> void:
 				beam("iron", a0, b1, 0.035, 0.035)
 				beam("iron", b0, a1, 0.035, 0.035)
 				beam("iron", a1, b1, 0.045, 0.045)
-	# Iron-grated lookout deck with railings; the toe boards carry the company colour.
+	# Iron-grated lookout deck with railings; the toe boards carry the team colour.
 	box("iron", Vector3(0, deck + 0.04, 0), Vector3(1.5, 0.08, 1.5))
 	for i in range(8):
 		box("iron_light", Vector3(-0.66 + i * 0.19, deck + 0.085, 0), Vector3(0.05, 0.012, 1.44))
@@ -70,7 +70,7 @@ func build_lattice() -> void:
 	# Cannon pedestal from the deck up to the pivot.
 	cylinder("iron", Vector3(0, deck + 0.24, 0), 0.16, 0.22, 0.32, Basis.IDENTITY, 14)
 	cylinder("brass", Vector3(0, deck + 0.43, 0), 0.2, 0.2, 0.05, Basis.IDENTITY, 14)
-	# Company banner off the side rail, and the searchlight's post at the back corner.
+	# Team banner off the side rail, and the searchlight's post at the back corner.
 	box("gold", Vector3(0.76, deck - 0.02, 0.1), Vector3(0.03, 0.03, 0.44))
 	face("banner", Vector3(0.765, deck - 0.03, -0.12), Vector3(0.765, deck - 0.03, 0.32), Vector3(0.765, deck - 0.55, 0.32), Vector3(0.765, deck - 0.55, -0.12))
 	face("banner", Vector3(0.765, deck - 0.55, -0.12), Vector3(0.765, deck - 0.55, 0.32), Vector3(0.765, deck - 0.68, 0.1), Vector3(0.765, deck - 0.55, -0.12))

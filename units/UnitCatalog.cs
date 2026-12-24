@@ -26,7 +26,7 @@ public static class UnitCatalog
     public const uint JungleTreant = 401;
 
     public static bool IsGear(uint type) => type is GearMelee or GearRanged or GearHealer or GearFurnace or GearWarden or GearArc;
-    // 현장 모드(SIEGE)가 있는 건설 회사 헤비. 규칙은 서버 유닛 정의의 SiteMode가 정한다.
+    // 현장 모드(SIEGE)가 있는 헤비. 규칙은 서버 유닛 정의의 SiteMode가 정한다.
     public static bool HasSiteMode(uint type) => type is PourCannon or Nailer or Rammer or Ash;
     public static bool IsPilot(uint type) => type is PilotWolf or PilotGolem or PilotMarshal or PilotRanger;
     public static bool IsTrainable(uint type) => type is Crew or Rammer or Nailer or Ash or PourCannon;
@@ -71,7 +71,7 @@ public static class UnitCatalog
     {
         Nailer => Lang.T("철근총과 등 뒤 철근 사출기를 단 원거리 기체"),
         Rammer => Lang.T("윈치 쇠공을 휘두르는 근접 기체\n현장 모드에서 쇠공을 떨어뜨리며 사거리가 늘고 움직이지 못함"),
-        Ash => Lang.T("정비 워커를 모는 무면허 정비공 · 마나를 써서 사거리 안 아군 한 명을 고침 · 공격하지 않음\n파일럿 > 병력 > 기어 순 · 기계도 고침, 크루는 못 고침 · 병기연구소 필요"),
+        Ash => Lang.T("다친 아군을 고치는 정비 기체 · 마나를 써서 사거리 안 아군 한 명을 고침 · 공격하지 않음\n파일럿 > 병력 > 기어 순 · 기계도 고침, 크루는 못 고침 · 병기연구소 필요"),
         PourCannon => Lang.T("일반 모드 단일 공격 · 전개 시 장거리 범위 포격\n전개 중 이동·근접 표적 공격 불가 · 전환 중 이동·공격 불가\n포격은 내 병력도 맞힘 · 자동 포격은 내 병력 곁의 적을 건너뜀"),
         GearFurnace => Lang.T("2티어 근접 기어 · 등에 진 화로로 주변 적 유닛을 계속 태움"),
         GearWarden => Lang.T("2티어 근접 기어 · 주변 아군 파일럿·병력이 받는 피해 일부를 대신 받음\n여러 기가 있어도 가장 가까운 한 기만 받음"),
