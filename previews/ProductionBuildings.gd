@@ -15,7 +15,7 @@ func _ready() -> void:
 	var heading := label("BURN QUARTER  /  생활 · 군수 시설", 30, Color("edf0e4"))
 	heading.position = Vector2(38, 24)
 	add_child(heading)
-	var subtitle := label("숙소 · 브랜치 · 격납고 · 증기 해머가 도는 조병창", 17, Color("9eaca8"))
+	var subtitle := label("숙소 · 브랜치 · 격납고 · 병기연구소", 17, Color("9eaca8"))
 	subtitle.position = Vector2(40, 66)
 	add_child(subtitle)
 	var layout := HBoxContainer.new()

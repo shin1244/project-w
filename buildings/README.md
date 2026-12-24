@@ -33,7 +33,7 @@ HQ는 [아트 디렉션](../docs/art-direction.md)의 첫 적용 대상입니다
 
 ![병기연구소의 압력계와 구동 톱니](../docs/images/arsenal-steam-hammer.gif)
 
-생산·연구하는 건물(HQ, 격납고, 공장, 병기연구소, 기술연구소)의 `Visual` 아래 톱니·해머·`CPUParticles3D`(연기·증기·불꽃)는 그 건물이 일할 때만 움직입니다(`Building.SetWorking`, `BuildingManager.Work.cs`). 일하는 상태는 서버 메시지로만 정합니다. 격납고에는 아직 움직이는 부품이 없습니다.
+생산·연구하는 건물(HQ, 격납고, 공장, 병기연구소, 기술연구소)의 `Visual` 아래 톱니·해머·`CPUParticles3D`(연기·증기·불꽃)는 그 건물이 일할 때만 움직입니다(`Building.SetWorking`, `BuildingManager.Work.cs`). 일하는 상태는 서버 메시지로만 정합니다.
 
 | 건물 | 일하는 상태 |
 | --- | --- |
