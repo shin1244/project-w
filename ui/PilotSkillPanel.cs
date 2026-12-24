@@ -262,10 +262,9 @@ public partial class PilotSkillPanel : PanelContainer
     { if (PilotUnitId == state.Id) { _activity = state.State.Activity; Refresh(); } }
     public void HandleControl(ControlSnapshot control)
     { if (PilotUnitId == control.Id) { _restrictions = control.Flags; Refresh(); } }
-    public void HandleTick(string[] parts)
+    public void HandleTick(uint tick)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint tick) ||
-            _hasTick && unchecked((int)(tick - _tick)) <= 0) return;
+        if (_hasTick && unchecked((int)(tick - _tick)) <= 0) return;
         _tick = tick; _hasTick = true;
         foreach (int slot in _readyTicks.Keys)
             if (!_cooldownLengths.ContainsKey(slot)) _cooldownLengths[slot] = RemainingTicks(slot);

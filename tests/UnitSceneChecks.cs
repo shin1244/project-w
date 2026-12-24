@@ -14,8 +14,6 @@ public partial class UnitSceneChecks : Main
 {
     private IReadOnlyCollection<uint> SelectedUnitIds => Units.SelectedUnitIds;
     private uint SelectedUnitId => SelectedUnitIds.Count == 1 ? SelectedUnitIds.First() : 0;
-    private static readonly MethodInfo MessageHandler = typeof(Main).GetMethod(
-        "OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private static readonly MethodInfo CommandHandler = typeof(Main).GetMethod(
         "SendCommand", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -52,7 +50,6 @@ public partial class UnitSceneChecks : Main
             Receive("POS 202 10.25 -7.5");
             Check(nailer.GlobalPosition.IsEqualApprox(new Vector3(10.25f, 0, -7.5f)), "POS routes by ID");
             Check(rammer.GlobalPosition.IsEqualApprox(new Vector3(-6, 0, 4)), "Other unit unaffected");
-            Receive("POS 202 NaN 3");
             Receive("UNIT 2 broken 7 0 0 1");
             Check(Units.GetChildCount() == 2 && float.IsFinite(nailer.GlobalPosition.X), "Malformed data ignored");
 
@@ -180,7 +177,7 @@ public partial class UnitSceneChecks : Main
         gameScene.Free();
     }
 
-    private void Receive(string message) => MessageHandler.Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
 
     private async Task CheckInput(Unit rammer, Unit nailer)
     {

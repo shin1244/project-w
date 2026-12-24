@@ -7,8 +7,7 @@ using System.Reflection;
 // 서버 없이 HIDE/재등장, 진영 공유 시야, 시야 설정과 초기화를 검증합니다.
 public partial class FogSyncChecks : Main
 {
-    private static readonly MethodInfo Handler = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
-    private void Receive(string message) => Handler.Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
 
     public override async void _Ready()
     {
@@ -55,7 +54,7 @@ public partial class FogSyncChecks : Main
             typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, net);
             Receive("SIGHT UNIT 0 8");
             Check(Fog.Team == 0, "Fog remains closed before handshake");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             foreach (string definition in new[] { "SIGHT UNIT 0 8", "SIGHT UNIT 1 8", "SIGHT UNIT 2 8", "SIGHT UNIT 100 8", "SIGHT UNIT 101 8", "SIGHT BUILDING 0 12", "SIGHT BUILDING 1 12" }) Receive(definition);
@@ -234,7 +233,7 @@ public partial class FogSyncChecks : Main
             Receive("REMOVE 301");
             Fog.RefreshVision();
             Check(!Fog.IsVisibleAt(new Vector3(-40, 0, 0)), "Destroyed tower stops granting sight");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Check(Fog.Team == 0 && !Fog.IsVisibleAt(new Vector3(25, 0, 0)) && Units.LiveUnits.Count == 0 &&
                 !Fog.IsExploredAt(Vector3.Zero) && Buildings.GhostBuildings.Count == 0,
                 "Reconnect resets sight, explored terrain, ghosts and units");
@@ -260,7 +259,7 @@ public partial class FogSyncChecks : Main
         Map.MapPath = "res://tests/fixtures/map-fog-occlusion.json";
         Map.LoadLocalMap();
         Fog.Configure(Map);
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
         Receive("SIGHT UNIT 0 8");
@@ -293,7 +292,7 @@ public partial class FogSyncChecks : Main
         grid.Refresh(Map);
         float corner = grid.RayDistance(new Vector2(-14.5f, -10.5f), Vector2.One.Normalized(), 8);
         Check(Math.Abs(corner - MathF.Sqrt(.5f)) < .0001f, "Closed diagonal corner stops a ray at the first cell boundary");
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
         Receive("SIGHT UNIT 0 8");

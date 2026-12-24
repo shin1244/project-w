@@ -21,7 +21,7 @@ public partial class GearFormationPreview : Main
         {
             typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
             typeof(Main).GetMethod("ConnectInput", Private).Invoke(this, null);
-            Map.AcceptMap(new[] { "MAP", "2", Map.MapHash });
+            Map.AcceptMap(new[] { "MAP", "3", Map.MapHash });
             Map.CompleteSync();
             Fog.Configure(Map);
             Receive("WELCOME 7 1 COMMANDER");
@@ -98,7 +98,7 @@ public partial class GearFormationPreview : Main
     }
 
     private void SendLane(int lane) => Receive($"GEAR_LANE {lane} {_revisions[lane]} {_lanes[lane].Length} {string.Join(' ', _lanes[lane])}");
-    private void Receive(string line) => typeof(Main).GetMethod("OnMessage", Private).Invoke(this, new object[] { line });
+    private void Receive(string line) => ServerLines.Receive(this, line);
     private async Task Frames()
     {
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

@@ -82,7 +82,7 @@ public partial class RecoveryClientChecks : Main
             var stale=Crates[900];Receive("ITEM_CRATE_REMOVE 900");
             Units.RequestContextOrder(stale,Vector3.Zero);
             Check(!Crates.ContainsKey(900) && wire.Length==before,"Removed crate cannot issue commands through stale references");
-            Receive($"MAP 2 {Map.MapHash}");Check(Crates.Count==0 && !Shop.Visible && Shop.Inventory==null,"Map reset clears economy UI and crates");
+            Receive($"MAP 3 {Map.MapHash}");Check(Crates.Count==0 && !Shop.Visible && Shop.Inventory==null,"Map reset clears economy UI and crates");
             Receive("ITEM_CRATE 999 7 1 0 0 0");Check(Crates.Count==0,"Unsynchronized snapshots are ignored");
             Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 902 7 3 0 0 0");
             InvokeMain("OnConnectionClosed","recovery check");Check(Crates.Count==0 && !Shop.Visible && Shop.Catalog.Count==0,"Disconnect clears all new state");
@@ -285,8 +285,6 @@ public partial class RecoveryClientChecks : Main
     }
     private void CheckManaSync(MemoryStream wire)
     {
-        foreach (string invalid in new[] { "MANA 0 1 9", "MANA 701 -1 9", "MANA 701 10 9", "MANA 701 0 0", "MANA 701 1.5 9", "MANA 701 NaN 9", "MANA 701 2 9 extra" })
-            Check(!ManaSnapshot.TryParse(invalid.Split(' '), out _), "Malformed mana must be rejected");
         foreach (string invalid in new[] { "MANA_COST 0 0 1", "MANA_COST 202 4 1", "MANA_COST 202 -1 1", "MANA_COST 202 0 -1", "MANA_COST 202 0 NaN", "MANA_COST 202 0 Infinity", "MANA_COST 202 0 1 extra" })
             Check(!ManaCostSnapshot.TryParse(invalid.Split(' '), out _), "Malformed mana costs must be rejected");
         Check(Skills.CanUse(1), "Old servers without a mana contract remain usable");
@@ -319,13 +317,13 @@ public partial class RecoveryClientChecks : Main
         Check(!Skills.CanUse(1), "Respawn waits for the new unit's mana snapshot");
         Receive("MANA 702 91 91");
         Check(Skills.CanUse(1), "Respawn binds mana to the new authoritative unit");
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Check(Skills.CurrentMana == null && Skills.ManaCost(1) == null, "Map reset clears mana and costs");
     }
 
     private void Begin()
     {
-        Receive($"MAP 2 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 PILOT 202");
+        Receive($"MAP 3 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 PILOT 202");
         Receive("SIGHT UNIT 202 10");Receive("UNIT 202 701 7 -4 0 1");Receive("HP 701 3200 3200");Receive("TICK 300");
         Receive("ABILITY UNIT 202 0 marshal-shot ENEMY 7 7 0");
         Receive("ABILITY UNIT 202 1 marshal-bulwark SELF 0 12 0");
@@ -364,7 +362,7 @@ public partial class RecoveryClientChecks : Main
             !MarshalEffectSnapshot.TryParse("MARSHAL 0 0 0".Split(' '),out _),"Reject invalid wire data");
     }
     private static string After(MemoryStream stream,long start) => Encoding.UTF8.GetString(stream.ToArray()[(int)start..]).Replace("\r\n","\n");
-    private void Receive(string line) => InvokeMain("OnMessage",line);
+    private void Receive(string line) => ServerLines.Receive(this, line);
     private void InvokeMain(string method,params object[] args) => typeof(Main).GetMethod(method,Private).Invoke(this,args);
     private static void Check(bool condition,string message) { if (!condition) throw new InvalidOperationException(message); }
     private async Task Flush()

@@ -102,7 +102,7 @@ public partial class TributeChecks : Main
             await Flush();
             before = _commands.Count;
             RightClickTribute();
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             await Flush();
             CheckReset("map resynchronization");
             Check(_commands.Count == before, "Map resynchronization clears queued tribute clicks");
@@ -236,7 +236,7 @@ public partial class TributeChecks : Main
 
     private void BeginPilotSession()
     {
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 PILOT 200");
         Receive("SIGHT UNIT 200 14");
@@ -320,7 +320,7 @@ public partial class TributeChecks : Main
     }
 
     private static string WireAfter(MemoryStream wire, long offset) => Encoding.UTF8.GetString(wire.ToArray()[(int)offset..]);
-    private void Receive(string message) => InvokeMain("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private async Task Flush()
     {

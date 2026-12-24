@@ -40,14 +40,14 @@ public partial class ReconnectChecks : Main
             Check(_session.Started && !_session.Rejoining, "MATCH_START must start the match");
 
             // AWAY: teammates the AI plays are named, listed on the team frame and cleared by a resync.
-            InvokeMain("OnMessage", "AWAY 9 1");
+            ServerLines.Receive(this, "AWAY 9 1");
             Check(AwayNotice?.Contains(UnitCatalog.Name(UnitCatalog.PilotGolem)) == true && Teammates.StatusOf(9) == Lang.T("AI 대행"),
                 "a teammate the AI plays must be shown");
-            InvokeMain("OnMessage", "AWAY 9 0");
+            ServerLines.Receive(this, "AWAY 9 0");
             Check(AwayNotice == null && Teammates.StatusOf(9) == "", "a returned teammate must be cleared");
-            InvokeMain("OnMessage", "AWAY 9 1");
-            InvokeMain("OnMessage", "AWAY 9 2");
-            InvokeMain("OnMessage", "AWAY x 0");
+            ServerLines.Receive(this, "AWAY 9 1");
+            ServerLines.Receive(this, "AWAY 9 2");
+            ServerLines.Receive(this, "AWAY x 0");
             Check(AwayNotice != null, "malformed AWAY must be ignored");
 
             // A lost connection keeps the match and retries in place instead of leaving.
@@ -67,9 +67,9 @@ public partial class ReconnectChecks : Main
             // A link that stops delivering ticks is treated as dropped.
             for (int i = 0; i < 9; i++) _session._Process(0.5);
             Check(!_session.Reconnecting, "a short silence is not a drop");
-            InvokeSession("OnMessage", "TICK 1");
+            InvokeSession("OnPacket");
             for (int i = 0; i < 9; i++) _session._Process(0.5);
-            Check(!_session.Reconnecting, "any server line resets the silence");
+            Check(!_session.Reconnecting, "any server packet resets the silence");
             for (int i = 0; i < 3; i++) _session._Process(5);
             Check(_session.Reconnecting, "a silent link must start reconnecting even with long frames");
             InvokeSession("OnMessage", "MATCH_START");
@@ -112,9 +112,9 @@ public partial class ReconnectChecks : Main
     // Pilot 7 on team 1 with golem teammate 9, as a server snapshot would arrive.
     private void Join()
     {
-        foreach (string line in new[] { $"MAP 2 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 PILOT 200",
+        foreach (string line in new[] { $"MAP 3 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 PILOT 200",
             "UNIT 200 100 7 0 -8 1", "UNIT 201 300 9 2 -8 1" })
-            InvokeMain("OnMessage", line);
+            ServerLines.Receive(this, line);
     }
 
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }

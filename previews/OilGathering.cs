@@ -15,7 +15,7 @@ public partial class OilGathering : Main
             typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
             typeof(Main).GetMethod("ConnectInput", Private).Invoke(this, null);
             Fog.Configure(Map);
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT UNIT 0 12");
@@ -48,5 +48,5 @@ public partial class OilGathering : Main
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
 
-    private void Receive(string message) => typeof(Main).GetMethod("OnMessage", Private).Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
 }

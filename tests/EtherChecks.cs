@@ -28,7 +28,7 @@ public partial class EtherChecks : Main
             Units.CommandRequested += command => _commands.Add(command);
             Fog.Configure(Map);
 
-            Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+            Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
             Receive("UNIT 0 101 7 -3 0 1");
             Receive("TICK 1000");
             Receive("ETHER 50 0 0.00 0.00 0 0");
@@ -62,7 +62,7 @@ public partial class EtherChecks : Main
             await Flush();
             Check(!Ether.ContainsKey(60), "A picked-up canister is removed");
 
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             await Flush();
             Check(Ether.Count == 0, "Resynchronising the map clears vents and canisters");
 
@@ -112,7 +112,7 @@ public partial class EtherChecks : Main
         GetViewport().PushInput(input, true);
     }
 
-    private void Receive(string message) => InvokeMain("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private async Task Flush()
     {

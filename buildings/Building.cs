@@ -46,15 +46,15 @@ public partial class Building : Node3D
 
     public bool ApplyProduction(ProductionSnapshot snapshot)
     {
-        ProductionJob[] jobs = snapshot.Jobs ?? snapshot.UnitTypes.Select(type => new ProductionJob(0, type, 0)).ToArray();
-        if (ProductionPercent == snapshot.Percent && ProductionQueue.SequenceEqual(snapshot.UnitTypes) && ProductionJobs.SequenceEqual(jobs)) return false;
+        ProductionJob[] jobs = snapshot.Jobs;
+        if (ProductionPercent == snapshot.Percent && ProductionJobs.SequenceEqual(jobs)) return false;
         // 첫 작업이 끝나 다음 작업으로 넘어가거나 대기열이 비면 완료 반짝임을 한 번 보여 줍니다.
         bool completed = _productionSeen && ProductionJobs.Count > 0 &&
             (jobs.Length == 0 || jobs[0].Id != ProductionJobs[0].Id);
         bool wasOpening = ReadyToDispatch;
         _productionSeen = true;
         ProductionPercent = snapshot.Percent;
-        ProductionQueue = snapshot.UnitTypes;
+        ProductionQueue = jobs.Select(job => job.UnitType).ToArray();
         ProductionJobs = jobs;
         if (_shutter != null && wasOpening != ReadyToDispatch)
         {

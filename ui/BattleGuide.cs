@@ -276,10 +276,7 @@ public partial class BattleGuide : PanelContainer
         Refresh();
     }
 
-    public void HandleTick(string[] parts)
-    {
-        if (parts.Length == 2 && uint.TryParse(parts[1], out uint tick)) { _tick = tick; Refresh(); }
-    }
+    public void HandleTick(uint tick) { _tick = tick; Refresh(); }
 
     private void Refresh()
     {

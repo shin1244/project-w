@@ -31,15 +31,4 @@ public readonly record struct SkillDefinitionSnapshot(uint UnitType, int Slot, s
 [Flags]
 public enum ControlRestrictions : uint { None = 0, Stun = 1, Root = 2, Silence = 4, Disarm = 8 }
 
-public readonly record struct ControlSnapshot(uint Id, ControlRestrictions Flags)
-{
-    public static bool TryParse(string[] parts, out ControlSnapshot snapshot)
-    {
-        snapshot = default;
-        if (parts.Length != 3 || parts[0] != "CONTROL" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint flags) || flags > 15) return false;
-        snapshot = new(id, (ControlRestrictions)flags);
-        return true;
-    }
-}
+public readonly record struct ControlSnapshot(uint Id, ControlRestrictions Flags);

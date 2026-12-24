@@ -29,13 +29,13 @@ public partial class MatchResultChecks : Main
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             typeof(Main).GetField("_matchSession", Private).SetValue(this, session);
             InvokeMain("ConnectInput");
-            foreach (string line in new[] { $"MAP 2 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 COMMANDER", "UNIT 1 101 7 0 -8 1" })
-                InvokeMain("OnMessage", line);
+            foreach (string line in new[] { $"MAP 3 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 COMMANDER", "UNIT 1 101 7 0 -8 1" })
+                ServerLines.Receive(this, line);
             InvokeMain("SendCommand", "MOVE 1 1 101");
             long before = wire.Length;
-            InvokeMain("OnMessage", "MATCH_END 1 BASE_DESTROYED 558");
+            ServerLines.Receive(this, "MATCH_END 1 BASE_DESTROYED 558");
             InvokeMain("SendCommand", "MOVE 5 5 101");
-            InvokeMain("OnMessage", "MATCH_END 2 BASE_DESTROYED 559");
+            ServerLines.Receive(this, "MATCH_END 2 BASE_DESTROYED 559");
             InvokeMain("OnConnectionClosed", "server finished");
             Check(wire.Length == before && Result?.Winner == 1 && session.Result == Result &&
                 ProcessMode == ProcessModeEnum.Disabled && Units.LiveUnits.Any(u => u.UnitId == 101),

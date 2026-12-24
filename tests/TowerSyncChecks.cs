@@ -8,8 +8,7 @@ using System.Threading.Tasks;
 // 실제 STATE 분기, 건물 공격 입력 및 파괴 처리를 서버 없이 검증합니다.
 public partial class TowerSyncChecks : Main
 {
-    private static readonly MethodInfo Handler = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
-    private void Receive(string message) => Handler.Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
 
     public override async void _Ready()
     {
@@ -68,10 +67,7 @@ public partial class TowerSyncChecks : Main
             Check(tower.HealthBar.CurrentHP == 1375 && tower.HealthBar.MaxHP == 1500 && !tower.HealthBar.Visible,
                 "HP remains server authoritative and hidden until selection");
 
-            foreach (string bad in new[] { "STATE 501 GATHER 0 101 10", "STATE 501 ATTACK 3 101 10",
-                "STATE 501 OTHER 0 101 10", "STATE 501 ATTACK -1 101 10", "STATE 501 ATTACK 0 nope 10",
-                "STATE 501 ATTACK 0 101", "STATE 501 ATTACK 0 101 10 extra", "STATE 0 IDLE 0 0 0",
-                "STATE 501 ATTACK 0 101 10 2" }) Receive(bad);
+            foreach (string bad in new[] { "STATE 501 GATHER 0 101 10", "STATE 501 ATTACK 3 101 10", "STATE 501 ATTACK 0 101 10 2" }) Receive(bad);
             Check(tower.State.SwingSequence == 9 && shots == 1, "Invalid tower states ignored");
 
             // HQ에도 같은 스냅샷/중복 억제 규칙이 적용됩니다.

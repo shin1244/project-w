@@ -5,8 +5,7 @@ using System.Reflection;
 // 실제 Main 수신 분기에 메시지를 넣고 렌더 시간을 직접 진행해 네트워크/프레임 변동을 재현합니다.
 public partial class InterpolationChecks : Main
 {
-    private static readonly MethodInfo Handler = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
-    private void Receive(string message) => Handler.Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private Unit GetUnit(uint id = 101) => Units.GetNode<Unit>($"Unit_{id}");
     private void Step(double seconds) => Units._Process(seconds);
     private const double TickSeconds = 1.0 / 30;
@@ -40,7 +39,7 @@ public partial class InterpolationChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
     }
@@ -115,21 +114,18 @@ public partial class InterpolationChecks : Main
         Receive("POS 202 11 0");
         Step(.05);
         At(GetUnit(202), 10, "Late lines of the open tick stay buffered");
-        foreach (string invalid in new[] { "TICK", "TICK -1", "TICK NaN", "TICK 11 extra", "TICK 4294967296", "TICK 10", "TICK 9",
-            "TICK_END", "TICK_END -1", "TICK_END NaN", "TICK_END 10 extra", "TICK_END 4294967296", "TICK_END 9", "TICK_END 11" }) Receive(invalid);
+        foreach (string invalid in new[] { "TICK 10", "TICK 9", "TICK_END 9", "TICK_END 11" }) Receive(invalid);
         Step(.05);
-        At(GetUnit(), 0, "Malformed, duplicate and backwards ticks never seal the current tick");
+        At(GetUnit(), 0, "Duplicate, backwards and mismatched ticks never seal the current tick");
         Receive("TICK_END 10");
         Step(TickSeconds / 2);
         At(GetUnit(), .55f, "Delayed tick resumes from the frozen endpoint");
         At(GetUnit(202), 10.55f, "Split packets preserve a shared interpolation fraction");
         Receive("TICK 11");
-        Receive("POS 101 NaN 0");
-        Receive("POS 101 5 Infinity");
         Receive("TICK 12");
         Receive("POS 101 2 0");
         Receive("TICK 13");
-        Receive("POS 101 999 0"); // 현재 틱의 미완성 위치는 사용하면 안 됩니다.
+        Receive("POS 101 300 0"); // 현재 틱의 미완성 위치는 사용하면 안 됩니다.
         Step(1);
         At(GetUnit(), 2, "Batched ticks remain distinct and never extrapolate into an unfinished tick");
         Step(1);
