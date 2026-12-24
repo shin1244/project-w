@@ -1,13 +1,12 @@
 extends SceneTree
-## Builds the town hall: a soot-stained brick factory hall (docs/art-direction.md).
-## A gilded clock tower over the gate with brass gears turning on its flanks (SpinningPart), and two
-## great smoking chimneys over the rear boiler house.
-## Modelled on a 3x3 grid, baked by BAKE into a 4x4 mesh, then scaled to the server's 5x5 footprint.
-
+## Headquarters. The main bearing, turret and both guns use a common four-unit
+## modelling grid. Only the presentation and selection shape scale to seven cells.
 const OUTPUT := "res://buildings/TownHall.tscn"
-const BAKE := Vector3(4.0 / 3.0, 1.1, 4.0 / 3.0)
+const HQ_TRUNNION := 4.25
+const HQ_TIP := 4.92
+const HQ_FLUE := Vector3(1.43, 3.41, 1.31)
 const SERVER_FOOTPRINTS := {
-	0: Vector2i(5, 5),
+	0: Vector2i(7, 7),
 	1: Vector2i(4, 4),
 	2: Vector2i(4, 4),
 	3: Vector2i(3, 3),
@@ -17,30 +16,43 @@ const SERVER_FOOTPRINTS := {
 }
 var surfaces: Dictionary = {}
 var materials: Dictionary = {}
-var gears: Array = [] # [name, radius, teeth, position (baked), basis, speed]
 
 func _initialize() -> void:
-	# Industrial masonry is matte; the gilt trim and gear brass are polished.
-	material("brick", Color("8a4a3a"))
-	material("brick_dark", Color("6b382d"))
-	material("brick_light", Color("a35b46"))
-	material("stone", Color("6f6a63"))
-	material("stone_dark", Color("4c4844"))
-	material("iron", Color("2f363d"), 0.6, 0.4)
-	material("iron_light", Color("8f979c"), 0.65, 0.35)
-	material("brass", Color("a88349"), 0.7, 0.32)
-	material("gold", Color("d9ae45"), 0.85, 0.22)
-	material("copper", Color("b0673e"), 0.6, 0.38)
-	material("soot", Color("1e2226"))
-	material("ivory", Color("e9dcc0"))
-	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
-	material("plaster_trim", Color("b4a27c"))
-	material("glass", Color("ffd37a"), 0.0, 0.3, 1.4)
-	material("roof", Color("3d5f77"), 0.35, 0.55)
-	material("roof_mid", Color("37576e"), 0.35, 0.55)
-	material("roof_light", Color("466b84"), 0.35, 0.55)
+	material("iron", Color("36383b"), 0.55, 0.52)
+	material("steel", Color("67696a"), 0.52, 0.51)
+	material("brass", Color("a27041"), 0.52, 0.5)
+	material("gold", Color("daa653"), 0.54, 0.47)
+	material("copper", Color("ac5832"), 0.51, 0.5)
+	material("soot", Color("1c1a1b"))
+	material("ivory", Color("d4c6aa"), 0.15, 0.66)
+	material("stone", Color("8e8273"))
+	material("brick", Color("774337"))
+	material("glass", Color("ffd37a"), 0.0, 0.54, 0.72)
+	material("ember", Color("ff8a3d"), 0.0, 0.55, 0.64)
 	material("banner", Color("376a94"))
-	build_hall()
+	var noise := FastNoiseLite.new()
+	noise.seed = 417
+	noise.frequency = 0.048
+	noise.fractal_octaves = 5
+	var image := noise.get_seamless_image(128, 128)
+	image.convert(Image.FORMAT_RGB8)
+	for y in 128:
+		for x in 128:
+			var v := image.get_pixel(x, y).r
+			var tint := Color("a29b8e").lerp(Color.WHITE, smoothstep(0.02, 0.53, v))
+			image.set_pixel(x, y, tint.lerp(Color("a65c38"), smoothstep(0.762, 0.963, v)))
+	image.generate_mipmaps()
+	var wear := ImageTexture.create_from_image(image)
+	for key in ["iron", "steel", "brass", "copper", "ivory", "brick", "banner", "stone"]:
+		var mat: StandardMaterial3D = materials[key]
+		mat.uv1_triplanar = true
+		mat.uv1_scale = Vector3.ONE * 0.88
+		mat.albedo_texture = wear
+	hq_court()
+	hq_engine()
+	for side in [-1, 1]:
+		hq_wing(side)
+		hq_boiler(side)
 	save_hall()
 	quit()
 
@@ -145,181 +157,253 @@ func roof_y(x: float, half_width: float, eave: float, ridge: float) -> float:
 
 # ── Hall ──
 
-func build_hall() -> void:
-	foundation()
-	main_hall()
-	mansard_roof()
-	gate()
-	boiler_house()
-	for side in [-1.0, 1.0]:
-		chimney(side)
-	clock_tower()
+# Broad clipped corners leave the flanks open from the match camera.
+func hq_block(key: String, at: Vector3, size: Vector3, cut: float) -> void:
+	var x := size.x*0.5
+	var z := size.z*0.5
+	var foot := at-Vector3.UP*size.y*0.5
+	var up := Vector3.UP*size.y
+	var corners := [Vector3(-x+cut,0,-z),Vector3(x-cut,0,-z),Vector3(x,0,-z+cut),
+		Vector3(x,0,z-cut),Vector3(x-cut,0,z),Vector3(-x+cut,0,z),Vector3(-x,0,z-cut),Vector3(-x,0,-z+cut)]
+	for i in 8:
+		var a: Vector3 = foot+corners[i]
+		var b: Vector3 = foot+corners[(i+1)%8]
+		quad(key,a,a+up,b+up,b)
+		triangle(key,foot+up,b+up,a+up)
+		triangle(key,foot,a,b)
 
-func foundation() -> void:
-	# A dark stone dock the size of the footprint, chamfered at the corners.
-	var outline := [Vector2(-1.38, -1.5), Vector2(1.38, -1.5), Vector2(1.5, -1.38), Vector2(1.5, 1.38),
-		Vector2(1.38, 1.5), Vector2(-1.38, 1.5), Vector2(-1.5, 1.38), Vector2(-1.5, -1.38)]
-	for i in range(outline.size()):
-		var a: Vector2 = outline[i]
-		var b: Vector2 = outline[(i + 1) % outline.size()]
-		face("stone", Vector3(0, 0.16, 0), Vector3(a.x, 0.16, a.y), Vector3(b.x, 0.16, b.y), Vector3(0, 0.16, 0))
-		face("stone_dark", Vector3(a.x, 0, a.y), Vector3(a.x, 0.16, a.y), Vector3(b.x, 0.16, b.y), Vector3(b.x, 0, b.y))
-	box("stone_dark", Vector3(0, 0.22, -0.1), Vector3(2.5, 0.12, 2.0))
-	# Steps up to the gate.
-	for i in range(3):
-		box("stone", Vector3(0, 0.05 + i * 0.06, -1.32 + i * 0.1), Vector3(1.0 - i * 0.12, 0.06, 0.24))
+func hq_court() -> void:
+	hq_block("iron", Vector3.ZERO+Vector3.UP*.076, Vector3(3.99,.152,3.99), .66)
+	hq_block("stone", Vector3(0,.174,0), Vector3(3.91,.075,3.91), .64)
+	hq_block("steel", Vector3(0,.348,.036), Vector3(3.68,.30,3.55), .58)
+	hq_block("iron", Vector3(0,.88,.13), Vector3(3.47,1.01,3.10), .53)
+	hq_block("stone", Vector3(0,1.414,.13), Vector3(3.56,.113,3.14), .53)
+	hq_block("steel", Vector3(0,1.528,.13), Vector3(3.47,.125,3.11), .55)
+	# Recessed gate and facade. The posters are mounted by Building.cs.
+	for i in 5:
+		var height := .066*(i+1)
+		box("stone" if i%2==0 else "ivory", Vector3(0,.143+height*.5,-1.948+i*.097), Vector3(1.514-i*.078,height,.102))
+	box("soot", Vector3(0,.945,-1.505), Vector3(1.43,1.09,.16))
+	for side in [-1,1]:
+		var x: float = side*.598
+		box("steel", Vector3(side*.243,.95,-1.587), Vector3(.465,1.04,.048))
+		box("brass", Vector3(side*.211,.946,-1.618), Vector3(.058,.683,.03))
+		box("ivory",Vector3(x,.906,-1.535),Vector3(.21,1.164,.168))
+		for y in [.444,1.37]:
+			box("brass",Vector3(x,y,-1.56),Vector3(.268,.148,.233))
+		box("iron",Vector3(x,.916,-1.648),Vector3(.127,.43,.105))
+		box("glass",Vector3(x,.916,-1.712),Vector3(.072,.324,.051))
+	box("iron",Vector3(0,1.721,-1.492),Vector3(2.04,.485,.265))
+	for side in [-1,1]:
+		for y in [1.651,1.788]:
+			cylinder("brass",Vector3(side*.932,y,-1.635),.044,.053,.045,Basis(Vector3.RIGHT,-PI/2),6)
+	for y in [1.491,1.95]:
+		box("gold",Vector3(0,y,-1.565),Vector3(2.062,.053,.19))
+	# Three stepped feathers on either side of the diamond seal.
+	var front := Basis(Vector3.RIGHT,-PI/2)
+	for side in [-1,1]:
+		for i in 3:
+			var y := 2.36-i*.106
+			beam("gold" if i==0 else "brass",Vector3(side*.133,y-.095,-1.415),Vector3(side*(.967-.186*i),y+.084,-1.415),.09,.158)
+	cylinder("iron",Vector3(0,2.193,-1.341),.318,.36,.294,front,16)
+	cylinder("gold",Vector3(0,2.193,-1.512),.263,.283,.083,front,16)
+	cylinder("soot",Vector3(0,2.193,-1.565),.208,.208,.042,front,16)
+	box("glass",Vector3(0,2.193,-1.597),Vector3(.205,.205,.054),Basis(Vector3.BACK,PI/4))
 
-func main_hall() -> void:
-	var lo := 0.28
-	var hi := 1.74
-	box("plaster", Vector3(0, (lo + hi) * 0.5, -0.15), Vector3(2.3, hi - lo, 1.7))
-	# Darker stone courses read as layered masonry; soot gathers under the cornice.
-	for i in range(5):
-		var y := lo + 0.22 + i * 0.27
-		box("plaster_trim", Vector3(0, y, -1.004), Vector3(2.3, 0.035, 0.012))
-		for side in [-1.0, 1.0]:
-			box("plaster_trim", Vector3(side * 1.154, y, -0.15), Vector3(0.012, 0.035, 1.7))
-	box("soot", Vector3(0, hi - 0.08, -0.15), Vector3(2.32, 0.16, 1.72))
-	box("iron", Vector3(0, hi + 0.02, -0.15), Vector3(2.44, 0.07, 1.84))
-	box("brass", Vector3(0, hi - 0.03, -1.07), Vector3(2.38, 0.035, 0.03))
-	# Iron pilasters with rivets at the corners.
-	for x in [-1.13, 1.13]:
-		for z in [-0.98, 0.68]:
-			box("iron", Vector3(x, (lo + hi) * 0.5, z), Vector3(0.14, hi - lo, 0.14))
-			for i in range(5):
-				sphere("iron_light", Vector3(x + signf(x) * 0.072, lo + 0.18 + i * 0.28, z), 0.018)
-	# Tall arched windows down both sides, lit from inside.
-	for side in [-1.0, 1.0]:
-		for z in [-0.55, 0.0, 0.45]:
-			arched_window(Vector3(side * 1.152, 0.95, z), side)
+func hq_wing(side: float) -> void:
+	var x := side*1.08
+	box("ivory",Vector3(x,.948,-1.318),Vector3(.724,1.146,.61))
+	for y in [.412,1.454]:
+		box("iron",Vector3(x,y,-1.319),Vector3(.819,.111,.673))
+	box("steel",Vector3(x,1.807,-1.275),Vector3(.718,.6,.565))
+	box("ivory",Vector3(x,2.021,-1.278),Vector3(.744,.127,.609))
+	# Faceted shoulders run up to the power drum. Each team stripe is a
+	# recessed inlay between two exposed iron ribs.
+	hq_block("iron",Vector3(x*1.127,1.818,-1.259),Vector3(.82,.373,.734),.126)
+	hq_block("brass",Vector3(x*1.127,1.966,-1.259),Vector3(.88,.1,.76),.13)
+	for dx in [-.247,.247]:
+		box("gold",Vector3(x+dx,.928,-1.638),Vector3(.044,.903,.048))
+	for y in [.552,1.289]:
+		box("brass",Vector3(x,y,-1.638),Vector3(.53,.064,.051))
+	var low := Vector3(side*1.257,1.956,-1.314)
+	var high := Vector3(side*.648,3.268,-.645)
+	var axis := (high-low).normalized()
+	var across := Vector3(-axis.z,0,axis.x).normalized()
+	var frame := Basis(across,axis,across.cross(axis))
+	var length := high.distance_to(low)
+	var center := low.lerp(high,.5)
+	box("iron",center,Vector3(.69,length,.383),frame)
+	box("banner",center+frame.z*.214,Vector3(.368,length,.07),frame)
+	for edge in [-1,1]:
+		box("ivory",center+frame.x*edge*.267+frame.z*.184,Vector3(.14,length,.177),frame)
+	for t in [.12,.84]:
+		box("brass",low.lerp(high,t)+frame.z*.163,Vector3(.723,.092,.289),frame)
+	for edge in [-1,1]:
+		for t in [.15,.815]:
+			cylinder("iron",low.lerp(high,t)+frame.z*.33+frame.x*edge*.258,.04,.047,.047,frame*Basis(Vector3.RIGHT,PI/2),6)
+	# Administrative galleries over the lower ashlar plinth.
+	for i in 5:
+		var z := -.78+.385*i
+		box("brick",Vector3(1.737*side,.924,z),Vector3(.086,.88,.368))
+		box("soot",Vector3(1.788*side,.966,z),Vector3(.05,.706,.275))
+		box("ember",Vector3(1.816*side,.986,z),Vector3(.023,.519,.175))
+		box("iron",Vector3(1.842*side,.986,z),Vector3(.04,.069,.209))
+	for z in [-.979,.178,.969]:
+		box("ivory",Vector3(1.811*side,.98,z),Vector3(.154,1.055,.114))
+		beam("iron",Vector3(1.913*side,.302,z),Vector3(1.797*side,.816,z),.132,.165)
+	for i in 2:
+		var px := (1.304+.26*i)*side
+		cylinder("copper", Vector3(px,1.719,-.053),.105,.105,1.67,Basis(Vector3.RIGHT,PI/2),10)
+		cylinder("iron",Vector3(px,1.719,-.88),.121,.127,.101,Basis(Vector3.RIGHT,PI/2),10)
+		cylinder("soot",Vector3(px,1.719,-.937),.081,.081,.021,Basis(Vector3.RIGHT,PI/2),10)
+		for z in [-.692,.45]:
+			cylinder("brass",Vector3(px,1.719,z),.138,.138,.085,Basis(Vector3.RIGHT,PI/2),10)
 
-func arched_window(center: Vector3, side: float) -> void:
-	var outward := Vector3(side, 0, 0)
-	box("iron", center + outward * 0.012, Vector3(0.03, 0.62, 0.3))
-	box("glass", center + outward * 0.03, Vector3(0.012, 0.5, 0.2))
-	cylinder("glass", center + Vector3(0, 0.25, 0) + outward * 0.03, 0.1, 0.1, 0.012, Basis(Vector3.FORWARD, PI * 0.5), 10)
-	cylinder("iron", center + Vector3(0, 0.25, 0) + outward * 0.018, 0.15, 0.15, 0.024, Basis(Vector3.FORWARD, PI * 0.5), 10)
-	box("iron_light", center + outward * 0.04, Vector3(0.01, 0.5, 0.018))
-	box("stone", center + Vector3(0, -0.33, 0) + outward * 0.03, Vector3(0.07, 0.05, 0.36))
+func hq_boiler(side: float) -> void:
+	var center := Vector3(HQ_FLUE.x*side,0,HQ_FLUE.z)
+	cylinder("iron",center+Vector3.UP*.716,.446,.508,1.036,Basis.IDENTITY,12)
+	cylinder("brick",center+Vector3.UP*1.812,.327,.41,1.438,Basis.IDENTITY,12)
+	cylinder("steel",center+Vector3.UP*2.924,.229,.278,.949)
+	for y in [.56,1.178,2.217,2.502]:
+		var r: float = .556-y*.07
+		cylinder("iron",center+Vector3.UP*y,r,r,.112,Basis.IDENTITY,12)
+	cylinder("banner",center+Vector3.UP*2.809,.272,.285,.238)
+	cylinder("iron",center+Vector3.UP*3.012,.267,.277,.097)
+	cylinder("brass",center+Vector3.UP*3.282,.319,.26,.164)
+	cylinder("iron",center+Vector3.UP*3.38,.336,.33,.083)
+	cylinder("soot",center+Vector3.UP*3.429,.255,.255,.032)
+	for j in 6:
+		var a := j*TAU/6
+		var dir := Vector3(sin(a),0,cos(a))
+		beam("steel",center+dir*.407+Vector3.UP*1.178,center+dir*.322+Vector3.UP*2.518,.082,.091)
+	beam("iron",center+Vector3.UP*2.496,Vector3(side*.633,3.284,.568),.103,.111)
+	beam("brass",center+Vector3.UP*2.21,Vector3(side*.732,2.51,.661),.135,.142)
+	# Return mains on the back wall.
+	for i in 2:
+		var z := 1.277+i*.293
+		cylinder("copper", Vector3(side*.555,1.716,z),.123,.123,1.126,Basis(Vector3.BACK,PI/2),10)
+		cylinder("brass",Vector3(side*.686,1.716,z),.153,.153,.102,Basis(Vector3.BACK,PI/2),10)
 
-func mansard_roof() -> void:
-	# Painted iron (team colour) mansard over the hall, iron cresting along the top.
-	var y0 := 1.78
-	var y1 := 2.18
-	var b := [Vector3(-1.22, y0, -1.06), Vector3(1.22, y0, -1.06), Vector3(1.22, y0, 0.76), Vector3(-1.22, y0, 0.76)]
-	var t := [Vector3(-0.86, y1, -0.74), Vector3(0.86, y1, -0.74), Vector3(0.86, y1, 0.44), Vector3(-0.86, y1, 0.44)]
-	var keys := ["roof", "roof_mid", "roof", "roof_light"]
-	for i in range(4):
-		face(keys[i], b[i], b[(i + 1) % 4], t[(i + 1) % 4], t[i])
-	face("iron", t[0], t[1], t[2], t[3])
-	for i in range(4): # Seams between the painted plates.
-		beam("iron", b[i], t[i], 0.035, 0.035)
-	for i in range(9):
-		var x := -0.8 + i * 0.2
-		box("iron", Vector3(x, y1 + 0.07, -0.74), Vector3(0.02, 0.14, 0.02))
-		box("iron", Vector3(x, y1 + 0.07, 0.44), Vector3(0.02, 0.14, 0.02))
-	box("iron", Vector3(0, y1 + 0.14, -0.74), Vector3(1.72, 0.02, 0.02))
-	box("iron", Vector3(0, y1 + 0.14, 0.44), Vector3(1.72, 0.02, 0.02))
+func hq_engine() -> void:
+	# Stepped drum, illuminated upper works and a ring of iron load columns.
+	cylinder("iron",Vector3(0,1.827,0),1.248,1.526,.674,Basis.IDENTITY,16)
+	cylinder("brass",Vector3(0,2.127,0),1.302,1.321,.097,Basis.IDENTITY,16)
+	cylinder("steel",Vector3(0,2.312,0),1.08,1.264,.315,Basis.IDENTITY,16)
+	cylinder("iron",Vector3(0,2.499,0),1.115,1.125,.148,Basis.IDENTITY,16)
+	cylinder("ember",Vector3(0,2.936,0),.845,.885,.789,Basis.IDENTITY,24)
+	cylinder("glass",Vector3(0,3.018,0),.859,.884,.341,Basis.IDENTITY,24)
+	for i in range(-2,3):
+		var a := Basis(Vector3.UP,i*.194)
+		box("ember",Vector3.UP*2.733-a.z*.906,Vector3(.123,.207,.053),a)
+	for i in 16:
+		var frame := Basis(Vector3.UP,i*TAU/16)
+		var axis := frame.z
+		box("iron",axis*.934+Vector3.UP*2.938,Vector3(.121,.829,.227),frame)
+		if i%2 == 0:
+			box("ivory",axis*1.036+Vector3.UP*2.907,Vector3(.163,.711,.104),frame)
+			box("gold",axis*1.035+Vector3.UP*3.265,Vector3(.216,.126,.162),frame)
+			box("brass",axis*1.062+Vector3.UP*2.61,Vector3(.228,.157,.208),frame)
+		else:
+			box("steel",axis*1.236+Vector3.UP*2.213,Vector3(.146,.357,.169),frame)
+	# Upper race beneath the gun shield, with visible clearance for the brass wheel.
+	cylinder("iron",Vector3(0,3.403,0),1.165,1.093,.158,Basis.IDENTITY,24)
+	cylinder("gold",Vector3(0,3.487,0),1.184,1.177,.058,Basis.IDENTITY,24)
+	cylinder("steel",Vector3(0,3.57,0),1.056,1.161,.119,Basis.IDENTITY,24)
+	cylinder("soot",Vector3(0,3.702,0),.576,.604,.24,Basis.IDENTITY,24)
+	cylinder("brass",Vector3(0,3.804,0),.683,.661,.064,Basis.IDENTITY,20)
 
-func gate() -> void:
-	var z := -1.0
-	# Riveted iron arch and double door.
-	box("iron", Vector3(0, 0.68, z - 0.04), Vector3(0.74, 0.8, 0.08))
-	cylinder("iron", Vector3(0, 1.08, z - 0.04), 0.37, 0.37, 0.08, Basis(Vector3.RIGHT, PI * 0.5), 16)
-	box("soot", Vector3(0, 0.66, z - 0.085), Vector3(0.56, 0.72, 0.02))
-	cylinder("soot", Vector3(0, 1.02, z - 0.085), 0.28, 0.28, 0.02, Basis(Vector3.RIGHT, PI * 0.5), 16)
-	box("iron_light", Vector3(0, 0.75, z - 0.1), Vector3(0.012, 0.86, 0.012))
-	for x in [-0.14, 0.14]:
-		for y in [0.45, 0.68, 0.91]:
-			sphere("brass", Vector3(x, y, z - 0.1), 0.018)
-	# Gilded crest of the house above the gate, team colour in its field.
-	cylinder("gold", Vector3(0, 1.38, z - 0.06), 0.17, 0.17, 0.05, Basis(Vector3.RIGHT, PI * 0.5), 16)
-	cylinder("banner", Vector3(0, 1.38, z - 0.09), 0.12, 0.12, 0.02, Basis(Vector3.RIGHT, PI * 0.5), 16)
-	for i in range(8):
-		var a := TAU * i / 8.0
-		box("gold", Vector3(cos(a) * 0.18, 1.38 + sin(a) * 0.18, z - 0.06), Vector3(0.06, 0.06, 0.05))
-	# A small gilt crown over the team colour.
-	box("gold", Vector3(0, 1.35, z - 0.1), Vector3(0.13, 0.035, 0.012))
-	for x in [-0.05, 0.0, 0.05]:
-		box("gold", Vector3(x, 1.4 if x == 0.0 else 1.39, z - 0.1), Vector3(0.025, 0.08 if x == 0.0 else 0.06, 0.012))
-		sphere("gold", Vector3(x, 1.445 if x == 0.0 else 1.425, z - 0.1), 0.013)
-	# Posters in the team colours, a gilt bar on top.
-	for x in [-0.4, 0.4]:
-		box("banner", Vector3(x, 0.72, z - 0.012), Vector3(0.22, 0.5, 0.012))
-		box("ivory", Vector3(x, 0.8, z - 0.02), Vector3(0.12, 0.12, 0.006))
-		box("gold", Vector3(x, 0.98, z - 0.02), Vector3(0.25, 0.03, 0.025))
-	# Gas lamps on iron posts at the foot of the steps.
-	for x in [-0.62, 0.62]:
-		cylinder("iron", Vector3(x, 0.55, -1.38), 0.025, 0.035, 0.8)
-		box("iron", Vector3(x, 0.98, -1.38), Vector3(0.13, 0.03, 0.13))
-		box("glass", Vector3(x, 1.06, -1.38), Vector3(0.09, 0.13, 0.09))
-		cylinder("iron", Vector3(x, 1.15, -1.38), 0.0, 0.08, 0.07, Basis.IDENTITY, 4)
+# A hollow flywheel turns independently of the armoured gunhouse.
+func hq_rotor() -> ArrayMesh:
+	for i in 24:
+		var a := Basis(Vector3.UP,i*TAU/24)
+		var b := Basis(Vector3.UP,(i+1)*TAU/24)
+		beam("brass",a.z*.931,b.z*.931,.173,.143)
+		if i%2 == 0:
+			box("gold",a.z*1.066,Vector3(.144,.139,.163),a)
+		if i%3 == 0:
+			box("brass",a.z*.736,Vector3(.13,.104,.398),a)
+			cylinder("iron",a.z*.933+Vector3.UP*.079,.041,.058,.048,Basis.IDENTITY,6)
+	return hq_mesh("TownHallGear_0")
 
-func boiler_house() -> void:
-	# Riveted iron annex behind the hall feeding both chimneys.
-	box("iron", Vector3(0, 0.9, 1.05), Vector3(2.36, 1.24, 0.74))
-	box("soot", Vector3(0, 1.48, 1.05), Vector3(2.38, 0.08, 0.76))
-	for i in range(7):
-		var x := -1.0 + i * 0.333
-		box("iron_light", Vector3(x, 0.9, 1.425), Vector3(0.03, 1.2, 0.012))
-	for side in [-1.0, 1.0]:
-		cylinder("copper", Vector3(side * 0.35, 1.62, 0.95), 0.06, 0.06, 0.4, Basis(Vector3.FORWARD, PI * 0.5))
-		cylinder("brass", Vector3(side * 0.12, 1.62, 0.95), 0.08, 0.08, 0.05, Basis(Vector3.FORWARD, PI * 0.5))
-	# Coal heap and barrels by the boiler doors.
-	sphere("soot", Vector3(-0.9, 0.3, 1.24), 0.18, 0.55)
-	for x in [0.85, 1.02]:
-		cylinder("iron", Vector3(x, 0.38, 1.33), 0.08, 0.08, 0.2)
+func hq_gunhouse() -> ArrayMesh:
+	cylinder("iron",Vector3(0,-.337,0),.665,.694,.22,Basis.IDENTITY,16)
+	hq_block("steel",Vector3(0,-.048,.058),Vector3(1.414,.487,1.133),.213)
+	hq_block("ivory",Vector3(0,.222,.103),Vector3(1.318,.115,.964),.212)
+	hq_block("iron",Vector3(0,.306,.109),Vector3(1.218,.083,.881),.209)
+	# Raised command cupola with an all-round strip of observation windows.
+	for side in [-1,1]:
+		box("iron",Vector3(side*.461,.337,.147),Vector3(.163,.085,.505))
+		for z in [-.011,.139,.289]:
+			box("ember",Vector3(side*.461,.383,z),Vector3(.105,.028,.071))
+	cylinder("brass",Vector3(0,.376,.129),.428,.502,.119,Basis.IDENTITY,12)
+	cylinder("glass",Vector3(0,.475,.129),.335,.337,.102,Basis.IDENTITY,12)
+	for i in 8:
+		var frame := Basis(Vector3.UP,i*TAU/8)
+		box("iron",Vector3(0,.475,.129)+frame.z*.341,Vector3(.091,.126,.067),frame)
+	cylinder("iron",Vector3(0,.53,.129),.397,.403,.075,Basis.IDENTITY,16)
+	cylinder("brass",Vector3(0,.595,.129),.244,.377,.096,Basis.IDENTITY,16)
+	cylinder("gold",Vector3(0,.652,.129),.184,.237,.027,Basis.IDENTITY,16)
+	for side in [-1,1]:
+		var x: float = side*.62
+		box("iron",Vector3(x,0,-.522),Vector3(.19,.504,.823))
+		cylinder("brass",Vector3(x,0,-.751),.24,.242,.275,Basis(Vector3.BACK,PI/2))
+		cylinder("iron",Vector3(x*1.24,0,-.751),.164,.175,.075,Basis(Vector3.BACK,PI/2),10)
+		cylinder("gold",Vector3(x*1.314,0,-.751),.089,.095,.048,Basis(Vector3.BACK,PI/2),6)
+		cylinder("copper",Vector3(x*1.18,0,.134),.131,.131,.637,Basis(Vector3.RIGHT,PI/2))
+		for z in [-.058,.324]:
+			cylinder("brass",Vector3(x*1.18,0,z),.15,.15,.074,Basis(Vector3.RIGHT,PI/2))
+	return hq_mesh("TownHallTurret")
 
-func chimney(side: float) -> void:
-	var x := side * 0.72
-	var z := 1.05
-	cylinder("brick", Vector3(x, 2.95, z), 0.24, 0.31, 2.9, Basis.IDENTITY, 16)
-	cylinder("brick_dark", Vector3(x, 1.6, z), 0.34, 0.36, 0.25, Basis.IDENTITY, 16)
-	for y in [2.1, 2.9, 3.7]: # Iron hoops.
-		var r := lerpf(0.31, 0.24, (y - 1.5) / 2.9) + 0.02
-		cylinder("iron", Vector3(x, y, z), r, r, 0.07, Basis.IDENTITY, 16)
-	# Soot climbs the top of the stack.
-	cylinder("soot", Vector3(x, 4.22, z), 0.245, 0.25, 0.36, Basis.IDENTITY, 16)
-	cylinder("iron", Vector3(x, 4.42, z), 0.29, 0.29, 0.07, Basis.IDENTITY, 16)
-	cylinder("soot", Vector3(x, 4.45, z), 0.2, 0.2, 0.02, Basis.IDENTITY, 16)
+func hq_barrel() -> ArrayMesh:
+	var axis := Basis(Vector3.RIGHT,-PI/2)
+	cylinder("iron",Vector3(0,0,-.453),.131,.177,1.071,axis,12)
+	cylinder("brass",Vector3(0,0,-.191),.185,.211,.375,axis,12)
+	for z in [-.064,-.324,-.739]:
+		cylinder("steel",Vector3(0,0,z),.194,.2,.078,axis,12)
+	cylinder("iron",Vector3(0,0,-.898),.18,.156,.228,axis,12)
+	cylinder("gold",Vector3(0,0,-1.01),.186,.187,.067,axis,12)
+	cylinder("soot",Vector3(0,0,-1.046),.132,.132,.017,axis,12)
+	return hq_mesh("TownHallBarrel")
 
-func clock_tower() -> void:
-	var z := -0.35
-	var top := 3.12
-	box("plaster", Vector3(0, (1.74 + top) * 0.5, z), Vector3(0.64, top - 1.74, 0.64))
-	for x in [-0.32, 0.32]:
-		for dz in [-0.32, 0.32]:
-			box("iron", Vector3(x, (1.74 + top) * 0.5, z + dz), Vector3(0.07, top - 1.74, 0.07))
-	box("gold", Vector3(0, top, z), Vector3(0.74, 0.07, 0.74))
-	box("soot", Vector3(0, 2.0, z), Vector3(0.66, 0.1, 0.66))
-	# Gilded clock faces on all four sides, hands at ten past ten.
-	for i in range(4):
-		var basis := Basis(Vector3.UP, i * PI * 0.5)
-		var out := basis * Vector3(0, 0, -1)
-		var face_center := Vector3(0, 2.78, z) + out * 0.33
-		var disc := basis * Basis(Vector3.RIGHT, PI * 0.5)
-		cylinder("gold", face_center, 0.25, 0.25, 0.04, disc, 20)
-		cylinder("ivory", face_center + out * 0.022, 0.2, 0.2, 0.01, disc, 20)
-		for h in range(12):
-			var a := TAU * h / 12.0
-			box("iron", face_center + out * 0.03 + basis * Vector3(cos(a) * 0.17, sin(a) * 0.17, 0), Vector3(0.022, 0.022, 0.006), basis)
-		box("iron", face_center + out * 0.034 + basis * Vector3(-0.05, 0.035, 0), Vector3(0.025, 0.13, 0.008), basis * Basis(Vector3.FORWARD, 0.95))
-		box("iron", face_center + out * 0.034 + basis * Vector3(0.06, 0.045, 0), Vector3(0.022, 0.16, 0.008), basis * Basis(Vector3.FORWARD, -0.9))
-		sphere("gold", face_center + out * 0.04, 0.02)
-	# Gilded onion dome and spire with the house pennant.
-	sphere("gold", Vector3(0, top + 0.22, z), 0.3, 1.0)
-	cylinder("gold", Vector3(0, top + 0.6, z), 0.02, 0.07, 0.4)
-	sphere("gold", Vector3(0, top + 0.84, z), 0.05)
-	var a := Vector3(0.02, top + 0.8, z)
-	face("banner", a, Vector3(0.55, top + 0.76, z), Vector3(0.48, top + 0.62, z), Vector3(0.02, top + 0.64, z))
-	# Gear axles out of both tower sides (the gears themselves turn: tower_gear nodes).
-	for side in [-1.0, 1.0]:
-		cylinder("iron", Vector3(side * 0.34, 2.3, z), 0.05, 0.05, 0.08, Basis(Vector3.FORWARD, PI * 0.5))
-		var center := Vector3(side * 0.37, 2.3, z) * BAKE
-		gears.append(["TowerGear" + ("Left" if side < 0 else "Right"), 0.27, 14, center,
-			Basis(Vector3.FORWARD, PI * 0.5), 0.55 * side])
+func hq_mesh(key: String) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	for name: String in surfaces:
+		var st: SurfaceTool = surfaces[name]
+		var arrays := st.commit_to_arrays()
+		if arrays[Mesh.ARRAY_VERTEX] != null and !arrays[Mesh.ARRAY_VERTEX].is_empty():
+			st.commit(mesh)
+		st.clear()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_material(materials[name])
+	var path := "res://buildings/meshes/" + key + ".res"
+	assert(ResourceSaver.save(mesh,path,ResourceSaver.FLAG_COMPRESS) == OK)
+	return load(path)
 
-# ── Gears (separate meshes so they can turn) ──
+func hq_mount(hall: Node3D) -> void:
+	var turret := MeshInstance3D.new()
+	turret.name = "Turret"
+	turret.mesh = hq_gunhouse()
+	turret.position.y = HQ_TRUNNION
+	hall.add_child(turret)
+	turret.owner = hall
+	var cradle := Node3D.new()
+	cradle.name = "Cradle"
+	cradle.position.z = -.751
+	turret.add_child(cradle)
+	cradle.owner = hall
+	var barrel := hq_barrel()
+	for side in [-1,1]:
+		var gun := MeshInstance3D.new()
+		gun.name = "Left" if side < 0 else "Right"
+		gun.mesh = barrel
+		gun.position.x = side*.236
+		cradle.add_child(gun)
+		gun.owner = hall
+		var muzzle := Marker3D.new()
+		muzzle.name = "Muzzle"
+		muzzle.position.z = -1.061
+		gun.add_child(muzzle)
+		muzzle.owner = hall
 
 func gear_mesh(radius: float, teeth: int) -> ArrayMesh:
 	var saved := surfaces
@@ -397,26 +481,15 @@ func smoke(name: String, at: Vector3) -> CPUParticles3D:
 
 func save_hall() -> void:
 	DirAccess.make_dir_recursive_absolute("res://buildings/meshes")
-	var mesh := ArrayMesh.new()
-	for key: String in surfaces:
-		surfaces[key].commit(mesh)
-	var enlarged := ArrayMesh.new()
-	for surface in range(mesh.get_surface_count()):
-		var part := SurfaceTool.new()
-		part.begin(Mesh.PRIMITIVE_TRIANGLES)
-		part.set_material(mesh.surface_get_material(surface))
-		part.append_from(mesh, surface, Transform3D(Basis.from_scale(BAKE), Vector3.ZERO))
-		part.commit(enlarged)
-	mesh = enlarged
+	var mesh := hq_mesh("TownHall")
 	var bounds := mesh.get_aabb()
 	assert(bounds.position.x >= -2.001 and bounds.end.x <= 2.001)
 	assert(bounds.position.z >= -2.001 and bounds.end.z <= 2.001)
 	assert(bounds.position.y >= -0.001)
-	assert(ResourceSaver.save(mesh, "res://buildings/meshes/TownHall.res", ResourceSaver.FLAG_COMPRESS) == OK)
 	var hall := Node3D.new()
 	hall.set_script(load("res://buildings/Building.cs"))
 	hall.name = "TownHall"
-	hall.set("HealthBarHeight", bounds.end.y + 0.35)
+	hall.set("HealthBarHeight", HQ_TIP + 0.35)
 	hall.set("ShotWidth", 0.18)
 	hall.set("ShotDuration", 0.2)
 	hall.set("ImpactRadius", 0.35)
@@ -424,29 +497,40 @@ func save_hall() -> void:
 	hall.set_meta("front", "-Z")
 	var visual := MeshInstance3D.new()
 	visual.name = "Visual"
-	visual.mesh = load("res://buildings/meshes/TownHall.res")
+	visual.mesh = mesh
 	hall.add_child(visual)
 	visual.owner = hall
-	var spinner := load("res://visuals/SpinningPart.cs")
-	var gear_meshes := {}
-	for spec in gears:
-		var key := "%.2f_%d" % [spec[1], spec[2]]
-		if not gear_meshes.has(key):
-			var path := "res://buildings/meshes/TownHallGear_%d.res" % gear_meshes.size()
-			assert(ResourceSaver.save(gear_mesh(spec[1], spec[2]), path, ResourceSaver.FLAG_COMPRESS) == OK)
-			gear_meshes[key] = load(path)
-		var gear := MeshInstance3D.new()
-		gear.name = spec[0]
-		gear.mesh = gear_meshes[key]
-		gear.transform = Transform3D(spec[4], spec[3])
-		gear.set_script(spinner)
-		gear.set("Speed", spec[5])
-		visual.add_child(gear)
-		gear.owner = hall
-	for side in [-1.0, 1.0]:
-		var stack := smoke("Smoke" + ("Left" if side < 0 else "Right"), Vector3(side * 0.72, 4.5, 1.05) * BAKE)
+	var wheel := MeshInstance3D.new()
+	wheel.name = "CrownWheel"
+	wheel.mesh = hq_rotor()
+	wheel.set_script(load("res://visuals/SpinningPart.cs"))
+	wheel.set("Speed",0.74)
+	wheel.position.y = 3.706
+	visual.add_child(wheel)
+	wheel.owner = hall
+	hq_mount(hall)
+	for side in [-1,1]:
+		var stack := smoke("Smoke" + ("Left" if side < 0 else "Right"), HQ_FLUE*Vector3(side,1,1))
+		stack.preprocess = 0
+		stack.lifetime = 3.35
+		stack.gravity = Vector3(.247,.115,.092)
+		stack.scale_amount_min = .45
+		stack.scale_amount_max = .71
 		visual.add_child(stack)
 		stack.owner = hall
+		var steam := smoke("Relief" + ("Left" if side < 0 else "Right"),Vector3(side*1.564,1.719,-.912))
+		steam.amount = 6
+		steam.lifetime = 2.3
+		steam.explosiveness = .865
+		steam.preprocess = 0.0
+		steam.direction = Vector3(.37*side,.62,-1)
+		steam.gravity = Vector3(.16,.63,0)
+		steam.scale_amount_min = .32
+		steam.scale_amount_max = .67
+		steam.color_ramp.colors = PackedColorArray([Color(.86,.86,.87,.76),Color(.82,.82,.84,.23),Color(.74,.81,.82,0)])
+		steam.color_ramp.offsets = PackedFloat32Array([0,.235,.54])
+		visual.add_child(steam)
+		steam.owner = hall
 	var selection := Area3D.new()
 	selection.name = "SelectionArea"
 	selection.collision_layer = 8
@@ -457,9 +541,9 @@ func save_hall() -> void:
 	selection.owner = hall
 	var collision := CollisionShape3D.new()
 	collision.name = "CollisionShape3D"
-	collision.position.y = bounds.end.y * .5
+	collision.position.y = HQ_TIP * .5
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(4, bounds.end.y, 4)
+	shape.size = Vector3(4, HQ_TIP, 4)
 	collision.shape = shape
 	selection.add_child(collision)
 	collision.owner = hall
@@ -469,16 +553,10 @@ func save_hall() -> void:
 	hall.add_child(entrance_marker)
 	entrance_marker.owner = hall
 	apply_server_footprint(hall)
-	# The hall fires from the clock tower top (after the footprint scale, in root space).
-	var muzzle := Marker3D.new()
-	muzzle.name = "Muzzle"
-	muzzle.position = Vector3(0, 3.3, -0.35) * BAKE * (visual.scale.x)
-	hall.add_child(muzzle)
-	muzzle.owner = hall
 	var scene := PackedScene.new()
 	assert(scene.pack(hall) == OK)
 	assert(ResourceSaver.save(scene, OUTPUT) == OK)
-	print("PASS: TownHall footprint ", hall.get_meta("footprint"), ", source mesh bounds ", bounds, ", gears ", gears.size())
+	print("PASS: TownHall footprint ", hall.get_meta("footprint"), ", source mesh bounds ", bounds, ", gun height ", HQ_TIP * visual.scale.y)
 	hall.free()
 
 func apply_server_footprint(building: Node3D) -> void:
