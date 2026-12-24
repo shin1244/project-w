@@ -1,6 +1,6 @@
 extends SceneTree
 ## Author the forests, clearings, lanes, town-hall meadows, and two expansion bays.
-## Run: Godot --headless --path . --script tools/plant_forest.gd
+## Run: Godot --headless --path . --script tools/models/plant_forest.gd
 const SPACING := 2
 
 func _initialize() -> void:

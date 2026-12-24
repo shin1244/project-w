@@ -2,7 +2,7 @@ using Godot;
 using System;
 using static SteamWalker;
 
-// 타카(units/models/SteamTaka.glb, tools/build_steam_taka.py)의 자세 계산. 서버를 모르고, TakaAnimation이 알려 준
+// 타카(units/models/SteamTaka.glb, tools/models/build_steam_taka.py)의 자세 계산. 서버를 모르고, TakaAnimation이 알려 준
 // 전환 시각·이동 거리·겨눌 자리·발사만으로 다리·몸통·철근총·사출기를 맞춘다. 좌표는 모델 단위이고 앞이 -Z다.
 //  - 이동 모드는 오른쪽 어깨 철근총으로 굵은 철근 하나를 곧게 쏜다.
 //  - 현장 모드는 몸을 앞으로 숙여 네 발을 박고, 등 뒤 사출기만 360도 돌려 철근 한 줄(넷)을 박격포처럼 쏜다.

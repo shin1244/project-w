@@ -34,7 +34,7 @@
 
 ![램머 이동 모드와 현장 모드, 경기 화면](images/steam-rammer.jpg)
 
-`previews/SteamKnight.tscn`은 실제 유닛 표시 코드를 돌려 보는 용도입니다. 예전 모델 굽기 스크립트(`tools/models/build_tier_one_units.gd -- --knight-only`), `units/models/KnightRig.tscn`과 2026-12-23까지 쓴 윈치형 모델(`units/models/WinchRammer.glb`, `units/models/foundry/Rammer*.glb`, `previews/FoundryRammer/`)은 경기에서 더 쓰지 않습니다.
+`previews/SteamKnight.tscn`은 실제 유닛 표시 코드를 돌려 보는 용도입니다.
 
 위에서 볼 때 램머는 보일러 뒤쪽 띠와 윈치 덮개, 타카는 보일러 뒤쪽 덮개와 철근총·사출기, 정비 워커는 크레인 균형추, 타설포는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
 
@@ -51,7 +51,7 @@
 
 ![타카 이동 모드 사격, 모드 전환, 현장 모드 사격, 경기 화면](images/steam-taka.jpg)
 
-`previews/Taka.tscn`은 실제 타카가 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 현장 모드 사격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_taka.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 기어 초상화도 함께 갱신합니다. 2026-12-23까지 쓴 레일건 보행 기체(`units/models/RebarWalkerRig.tscn`, `units/models/foundry/Taka*.glb`)는 경기에서 더 쓰지 않습니다.
+`previews/Taka.tscn`은 실제 타카가 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 현장 모드 사격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_taka.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 기어 초상화도 함께 갱신합니다.
 
 늑대는 높은 어깨와 낮은 허리, 긴 주둥이, 송곳니, 황색 눈을 가진 회색 짐승입니다. 마른 상처 사이로 양쪽 옆구리의 갈비뼈와 오른쪽 어깨뼈·뒷다리뼈가 부분적으로 드러나 언데드 느낌을 냅니다. 얼굴 오른쪽에는 관자놀이·눈썹뼈·광대뼈가 살짝 드러나며 노란 눈은 유지합니다. 작은 팔은 오른쪽 옆구리에서 나와 바닥에 닿지 않으며 네 발만 보행에 사용합니다. 연금술 실험체라서 등의 고유색 안장판에 유리 약품 실린더 두 개를 가죽끈으로 묶고, 구리관이 목덜미와 작은 팔로 들어갑니다. 목에는 끊어진 사슬이 달린 철 목줄, 왼쪽 귀에는 황동 번호표가 있고, 갈비 둘레에는 봉합 스테이플, 왼쪽 엉덩이와 작은 팔 뿌리에는 꿰맨 자국이 있습니다. 왼쪽 앞다리 아래쪽은 가죽 소켓·황동 실린더·강철 피스톤·쇠 발톱으로 된 의족입니다. Body·Head·Jaw·Tail·네 다리의 관절·ExtraArm을 나누어 호흡·보행·물기와 작은 팔의 움직임을 표시합니다. `tools/models/build_mutant_wolf.gd`를 실행하면 `units/models/MutantWolfRig.tscn`을 재생성하며 게임 중에는 메시를 만들지 않습니다. 클릭 영역은 외형에 맞췄고, 서버 충돌 반지름은 다른 병력·파일럿처럼 0.6입니다(나무 사이를 크루만 지나가게 한 2026-12-10 결정).
 
@@ -85,7 +85,7 @@
 
 ![타설포 걷기, 다리를 벌린 모드 전환, 현장 모드 포격, 경기 화면](images/pour-cannon.jpg)
 
-`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다. 외장 부품 `units/models/foundry/DrumBands.glb`·`MortarCab.glb`·`MortarJacket.glb`는 경기에서 더 쓰지 않습니다.
+`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다.
 
 ## 회복 유닛: ASH
 

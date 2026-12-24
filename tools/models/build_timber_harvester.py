@@ -1,4 +1,4 @@
-"""Blender 4.3. Run blender -b -t 4 -P tools/build_timber_harvester.py -- OUTPUT_DIR
+"""Blender 4.3. Run blender -b -t 4 -P tools/models/build_timber_harvester.py -- OUTPUT_DIR
 Build a jointed, presentation-only tier two walker. Blender -Y is forward.
 """
 from math import sin, cos, pi, radians

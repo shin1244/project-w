@@ -194,7 +194,7 @@ public partial class GolemAnimation : Node3D, ISkillPresentation
         for (int i = 0; i < _smoke.Length; i++) {
             float side = i % 2 == 0 ? -1 : 1;
             float age = Mathf.PosMod(_time * .45f + (float)i / _smoke.Length, 1);
-            // Chimney tops in Body space, matching tools/build_rune_golem.gd.
+            // Chimney tops in Body space, matching tools/models/build_rune_golem.gd.
             Vector3 top = _body.ToGlobal(new Vector3(side * .21f, 1.37f, .64f));
             _smoke[i].GlobalPosition = top + new Vector3(age * .25f, age * 1.1f, age * .2f);
             _smoke[i].Scale = Vector3.One * (.18f + age * .45f);

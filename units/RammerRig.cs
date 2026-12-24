@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using static SteamWalker;
 
-// 램머(units/models/SteamRammer.glb, tools/build_steam_rammer.py)의 자세 계산. 서버를 모르고, RammerAnimation이 알려 준
+// 램머(units/models/SteamRammer.glb, tools/models/build_steam_rammer.py)의 자세 계산. 서버를 모르고, RammerAnimation이 알려 준
 // 전환 시각·이동 거리·공격 시작만으로 다리·몸통·붐·쇠공을 맞춘다. 좌표는 모델 단위이고 앞이 -Z다.
 //  - 무게: 발이 땅에 닿아야 몸이 내려앉고, 힘을 쓸 때 몸과 무릎이 조금 떨린다.
 //  - 이동 모드 공격은 쇠공을 뒤로 끌어올렸다가 휘두르고, 현장 모드 공격은 표적 바로 위에서 떨어뜨린다.
