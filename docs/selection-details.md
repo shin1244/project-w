@@ -45,8 +45,6 @@ P/Q/W/E/R에 마우스를 올리면 이름과 설명을 즉시 툴팁으로 표�
 
 외형을 바꿔 PNG를 다시 만들 때만 개발자가 `tools/bake/BakeSelectionPortraits.tscn`을 그래픽 렌더러로 수동 실행합니다. 이 제작 도구는 게임 씬에서 참조하지 않으며, 일반 게임 실행이나 빌드에서 자동 실행되지 않습니다. 생성 후 Godot 편집기가 PNG를 임포트하면 새 이미지가 반영됩니다.
 
-검증: `./tests/run.ps1 -Check SelectionDetailsChecks`. [필수 테스트 안내](../tests/README.md).
-
 테스트는 실제 서버에 접속하지 않고 Main 씬에 스냅샷을 주입합니다.
 
 ![유닛 단일 선택](images/selection-single.png)

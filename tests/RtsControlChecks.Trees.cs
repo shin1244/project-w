@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 public partial class RtsControlChecks
 {
-    // Real left clicks on a tree of the synchronized map; the panel itself is SelectionDetailsChecks.
+    // Real left clicks on a tree of the synchronized map.
     private async Task CheckTreeClicks()
     {
         BeginSession();
