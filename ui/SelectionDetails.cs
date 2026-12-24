@@ -456,7 +456,7 @@ public partial class SelectionDetails : PanelContainer
             _queuePortraits[i].Texture = occupied ? _portraits.GetPortrait(UnitScene(_building.ProductionQueue[i])) : null;
             bool canCancel = occupied && Units.CanCancelTraining(_building, _building.ProductionJobs[i].Id);
             _queueFrames[i].MouseDefaultCursorShape = canCancel ? CursorShape.PointingHand : CursorShape.Arrow;
-            bool walking = occupied && i < _building.ProductionJobs.Count && !_building.ProductionJobs[i].Inside;
+            bool walking = occupied && i == 0 && !FrontInside(_building); // Later orders call their crews at their turn.
             string place = walking ? Lang.T("크루 오는 중") : i == 0 ? Lang.T("생산 중") : Lang.F("대기 {0}", i);
             _queuePortraits[i].Modulate = walking ? new Color(1, 1, 1, .45f) : Colors.White;
             _queueFrames[i].TooltipText = occupied ? $"{place} · {UnitName(_building.ProductionQueue[i])}" +

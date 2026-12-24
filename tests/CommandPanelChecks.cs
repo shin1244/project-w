@@ -1301,6 +1301,11 @@ public partial class CommandPanelChecks : Main
         Check(!producer.ProductionJobs[0].Inside && producer.ProductionJobs[1].Inside &&
             details.FindChildren("*", "Label", true, false).OfType<Label>().Any(label => label.Text.Contains(Lang.T("크루 오는 중"))),
             "A job whose worker is still walking is shown as on the way");
+        Receive("QUEUE 601 0 9002:2:7:0 9003:1:9:0");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(details.FindChildren("*", "", true, false).OfType<Control>().Count(control => control.TooltipText.Contains(Lang.T("크루 오는 중"))) == 1 &&
+            details.FindChildren("*", "", true, false).OfType<Control>().Any(control => control.TooltipText.Contains(Lang.F("대기 {0}", 1))),
+            "Only the front job calls its crew; a later one is shown waiting for its turn");
         before = _commands.Count;
         Units.RequestCancelTraining(producer, 9001);
         Units.RequestCancelTraining(producer, 9003);
