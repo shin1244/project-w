@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 from mathutils.noise import noise
 
-OUT = Path(__file__).resolve().parents[1] / "units/models/foundry"
+OUT = Path(__file__).resolve().parents[2] / "units/models/foundry"
 OUT.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

@@ -17,7 +17,7 @@ import struct
 import wave
 
 SAMPLE_RATE = 44100
-OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audio", "sfx")
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "audio", "sfx")
 
 
 def clamp(v, lo=-1.0, hi=1.0):

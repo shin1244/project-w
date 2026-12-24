@@ -1,4 +1,4 @@
-extends "res://tools/build_tier_two_base.gd"
+extends "res://tools/models/build_tier_two_base.gd"
 ## The research lab (기술연구소, server type 9): an academy's octagonal observatory gone a little
 ## shabby. Faded limestone, marble pilasters and arched windows glowing a faint arcane cyan, a
 ## columned portico with a company-lacquered door, a copper dome streaked with verdigris and a

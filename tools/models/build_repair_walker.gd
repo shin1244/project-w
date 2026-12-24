@@ -1,5 +1,5 @@
-extends "res://tools/build_tier_one_units.gd"
-## godot --headless --path . --script res://tools/build_repair_walker.gd
+extends "res://tools/models/build_tier_one_units.gd"
+## godot --headless --path . --script res://tools/models/build_repair_walker.gd
 ## Coordinates in assembly space. -Z is forward. The crane is just under six standing pilots tall.
 const AXLE := Basis(Vector3.FORWARD, PI/2)
 const FRONT := Basis(Vector3.RIGHT, PI/2)

@@ -144,7 +144,7 @@
 
 `LayoutGuides`에는 본진 마커, 공격로 경로, 활동 구역·확장 부지의 기준점이 있습니다. 기어의 실제 경유지는 JSON의 `lanes`를 사용합니다.
 
-유전 모델은 `tools/build_oilfield.gd`로 생성합니다. 네 위치는 `maps/Oilfield.tscn`을 그대로 인스턴스화해 메시와 재질을 공유하며 위치에 따른 크기 변형이나 회전을 하지 않습니다. `OilSeep.gdshader`가 기름 분출 지점마다 시차를 두고 천천히 솟았다 낮아지는 움직임을 만듭니다. 지형과 물리 판정은 움직이지 않으며 매 프레임 CPU에서 모델을 갱신하지 않습니다.
+유전 모델은 `tools/models/build_oilfield.gd`로 생성합니다. 네 위치는 `maps/Oilfield.tscn`을 그대로 인스턴스화해 메시와 재질을 공유하며 위치에 따른 크기 변형이나 회전을 하지 않습니다. `OilSeep.gdshader`가 기름 분출 지점마다 시차를 두고 천천히 솟았다 낮아지는 움직임을 만듭니다. 지형과 물리 판정은 움직이지 않으며 매 프레임 CPU에서 모델을 갱신하지 않습니다.
 
 ![공통 유전 모델과 기름 애니메이션 — 게임 엔진 미리보기](images/oilfield-animation.gif)
 
@@ -155,11 +155,11 @@
 클라이언트 프로젝트 루트에서 실행합니다. `Godot`은 설치한 Godot .NET 실행 파일 경로로 바꿉니다.
 
 ```text
-Godot --headless --path . --script tools/plant_forest.gd
-Godot --headless --path . --script tools/build_arena.gd
+Godot --headless --path . --script tools/models/plant_forest.gd
+Godot --headless --path . --script tools/models/build_arena.gd
 ```
 
-유전 외형을 수정할 때는 `Godot --headless --path . --script tools/build_oilfield.gd`로 공통 모델을 먼저 생성한 뒤 지형 캐시를 갱신합니다. 외형만 바꿀 때는 `plant_forest.gd`를 다시 실행할 필요가 없습니다.
+유전 외형을 수정할 때는 `Godot --headless --path . --script tools/models/build_oilfield.gd`로 공통 모델을 먼저 생성한 뒤 지형 캐시를 갱신합니다. 외형만 바꿀 때는 `plant_forest.gd`를 다시 실행할 필요가 없습니다.
 
 첫 명령은 생성 기준에 따라 `rows`·활동 구역·확장 부지·유전 메타데이터와 나무를 작성합니다. 기존 `spawn` 구역도 보존합니다. 두 번째 명령은 `maps/SymmetricArena.tscn`과 `maps/resources/`의 편집용 캐시를 갱신합니다. 이번 유전 추가로 맵 해시가 바뀌므로 이전 경기의 나무 변경 기록을 재사용하지 않습니다.
 

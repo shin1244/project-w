@@ -1,4 +1,4 @@
-extends "res://tools/build_fortress.gd"
+extends "res://tools/models/build_fortress.gd"
 ## The watchtower (감시탑, server type 6): a riveted steel lattice tower on concrete footings with an
 ## iron-grated lookout, a searchlight that sweeps slowly round (SpinningPart) and the fortress's steam
 ## cannon at 0.55 scale on a pedestal. Built on the server's 2x2 footprint at full scale.

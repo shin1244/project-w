@@ -9,6 +9,10 @@ obj/
 *.user
 *.suo
 
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+
 # Local sound audition page (python tools/synth_sfx.py --preview)
 audio/sfx-preview.html
 

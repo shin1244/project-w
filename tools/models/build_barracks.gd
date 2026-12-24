@@ -1,4 +1,4 @@
-extends "res://tools/build_town_hall.gd"
+extends "res://tools/models/build_town_hall.gd"
 ## 격납고 / Hangar. The three-by-two modelling grid scales to four-by-three in game.
 const FRONT := -0.46
 const BACK := 0.92

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Bake Blender's GLB into the shared building meshes, retaining the scene's selection and work nodes.
-## godot --headless --path . --script res://tools/build_workshop.gd -- /tmp/works/Workshop.glb
+## godot --headless --path . --script res://tools/models/build_workshop.gd -- /tmp/works/Workshop.glb
 
 func _initialize() -> void:
 	var document := GLTFDocument.new()

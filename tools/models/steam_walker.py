@@ -321,7 +321,7 @@ def export(name, instanced=()):
     """Joins every node's pieces into one mesh and writes units/models/<name>, or the path after `--`.
 
     instanced lists origin-built nodes whose bare mesh the game draws many times, so their mesh object keeps no transform."""
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     out = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else os.path.join(root, "units/models", name)
     PARENT[0] = None
     bpy.context.view_layer.update()

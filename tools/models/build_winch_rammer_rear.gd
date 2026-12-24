@@ -6,7 +6,7 @@ extends SceneTree
 # 차체 뒤 갑판에도 평형추·감은 사슬·상자를 얹는다(Body 아래 Rear*).
 # 상체 부품은 Chest 아래 "Rear*" 메시라 상체를 따라 움직이고, RammerAnimation.MergeParts가 Chest와 함께 합친다.
 # 다시 돌려도 Rear* 부품을 지우고 새로 붙인다.
-#   godot --headless -s res://tools/build_winch_rammer_rear.gd
+#   godot --headless -s res://tools/models/build_winch_rammer_rear.gd
 
 const PATH := "res://units/models/WinchRammer.glb"
 var _mats := {}

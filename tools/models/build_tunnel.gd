@@ -1,4 +1,4 @@
-extends "res://tools/build_supply.gd"
+extends "res://tools/models/build_supply.gd"
 ## The tunnel (땅굴, server type 11): one end of a paired company tunnel (docs/art-direction.md). A brick-lined
 ## shaft mouth under a riveted iron arch hood whose crown plate carries the company colour, mine rails running
 ## into the dark, two gas lamps at the entrance and a vent pipe breathing steam at the back.

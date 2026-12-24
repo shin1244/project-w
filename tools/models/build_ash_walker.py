@@ -1210,7 +1210,7 @@ def build_ash_walker() -> List[SceneNode]:
 
 
 def main() -> None:
-    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     out_path = os.path.join(repo_root, "units", "models", "AshWalker.glb")
     nodes = build_ash_walker()
     export_glb(nodes, out_path)

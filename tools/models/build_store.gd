@@ -1,4 +1,4 @@
-extends "res://tools/build_supply.gd"
+extends "res://tools/models/build_supply.gd"
 ## The company branch (브랜치, server type 2, key "store"): a forward drop-off where workers return
 ## wood and oil (docs/art-direction.md). A logistics depot, kept bright and unlike the black arsenal:
 ## a galvanised barrel-vault warehouse with a painted sliding door, a tall lattice jib crane over a

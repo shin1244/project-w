@@ -1,4 +1,4 @@
-extends "res://tools/build_supply.gd"
+extends "res://tools/models/build_supply.gd"
 ## 병기연구소 · Ordnance Lab. Source grid 3x2, scaled to the server's 4x3.
 const SCENE := "res://buildings/Forge.tscn"
 const MESH := "res://buildings/meshes/Forge.res"
