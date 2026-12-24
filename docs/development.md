@@ -36,7 +36,7 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 
 - **교전·설명 GIF**: 아래의 서버 없는 연출 장면(`previews/BattleStage.tscn`, `previews/DeathEffects.tscn`).
 - **대표 그림·건물 그림**(`header.png`, `commander-buildings.png`. 파일럿은 리메이크 예정이라 2026-12-15에 뺌): `tools/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
-- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 7분쯤 인력 사무소를 고른 장면, 파일럿 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 파일럿 화면에서 잘라 냅니다.
+- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 7분쯤 격납고를 고른 장면, 파일럿 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 파일럿 화면에서 잘라 냅니다.
 
 ```text
 Godot --path . res://tools/BakeReadmeArt.tscn -- --out=<컷 폴더>
@@ -78,7 +78,7 @@ network/          TCP 연결과 명령 문자열
 events/           서버 상태로 표시하는 마석·장비 상자와 그 효과
 units/            UnitManager, 공통 유닛 스크립트와 크루·기사·타카 씬
 resources/        ResourceManager, 자원 공통 스크립트와 나무 외형 4종
-buildings/        HQ·요새·시추탑·인력 사무소·병기연구소·감시탑·공장·기술연구소·석탄 시추기·땅굴 씬(옛 브랜치·숙소 모델은 보관만), 공통 공사 부지 표시
+buildings/        HQ·요새·시추탑·격납고·병기연구소·감시탑·공장·기술연구소·석탄 시추기·땅굴 씬(옛 브랜치·숙소 모델은 보관만), 공통 공사 부지 표시
 maps/             맵 장면과 서버와 공유하는 격자 데이터(test.json)
   resources/      지형 메시와 충돌 리소스
 previews/         서버 없이 보는 맵·유닛 미리보기

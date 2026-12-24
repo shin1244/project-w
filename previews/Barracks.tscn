@@ -23,7 +23,7 @@ tonemap_mode = 2
 
 [node name="BarracksPreview" type="Node3D"]
 script = ExtResource("2_preview")
-target_height = 2.3
+target_height = 1.94
 capture_path = "res://docs/images/barracks-preview.png"
 
 [node name="Barracks" parent="." instance=ExtResource("1_model")]
@@ -35,7 +35,7 @@ cast_shadow = 0
 
 [node name="Camera3D" type="Camera3D" parent="."]
 projection = 1
-size = 8.6
+size = 6.6
 current = true
 far = 80.0
 
@@ -50,9 +50,9 @@ shadow_bias = 0.1
 shadow_normal_bias = 1.0
 
 [node name="Fill" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.5, 2.0, 0)
-light_color = Color(0.65, 0.79, 1, 1)
-light_energy = 0.28
+rotation = Vector3(-0.51, 2.58, 0)
+light_color = Color(0.88, 0.90, 1, 1)
+light_energy = 0.67
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment")

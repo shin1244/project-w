@@ -33,7 +33,7 @@ $env:GODOT_BIN = 'C:\tools\Godot\Godot_console.exe' # 실제 설치 경로
 | 단일 검사 `-Check SiegeRamChecks` | SiegeRam | 자동 공성추 소환·체력·실제 우클릭 공격·서버 충돌 연출·정리 |
 | 단일 검사 `-Check SoundChecks` | Sound | 효과음을 내는 순간(기어 무음)·마석 알림·동시 재생 수와 최소 간격·화면 밖 소리 |
 | 단일 검사 `-Check RecoveryClientChecks` | RecoveryClient | 사령관, 상점·장비, 아이템 상자 우클릭·크루 배달, 귀환·효과 타이머, 액티브·패시브 강화 및 포인트 동기화, 역할·맵·연결 초기화 |
-| 단일 검사 `-Check SupportUpdateChecks` | SupportUpdate | 인력 사무소의 ASH(병기연구소 필요)·`HEALING`·의사 마나, 에테르 가격·잔액과 + 버튼, HUD 표시 폭·역할/맵 초기화 |
+| 단일 검사 `-Check SupportUpdateChecks` | SupportUpdate | 격납고의 ASH(병기연구소 필요)·`HEALING`·의사 마나, 에테르 가격·잔액과 + 버튼, HUD 표시 폭·역할/맵 초기화 |
 | 단일 검사 `-Check SettingsChecks` | Settings | 설정 기본값(영어·100%)·저장과 다시 읽기·버스 음량·언어 즉시 반영, 로비·경기 HUD 문장의 영어 번역 누락·자리 표시, 상점 아이템 이름(`key`)·효과(`effects`)의 영어와 한국어 대체 |
 | All | 중복을 제거한 27개 전체 | 테스트 구성 변경 또는 시스템 전반의 변경 |
 
@@ -71,7 +71,7 @@ $env:GODOT_BIN = 'C:\tools\Godot\Godot_console.exe' # 실제 설치 경로
 
 `CommandPanelChecks`는 서버 `REQUIRES_TIER`의 임의 티어 조건, 정의 미수신, 업그레이드 미완료·적 팀 상태, 잘못된 메시지, Z/X/C 조작, 배치 중 재잠금과 재접속 초기화를 검사합니다. `ConstructionSyncChecks`는 공장·기술연구소를 포함한 실제 Main 씬의 타입별 생성 연결도 검사합니다.
 
-`BuildingPlacementChecks`는 인력 사무소·병기연구소·공장의 배치 이미지 카탈로그가 실제 씬의 점유 크기와 일치하는지 확인합니다. 인력 사무소·병기연구소의 좌표 스냅·명령 전송·주변 건설 가능 영역도 씬에서 읽은 크기를 기준으로 검사합니다.
+`BuildingPlacementChecks`는 격납고·병기연구소·공장의 배치 이미지 카탈로그가 실제 씬의 점유 크기와 일치하는지 확인합니다. 격납고·병기연구소의 좌표 스냅·명령 전송·주변 건설 가능 영역도 씬에서 읽은 크기를 기준으로 검사합니다.
 
 CommandPanelChecks의 공장 검사는 임의 TRAIN_DEF의 목재·기름·시간·크루 필요 여부, 부족 자원·미완공·대기열 잠금, 잘못된 정의·세션 초기화, 생산·취소·랠리와 신규 유닛 생성 경로를 확인합니다. 공성 모드 검사는 최초 미수신 잠금, 잘못된 상태, 전환 중 재요청 차단, 혼합 선택·소유권·관전·크루 Z 우선순위, HIDE 이후 재등장 초기화를 포함합니다.
 
