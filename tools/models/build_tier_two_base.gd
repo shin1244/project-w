@@ -1,4 +1,4 @@
-extends "res://tools/build_supply.gd"
+extends "res://tools/models/build_supply.gd"
 ## Shared geometry for the two tier-two buildings, authored at final world scale.
 
 func apply_server_footprint(building: Node3D) -> void:

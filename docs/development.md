@@ -35,12 +35,12 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 `docs/images/store/`와 `docs/images/guide/`의 README 그림은 세 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-15).
 
 - **교전·설명 GIF**: 아래의 서버 없는 연출 장면(`previews/BattleStage.tscn`, `previews/DeathEffects.tscn`).
-- **대표 그림·건물 그림**(`header.png`, `commander-buildings.png`. 파일럿은 리메이크 예정이라 2026-12-15에 뺌): `tools/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
+- **대표 그림·건물 그림**(`header.png`, `commander-buildings.png`. 파일럿은 리메이크 예정이라 2026-12-15에 뺌): `tools/bake/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/bake/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
 - **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 7분쯤 격납고를 고른 장면, 파일럿 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 파일럿 화면에서 잘라 냅니다.
 
 ```text
-Godot --path . res://tools/BakeReadmeArt.tscn -- --out=<컷 폴더>
-python tools/compose-readme-art.py <컷 폴더> docs/images/store
+Godot --path . res://tools/bake/BakeReadmeArt.tscn -- --out=<컷 폴더>
+python tools/bake/compose-readme-art.py <컷 폴더> docs/images/store
 ```
 
 ### 교전 GIF
@@ -59,12 +59,12 @@ README의 교전 GIF는 서버 없이 `previews/BattleStage.tscn`에서 연출�
 
 ```text
 Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/BattleStage.tscn -- --capture=<프레임 폴더>
-python tools/pack-battle-gif.py <프레임 폴더> docs/images/store
+python tools/bake/pack-battle-gif.py <프레임 폴더> docs/images/store
 ```
 
 일부 장면만 다시 찍으려면 `--capture=` 뒤에 `--scenes=4,5,6`처럼 장면 번호를 붙입니다. 묶음 도구는 프레임 폴더에 있는 장면만 묶습니다.
 
-F6으로 열면 여섯 장면을 반복 재생합니다. 유닛 움직임은 실행마다 같고, 탑 연기 같은 입자만 조금씩 다릅니다. `tools/pack-battle-gif.py`(Pillow·NumPy 필요, Pillow 13에서는 자체 검증이 실패하므로 Pillow 11로 실행)는 프레임을 한 장씩 건너뛰어(약 7.5fps) 512×320으로 줄이고, 디더링 없이 127색 공용 팔레트로 바뀐 픽셀만 담은 GIF로 묶어 `docs/images/store/`에 장면 1~3은 `battle-1.gif`~`battle-3.gif`, 4~6은 `teamwork.gif`·`magic-stone.gif`·`hq-siege.gif`, 7~8은 `death-fall.gif`·`death-blast.gif`로 둡니다. 앞 프레임과 똑같은 프레임은 GIF가 앞 프레임에 합치므로 도구도 합쳐서 길이를 늘립니다. 팔레트는 옥트리 방식으로 뽑습니다. 중간 절단 방식은 팀 색이 바래고 파일도 더 큽니다. 카메라가 움직이는 교전 GIF는 한 개가 4MB 안팎이며(640×400에 디더링을 넣으면 7MB 가까이 됩니다), 카메라를 고정한 설명 GIF는 1.5MB 안쪽입니다(2026-12-15 하늘섬 바닥 무늬가 들어간 뒤 0.3~1.4MB). GIF는 Git 기록에 계속 남으므로 다시 찍을 때도 이 크기를 지킵니다. 레인저는 모델 오류로 아직 연출에 넣지 않았습니다.
+F6으로 열면 여섯 장면을 반복 재생합니다. 유닛 움직임은 실행마다 같고, 탑 연기 같은 입자만 조금씩 다릅니다. `tools/bake/pack-battle-gif.py`(Pillow·NumPy 필요, Pillow 13에서는 자체 검증이 실패하므로 Pillow 11로 실행)는 프레임을 한 장씩 건너뛰어(약 7.5fps) 512×320으로 줄이고, 디더링 없이 127색 공용 팔레트로 바뀐 픽셀만 담은 GIF로 묶어 `docs/images/store/`에 장면 1~3은 `battle-1.gif`~`battle-3.gif`, 4~6은 `teamwork.gif`·`magic-stone.gif`·`hq-siege.gif`, 7~8은 `death-fall.gif`·`death-blast.gif`로 둡니다. 앞 프레임과 똑같은 프레임은 GIF가 앞 프레임에 합치므로 도구도 합쳐서 길이를 늘립니다. 팔레트는 옥트리 방식으로 뽑습니다. 중간 절단 방식은 팀 색이 바래고 파일도 더 큽니다. 카메라가 움직이는 교전 GIF는 한 개가 4MB 안팎이며(640×400에 디더링을 넣으면 7MB 가까이 됩니다), 카메라를 고정한 설명 GIF는 1.5MB 안쪽입니다(2026-12-15 하늘섬 바닥 무늬가 들어간 뒤 0.3~1.4MB). GIF는 Git 기록에 계속 남으므로 다시 찍을 때도 이 크기를 지킵니다. 레인저는 모델 오류로 아직 연출에 넣지 않았습니다.
 
 ## 폴더
 
@@ -76,13 +76,20 @@ locale/           영어 번역(en.po). 원문은 코드의 한국어
 input/            마우스 입력과 맵 카메라
 network/          TCP 연결과 명령 문자열
 events/           서버 상태로 표시하는 마석·장비 상자와 그 효과
-units/            UnitManager, 공통 유닛 스크립트와 크루·기사·타카 씬
+units/            UnitManager, 공통 유닛 스크립트와 크루·헤비·기어·파일럿 씬
+  models/         유닛 GLB 모델·텍스처·리그 씬
 resources/        ResourceManager, 자원 공통 스크립트와 나무 외형 4종
 buildings/        HQ·요새·시추탑·격납고·병기연구소·감시탑·공장·기술연구소·석탄 시추기·땅굴 씬(옛 브랜치·숙소 모델은 보관만), 공통 공사 부지 표시
 maps/             맵 장면과 서버와 공유하는 격자 데이터(test.json)
   resources/      지형 메시와 충돌 리소스
+audio/            효과음 뱅크와 효과음 파일(audio/sfx/CREDITS.md)
+ui/               HUD·명령 패널·선택 정보·미니맵·초상화·건설 미리보기
+visuals/          셰이더·팀 재질·타격/사망 연출·하늘 배경
 previews/         서버 없이 보는 맵·유닛 미리보기
-tools/            맵 생성 도구
+tools/            로컬 실행·내보내기·AI 관전 스크립트
+  models/         Blender/Godot 3D 모델·맵 생성 스크립트
+  sfx/            효과음 합성 스크립트
+  bake/           초상화·건물 미리보기·README 그림/GIF 굽기 도구
 tests/            유닛·입력·맵 검증
 docs/             설명과 미리보기 이미지
 ```

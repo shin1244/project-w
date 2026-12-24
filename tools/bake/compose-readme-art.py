@@ -1,6 +1,6 @@
 """Compose the README store images from the cut-outs baked by tools/BakeReadmeArt.tscn.
 
-    godot --path . res://tools/BakeReadmeArt.tscn -- --out=<cut-out folder>
+    godot --path . res://tools/bake/BakeReadmeArt.tscn -- --out=<cut-out folder>
     python tools/compose-readme-art.py <cut-out folder> docs/images/store
 
 Writes header.png (title and the commander's heavies) and commander-buildings.png (HQ, hangar,

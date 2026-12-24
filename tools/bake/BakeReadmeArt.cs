@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 // README 그림용 모델 컷을 투명 배경 PNG로 굽는 개발 도구입니다. 게임 씬에서는 참조하지 않습니다.
-// godot --path . res://tools/BakeReadmeArt.tscn -- --out=<폴더>
+// godot --path . res://tools/bake/BakeReadmeArt.tscn -- --out=<폴더>
 // 배경·제목은 tools/compose-readme-art.py가 입힙니다.
 public partial class BakeReadmeArt : Node
 {

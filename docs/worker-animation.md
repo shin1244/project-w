@@ -18,7 +18,7 @@
 - `units/CrewAnimation.cs`: 서버 상태를 보고 클립과 소품을 전환. 피해나 채집량을 계산하지 않음.
 - `units/UnitState.cs`, `Unit.cs`: 유닛 공통 서버 상태와 대상 바라보기.
 - `UnitManager.Resources`: 자원 ID 조회에 사용하는 관리자. Main 씬에서 Resources 노드에 연결합니다.
-- `tools/build_worker_animations.gd`: 클립을 최초 값으로 다시 생성하는 도구. 실행하면 수동 편집한 클립을 덮어씀.
+- `tools/models/build_worker_animations.gd`: 클립을 최초 값으로 다시 생성하는 도구. 실행하면 수동 편집한 클립을 덮어씀.
 
 ## 서버 연결
 

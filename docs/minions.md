@@ -40,7 +40,7 @@ UNIT 101 15480 0 60.00 -6.00 2
 
 ![파일럿 시작 줌·경기 카메라 각도에서 본 블록 그래픽 기어, 3배 확대. 왼쪽부터 근접·화로·호위·원거리·전격·치유](images/tier-two-minions-game.png)
 
-미리보기는 `previews/TierTwoMinions.tscn`(`--capture`로 위 그림, `--capture --blocks`로 블록 그림, `--resolution 420x140 -- --capture --blocks --game-view`로 경기 줌 그림 저장)과 `previews/MinionFormation.tscn`(`--picker`로 근접 칸 선택 화면)입니다. 선택 초상화는 `tools/BakeSelectionPortraits.tscn -- --inspection-only`로 함께 만듭니다.
+미리보기는 `previews/TierTwoMinions.tscn`(`--capture`로 위 그림, `--capture --blocks`로 블록 그림, `--resolution 420x140 -- --capture --blocks --game-view`로 경기 줌 그림 저장)과 `previews/MinionFormation.tscn`(`--picker`로 근접 칸 선택 화면)입니다. 선택 초상화는 `tools/bake/BakeSelectionPortraits.tscn -- --inspection-only`로 함께 만듭니다.
 
 ## 편성 순서 변경
 

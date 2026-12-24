@@ -21,15 +21,15 @@
 
 `BuildingCatalog`와 서버 `building_defs.go`는 HQ 0, 요새 1, 브랜치 2(저장 구역이 반납을 맡아 2026-12-10 삭제, 번호는 비움), 숙소 3(인구를 없애며 2026-12-09 삭제, 번호는 비움), 격납고 4, 병기연구소 5, 감시탑 6, 시추탑 7, 공장 8, 기술연구소 9, 석탄 시추기 10, 땅굴 11 순서를 공유합니다. 건설 가능한 건물은 내 크루의 건설 메뉴에서 BUILD를 요청하고, 서버의 BUILDING/CONSTRUCTION 응답으로 부지와 진행률을 반영합니다.
 
-`Supply.tscn`(옛 숙소 모델)과 `Store.tscn`(옛 브랜치 모델)은 경기 씬(`Main.tscn`·`BuildingManager.SceneFor`)에서 연결을 끊었습니다(2026-12-16). 맵 장식이나 다른 건물로 다시 쓸 수 있게 모델·미리보기·굽는 도구 파일은 남겨 둡니다. 브랜치의 기본 경로는 `buildings/Store.tscn`, `previews/Store.tscn`, `tools/build_store.gd`이며 이름 키는 `store`입니다. 병기연구소는 `buildings/Forge.tscn`, `previews/Forge.tscn`, `tools/build_forge.gd`와 `forge`를 사용합니다. 병기연구소는 격납고와 같은 4×3이고 화덕의 불은 정적인 발광 메시입니다. 비용·공사·완공 외에 HQ·격납고 생산·취소·랠리도 연결되어 있습니다. 모은 기름은 HQ 업그레이드에 사용합니다.
+`Supply.tscn`(옛 숙소 모델)과 `Store.tscn`(옛 브랜치 모델)은 경기 씬(`Main.tscn`·`BuildingManager.SceneFor`)에서 연결을 끊었습니다(2026-12-16). 맵 장식이나 다른 건물로 다시 쓸 수 있게 모델·미리보기·굽는 도구 파일은 남겨 둡니다. 브랜치의 기본 경로는 `buildings/Store.tscn`, `previews/Store.tscn`, `tools/models/build_store.gd`이며 이름 키는 `store`입니다. 병기연구소는 `buildings/Forge.tscn`, `previews/Forge.tscn`, `tools/models/build_forge.gd`와 `forge`를 사용합니다. 병기연구소는 격납고와 같은 4×3이고 화덕의 불은 정적인 발광 메시입니다. 비용·공사·완공 외에 HQ·격납고 생산·취소·랠리도 연결되어 있습니다. 모은 기름은 HQ 업그레이드에 사용합니다.
 
 건물은 장식을 포함해 하나의 ArrayMesh로 묶습니다. 재질의 `banner` 영역은 기존 건물과 동일하게 인스턴스별 진영색을 지원합니다. 브랜치는 HQ보다 가로·세로 한 칸 작은 4×4이며, 기본 Entrance는 (0,0,-2)에 있습니다. 완성된 건물의 체력바 위치는 전체 모델 높이 위에 있습니다.
 
-HQ는 [아트 디렉션](../docs/art-direction.md)의 첫 적용 대상입니다. `tools/build_town_hall.gd`가 본체를 한 메시로 묶고, 시계탑 양옆 톱니는 별도 `MeshInstance3D`(`visuals/SpinningPart.cs`)로 두어 돌게 합니다. 굴뚝 연기는 `CPUParticles3D`입니다. 둘 다 `Visual` 아래에 있어 공사 중에는 숨고 진영색·안개 표시를 함께 따릅니다. 발사 위치 `Muzzle`은 시계탑 꼭대기입니다.
+HQ는 [아트 디렉션](../docs/art-direction.md)의 첫 적용 대상입니다. `tools/models/build_town_hall.gd`가 본체를 한 메시로 묶고, 시계탑 양옆 톱니는 별도 `MeshInstance3D`(`visuals/SpinningPart.cs`)로 두어 돌게 합니다. 굴뚝 연기는 `CPUParticles3D`입니다. 둘 다 `Visual` 아래에 있어 공사 중에는 숨고 진영색·안개 표시를 함께 따릅니다. 발사 위치 `Muzzle`은 시계탑 꼭대기입니다.
 
 ![HQ: 도는 톱니와 굴뚝 연기](../docs/images/town-hall-steampunk.gif)
 
-병기연구소의 증기 해머와 압력계 바늘은 `visuals/ReciprocatingPart.cs`로 같은 주기를 공유합니다. 해머가 들리면 바늘이 붉은 눈금 쪽으로 돌고 내려칠 때 원위치로 돌아옵니다. 연구가 끝나면 마지막 타격을 마치고 구동 톱니는 서서히 멈춥니다. 눈금은 연출용입니다. `tools/build_forge.gd`는 본체와 해머, 구동 톱니, 바늘을 별도 메시로 굽습니다.
+병기연구소의 증기 해머와 압력계 바늘은 `visuals/ReciprocatingPart.cs`로 같은 주기를 공유합니다. 해머가 들리면 바늘이 붉은 눈금 쪽으로 돌고 내려칠 때 원위치로 돌아옵니다. 연구가 끝나면 마지막 타격을 마치고 구동 톱니는 서서히 멈춥니다. 눈금은 연출용입니다. `tools/models/build_forge.gd`는 본체와 해머, 구동 톱니, 바늘을 별도 메시로 굽습니다.
 
 ![병기연구소의 압력계와 구동 톱니](../docs/images/arsenal-steam-hammer.gif)
 
@@ -173,18 +173,18 @@ Godot에서 장면을 열고 F6으로 실행합니다. 금색 테두리는 점�
 C# 프로젝트를 빌드한 뒤 실행합니다. Godot은 설치된 .NET 실행 파일 경로로 바꿉니다.
 
 ```text
-Godot --headless --path . --script tools/build_town_hall.gd
-Godot --headless --path . --script tools/build_tower.gd
-Godot --headless --path . --script tools/build_fortress.gd
-Godot --headless --path . --script tools/build_supply.gd
-Godot --headless --path . --script tools/build_store.gd
-Godot --headless --path . --script tools/build_barracks.gd
-Godot --headless --path . --script tools/build_forge.gd
-Godot --headless --path . --script tools/build_oil_derrick.gd
-Godot --headless --path . --script tools/build_coal_drill.gd
-Godot --headless --path . --script tools/build_tunnel.gd
-Godot --path . res://tools/BakeBuildingPreviews.tscn
-Godot --path . res://tools/BakeSelectionPortraits.tscn -- --defenses-only
+Godot --headless --path . --script tools/models/build_town_hall.gd
+Godot --headless --path . --script tools/models/build_tower.gd
+Godot --headless --path . --script tools/models/build_fortress.gd
+Godot --headless --path . --script tools/models/build_supply.gd
+Godot --headless --path . --script tools/models/build_store.gd
+Godot --headless --path . --script tools/models/build_barracks.gd
+Godot --headless --path . --script tools/models/build_forge.gd
+Godot --headless --path . --script tools/models/build_oil_derrick.gd
+Godot --headless --path . --script tools/models/build_coal_drill.gd
+Godot --headless --path . --script tools/models/build_tunnel.gd
+Godot --path . res://tools/bake/BakeBuildingPreviews.tscn
+Godot --path . res://tools/bake/BakeSelectionPortraits.tscn -- --defenses-only
 ```
 
 시추탑 이미지만 갱신하려면 두 베이크 도구에 `-- --oil-derrick-only`를 전달합니다. 배치 PNG와 `catalog.json`, 아군·적군 선택 초상화를 함께 저장합니다.
@@ -196,8 +196,8 @@ Godot --path . res://tools/BakeSelectionPortraits.tscn -- --defenses-only
 공장은 Blender 4.3에서 모델을 만들고 Godot에서 정적 본체, 플라이휠, 프레스 메시와 재질을 굽습니다. 아래 예시의 임시 폴더는 환경에 맞게 바꿉니다.
 
 ```sh
-blender -b -t 4 --python-exit-code 1 -P tools/build_workshop.py -- /tmp/works
-godot --headless --path . --script res://tools/build_workshop.gd -- /tmp/works/Workshop.glb
+blender -b -t 4 --python-exit-code 1 -P tools/models/build_workshop.py -- /tmp/works
+godot --headless --path . --script res://tools/models/build_workshop.gd -- /tmp/works/Workshop.glb
 godot --path . res://previews/Workshop.tscn -- --capture
 ```
 

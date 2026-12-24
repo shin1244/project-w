@@ -1,4 +1,4 @@
-extends "res://tools/build_town_hall.gd"
+extends "res://tools/models/build_town_hall.gd"
 ## The fortress (요새, server type 1): a riveted octagonal bastion of the company with a pivoting
 ## steam cannon on top (docs/art-direction.md). Iron glacis over a concrete dock, an iron-banded
 ## brick shaft with gun slits and a gilt shield, a company-painted parapet coping, and a boiler

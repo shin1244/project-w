@@ -1,4 +1,4 @@
-extends "res://tools/build_supply.gd"
+extends "res://tools/models/build_supply.gd"
 ## Late nineteenth-century cable-tool derrick: open timber tower and steam winch.
 ## Authored at its final 4x4 size so the oil fissure remains visible below the rig.
 

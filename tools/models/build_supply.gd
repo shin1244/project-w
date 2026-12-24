@@ -1,4 +1,4 @@
-extends "res://tools/build_town_hall.gd"
+extends "res://tools/models/build_town_hall.gd"
 ## The lodgings (숙소). The store, forge, derrick and tier-two builders also extend this script.
 
 const SUPPLY_SCENE := "res://buildings/Supply.tscn"

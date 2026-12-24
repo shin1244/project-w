@@ -1,4 +1,4 @@
-extends "res://tools/build_forge.gd"
+extends "res://tools/models/build_forge.gd"
 ## The coal drill (석탄 시추기, server type 10): a fixed fuel pit that never runs dry, worked by labourers at
 ## its walls (docs/art-direction.md). A steam roadheader chocked in place on its crawler tracks: its hinged
 ## boom rises and slams a studded cutter drum into a coal seam over and over (ReciprocatingPart with Swing),

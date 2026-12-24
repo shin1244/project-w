@@ -34,7 +34,7 @@
 
 ![램머 이동 모드와 현장 모드, 경기 화면](images/steam-rammer.jpg)
 
-`previews/SteamKnight.tscn`은 실제 유닛 표시 코드를 돌려 보는 용도입니다. 예전 모델 굽기 스크립트(`tools/build_tier_one_units.gd -- --knight-only`), `units/models/KnightRig.tscn`과 2026-12-23까지 쓴 윈치형 모델(`units/models/WinchRammer.glb`, `units/models/foundry/Rammer*.glb`, `previews/FoundryRammer/`)은 경기에서 더 쓰지 않습니다.
+`previews/SteamKnight.tscn`은 실제 유닛 표시 코드를 돌려 보는 용도입니다. 예전 모델 굽기 스크립트(`tools/models/build_tier_one_units.gd -- --knight-only`), `units/models/KnightRig.tscn`과 2026-12-23까지 쓴 윈치형 모델(`units/models/WinchRammer.glb`, `units/models/foundry/Rammer*.glb`, `previews/FoundryRammer/`)은 경기에서 더 쓰지 않습니다.
 
 위에서 볼 때 램머는 보일러 뒤쪽 띠와 윈치 덮개, 타카는 보일러 뒤쪽 덮개와 철근총·사출기, 정비 워커는 크레인 균형추, 타설포는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
 
@@ -51,15 +51,15 @@
 
 ![타카 이동 모드 사격, 모드 전환, 현장 모드 사격, 경기 화면](images/steam-taka.jpg)
 
-`previews/Taka.tscn`은 실제 타카가 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 현장 모드 사격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/build_steam_taka.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 기어 초상화도 함께 갱신합니다. 2026-12-23까지 쓴 레일건 보행 기체(`units/models/RebarWalkerRig.tscn`, `units/models/foundry/Taka*.glb`)는 경기에서 더 쓰지 않습니다.
+`previews/Taka.tscn`은 실제 타카가 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 현장 모드 사격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_taka.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 기어 초상화도 함께 갱신합니다. 2026-12-23까지 쓴 레일건 보행 기체(`units/models/RebarWalkerRig.tscn`, `units/models/foundry/Taka*.glb`)는 경기에서 더 쓰지 않습니다.
 
-늑대는 높은 어깨와 낮은 허리, 긴 주둥이, 송곳니, 황색 눈을 가진 회색 짐승입니다. 마른 상처 사이로 양쪽 옆구리의 갈비뼈와 오른쪽 어깨뼈·뒷다리뼈가 부분적으로 드러나 언데드 느낌을 냅니다. 얼굴 오른쪽에는 관자놀이·눈썹뼈·광대뼈가 살짝 드러나며 노란 눈은 유지합니다. 작은 팔은 오른쪽 옆구리에서 나와 바닥에 닿지 않으며 네 발만 보행에 사용합니다. 연금술 실험체라서 등의 고유색 안장판에 유리 약품 실린더 두 개를 가죽끈으로 묶고, 구리관이 목덜미와 작은 팔로 들어갑니다. 목에는 끊어진 사슬이 달린 철 목줄, 왼쪽 귀에는 황동 번호표가 있고, 갈비 둘레에는 봉합 스테이플, 왼쪽 엉덩이와 작은 팔 뿌리에는 꿰맨 자국이 있습니다. 왼쪽 앞다리 아래쪽은 가죽 소켓·황동 실린더·강철 피스톤·쇠 발톱으로 된 의족입니다. Body·Head·Jaw·Tail·네 다리의 관절·ExtraArm을 나누어 호흡·보행·물기와 작은 팔의 움직임을 표시합니다. `tools/build_mutant_wolf.gd`를 실행하면 `units/models/MutantWolfRig.tscn`을 재생성하며 게임 중에는 메시를 만들지 않습니다. 클릭 영역은 외형에 맞췄고, 서버 충돌 반지름은 다른 병력·파일럿처럼 0.6입니다(나무 사이를 크루만 지나가게 한 2026-12-10 결정).
+늑대는 높은 어깨와 낮은 허리, 긴 주둥이, 송곳니, 황색 눈을 가진 회색 짐승입니다. 마른 상처 사이로 양쪽 옆구리의 갈비뼈와 오른쪽 어깨뼈·뒷다리뼈가 부분적으로 드러나 언데드 느낌을 냅니다. 얼굴 오른쪽에는 관자놀이·눈썹뼈·광대뼈가 살짝 드러나며 노란 눈은 유지합니다. 작은 팔은 오른쪽 옆구리에서 나와 바닥에 닿지 않으며 네 발만 보행에 사용합니다. 연금술 실험체라서 등의 고유색 안장판에 유리 약품 실린더 두 개를 가죽끈으로 묶고, 구리관이 목덜미와 작은 팔로 들어갑니다. 목에는 끊어진 사슬이 달린 철 목줄, 왼쪽 귀에는 황동 번호표가 있고, 갈비 둘레에는 봉합 스테이플, 왼쪽 엉덩이와 작은 팔 뿌리에는 꿰맨 자국이 있습니다. 왼쪽 앞다리 아래쪽은 가죽 소켓·황동 실린더·강철 피스톤·쇠 발톱으로 된 의족입니다. Body·Head·Jaw·Tail·네 다리의 관절·ExtraArm을 나누어 호흡·보행·물기와 작은 팔의 움직임을 표시합니다. `tools/models/build_mutant_wolf.gd`를 실행하면 `units/models/MutantWolfRig.tscn`을 재생성하며 게임 중에는 메시를 만들지 않습니다. 클릭 영역은 외형에 맞췄고, 서버 충돌 반지름은 다른 병력·파일럿처럼 0.6입니다(나무 사이를 크루만 지나가게 한 2026-12-10 결정).
 
 스킬 입력·사거리·재사용 시간은 서버의 `ABILITY` 정의를 사용합니다. 적/아군 대상은 유닛과 건물, 지점 대상은 좌표, 자신 대상은 즉시 시전을 지원합니다. 늑대 Q는 `SKILL 0 대상ID`로 요청하는 물어뜯기입니다. `SKILL 시전자ID 0 대상ID`와 `STATE ... DASH ...`에 맞춰 몸을 낮추고 턱을 벌리며 실제 이동은 POS, 피해는 HP를 따릅니다. 공통 코드는 `ISkillPresentation`에 슬롯과 강화 여부를 전달합니다. 골렘은 `GOLEM id 강화대기(0|1)`로 R 준비 상태를 표시하고, `SKILL` 끝의 `EMPOWERED` 토큰으로 강화 Q/W/E 연출을 선택합니다. 따라서 준비 상태 해제 메시지의 도착 순서와 무관하게 강화 시전을 표현합니다. `CONTROL`의 기절·침묵은 스킬을 막고, 속박은 이동 스킬만 막습니다.
 
 서버의 `UnitDef`·`BuildingDef`가 `Skills`, `StatProviders`, `Reactions`를 구성하고 `PilotDef`는 레벨 성장만 담당합니다. 능력치 보너스는 패시브 함수와 시한부 `ModifierDef`를 같은 계산식에 합산합니다. 각 효과에 시전자·스킬 출처가 남으므로 다른 플레이어의 버프도 독립적으로 적용·갱신·제거할 수 있습니다. 서버 README의 스킬 예제를 참고하세요. 일반 유닛·건물 시전은 서버의 `CAST` 경로를 지원하며 현재 클라이언트 스킬 패널은 조종 파일럿용입니다.
 
-`previews/MutantWolf.tscn`은 실제 파일럿 씬을 세 시점으로 보여줍니다. Space 걷기, A 물기, Q 돌진 자세, R 회전, T 편 전환(파일럿은 모습이 같음)이며 `-- --capture`로 `docs/images/mutant-wolf.png`를 저장합니다. `-- --capture --skill`은 `.godot/mutant-wolf-skill.png`에 Q 자세를 저장합니다. 아군·적군 초상화는 `tools/BakeSelectionPortraits.tscn -- --hero-only`로 해당 두 장만 다시 만들 수 있습니다.
+`previews/MutantWolf.tscn`은 실제 파일럿 씬을 세 시점으로 보여줍니다. Space 걷기, A 물기, Q 돌진 자세, R 회전, T 편 전환(파일럿은 모습이 같음)이며 `-- --capture`로 `docs/images/mutant-wolf.png`를 저장합니다. `-- --capture --skill`은 `.godot/mutant-wolf-skill.png`에 Q 자세를 저장합니다. 아군·적군 초상화는 `tools/bake/BakeSelectionPortraits.tscn -- --hero-only`로 해당 두 장만 다시 만들 수 있습니다.
 
 ## 1티어 RTS 외형 기준
 
@@ -67,7 +67,7 @@
 
 램머의 대기 자세 높이는 굴뚝을 포함해 약 3.09이며 전장에서는 공통 축소 배율을 추가로 적용합니다. 선택 영역과 체력바 높이는 외형에 맞추고, 루트 좌표와 서버 충돌 반지름은 확대하지 않습니다. `BodyRadius`는 서버 `unitDefs`의 반지름과 맞춰 건설 배치 검사에 사용합니다. 크루·기어 외의 병력·파일럿은 서버에서 0.6 이상입니다.
 
-`tools/build_tier_one_units.gd`는 `units/models/*Rig.tscn`을 생성하는 수동 도구입니다. 각 모델은 머리·몸통·양팔·양다리로 나뉘고, 부위마다 기본 색상과 진영 색상 표면을 합쳐 저장합니다. 램머는 부품별 차폐 음영을 정점 색에 굽고 조종석 유리를 별도 메시로 저장합니다. 게임 중 메시를 다시 만들지 않습니다. 초상화 갱신은 `tools/BakeSelectionPortraits.tscn -- --soldiers-only`, 비교 이미지 저장은 `previews/TierOneUnits.tscn -- --capture`로 실행합니다.
+`tools/models/build_tier_one_units.gd`는 `units/models/*Rig.tscn`을 생성하는 수동 도구입니다. 각 모델은 머리·몸통·양팔·양다리로 나뉘고, 부위마다 기본 색상과 진영 색상 표면을 합쳐 저장합니다. 램머는 부품별 차폐 음영을 정점 색에 굽고 조종석 유리를 별도 메시로 저장합니다. 게임 중 메시를 다시 만들지 않습니다. 초상화 갱신은 `tools/bake/BakeSelectionPortraits.tscn -- --soldiers-only`, 비교 이미지 저장은 `previews/TierOneUnits.tscn -- --capture`로 실행합니다.
 
 완성된 아군 격납고를 선택하면 램머(타입 1)와 타카(타입 2)를 생산할 수 있습니다. 두 유닛 모두 `Mover`, `Attack`, `Production` 능력을 가지며, 서버 TRAIN_DEF에서 받은 비용·생산 시간과 크루 필요 여부를 사용합니다. 생산을 누르면 가장 가까운 노는(없으면 채집 중인) 크루가 건물로 걸어 들어가고, 비용 짐까지 다 오면 생산 시간이 흐른 뒤 그 유닛으로 나옵니다. 크루 생산(HQ)은 지휘관의 지도 위 크루가 많을수록 오래 걸리고, 지도 위·대기열의 크루가 많을수록 비쌉니다(`TRAIN_TIME`). 채집 능력은 없습니다. 격납고 ID를 지정해 해당 건물의 독립 대기열에 예약하고 정면·양옆·뒤쪽 중 빈 자리에 생성합니다. 기어는 기존 웨이브에서 생성하며 크루를 쓰지 않습니다. [생산 요청과 표시](command-panel.md)를 참고하세요.
 
@@ -85,7 +85,7 @@
 
 ![타설포 걷기, 다리를 벌린 모드 전환, 현장 모드 포격, 경기 화면](images/pour-cannon.jpg)
 
-`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다. 외장 부품 `units/models/foundry/DrumBands.glb`·`MortarCab.glb`·`MortarJacket.glb`는 경기에서 더 쓰지 않습니다.
+`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다. 외장 부품 `units/models/foundry/DrumBands.glb`·`MortarCab.glb`·`MortarJacket.glb`는 경기에서 더 쓰지 않습니다.
 
 ## 회복 유닛: ASH
 
@@ -94,7 +94,7 @@
 - ASH(타입 3, `units/Medic.tscn`)는 `units/models/SteamAsh.glb`를 씁니다. 자세는 `units/AshRig.cs`, 증기와 수리 효과는 `units/AshEffects.cs`가 맡고, `units/AshAnimation.cs`가 서버 상태를 이어 줍니다. 네 다리는 타카와 같은 `units/SteamLegs.cs`로 걷습니다. `MANA`로 받은 마나는 정보 패널에 표시합니다.
 - **이동 모드 수리:** `HEALING`을 받으면 멈춰 선 하체는 그대로 두고 상체만 아군 쪽으로 돌립니다. 수리용 전선을 관절마다 감아 묶은 구리관 팔을 뻗어 아군 몸의 몇 자리를 옮겨 가며 붙듭니다. 공격 이동 중에 다친 아군에게 다가가 멈추는 것은 서버가 정합니다([공격 이동](attack-move.md)).
 - **현장 모드:** 램머·타카·타설포처럼 Z로 켜고 끕니다. `SIEGE_STATE`에 맞춰 다리를 하나씩 벌리고 받침판을 내린 뒤 기둥을 올리고 등에 눕힌 붐을 위로 넘겨 세웁니다. 붐이 돌고 늘고 줄며 갈고리가 `HEALING`이 정한 아군 머리 위를 따라갑니다. 붐이 닿지 않는 거리는 약품 줄기가 잇습니다. 수리 사거리·마나·연결 아군 버프는 서버가 정합니다.
-- 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/build_steam_ash.py`로 다시 만듭니다. 양 팀 초상화는 `godot --path . res://tools/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다.
+- 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_ash.py`로 다시 만듭니다. 양 팀 초상화는 `godot --path . res://tools/bake/BakeSelectionPortraits.tscn -- --medic-only`로 굽습니다.
 - 누구를 고칠지와 회복량은 서버가 정하고 클라이언트는 [수리 효과](combat-feedback.md#ash-수리-효과)만 그립니다.
 - 기계를 고치던 급유 기계(타입 6)는 2026-12-10에 서버와 함께 지웠습니다. 모델(`Refueler.tscn`, `RefuelerRig`, `RefuelerVisual`)과 아이콘도 지웠습니다.
 - 미리보기: `previews/Ash.tscn`(T 진영색, 1/2 시점). 이동 모드 수리, 펴기, 크레인이 도는 아군을 따라가는 수리, 접기를 되풀이합니다.
