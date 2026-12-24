@@ -4,6 +4,21 @@
 [ext_resource type="ArrayMesh" path="res://buildings/meshes/Workshop.res" id="2_8i6u8"]
 [ext_resource type="ArrayMesh" path="res://buildings/meshes/WorkshopFlywheel.res" id="3_ha06r"]
 [ext_resource type="Script" path="res://visuals/SpinningPart.cs" id="4_sahm3"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/WorkshopPress.res" id="5_press"]
+[ext_resource type="Script" path="res://visuals/ReciprocatingPart.cs" id="6_lift"]
+
+[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Spark"]
+material = SubResource("SparkMaterial")
+size = Vector2(0.032, 0.052)
+
+[sub_resource type="Gradient" id="Sparks"]
+colors = PackedColorArray(1, 0.89, 0.55, 1, 1, 0.3, 0.04, 0)
 
 [sub_resource type="Gradient" id="Gradient_guhci"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -33,7 +48,7 @@ _data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_c6miv"]
-colors = PackedColorArray(0.95, 0.95, 0.95, 0.75, 1, 1, 1, 0)
+colors = PackedColorArray(0.78, 0.78, 0.76, 0.6, 1, 1, 1, 0)
 
 [sub_resource type="Gradient" id="Gradient_exum1"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -63,34 +78,55 @@ _data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_1sxw0"]
-colors = PackedColorArray(0.95, 0.95, 0.95, 0.75, 1, 1, 1, 0)
+colors = PackedColorArray(0.78, 0.78, 0.76, 0.6, 1, 1, 1, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ha06r"]
-size = Vector3(4, 2.92, 4)
+size = Vector3(5, 3.85, 5)
 
 [node name="Workshop" type="Node3D" unique_id=560278903]
 script = ExtResource("1_15iyc")
 BuildingType = 8
-HealthBarHeight = 3.22
+HealthBarHeight = 4.15
 metadata/role = "workshop"
-metadata/footprint = Vector2i(4, 4)
+metadata/footprint = Vector2i(5, 5)
 metadata/front = "-Z"
 
 [node name="Visual" type="MeshInstance3D" parent="." unique_id=1271827304]
 mesh = ExtResource("2_8i6u8")
+metadata/round_plinth = true
 
 [node name="Flywheel" type="MeshInstance3D" parent="Visual" unique_id=1828877237]
-transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 1.33, 1, 0.45)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.705, 1.0824, -0.506)
 mesh = ExtResource("3_ha06r")
 script = ExtResource("4_sahm3")
-Speed = 2.2
+Speed = 3.6
+
+[node name="Press" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.0472, -0.8789)
+mesh = ExtResource("5_press")
+script = ExtResource("6_lift")
+Travel = 0.462
+Period = 1.75
+
+[node name="WeldSparks" type="CPUParticles3D" parent="Visual"]
+position = Vector3(0, 1.034, -1.1429)
+cast_shadow = 0
+amount = 9
+lifetime = 0.54
+mesh = SubResource("Spark")
+direction = Vector3(0, 0.68, -0.74)
+spread = 65.0
+gravity = Vector3(0, -4.2, 0)
+initial_velocity_min = 0.74
+initial_velocity_max = 1.38
+color_ramp = SubResource("Sparks")
 
 [node name="SteamLeft" type="CPUParticles3D" parent="Visual" unique_id=2021203738]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 2.8, 0.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9295, 3.058, 1.43)
 cast_shadow = 0
 amount = 6
-lifetime = 2.4
-preprocess = 2.4
+lifetime = 1.75
+preprocess = 1.75
 mesh = SubResource("QuadMesh_domai")
 direction = Vector3(0, 1, 0)
 spread = 10.0
@@ -103,11 +139,11 @@ scale_amount_curve = SubResource("Curve_jv7cb")
 color_ramp = SubResource("Gradient_c6miv")
 
 [node name="SteamRight" type="CPUParticles3D" parent="Visual" unique_id=1799634547]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 2.8, 0.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9295, 3.564, 1.43)
 cast_shadow = 0
 amount = 6
-lifetime = 2.4
-preprocess = 2.4
+lifetime = 1.75
+preprocess = 1.75
 mesh = SubResource("QuadMesh_8d5qi")
 direction = Vector3(0, 1, 0)
 spread = 10.0
@@ -126,8 +162,8 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=501524791]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.925, 0)
 shape = SubResource("BoxShape3D_ha06r")
 
 [node name="Entrance" type="Marker3D" parent="." unique_id=1155047942]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)

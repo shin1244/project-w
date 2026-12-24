@@ -81,8 +81,8 @@
     "Type": 8,
     "Texture": "res://ui/build-previews/workshop.png",
     "Footprint": [
-      4,
-      4
+      5,
+      5
     ],
     "WorldSpan": 8,
     "Anchor": [
