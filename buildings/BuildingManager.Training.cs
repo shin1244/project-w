@@ -6,7 +6,7 @@ public partial class BuildingManager
     private readonly Dictionary<uint, TrainingTime> _trainingTimes = new();
     private readonly Dictionary<uint, BuildingDefinition> _buildingDefinitions = new();
     public TrainingDefinition? TrainingTerms(uint type) => _trainingDefinitions.TryGetValue(type, out var terms) ? terms : null;
-    // The server's current time for units that slow down with headcount (TRAIN_TIME); null until it arrives.
+    // The server's current time for units that slow down with the commander's crews (TRAIN_TIME); null until it arrives.
     public TrainingTime? TrainingTimeNow(uint type) => _trainingTimes.TryGetValue(type, out var time) ? time : null;
     // The server's current wood price for a unit whose price grows with the commander's crews; null until TRAIN_TIME arrives.
     public long? TrainingWoodNow(uint type) =>

@@ -447,7 +447,7 @@ public partial class SelectionDetails : PanelContainer
         int count = _building.ProductionQueue.Count;
         string name = UnitName(_building.ProductionQueue[0]);
         string phase = !FrontInside(_building) ? Lang.T("크루 오는 중") : _building.ProductionPercent == 100 ? Lang.T("출구 대기") :
-            InstantUnit(_building.ProductionQueue[0]) ? (_building.ProductionPercent > 0 ? Lang.T("건물 재정비") : Lang.T("자원 오는 중")) : Lang.T("생산 중");
+            _building.ProductionPercent == 0 && MadeFromCrew(_building.ProductionQueue[0]) ? Lang.T("자원 오는 중") : Lang.T("생산 중");
         SetText(_productionText, $"{name} · {phase}   {count} / {ProductionSnapshot.MaxQueue}");
         SetProgress(_building.ProductionPercent);
         for (int i = 0; i < _queuePortraits.Count; i++)
@@ -467,9 +467,8 @@ public partial class SelectionDetails : PanelContainer
     // The crew for the front order may still be on its way; nothing is produced until it is inside.
     private static bool FrontInside(Building building) => building.ProductionJobs.Count == 0 || building.ProductionJobs[0].Inside;
 
-    // Army units have no production time (TRAIN_DEF seconds 0): once inside, the bar is the building's rest
-    // after the last unit, or empty while the cost loads are still on their way.
-    private bool InstantUnit(uint type) => GodotObject.IsInstanceValid(Buildings) && Buildings.TrainingTerms(type) is TrainingDefinition d && d.Seconds <= 0;
+    // An army unit whose crew is inside starts once the cost loads are in too; until then its bar stays empty.
+    private bool MadeFromCrew(uint type) => GodotObject.IsInstanceValid(Buildings) && Buildings.TrainingTerms(type) is TrainingDefinition d && d.Crews > 0;
 
     private void RefreshColumns()
     {
