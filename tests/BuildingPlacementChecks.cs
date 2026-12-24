@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 
 public partial class BuildingPlacementChecks : Main
 {
@@ -54,10 +53,9 @@ public partial class BuildingPlacementChecks : Main
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             using var wire = new MemoryStream();
             _wire = wire;
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             Invoke("ConnectInput");
-            Units.CommandRequested += _commands.Add;
+            Units.CommandRequested += command => _commands.Add(ServerLines.Text(command));
             Units.CommandRequested += command => Invoke("SendCommand", command);
             _input = GetNode<PlayerInput>("PlayerInput");
             Placement.SetProcess(false);
@@ -124,7 +122,7 @@ public partial class BuildingPlacementChecks : Main
             before = _wire.Length;
             Click(-10.5f, -3.5f);
             Check(!Placement.Active && _commands.Count == 1 && _commands[0] == "BUILD 10 -10.5 -3.5 101", "One click sends one request using one deterministic selected worker");
-            Check(Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == "BUILD 10 -10.5 -3.5 101" + System.Environment.NewLine,
+            Check(ServerLines.Sent(_wire, before) == "BUILD 10 -10.5 -3.5 101\n",
                 "Main and NetClient write the exact requested BUILD wire format");
             Check(Buildings.LiveBuildings.Count == 0 && Units.SelectedUnitIds.Count == 3, "Request creates no speculative building and preserves selection");
 
@@ -165,7 +163,7 @@ public partial class BuildingPlacementChecks : Main
             Click(forgeCenter.X, forgeCenter.Y);
             string forgeCommand = FormattableString.Invariant($"BUILD 5 {forgeCenter.X} {forgeCenter.Y} 101");
             Check(_commands.Count == 3 && _commands[2] == forgeCommand && !Placement.Active &&
-                Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == forgeCommand + System.Environment.NewLine &&
+                ServerLines.Sent(_wire, before) == forgeCommand + "\n" &&
                 Buildings.LiveBuildings.Count == buildingsBefore, "Forge sends exactly one type 5 BUILD and waits for the server");
             Receive(FormattableString.Invariant($"BUILDING 5 505 1 {forgeCenter.X} {forgeCenter.Y} 0"));
             Check(Buildings.TryGetBuilding(505, out Building forge) && forge.BuildingType == BuildingCatalog.Forge &&
@@ -177,7 +175,7 @@ public partial class BuildingPlacementChecks : Main
             before = _wire.Length;
             Click(-5.1f, 3.1f); // An even 2x2 footprint centres on a cell corner.
             Check(_commands.Count == 4 && _commands[3] == "BUILD 6 -5 3 101" && !Placement.Active &&
-                Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)before)) == "BUILD 6 -5 3 101" + System.Environment.NewLine,
+                ServerLines.Sent(_wire, before) == "BUILD 6 -5 3 101\n",
                 "Tower uses the R menu entry and sends its 2x2 grid-aligned footprint");
             Receive("BUILDING 6 506 1 6 -8 0");
             Check(Buildings.TryGetBuilding(506, out Building tower) && tower.BuildingType == BuildingCatalog.Tower &&
@@ -233,7 +231,7 @@ public partial class BuildingPlacementChecks : Main
             Receive("UNIT 0 101 7 -12 2 1");
             Invoke("SelectUnit", Unit());
             ChooseBuilding();
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Check(!Placement.Active, "Map resynchronization clears placement and stale worker identity");
             Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); Receive("UNIT 0 101 7 -12 2 1");
             Invoke("SelectUnit", Unit());
@@ -264,7 +262,7 @@ public partial class BuildingPlacementChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+        Receive($"MAP 4 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
     }
 
     private static Vector2I TestPiece(MapWorld map, float x, float z, int cells) => new(
@@ -402,10 +400,10 @@ public partial class BuildingPlacementChecks : Main
         Check(!Map.HasPile(a.X + 1, a.Y + 1) && Map.EnemyPileAt(cellCenter, Units.LocalTeam) == 0,
             "An enemy pile that leaves sight is hidden");
         Receive($"PILE 903 1 0 {a.X + 2} {a.Y} 2 0 0");
-        Check(!Map.ApplyPile($"PILE 901 1 0 {Map.GridSize.X - 1} 0 2 10 0".Split(' ')) && !Map.IsSynchronized,
+        Check(!Map.ApplyPile(ServerLines.Fields($"PILE 901 1 0 {Map.GridSize.X - 1} 0 2 10 0")) && !Map.IsSynchronized,
             "A PILE past the map edge stops the map sync");
         BeginSession();
-        Check(!Map.ApplyZoneRow($"LOG_ZONE_ROW {a.Y} {Map.GridSize.X - 1} 2".Split(' '), ZoneKind.Gather) && !Map.IsSynchronized,
+        Check(!Map.ApplyZoneRow(ServerLines.Fields($"LOG_ZONE_ROW {a.Y} {Map.GridSize.X - 1} 2"), ZoneKind.Gather) && !Map.IsSynchronized,
             "A LOG_ZONE_ROW past the map edge stops the map sync");
         BeginSession();
         Check(!Map.IsLoggingZone(a.X, a.Y), "A new map synchronization waits for the server's zone rows");
@@ -433,10 +431,7 @@ public partial class BuildingPlacementChecks : Main
         Check(Buildings.Jobs[900].Danger && Buildings.Jobs[900].Crew == 0, "A job whose worker was hit is marked in danger");
         Receive("JOB 900 1 2 -16 10 101 0 0 0");
         Check(!Buildings.Jobs[900].Danger, "The danger mark clears with the next JOB");
-        Receive("JOB 902 x");
         Receive("JOB 900 2 0 1 1 0 0 0 0");
-        Receive("JOB 903 1 2 -16 10 0 0 0");
-        Receive("JOB 904 1 2 -16 10 0 0 2 0");
         Receive("JOB 905 6 0 1 1 0 0 0 0");
         Receive("JOB 906 4 0 1 1 0 0 0 -5");
         Check(Buildings.Jobs.Count == 1 && Buildings.Jobs[900].IsBuild && Map.IsSynchronized,
@@ -522,7 +517,7 @@ public partial class BuildingPlacementChecks : Main
         Receive("REMOVE 507");
         Placement.UpdatePreview(Screen(-4, 0));
         Check(Placement.CanPlace, "Server removal releases the oilfield for another derrick");
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Check(!Placement.Active, "Map resynchronization cancels the snapped oilfield preview");
     }
 

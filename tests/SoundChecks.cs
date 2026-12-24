@@ -120,7 +120,7 @@ public partial class SoundChecks : Node3D
 
     private static TributeSnapshot Parse(string line)
     {
-        Check(TributeSnapshot.TryParse(line.Split(' '), out var snapshot), $"Snapshot parses: {line}");
+        Check(TributeSnapshot.TryRead(ServerLines.Fields(line), out var snapshot), $"Snapshot parses: {line}");
         return snapshot;
     }
 

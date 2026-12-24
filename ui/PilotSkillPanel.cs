@@ -223,14 +223,11 @@ public partial class PilotSkillPanel : PanelContainer
         Refresh();
     }
 
-    public void HandleUnit(string[] parts)
+    public void HandleUnit(UnitSnapshot unit)
     {
-        if (!PilotType.HasValue || _playerId == 0 || parts.Length != 7 ||
-            !uint.TryParse(parts[1], out uint type) || !uint.TryParse(parts[2], out uint id) || id == 0 ||
-            !uint.TryParse(parts[3], out uint owner) || !uint.TryParse(parts[6], out uint team) ||
-            !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) || !float.IsFinite(x) ||
-            !float.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) || !float.IsFinite(z)) return;
-        if (owner != _playerId || team != _team || type != PilotType.Value)
+        if (!PilotType.HasValue || _playerId == 0) return;
+        uint id = unit.Id;
+        if (unit.OwnerId != _playerId || unit.Team != _team || unit.UnitType != PilotType.Value)
         {
             if (PilotUnitId == id) ClearVitals();
             return;
@@ -330,10 +327,9 @@ public partial class PilotSkillPanel : PanelContainer
         if (PilotType!=UnitCatalog.PilotMarshal || PilotUnitId!=effects.UnitId) return;
         _marshalEffects=effects;Refresh();
     }
-    public void HandleRespawn(string[] parts)
+    public void HandleRespawn(uint tick)
     {
-        if (!PilotType.HasValue || parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None,
-            CultureInfo.InvariantCulture, out uint tick)) return;
+        if (!PilotType.HasValue) return;
         _respawnTick = tick;
         _dead = true;
         Refresh();
@@ -447,10 +443,10 @@ public partial class PilotSkillPanel : PanelContainer
         _mana.GetParent<Control>().TooltipText = Lang.F("마나 · {0}", _manaText.Text);
         Refresh();
     }
-    public void HandleRemove(string[] parts)
+    // Gone from view, dead or only hidden.
+    public void HandleRemove(uint id, bool dead)
     {
-        if (parts.Length == 2 && uint.TryParse(parts[1], out uint id) && PilotUnitId == id)
-        { _dead = parts[0] == "REMOVE"; ClearVitals(); }
+        if (PilotUnitId == id) { _dead = dead; ClearVitals(); }
     }
     private void ClearVitals()
     {

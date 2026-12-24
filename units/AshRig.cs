@@ -1,7 +1,7 @@
 using Godot;
 using static SteamWalker;
 
-// ASH(units/models/SteamAsh.glb, tools/build_steam_ash.py)의 자세 계산. 서버를 모르고, AshAnimation이 알려 준
+// ASH(units/models/SteamAsh.glb, tools/models/build_steam_ash.py)의 자세 계산. 서버를 모르고, AshAnimation이 알려 준
 // 전환 시각·이동 거리·고치는 아군의 자리만으로 다리·상체·수리 팔·크레인을 맞춘다. 좌표는 모델 단위이고 앞이 -Z다.
 //  - 이동 모드는 멈춰 선 채 큰 톱니 위의 상체만 아군 쪽으로 돌리고, 전선을 감은 구리관 팔을 뻗어 붙들고 고친다.
 //  - 현장 모드는 네 발에 받침판을 내리고 크레인을 세운다. 붐이 돌고 늘고 줄며 갈고리가 고치는 아군 머리 위를 따라간다.

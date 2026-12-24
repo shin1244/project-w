@@ -10,9 +10,9 @@ public partial class BuildingManager
         (ArmyUpgrade(forge.SideId).ForgeBusy(forge.BuildingId) ||
          RammerPlate(forge.SideId) is { Researching: true } plate && plate.ForgeId == forge.BuildingId);
 
-    public void HandleRammerPlate(string[] parts)
+    public void HandleRammerPlate(MessageReader fields)
     {
-        if (!RammerPlateSnapshot.TryParse(parts, out var state)) return;
+        if (!RammerPlateSnapshot.TryRead(fields, out var state)) return;
         _rammerPlate[state.Team] = state;
         RefreshWork();
         RequirementsChanged?.Invoke();

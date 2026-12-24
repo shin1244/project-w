@@ -43,13 +43,9 @@ public partial class StockDisplay : PanelContainer
         Clear();
     }
 
-    public void HandleStock(string[] parts)
+    public void HandleStock(StockSnapshot stock)
     {
-        if (parts.Length != 3 || parts[0] != "STOCK" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) ||
-            !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long amount))
-            return;
-
+        var (type, amount) = stock;
         if (type == 0)
         {
             if (_woodSeen && _amounts.TryGetValue(0, out long before) && amount > before) WoodGained = true;

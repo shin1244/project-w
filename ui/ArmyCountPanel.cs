@@ -104,9 +104,10 @@ public partial class ArmyCountPanel : PanelContainer
     }
 
     // CREW_TARGET n (그 지휘관에게만, 바뀔 때와 접속·재접속 때)
-    public bool HandleCrewTarget(string[] parts)
+    public bool HandleCrewTarget(MessageReader fields)
     {
-        if (parts.Length != 2 || !int.TryParse(parts[1], out int target) || target < 0 || target > MaxTarget) return false;
+        int target = fields.Count();
+        if (!fields.Done || target > MaxTarget) return false;
         SetTarget(target);
         return true;
     }

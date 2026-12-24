@@ -44,7 +44,7 @@ public partial class TowerSyncChecks : Main
             input.ContextClicked += Units.RequestContextOrder;
             input.AttackTargetClicked += Units.RequestAttack;
             var commands = new List<string>();
-            Units.CommandRequested += commands.Add;
+            Units.CommandRequested += command => commands.Add(ServerLines.Text(command));
 
             Receive("WELCOME 7 2 COMMANDER");
             Receive("BUILDING 1 501 1 5 0 1.5707963");

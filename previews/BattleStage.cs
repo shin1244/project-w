@@ -106,7 +106,7 @@ public partial class BattleStage : Main
         AddChild(stone);
         typeof(Main).GetField("_tributeView", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, stone);
         // The same handshake a server sends: map hash, world ready, then a spectator seat.
-        Send($"MAP 3 {Map.MapHash}");
+        Send($"MAP 4 {Map.MapHash}");
         Send("WORLD_READY");
         Send("WELCOME 99 0 SPECTATOR");
         using var data = JsonDocument.Parse(FileAccess.GetFileAsBytes(Map.MapPath));

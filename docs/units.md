@@ -34,7 +34,7 @@
 
 ![램머 이동 모드와 현장 모드, 경기 화면](images/steam-rammer.jpg)
 
-`previews/SteamKnight.tscn`은 실제 유닛 표시 코드를 돌려 보는 용도입니다. 예전 모델 굽기 스크립트(`tools/models/build_tier_one_units.gd -- --knight-only`), `units/models/KnightRig.tscn`과 2026-12-23까지 쓴 윈치형 모델(`units/models/WinchRammer.glb`, `units/models/foundry/Rammer*.glb`, `previews/FoundryRammer/`)은 경기에서 더 쓰지 않습니다.
+`previews/SteamKnight.tscn`은 실제 유닛 표시 코드를 돌려 보는 용도입니다.
 
 위에서 볼 때 램머는 보일러 뒤쪽 띠와 윈치 덮개, 타카는 보일러 뒤쪽 덮개와 철근총·사출기, 정비 워커는 크레인 균형추, 타설포는 가로 드럼으로 진영을 식별합니다. [도장 기준](team-colors.md)
 
@@ -51,7 +51,7 @@
 
 ![타카 이동 모드 사격, 모드 전환, 현장 모드 사격, 경기 화면](images/steam-taka.jpg)
 
-`previews/Taka.tscn`은 실제 타카가 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 현장 모드 사격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_taka.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 기어 초상화도 함께 갱신합니다. 2026-12-23까지 쓴 레일건 보행 기체(`units/models/RebarWalkerRig.tscn`, `units/models/foundry/Taka*.glb`)는 경기에서 더 쓰지 않습니다.
+`previews/Taka.tscn`은 실제 타카가 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 현장 모드 사격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_taka.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --archer-only`를 사용합니다. `--ranged-only`는 원거리 기어 초상화도 함께 갱신합니다.
 
 늑대는 높은 어깨와 낮은 허리, 긴 주둥이, 송곳니, 황색 눈을 가진 회색 짐승입니다. 마른 상처 사이로 양쪽 옆구리의 갈비뼈와 오른쪽 어깨뼈·뒷다리뼈가 부분적으로 드러나 언데드 느낌을 냅니다. 얼굴 오른쪽에는 관자놀이·눈썹뼈·광대뼈가 살짝 드러나며 노란 눈은 유지합니다. 작은 팔은 오른쪽 옆구리에서 나와 바닥에 닿지 않으며 네 발만 보행에 사용합니다. 연금술 실험체라서 등의 고유색 안장판에 유리 약품 실린더 두 개를 가죽끈으로 묶고, 구리관이 목덜미와 작은 팔로 들어갑니다. 목에는 끊어진 사슬이 달린 철 목줄, 왼쪽 귀에는 황동 번호표가 있고, 갈비 둘레에는 봉합 스테이플, 왼쪽 엉덩이와 작은 팔 뿌리에는 꿰맨 자국이 있습니다. 왼쪽 앞다리 아래쪽은 가죽 소켓·황동 실린더·강철 피스톤·쇠 발톱으로 된 의족입니다. Body·Head·Jaw·Tail·네 다리의 관절·ExtraArm을 나누어 호흡·보행·물기와 작은 팔의 움직임을 표시합니다. `tools/models/build_mutant_wolf.gd`를 실행하면 `units/models/MutantWolfRig.tscn`을 재생성하며 게임 중에는 메시를 만들지 않습니다. 클릭 영역은 외형에 맞췄고, 서버 충돌 반지름은 다른 병력·파일럿처럼 0.6입니다(나무 사이를 크루만 지나가게 한 2026-12-10 결정).
 
@@ -85,7 +85,7 @@
 
 ![타설포 걷기, 다리를 벌린 모드 전환, 현장 모드 포격, 경기 화면](images/pour-cannon.jpg)
 
-`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다. 외장 부품 `units/models/foundry/DrumBands.glb`·`MortarCab.glb`·`MortarJacket.glb`는 경기에서 더 쓰지 않습니다.
+`previews/PourCannon.tscn`은 실제 타설포가 걷기 → 이동 모드 사격 → 펴기 → 한 바퀴 도는 표적에 포격 → 접기를 되풀이하는 장면입니다. T 진영색, 1/2 시점(경기 쿼터뷰/옆모습). 모델은 `blender -b -t 2 --python-exit-code 1 --python tools/models/build_diesel_pour_cannon.py`로 다시 만들고, 초상화 두 장만 갱신하려면 `tools/bake/BakeSelectionPortraits.tscn -- --artillery-only`를 사용합니다.
 
 ## 회복 유닛: ASH
 
@@ -149,7 +149,7 @@ HIDE는 시야 이탈입니다. 사망 연출 없이 모델·클릭 영역·명�
 
 RTS에서는 내 유닛을 좌클릭하면 선택 원이 켜집니다. 정글몹과 나무의 선택 원은 노란색입니다. 좌클릭 드래그는 박스에 몸통 중심이 들어오는 내 유닛을 최대 64개 선택합니다. 새 선택은 기존 선택을 대체합니다. 빈 박스, 빈 곳 클릭, 다른 플레이어의 유닛 클릭은 선택을 해제합니다. 우클릭은 대상을 확인하여 MOVE, ATTACK, GATHER, RETURN 또는 CONSTRUCT를 요청합니다. 시추탑 채집은 선택한 내 크루들, HQ·브랜치 반납은 그중 자원을 든 크루들, 이어 짓기는 내 크루 한 명에게 보냅니다. RTS 유닛은 생성 시 자동 선택하지 않습니다.
 
-STATE의 마지막 운반 종류는 목재 0·기름 2이며 이전 6필드 메시지는 목재로 처리합니다. 크루 외 유닛·건물에 기름 운반 상태가 오면 무시합니다. 크루의 자세와 소품은 [크루 애니메이션](worker-animation.md), 반복 채집과 직접 반납은 [조작 안내](controls.md#채집과-반납)를 참고하세요.
+STATE의 마지막 운반 종류는 목재 0·기름 2입니다. 크루 외 유닛·건물에 기름 운반 상태가 오면 무시합니다. 크루의 자세와 소품은 [크루 애니메이션](worker-animation.md), 반복 채집과 직접 반납은 [조작 안내](controls.md#채집과-반납)를 참고하세요.
 
 AOS에서는 WELCOME의 파일럿 타입과 내 소유자·진영에 맞는 파일럿 한 기를 UnitManager가 항상 선택 상태로 유지합니다. 클릭·드래그·Shift·초상화·부대 호출로 조종 대상이 다른 유닛이나 건물로 바뀌지 않으며 우클릭, A/S/D, 미니맵 명령을 모두 같은 파일럿에게 보냅니다. 클릭한 유닛은 별도의 UnitInfoPanel에서 조회하며 이 대상은 명령 목록에 넣지 않습니다. 자원 우클릭도 이동으로 처리합니다. REMOVE/HIDE·소유권 상실 때 조종 선택을 비우고 이후 UNIT으로 내 파일럿이 등장하면 다시 연결합니다. 역할을 RTS로 바꾸면 고정을 풀고 수동 선택으로 돌아갑니다.
 
@@ -157,7 +157,7 @@ PlayerInput은 UI에서 처리하지 않은 좌클릭으로 선택을 시작합�
 
 광선과 박스 선택 요청은 같은 큐에 보관해 물리 프레임에서 순서대로 처리합니다. 선택용 Area3D는 충돌 레이어 2입니다. 소유권 확인과 선택 목록은 UnitManager가 담당하며, 유닛이 삭제되거나 소유자가 바뀌면 목록에서도 제외합니다. 우클릭 목적지는 Y=0 평면 기준이며 맵 경계·통행 가능 여부는 서버에서 검사합니다.
 
-UnitManager는 NetClient를 직접 참조하지 않습니다. MOVE/ATTACK/GATHER/BUILD/CONSTRUCT 문자열을 만든 뒤 CommandRequested 이벤트로 전달하면 Main이 전송합니다. 씬의 유닛 리소스와 카메라는 Units 노드의 인스펙터에 연결되어 있습니다.
+UnitManager는 NetClient를 직접 참조하지 않습니다. `Protocol`로 명령(`ClientCommand`)을 만든 뒤 CommandRequested 이벤트로 전달하면 Main이 전송합니다. 씬의 유닛 리소스와 카메라는 Units 노드의 인스펙터에 연결되어 있습니다.
 
 ## 공격 요청 (클라이언트 → 서버)
 
@@ -166,7 +166,7 @@ ATTACK 대상ID 내유닛ID...
 ATTACK 202 101 303
 ```
 
-위 예시는 선택한 101, 303번 유닛에게 202번 유닛 또는 건물을 공격하도록 요청합니다. `NetClient.Send`가 줄바꿈을 붙입니다. 선택 상한은 이동과 동일하게 64개입니다. 서버는 대상 존재 여부, 공격 가능 여부, 명령을 보낸 플레이어의 유닛 소유권을 검증합니다. 공격·추적·피해는 서버에서 계산하고 클라이언트는 결과를 표시합니다. STATE의 대상 ID는 유닛·건물·자원 목록에서 조회합니다.
+위 예시는 선택한 101, 303번 유닛에게 202번 유닛 또는 건물을 공격하도록 요청합니다. 선택 상한은 이동과 동일하게 64개입니다. 서버는 대상 존재 여부, 공격 가능 여부, 명령을 보낸 플레이어의 유닛 소유권을 검증합니다. 공격·추적·피해는 서버에서 계산하고 클라이언트는 결과를 표시합니다. STATE의 대상 ID는 유닛·건물·자원 목록에서 조회합니다.
 
 사거리 안에서 공격하는 유닛은 다음 공격을 기다리는 동안에도 아군에게 밀리지 않고 자리를 지킵니다. 다가오는 아군은 공격자의 몸을 통과하지 않고 옆으로 돌아갑니다. 같은 진영의 기어와 다른 플레이어 유닛에도 적용하며, 이동 명령을 받거나 적을 추격할 때, 공격 대상이 없어졌을 때는 고정을 해제합니다. 충돌과 우회는 서버에서 처리하고 클라이언트는 기존 POS/STATE 메시지로 표시합니다.
 

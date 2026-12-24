@@ -2,89 +2,83 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 
-// Lets checks and previews write every server message as text. The ones the server sends as
-// binary records are packed here and go through the real ServerPacket reader.
-//   TICK n · TICK_END n · POS id x z · HP id current maximum · SHIELD id amount · MANA id current maximum
-//   STATE id ACTIVITY carrying focus sequence [carryType] · STATS id damage range interval speed sight armor
-//   CONTROL id flags · QUEUE building percent [job:type:owner:inside | type]...
+// Lets checks and previews write every server message as text and read the client's commands as
+// text (project-w-server docs/network-messages.md). Messages are packed as the server packs them
+// and go through the real ServerPacket reader. Two short forms exist only here: STATE may leave out
+// the carried type, and a QUEUE job may be just its unit type.
 public static class ServerLines
 {
-    private static readonly MethodInfo OnMessage = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
+    private const byte FirstSized = 0x20;
 
+    // Hands a message to the game as if it had arrived from the server.
     public static void Receive(Main main, string line)
     {
-        if (Pack(line) is not { } record) { OnMessage.Invoke(main, new object[] { line }); return; }
-        var packet = new ServerPacket(record);
-        while (packet.ReadNext(null, main)) { }
+        var packet = new ServerPacket(Pack(line));
+        while (packet.ReadNext(Handler(main), main)) { }
     }
 
-    // The record for a line, or null when the server sends that line as text.
+    // The same for a node that has its own OnMessage, such as MatchSession.
+    public static void Receive(object receiver, string line)
+    {
+        var packet = new ServerPacket(Pack(line));
+        while (packet.ReadNext(Handler(receiver), null)) { }
+    }
+
+    private static ServerMessageHandler Handler(object receiver)
+    {
+        Type type = receiver is Main ? typeof(Main) : receiver.GetType();
+        return type.GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic).CreateDelegate<ServerMessageHandler>(receiver);
+    }
+
+    // The message of a line, as it lies in a packet.
     public static byte[] Pack(string line)
     {
-        string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var bytes = new List<byte>();
-        switch (parts.FirstOrDefault())
-        {
-            case "TICK": Start(ServerRecord.Tick, 2); break;
-            case "TICK_END": Start(ServerRecord.TickEnd, 2); break;
-            case "POS":
-                bytes.Add((byte)ServerRecord.Position);
-                UInt(1);
-                uint id = uint.Parse(parts[1]);
-                UInt(unchecked((id << 1) ^ (uint)((int)id >> 31)));
-                for (int i = 2; i < 4; i++) Append(2, span => BinaryPrimitives.WriteInt16LittleEndian(span, checked((short)MathF.Round(Number(parts[i]) * 100))));
-                break;
-            case "HP": Start(ServerRecord.Health, 2); Floats(2, 2); break;
-            case "SHIELD": Start(ServerRecord.Shield, 2); Floats(2, 1); break;
-            case "MANA": Start(ServerRecord.Mana, 4); break;
-            case "STATE":
-                Start(ServerRecord.State, 2);
-                int activity = Array.FindIndex(StateSnapshot.Activities, a => a.ToString().ToUpperInvariant() == parts[2]);
-                bytes.Add(checked((byte)activity));
-                for (int i = 3; i < 7; i++) UInt(i < parts.Length ? uint.Parse(parts[i]) : 0);
-                break;
-            case "STATS": Start(ServerRecord.Stats, 2); Floats(2, 6); break;
-            case "CONTROL": Start(ServerRecord.Control, 3); break;
-            case "QUEUE":
-                Start(ServerRecord.Queue, 2);
-                bytes.Add(byte.Parse(parts[2]));
-                UInt((uint)parts.Length - 3);
-                foreach (string token in parts.Skip(3))
-                {
-                    uint[] job = token.Contains(':') ? token.Split(':').Select(uint.Parse).ToArray() : new[] { 0u, uint.Parse(token), 0u, 1u };
-                    UInt(job[0]); UInt(job[1]); UInt(job[2]);
-                    bytes.Add((byte)job[3]);
-                }
-                break;
-            default: return null;
-        }
-        return bytes.ToArray();
-
-        // The opcode and the whole numbers up to parts[end - 1].
-        void Start(ServerRecord record, int end)
-        {
-            bytes.Add((byte)record);
-            for (int i = 1; i < end; i++) UInt(uint.Parse(parts[i]));
-        }
-        void UInt(uint value)
-        {
-            for (; value >= 0x80; value >>= 7) bytes.Add((byte)(value | 0x80));
-            bytes.Add((byte)value);
-        }
-        void Floats(int start, int count)
-        {
-            for (int i = start; i < start + count; i++) Append(4, span => BinaryPrimitives.WriteSingleLittleEndian(span, Number(parts[i])));
-        }
-        void Append(int size, Action<byte[]> write)
-        {
-            var buffer = new byte[size];
-            write(buffer);
-            bytes.AddRange(buffer);
-        }
+        string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var message = WireSchema.Server.Find(words[0]);
+        if (message.Keyword == "POS") return Position(words);
+        if (message.Keyword == "STATE" && words.Length == 6) words = words.Append("0").ToArray();
+        if (message.Keyword == "QUEUE") for (int i = 3; i < words.Length; i++) if (!words[i].Contains(':')) words[i] = $"0:{words[i]}:0:1";
+        byte[] fields = WireSchema.Write(message, words[1..]);
+        IEnumerable<byte> length = message.Opcode >= FirstSized ? WireSchema.UInt((uint)fields.Length) : Array.Empty<byte>();
+        return length.Prepend(message.Opcode).Concat(fields).ToArray();
     }
 
-    private static float Number(string text) => float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+    // A line's fields, for what reads one message.
+    public static MessageReader Fields(string line)
+    {
+        string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return new MessageReader(WireSchema.Write(WireSchema.Server.Find(words[0]), words[1..]));
+    }
+
+    public static string Text(ClientCommand command) => Commands(command.Packet()).Single();
+
+    // The commands of a client's stream, one text each.
+    public static List<string> Commands(byte[] stream)
+    {
+        var commands = new List<string>();
+        for (int at = 0; at < stream.Length;)
+        {
+            int length = (int)BinaryPrimitives.ReadUInt32LittleEndian(stream.AsSpan(at));
+            if (length < 1 || length > stream.Length - at - 4) throw new InvalidDataException("command cut short");
+            commands.Add(WireSchema.Read(WireSchema.Client.Find(stream[at + 4]), stream.AsSpan(at + 5, length - 1)));
+            at += 4 + length;
+        }
+        return commands;
+    }
+
+    // What a check's wire holds from an offset on, one line per command.
+    public static string Sent(MemoryStream wire, long offset = 0) => string.Concat(Commands(wire.ToArray()[(int)offset..]).Select(command => command + "\n"));
+
+    private static byte[] Position(string[] words)
+    {
+        uint id = uint.Parse(words[1]);
+        IEnumerable<byte> record = WireSchema.UInt(1).Prepend((byte)ServerRecord.Position).Concat(WireSchema.UInt(unchecked((id << 1) ^ (uint)((int)id >> 31))));
+        foreach (string axis in words[2..])
+            record = record.Concat(BitConverter.GetBytes(checked((short)MathF.Round(float.Parse(axis, CultureInfo.InvariantCulture) * 100))));
+        return record.ToArray();
+    }
 }

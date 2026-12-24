@@ -8,7 +8,7 @@ public partial class PilotShopPanel : Control
 {
     public PilotInventorySnapshot Inventory { get; private set; }
     public IReadOnlyDictionary<uint, PilotItemDefinition> Catalog => _catalog;
-    public event Action<string> CommandRequested;
+    public event Action<ClientCommand> CommandRequested;
     public event Action RecallRequested;
     public event Action EscortReleaseRequested;
     public int EscortCount { get; private set; } // 서버 ESCORT의 지금 값: 내 파일럿을 따라다니는 지휘관 병력 수

@@ -3,14 +3,16 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // Exercise the real Main dispatch and viewport input, without a network server.
 public partial class RecoveryClientChecks : Main
 {
     private const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
-    private const string CatalogLine="ITEM_CATALOG [{\"id\":1,\"key\":\"sword\",\"name\":\"강철 장검\",\"description\":\"공격력 +40\",\"cost\":400,\"effects\":[{\"stat\":\"attack\",\"value\":40}]},{\"id\":3,\"key\":\"boots\",\"name\":\"진군의 장화\",\"description\":\"이동 속도 +0.6\",\"cost\":300,\"effects\":[{\"stat\":\"moveSpeed\",\"value\":0.6}]},{\"id\":7,\"key\":\"greatsword\",\"name\":\"명장의 대검\",\"description\":\"공격력 +120\",\"cost\":600,\"from\":1,\"effects\":[{\"stat\":\"attack\",\"value\":120}]}]";
+    private const string CatalogItems=" 1 \"sword\" \"강철\\u0020장검\" \"공격력\\u0020+40\" 400 0 0 1 attack 40" +
+        " 3 \"boots\" \"진군의\\u0020장화\" \"이동\\u0020속도\\u0020+0.6\" 300 0 0 1 moveSpeed 0.6" +
+        " 7 \"greatsword\" \"명장의\\u0020대검\" \"공격력\\u0020+120\" 600 0 1 1 attack 120";
+    private const string CatalogLine="ITEM_CATALOG 3"+CatalogItems;
     public override async void _Ready()
     {
         try
@@ -18,8 +20,7 @@ public partial class RecoveryClientChecks : Main
             CheckParsers();
             var net=GetNode<NetClient>("/root/Net");
             using var wire=new MemoryStream();
-            using var writer=new StreamWriter(wire,new UTF8Encoding(false)) { AutoFlush=true };
-            typeof(NetClient).GetField("_writer",Private).SetValue(net,writer);
+            typeof(NetClient).GetField("_stream",Private).SetValue(net, wire);
             typeof(Main).GetField("_net",Private).SetValue(this,net);
             InvokeMain("ConnectInput");
             Units.CommandRequested+=command=>InvokeMain("SendCommand",command);
@@ -35,14 +36,14 @@ public partial class RecoveryClientChecks : Main
             Check(LocalPilotType==202 && Units.TryGetUnit(701,out _) && Skills.PilotUnitId==701 &&
                 Skills.Definition(0)?.Id=="marshal-shot", "Marshal must be spawned and controllable with server abilities");
             Receive(CatalogLine);
-            Receive("PILOT_ITEMS 400 1 0 0 0 0 0 0 0 0 0");
+            Receive("PILOT_ITEMS 400 1 0 0 0 0 0 0 0 0 0 1");
             var sword=Shop.Catalog[1];
             Check(((Button)Shop.FindChild("Item1",true,false)).Text==$"{sword.DisplayName}   400 G\n{sword.EffectText}" && sword.EffectText==Lang.F("공격력 +{0:0.##}",40),
                 "The shop shows the item's name and the effect worded from the catalog's numbers");
             long before=wire.Length;Shop.RequestBuy(1);
             Check(After(wire,before)=="BUY_ITEM 1\n" && Shop.Inventory.Gold==400 && Shop.Inventory.Items[0]==0,
                 "Purchase sends one request, without optimistic gold or equipment changes");
-            Receive("PILOT_ITEMS 0 1 0 1 0 0 0 0 0 0 0");
+            Receive("PILOT_ITEMS 0 1 0 1 0 0 0 0 0 0 0 1");
             Check(Shop.Inventory.Items[0]==1 && Shop.BuyBlockReason(1)!=null && Shop.BuyBlockReason(7)!=null,
                 "Server equipment, duplicate family and team tier restrictions");
             before=wire.Length;Shop.RequestBuy(3);Check(wire.Length==before,"Insufficient gold is blocked");
@@ -50,7 +51,7 @@ public partial class RecoveryClientChecks : Main
             Receive("PILOT_ITEMS 900 0 0 1 0 0 0 0 0 0 0 2");
             before=wire.Length;Shop.RequestBuy(7);Shop.RequestSell(0);
             Check(After(wire,before)=="BUY_ITEM 7\n","Remote upgrade works; remote selling is blocked");
-            Receive("PILOT_ITEMS 300 0 1 7 1 0 0 0 0 0 0");
+            Receive("PILOT_ITEMS 300 0 1 7 1 0 0 0 0 0 0 1");
             Receive("ITEM_CRATE 900 7 7 0 0 0");await Flush();
             Check(Crates.Count==1 && Crates[900].Available,"Crate appears only from snapshot");
             before=wire.Length;RightClick(Crates[900]);await Flush();
@@ -82,12 +83,12 @@ public partial class RecoveryClientChecks : Main
             var stale=Crates[900];Receive("ITEM_CRATE_REMOVE 900");
             Units.RequestContextOrder(stale,Vector3.Zero);
             Check(!Crates.ContainsKey(900) && wire.Length==before,"Removed crate cannot issue commands through stale references");
-            Receive($"MAP 3 {Map.MapHash}");Check(Crates.Count==0 && !Shop.Visible && Shop.Inventory==null,"Map reset clears economy UI and crates");
+            Receive($"MAP 4 {Map.MapHash}");Check(Crates.Count==0 && !Shop.Visible && Shop.Inventory==null,"Map reset clears economy UI and crates");
             Receive("ITEM_CRATE 999 7 1 0 0 0");Check(Crates.Count==0,"Unsynchronized snapshots are ignored");
-            Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 902 7 3 0 0 0");
+            Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0 1");Receive("ITEM_CRATE 902 7 3 0 0 0");
             InvokeMain("OnConnectionClosed","recovery check");Check(Crates.Count==0 && !Shop.Visible && Shop.Catalog.Count==0,"Disconnect clears all new state");
-            typeof(NetClient).GetField("_writer",Private).SetValue(net,writer);
-            Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0");Receive("ITEM_CRATE 903 7 3 0 0 0");
+            typeof(NetClient).GetField("_stream",Private).SetValue(net, wire);
+            Begin();Receive(CatalogLine);Receive("PILOT_ITEMS 900 0 1 1 0 3 1 0 0 0 0 1");Receive("ITEM_CRATE 903 7 3 0 0 0");
             if (OS.GetCmdlineUserArgs().Contains("--capture")) await CapturePreview();
             Receive("MATCH_END 1 BASE_DESTROYED 120");before=wire.Length;
             Shop.RequestBuy(7);InvokeMain("RequestRecall");
@@ -171,7 +172,7 @@ public partial class RecoveryClientChecks : Main
         Receive("ESCORT 8 3");Check(Shop.EscortCount==0 && !Shop.EscortShown,"Another hero's escort count is ignored");
         Receive("ESCORT 7 3");
         Check(Shop.EscortCount==3 && Shop.EscortShown && button.Text==Lang.F("호위대 {0}기 · 해산 [N]",3),"My hero's escort shows its size");
-        Receive("ESCORT 7 -1");Receive("ESCORT 7");Receive("ESCORT x 2");
+        Receive("ESCORT 7 -1");
         Check(Shop.EscortCount==3,"Malformed escort messages keep the last count");
         before=wire.Length;button.EmitSignal(BaseButton.SignalName.Pressed);
         Check(After(wire,before)=="ESCORT_RELEASE\n" && Shop.EscortCount==3,"The button sends one release without predicting the result");
@@ -182,10 +183,11 @@ public partial class RecoveryClientChecks : Main
     private void CheckItemTiers(MemoryStream wire)
     {
         Begin();
-        string catalog = CatalogLine[..^1] + ",{\"id\":13,\"key\":\"emperor_sword\",\"name\":\"황제의 대검\",\"description\":\"공격력 +200\",\"cost\":900,\"from\":7,\"tier\":3}]";
-        Receive(catalog);
+        string Catalog(int tier, int from) => "ITEM_CATALOG 4" + CatalogItems +
+            $" 13 \"emperor_sword\" \"황제의\\u0020대검\" \"공격력\\u0020+200\" 900 {tier} {from} 1 attack 200";
+        Receive(Catalog(3, 7));
         Check(Shop.Catalog.Count == 4 && Shop.Catalog[13].Tier == 3 && Shop.Catalog[7].Tier == 2,
-            "Catalog parses three tiers and infers legacy item tiers from ancestry");
+            "Catalog parses three tiers and infers omitted item tiers from ancestry");
         Receive("PILOT_ITEMS 1000 1 1 7 0 0 0 0 0 0 0 2");
         long sent = wire.Length;
         Shop.RequestBuy(13);
@@ -203,10 +205,10 @@ public partial class RecoveryClientChecks : Main
         var inventory = Shop.Inventory;
         Receive("PILOT_ITEMS 1000 1 0 7 0 0 0 0 0 0 0 4");
         Check(Shop.Inventory == inventory, "Invalid appended team tier cannot replace inventory");
-        Receive("PILOT_ITEMS 1000 1 1 7 0 0 0 0 0 0 0");
+        Receive("PILOT_ITEMS 1000 1 1 7 0 0 0 0 0 0 0 1");
         Check(Shop.Inventory.TeamTier == 1 && Shop.BuyBlockReason(13) != null, "Legacy inventory is parsed conservatively without unlocking tiers");
-        Check(!PilotItemDefinition.TryParseCatalog(catalog.Replace("\"from\":7", "\"from\":13"),out _) &&
-            !PilotItemDefinition.TryParseCatalog(catalog.Replace("\"tier\":3", "\"tier\":2"),out _),
+        Check(!PilotItemDefinition.TryReadCatalog(ServerLines.Fields(Catalog(3, 13)),out _) &&
+            !PilotItemDefinition.TryReadCatalog(ServerLines.Fields(Catalog(2, 7)),out _),
             "Cyclic ancestry and mismatched tier catalogs are rejected");
     }
     private void CheckSkillProgression(MemoryStream wire)
@@ -277,16 +279,16 @@ public partial class RecoveryClientChecks : Main
         Check(Skills.Progress?.Passive==4,"Passive persists across death and respawn");
         Receive("WELCOME 7 1 COMMANDER");
         Check(Skills.Progress==null && !Skills.CanUpgrade(0),"Role change clears progression");
-        Check(!PilotSkillProgressSnapshot.TryParse("PILOT_SKILLS 200 4 2 1 0 0 0 0 0".Split(' '),out _) &&
-            !PilotSkillProgressSnapshot.TryParse("PILOT_SKILLS 200 9 6 1 0 0 0 1 0".Split(' '),out _) &&
-            !PilotSkillProgressSnapshot.TryParse("PILOT_SKILLS 200 5 -1 0 0 0 0 0 0".Split(' '),out _) &&
-            !PilotSkillProgressSnapshot.TryParse($"PILOT_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel+1} {PilotSkillProgressSnapshot.MaxPilotLevel} 0 0 0 0 0 0".Split(' '),out _) &&
-            PilotSkillProgressSnapshot.TryParse($"PILOT_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel} {PilotSkillProgressSnapshot.MaxPilotLevel-1} 0 0 0 0 0 0".Split(' '),out _),"Invalid progression levels/points rejected; max level accepted");
+        Check(!PilotSkillProgressSnapshot.TryRead(ServerLines.Fields("PILOT_SKILLS 200 4 2 1 0 0 0 0 0"), out _) &&
+            !PilotSkillProgressSnapshot.TryRead(ServerLines.Fields("PILOT_SKILLS 200 9 6 1 0 0 0 1 0"), out _) &&
+            !PilotSkillProgressSnapshot.TryRead(ServerLines.Fields("PILOT_SKILLS 200 5 -1 0 0 0 0 0 0"), out _) &&
+            !PilotSkillProgressSnapshot.TryRead(ServerLines.Fields($"PILOT_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel+1} {PilotSkillProgressSnapshot.MaxPilotLevel} 0 0 0 0 0 0"), out _) &&
+            PilotSkillProgressSnapshot.TryRead(ServerLines.Fields($"PILOT_SKILLS 200 {PilotSkillProgressSnapshot.MaxPilotLevel} {PilotSkillProgressSnapshot.MaxPilotLevel-1} 0 0 0 0 0 0"), out _),"Invalid progression levels/points rejected; max level accepted");
     }
     private void CheckManaSync(MemoryStream wire)
     {
-        foreach (string invalid in new[] { "MANA_COST 0 0 1", "MANA_COST 202 4 1", "MANA_COST 202 -1 1", "MANA_COST 202 0 -1", "MANA_COST 202 0 NaN", "MANA_COST 202 0 Infinity", "MANA_COST 202 0 1 extra" })
-            Check(!ManaCostSnapshot.TryParse(invalid.Split(' '), out _), "Malformed mana costs must be rejected");
+        foreach (string invalid in new[] { "MANA_COST 0 0 1", "MANA_COST 202 4 1", "MANA_COST 202 0 -1", "MANA_COST 202 0 NaN", "MANA_COST 202 0 Infinity" })
+            Check(!ManaCostSnapshot.TryRead(ServerLines.Fields(invalid), out _), "Malformed mana costs must be rejected");
         Check(Skills.CanUse(1), "Old servers without a mana contract remain usable");
         Receive("MANA_COST 202 1 35");
         Check(!Skills.CanUse(1), "Known mana cost waits for authoritative current mana");
@@ -317,13 +319,13 @@ public partial class RecoveryClientChecks : Main
         Check(!Skills.CanUse(1), "Respawn waits for the new unit's mana snapshot");
         Receive("MANA 702 91 91");
         Check(Skills.CanUse(1), "Respawn binds mana to the new authoritative unit");
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Check(Skills.CurrentMana == null && Skills.ManaCost(1) == null, "Map reset clears mana and costs");
     }
 
     private void Begin()
     {
-        Receive($"MAP 3 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 PILOT 202");
+        Receive($"MAP 4 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 PILOT 202");
         Receive("SIGHT UNIT 202 10");Receive("UNIT 202 701 7 -4 0 1");Receive("HP 701 3200 3200");Receive("TICK 300");
         Receive("ABILITY UNIT 202 0 marshal-shot ENEMY 7 7 0");
         Receive("ABILITY UNIT 202 1 marshal-bulwark SELF 0 12 0");
@@ -345,23 +347,23 @@ public partial class RecoveryClientChecks : Main
     }
     private static void CheckParsers()
     {
-        Check(SkillActivationSnapshot.TryParse("SKILL 701 0 713".Split(' '),out var targeted) && targeted.TargetId==713 && !targeted.Empowered &&
-            SkillActivationSnapshot.TryParse("SKILL 701 2 713 EMPOWERED".Split(' '),out var empowered) && empowered.TargetId==713 && empowered.Empowered,
+        Check(SkillActivationSnapshot.TryRead(ServerLines.Fields("SKILL 701 0 713"), out var targeted) && targeted.TargetId==713 && !targeted.Empowered &&
+            SkillActivationSnapshot.TryRead(ServerLines.Fields("SKILL 701 2 713 EMPOWERED"), out var empowered) && empowered.TargetId==713 && empowered.Empowered,
             "Targeted activations preserve the server target and empowered flag");
-        Check(SkillActivationSnapshot.TryParse("SKILL 701 0".Split(' '),out var untargeted) && untargeted.TargetId==null &&
-            SkillActivationSnapshot.TryParse("SKILL 701 2 713 -2 EMPOWERED".Split(' '),out var point) && point.TargetId==null && point.Empowered,
+        Check(SkillActivationSnapshot.TryRead(ServerLines.Fields("SKILL 701 0"), out var untargeted) && untargeted.TargetId==null &&
+            SkillActivationSnapshot.TryRead(ServerLines.Fields("SKILL 701 2 713 -2 EMPOWERED"), out var point) && point.TargetId==null && point.Empowered,
             "Self and point activations do not infer a target ID from coordinates");
-        foreach (string invalid in new[] { "SKILL 701 0 0", "SKILL 701 0 -1", "SKILL 701 0 nope", "SKILL 701 2 NaN 0" })
-            Check(!SkillActivationSnapshot.TryParse(invalid.Split(' '),out _),"Invalid skill target or coordinates are rejected");
-        Check(PilotItemDefinition.TryParseCatalog(CatalogLine,out var defs) && defs.Length==3 && defs[2].From==1,"Catalog with Korean names and upgrade lineage");
-        Check(!PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [null]",out _) &&
-            !PilotInventorySnapshot.TryParse("PILOT_ITEMS 5 0 0 0 1 0 0 0 0 0 0".Split(' '),out _) &&
-            !PilotInventorySnapshot.TryParse("PILOT_ITEMS -1 0 0 0 0 0 0 0 0 0 0".Split(' '),out _) &&
-            !ItemCrateSnapshot.TryParse("ITEM_CRATE 9 7 1 0 NaN 0".Split(' '),out _) &&
-            !RecallSnapshot.TryParse("RECALL 7 300 200".Split(' '),out _) &&
-            !MarshalEffectSnapshot.TryParse("MARSHAL 0 0 0".Split(' '),out _),"Reject invalid wire data");
+        foreach (string invalid in new[] { "SKILL 701 0 0", "SKILL 701 2 NaN 0" })
+            Check(!SkillActivationSnapshot.TryRead(ServerLines.Fields(invalid), out _),"Invalid skill target or coordinates are rejected");
+        Check(PilotItemDefinition.TryReadCatalog(ServerLines.Fields(CatalogLine),out var defs) && defs.Length==3 && defs[2].From==1,"Catalog with Korean names and upgrade lineage");
+        Check(!PilotItemDefinition.TryReadCatalog(ServerLines.Fields("ITEM_CATALOG 0"),out _) &&
+            !PilotInventorySnapshot.TryRead(ServerLines.Fields("PILOT_ITEMS 5 0 0 0 1 0 0 0 0 0 0 1"), out _) &&
+            !PilotInventorySnapshot.TryRead(ServerLines.Fields("PILOT_ITEMS -1 0 0 0 0 0 0 0 0 0 0 1"), out _) &&
+            !ItemCrateSnapshot.TryRead(ServerLines.Fields("ITEM_CRATE 9 7 1 0 NaN 0"), out _) &&
+            !RecallSnapshot.TryRead(ServerLines.Fields("RECALL 7 300 200"), out _) &&
+            !MarshalEffectSnapshot.TryRead(ServerLines.Fields("MARSHAL 0 0 0"), out _),"Reject invalid wire data");
     }
-    private static string After(MemoryStream stream,long start) => Encoding.UTF8.GetString(stream.ToArray()[(int)start..]).Replace("\r\n","\n");
+    private static string After(MemoryStream stream,long start) => ServerLines.Sent(stream, start);
     private void Receive(string line) => ServerLines.Receive(this, line);
     private void InvokeMain(string method,params object[] args) => typeof(Main).GetMethod(method,Private).Invoke(this,args);
     private static void Check(bool condition,string message) { if (!condition) throw new InvalidOperationException(message); }

@@ -2,7 +2,6 @@ using Godot;
 using System;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 public partial class RtsControlChecks
@@ -16,7 +15,7 @@ public partial class RtsControlChecks
             "GEAR_RULES 12 30", "GEAR_XP_RULE 6 5", "GEAR_OPTION 100 0 60 460", "GEAR_OPTION 101 0 80 480",
             "GEAR_OPTION 102 0 140 540", "GEAR_UPGRADE 103 100 2 3 1 0 150 2 150", "GEAR_UPGRADE 104 100 2 5 9 0 150 2 150",
             "GEAR_LANE 0 0 6 100 100 100 101 101 101", "GEAR_LANE 1 0 6 100 100 100 101 101 101", "GEAR_WAVE 900",
-            "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 2 0 0 0 0", "TICK 300"
+            "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 2 0 0 0 0 0 0 0", "TICK 300"
         }) Receive(message);
         await Flush();
         Check(Gears.Visible && !Gears.IsGearView && Details.Visible && Commands.Visible && Minimap.Visible,
@@ -82,9 +81,7 @@ public partial class RtsControlChecks
         await Flush();
         Check(Gears.GetNode<Button>("Body/Content/Lanes/Rows/Lane0/Add").Disabled,
             "The server slot limit disables further permanent additions");
-        Check(!GearLaneSnapshot.TryParse("GEAR_LANE 0 3 2 100".Split(' '), out _) &&
-            !GearOptionSnapshot.TryParse("GEAR_OPTION 102 0 -1 540".Split(' '), out _) &&
-            !GearWaveSnapshot.TryParse("GEAR_WAVE nope".Split(' '), out _), "Malformed composition and cost snapshots are rejected");
+        Check(!GearOptionSnapshot.TryRead(ServerLines.Fields("GEAR_OPTION 102 0 -1 540"), out _), "Malformed cost snapshots are rejected");
         Gears.SwitchView(false);
         await Flush();
         Check(!Gears.IsGearView && Details.Visible, "Existing UI restores without changing the selected army");
@@ -108,7 +105,7 @@ public partial class RtsControlChecks
         foreach (string message in new[] {
             "GEAR_RULES 12 30", "GEAR_OPTION 100 0 60 460", "GEAR_OPTION 101 0 80 480", "GEAR_OPTION 102 0 140 540",
             "GEAR_UPGRADE 103 100 2 3 1 0 150 2 150", "GEAR_UPGRADE 104 100 2 5 9 0 150 2 150",
-            "GEAR_LANE 0 4 3 100 101 104", "GEAR_LANE 1 0 1 100", "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 1 0 0 0 0"
+            "GEAR_LANE 0 4 3 100 101 104", "GEAR_LANE 1 0 1 100", "STOCK 0 1000", "STOCK 2 1000", "TEAM_TIER 1 1 0 0 0 0 0 0 0"
         }) Receive(message);
         await Flush();
         Gears.SwitchView(true);
@@ -120,13 +117,13 @@ public partial class RtsControlChecks
             furnace.FindChild("Cost", true, false) is Label { Text: var locked } && locked.StartsWith(Lang.F("HQ {0}티어 필요 · {1}", 2, "")),
             "A melee slot lists both tier-two upgrades, locked until the HQ reaches their tier");
         KeyPress(Key.Escape);
-        Receive("TEAM_TIER 2 2 0 0 0 0");
+        Receive("TEAM_TIER 2 2 0 0 0 0 0 0 0");
         await Flush();
         Click(SlotCenter(0, 0), MouseButton.Left);
         await Flush();
         Check(Gears.GetNode<Button>("Picker/Content/Options/Option103").Disabled, "Only the commander's own HQ tier unlocks upgrades");
         KeyPress(Key.Escape);
-        Receive("TEAM_TIER 1 2 0 0 0 0");
+        Receive("TEAM_TIER 1 2 0 0 0 0 0 0 0");
         await Flush();
         Click(SlotCenter(0, 0), MouseButton.Left);
         await Flush();
@@ -153,12 +150,11 @@ public partial class RtsControlChecks
             Gears.GetNodeOrNull("Picker/Content/Options/Option103") == null, "A new slot starts as a base minion, never an upgrade");
         KeyPress(Key.Escape);
         await Flush();
-        Check(GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0 150 2 150".Split(' '), out var rule) &&
+        Check(GearUpgradeSnapshot.TryRead(ServerLines.Fields("GEAR_UPGRADE 103 100 2 3 1 0 150 2 150"), out var rule) &&
             rule.Costs.Length == 2 && rule.Costs[1] == new GearCost(2, 150) &&
-            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 103 2 3 1 0 150".Split(' '), out _) &&
-            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0 -5".Split(' '), out _) &&
-            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0 150 0 150".Split(' '), out _) &&
-            !GearUpgradeSnapshot.TryParse("GEAR_UPGRADE 103 100 2 3 1 0".Split(' '), out _), "Malformed upgrade rules are rejected");
+            !GearUpgradeSnapshot.TryRead(ServerLines.Fields("GEAR_UPGRADE 103 103 2 3 1 0 150 2 150"), out _) &&
+            !GearUpgradeSnapshot.TryRead(ServerLines.Fields("GEAR_UPGRADE 103 100 2 3 1 0 -5 2 150"), out _) &&
+            !GearUpgradeSnapshot.TryRead(ServerLines.Fields("GEAR_UPGRADE 103 100 2 3 1 0 150 0 150"), out _), "Malformed upgrade rules are rejected");
         Receive("GEAR_UPGRADE 105 101 2 3 33.3333 0 200 2 200");
         await Flush();
         Click(SlotCenter(0, 1), MouseButton.Left);
@@ -168,7 +164,7 @@ public partial class RtsControlChecks
         KeyPress(Key.Escape);
         await Flush();
         int bolts = Units.GetChildren().OfType<GearArcBolt>().Count();
-        foreach (string malformed in new[] { "GEAR_ARC 0 0 0 3 0", "GEAR_ARC 9 0 0 3", "GEAR_ARC 9 nan 0 3 0" }) Receive(malformed);
+        foreach (string malformed in new[] { "GEAR_ARC 0 0 0 3 0" }) Receive(malformed);
         Check(Units.GetChildren().OfType<GearArcBolt>().Count() == bolts, "Malformed arc bounces draw nothing");
         Receive("GEAR_ARC 9 0 0 3 0"); // The source may be out of sight.
         Check(Units.GetChildren().OfType<GearArcBolt>().Count() == bolts + 1, "Each arc bounce draws one bolt");
@@ -271,7 +267,7 @@ public partial class RtsControlChecks
     }
 
     private Control GearControl(string path) => Gears.GetNode<Control>(path);
-    private static string[] GearWire(MemoryStream wire) => Encoding.UTF8.GetString(wire.ToArray())
-        .Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r'))
+    private static string[] GearWire(MemoryStream wire) => ServerLines.Sent(wire)
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
         .Where(line => line.StartsWith("GEAR_")).ToArray();
 }

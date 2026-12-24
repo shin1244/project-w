@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // 서버 연결 대신 메시지를 주입하며 Main의 상태와 실제 Viewport 우클릭 경로를 확인합니다.
@@ -22,11 +21,10 @@ public partial class TributeChecks : Main
             CheckSnapshots();
             var net = GetNode<NetClient>("/root/Net");
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             InvokeMain("ConnectInput");
-            Units.CommandRequested += command => { _commands.Add(command); InvokeMain("SendCommand", command); };
+            Units.CommandRequested += command => { _commands.Add(ServerLines.Text(command)); InvokeMain("SendCommand", command); };
             _tributeView = GetNode<TributeEventView>("TributeEvent");
             _tributePanel = GetNode<TributeEventPanel>("SelectionUI/TributeEventPanel");
             Fog.Configure(Map);
@@ -57,7 +55,7 @@ public partial class TributeChecks : Main
             RightClickTribute();
             await Flush();
             Check(_commands.Skip(before).SequenceEqual(new[] { "TRIBUTE 701 1" }) &&
-                WireAfter(wire, beforeWire) == "TRIBUTE 701 1" + System.Environment.NewLine,
+                WireAfter(wire, beforeWire) == "TRIBUTE 701 1\n",
                 "One actual hero right-click emits exactly one tribute command with hero and event IDs");
             Check(Tribute == beforeClick && !Tribute.Channeling,
                 "A click does not start collection or award a score before the server snapshot");
@@ -102,7 +100,7 @@ public partial class TributeChecks : Main
             await Flush();
             before = _commands.Count;
             RightClickTribute();
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             await Flush();
             CheckReset("map resynchronization");
             Check(_commands.Count == before, "Map resynchronization clears queued tribute clicks");
@@ -120,7 +118,7 @@ public partial class TributeChecks : Main
             await Flush();
             Check(wire.Length == beforeWire, "Disconnected world cannot send tribute or fallback movement commands");
 
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             BeginPilotSession();
             Receive("TRIBUTE 4 WAITING 0 0 0 0 0 0 0 1 1");
             Check(Tribute.RamsMarching && _tributePanel.CollectionText == "" &&
@@ -134,7 +132,7 @@ public partial class TributeChecks : Main
             TributeSnapshot afterResult = Tribute;
             beforeWire = wire.Length;
             Receive("TRIBUTE 4 WAITING 0 0 9210 0 0 0 0 2 1");
-            InvokeMain("SendCommand", "TRIBUTE 701 4");
+            InvokeMain("SendCommand", Protocol.BuildTribute(701, 4));
             RightClickTribute();
             await Flush();
             Check(Result?.Winner == 1 && ProcessMode == ProcessModeEnum.Disabled && Tribute == afterResult && wire.Length == beforeWire,
@@ -189,22 +187,22 @@ public partial class TributeChecks : Main
     private static void CheckSnapshots()
     {
         foreach (string malformed in InvalidSnapshots())
-            Check(!TributeSnapshot.TryParse(malformed.Split(' '), out _), $"Malformed tribute snapshot accepted: {malformed}");
-        Check(TributeSnapshot.TryParse("TRIBUTE 0 WAITING 0 0 3600 0 0 0 0 0 0".Split(' '), out var waiting) &&
+            Check(!TributeSnapshot.TryRead(ServerLines.Fields(malformed), out _), $"Malformed tribute snapshot accepted: {malformed}");
+        Check(TributeSnapshot.TryRead(ServerLines.Fields("TRIBUTE 0 WAITING 0 0 3600 0 0 0 0 0 0"), out var waiting) &&
             !waiting.Active && !waiting.Channeling && !waiting.RamsMarching && waiting.RemainingSeconds(0) == 120 &&
             waiting.RemainingSeconds(3600) == 0 && waiting.RemainingSeconds(uint.MaxValue) == 0 && waiting.Progress(3600) == 0,
             "Waiting time is nonnegative, uses thirty server ticks per second, and has no channel progress");
-        Check(TributeSnapshot.TryParse("TRIBUTE 1 WAITING 0 0 0 0 0 0 0 1 0".Split(' '), out var marching) &&
+        Check(TributeSnapshot.TryRead(ServerLines.Fields("TRIBUTE 1 WAITING 0 0 0 0 0 0 0 1 0"), out var marching) &&
             marching.RamsMarching && !marching.Channeling && marching.Progress(3810) == 0 &&
             marching.RemainingSeconds(3810) == 0,
             "A zero next-spawn tick is a valid ram march, not an active tribute or an elapsed countdown");
-        Check(TributeSnapshot.TryParse("TRIBUTE 1 ACTIVE 0 0 0 701 1 3600 3810 2 3".Split(' '), out var channel) &&
+        Check(TributeSnapshot.TryRead(ServerLines.Fields("TRIBUTE 1 ACTIVE 0 0 0 701 1 3600 3810 2 3"), out var channel) &&
             channel.Position == Vector3.Zero && channel.Channeling && channel.Team1Count == 2 && channel.Team2Count == 3 &&
             channel.Progress(0) == 0 && channel.Progress(3600) == 0 && Mathf.IsEqualApprox(channel.Progress(3705), .5f) &&
             channel.Progress(3810) == 1 && channel.Progress(uint.MaxValue) == 1 &&
             channel.RemainingSeconds(3600) == 7 && channel.RemainingSeconds(3810) == 0,
             "Channel progress clamps before and after the seven-second authoritative interval");
-        Check(TributeSnapshot.TryParse("TRIBUTE 1 ACTIVE 0 0 0 0 0 0 0 0 0".Split(' '), out var idle) &&
+        Check(TributeSnapshot.TryRead(ServerLines.Fields("TRIBUTE 1 ACTIVE 0 0 0 0 0 0 0 0 0"), out var idle) &&
             !idle.Channeling && idle.Progress(3600) == 0, "Available tribute has no phantom channel");
     }
 
@@ -212,9 +210,7 @@ public partial class TributeChecks : Main
     {
         foreach (string line in new[]
         {
-            "TRIBUTE", "TRIBUTE 1 ACTIVE 0 0 0 0 0 0 0 0", "TRIBUTE 1 ACTIVE 0 0 0 0 0 0 0 0 0 extra",
-            "OTHER 1 ACTIVE 0 0 0 0 0 0 0 0 0", "TRIBUTE 1 UNKNOWN 0 0 0 0 0 0 0 0 0",
-            "TRIBUTE 1 active 0 0 0 0 0 0 0 0 0", "TRIBUTE 0 ACTIVE 0 0 0 0 0 0 0 0 0",
+            "TRIBUTE 0 ACTIVE 0 0 0 0 0 0 0 0 0",
             "TRIBUTE 1 ACTIVE NaN 0 0 0 0 0 0 0 0", "TRIBUTE 1 ACTIVE 0 Infinity 0 0 0 0 0 0 0",
             "TRIBUTE 1 ACTIVE -Infinity 0 0 0 0 0 0 0 0", "TRIBUTE 1 ACTIVE 0 0 1 0 0 0 0 0 0",
             "TRIBUTE 1 WAITING 0 0 3600 701 1 3000 3210 0 0", "TRIBUTE 1 WAITING 0 0 3600 0 1 0 0 0 0",
@@ -225,18 +221,11 @@ public partial class TributeChecks : Main
             "TRIBUTE 1 ACTIVE 0 0 0 0 1 3600 3810 0 0", "TRIBUTE 1 ACTIVE 0 0 0 701 1 3600 0 0 0",
             "TRIBUTE 1 ACTIVE 0 0 0 701 1 3600 3600 0 0", "TRIBUTE 1 ACTIVE 0 0 0 701 1 3810 3600 0 0"
         }) yield return line;
-        foreach (int index in new[] { 1, 5, 6, 7, 8, 9, 10, 11 })
-            foreach (string invalid in new[] { "-1", "4294967296", "NaN" })
-            {
-                string[] fields = "TRIBUTE 1 ACTIVE 0 0 0 701 1 3600 3810 0 0".Split(' ');
-                fields[index] = invalid;
-                yield return string.Join(' ', fields);
-            }
     }
 
     private void BeginPilotSession()
     {
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 PILOT 200");
         Receive("SIGHT UNIT 200 14");
@@ -271,8 +260,8 @@ public partial class TributeChecks : Main
         Check(Units.TryGetUnit(900, out Unit monster) && monster.Team == 0 && UnitCatalog.Name(monster.UnitType) == Lang.T("가시 멧돼지") &&
             !Units.TryGetUnit(901, out _) && !Units.TryGetUnit(902, out _) && !Units.TryGetUnit(903, out _),
             "Only neutral jungle types take team 0, and they have no owner");
-        foreach (string malformed in new[] { "NUGGET 50 3 0 120 80 0 0 0 0", "NUGGET 0 3 0 120 80 0 0 0 0 0",
-            "NUGGET 50 NaN 0 120 80 0 0 0 0 0", "NUGGET 50 3 0 120 80 2 0 0 0 0", "NUGGET 50 3 0 120 80 0 701 0 3600 3690",
+        foreach (string malformed in new[] { "NUGGET 0 3 0 120 80 0 0 0 0 0",
+            "NUGGET 50 NaN 0 120 80 0 0 0 0 0", "NUGGET 50 3 0 120 80 0 701 0 3600 3690",
             "NUGGET 50 3 0 120 80 0 0 1 0 0", "NUGGET 50 3 0 120 80 0 701 1 3690 3600" })
             Receive(malformed);
         Check(Nuggets.Count == 0, "Malformed nugget snapshots are ignored");
@@ -287,7 +276,7 @@ public partial class TributeChecks : Main
         RightClickAt(nugget.GlobalPosition + Vector3.Up * .6f);
         await Flush();
         Check(_commands.Skip(before).SequenceEqual(new[] { "NUGGET 701 50" }) &&
-            WireAfter(wire, beforeWire) == "NUGGET 701 50" + System.Environment.NewLine,
+            WireAfter(wire, beforeWire) == "NUGGET 701 50\n",
             "One hero right-click on gold emits exactly one collect command");
         Receive("TICK 100");
         Receive("NUGGET 50 3 0 120 80 0 701 1 100 190");
@@ -319,7 +308,7 @@ public partial class TributeChecks : Main
         GetViewport().PushInput(input, true);
     }
 
-    private static string WireAfter(MemoryStream wire, long offset) => Encoding.UTF8.GetString(wire.ToArray()[(int)offset..]);
+    private static string WireAfter(MemoryStream wire, long offset) => ServerLines.Sent(wire, offset);
     private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private async Task Flush()

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 public enum SiegeMode { Mobile, Deploying, Deployed, Packing }
 
 // SIEGE_STATE id mode startTick endTick. Stable modes have zero timing fields.
@@ -13,20 +11,10 @@ public readonly record struct SiegeSnapshot(uint UnitId, SiegeMode Mode, uint St
         return Mode == SiegeMode.Deploying ? progress : 1 - progress;
     }
 
-    public static bool TryParse(string[] parts, out SiegeSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out SiegeSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length != 5 || parts[0] != "SIEGE_STATE" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
-            !uint.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out uint start) ||
-            !uint.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out uint end)) return false;
-        SiegeMode? mode = parts[2] switch
-        {
-            "MOBILE" => SiegeMode.Mobile, "DEPLOYING" => SiegeMode.Deploying,
-            "DEPLOYED" => SiegeMode.Deployed, "PACKING" => SiegeMode.Packing, _ => null
-        };
-        if (mode == null || (mode is SiegeMode.Deploying or SiegeMode.Packing ? end <= start : start != 0 || end != 0)) return false;
-        snapshot = new(id, mode.Value, start, end);
-        return true;
+        snapshot = new(fields.UInt(), (SiegeMode)fields.Word(4), fields.UInt(), fields.UInt());
+        return fields.Done && snapshot.UnitId != 0 &&
+            (snapshot.Transitioning ? snapshot.EndTick > snapshot.StartTick : snapshot.StartTick == 0 && snapshot.EndTick == 0);
     }
 }

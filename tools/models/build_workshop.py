@@ -1,5 +1,5 @@
-"""Blender 4.3: blender -b -t 4 --python-exit-code 1 -P tools/build_workshop.py -- /tmp/works
-Then run tools/build_workshop.gd to bake the three meshes used by Workshop.tscn.
+"""Blender 4.3: blender -b -t 4 --python-exit-code 1 -P tools/models/build_workshop.py -- /tmp/works
+Then run tools/models/build_workshop.gd to bake the three meshes used by Workshop.tscn.
 Model coordinates: +Y faces the exit, +Z up, +X screen left.
 """
 import sys

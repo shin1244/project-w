@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 // BUILDING 스냅샷만으로 생성/갱신합니다. 접속할 때 클라이언트가 본진을 자체 생성하지 않습니다.
 public partial class BuildingManager : Node3D
@@ -101,17 +100,9 @@ public partial class BuildingManager : Node3D
         if (_rallyMarker != null) _rallyMarker.Visible = false;
     }
 
-    public void HandleSpawn(string[] parts)
+    public void HandleSpawn(BuildingSnapshot snapshot)
     {
-        // BUILDING type id sideId x z yaw (yaw: radians)
-        if (parts.Length != 7 ||
-            !uint.TryParse(parts[1], out uint type) || type > BuildingCatalog.Last ||
-            !uint.TryParse(parts[2], out uint id) || id == 0 ||
-            !uint.TryParse(parts[3], out uint sideId) || sideId == 0 ||
-            !TryCoordinate(parts[4], out float x) ||
-            !TryCoordinate(parts[5], out float z) ||
-            !TryCoordinate(parts[6], out float yaw)) return;
-
+        var (type, id, sideId, position, yaw) = snapshot;
         if (_buildings.TryGetValue(id, out Building existing))
         {
             if (existing.BuildingType == type)
@@ -123,7 +114,7 @@ public partial class BuildingManager : Node3D
                     existing.ApplyProduction(new ProductionSnapshot(id, 0, Array.Empty<ProductionJob>()));
                     existing.Rally = null;
                 }
-                existing.ApplySnapshot(id, sideId, x, z, yaw);
+                existing.ApplySnapshot(id, sideId, position.X, position.Z, yaw);
                 UpdateWork(existing);
                 LayoutVersion++;
                 if (_selected == existing) RefreshRally();
@@ -145,7 +136,7 @@ public partial class BuildingManager : Node3D
         building.Name = $"Building_{id}";
         building.ResolveFocus = id => GodotObject.IsInstanceValid(Units) ? Units.ResolveFocus(id) : null;
         AddChild(building);
-        building.ApplySnapshot(id, sideId, x, z, yaw);
+        building.ApplySnapshot(id, sideId, position.X, position.Z, yaw);
         // Prevent even one frame of an unconfirmed enemy model/health bar.
         building.Visible = sideId == _localTeam || VisibilityCheck == null || VisibilityCheck(building);
         _buildings.Add(id, building);
@@ -164,13 +155,13 @@ public partial class BuildingManager : Node3D
         if (_buildings.TryGetValue(shield.Id, out Building building)) building.HealthBar.ApplyShield(shield.Amount);
     }
 
-    public void HandleConstruction(string[] parts)
+    // CONSTRUCTION id percent owner
+    public void HandleConstruction(MessageReader fields)
     {
-        if (parts.Length is not (3 or 4) || !uint.TryParse(parts[1], out uint id) || id == 0 ||
-            !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int percent) ||
-            percent < 0 || percent > 100 || !_buildings.TryGetValue(id, out Building building)) return;
-        uint owner = 0;
-        if (parts.Length == 4 && !uint.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out owner)) return;
+        uint id = fields.UInt();
+        int percent = fields.Count();
+        uint owner = fields.UInt();
+        if (!fields.Done || percent > 100 || !_buildings.TryGetValue(id, out Building building)) return;
         if (building.ConstructionPercent == percent && building.ConstructionOwnerId == owner) return;
         bool wasUnderConstruction = building.IsUnderConstruction;
         building.ConstructionOwnerId = owner;
@@ -195,17 +186,12 @@ public partial class BuildingManager : Node3D
         UpdateWork(building);
     }
 
-    public void HandleRemove(string[] parts)
-    {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], out uint id)) return;
-        Remove(id);
-    }
+    public void HandleRemove(uint id) => Remove(id);
 
     // BUILDING_HIDE: 시야를 잃은 적 건물은 지우지 않고 잔상으로 남깁니다.
     // 본 적 없는 건물과 아군 건물은 잔상을 남기지 않고 그대로 제거합니다.
-    public void HandleHide(string[] parts)
+    public void HandleHide(uint id)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], out uint id)) return;
         if (_ghosts.ContainsKey(id)) return; // 중복 숨김은 잔상을 지우지 않습니다.
         if (!_buildings.TryGetValue(id, out Building building) ||
             _localTeam == 0 || building.SideId == _localTeam || !building.HasBeenSeen)
@@ -229,9 +215,9 @@ public partial class BuildingManager : Node3D
         ghost.QueueFree();
     }
 
-    public void HandleRally(string[] parts)
+    public void HandleRally(MessageReader fields)
     {
-        if (!RallySnapshot.TryParse(parts, out var rally) ||
+        if (!RallySnapshot.TryRead(fields, out var rally) ||
             !_buildings.TryGetValue(rally.BuildingId, out Building building) ||
             _localTeam == 0 || building.SideId != _localTeam || !building.IsProducer ||
             (rally.ResourceId != 0 && building.BuildingType != BuildingCatalog.TownHall)) return;
@@ -288,8 +274,4 @@ public partial class BuildingManager : Node3D
         if (selectionChanged) SelectionChanged?.Invoke();
         RequirementsChanged?.Invoke();
     }
-
-    private static bool TryCoordinate(string text, out float value)
-        => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
-            && float.IsFinite(value);
 }

@@ -2,7 +2,7 @@ using Godot;
 using System;
 using static SteamWalker;
 
-// 타설포(units/models/DieselPourCannon.glb, tools/build_diesel_pour_cannon.py)의 자세 계산. 서버를 모르고,
+// 타설포(units/models/DieselPourCannon.glb, tools/models/build_diesel_pour_cannon.py)의 자세 계산. 서버를 모르고,
 // WorkshopMachineVisual이 알려 준 전환 시각·이동 거리·겨눌 자리·발사만으로 맞춘다. 좌표는 모델 단위이고 앞이 -Z다.
 //  - 하체는 얀센 링크 여덟 다리로 걷고, 상체(포·드럼·엔진·탑승석)는 회전대 위에서 따로 돈다. 걸으면서도 표적을 겨눈다.
 //  - 이동 모드는 짧게 접은 주포를 눕혀 곧게 쏜다.

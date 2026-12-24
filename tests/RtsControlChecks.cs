@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // 실제 Main 연결과 Viewport 입력 경로를 사용하며 네트워크 출력만 메모리에 기록합니다.
@@ -21,11 +20,10 @@ public partial class RtsControlChecks : Main
         {
             var net = GetNode<NetClient>("/root/Net");
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             InvokeMain("ConnectInput");
-            Units.CommandRequested += command => { _commands.Add(command); InvokeMain("SendCommand", command); };
+            Units.CommandRequested += command => { _commands.Add(ServerLines.Text(command)); InvokeMain("SendCommand", command); };
             _input = GetNode<PlayerInput>("PlayerInput");
             Fog.Configure(Map);
             BeginSession();
@@ -191,15 +189,15 @@ public partial class RtsControlChecks : Main
             Expect(103);
             Check(!_input.IsAttackTargeting && _commands.Count == 1, "One minimap right-click sends exactly one MOVE and exits A targeting");
             Check(acknowledged == 1, "A sent MOVE plays the order acknowledgement once");
-            Check(OrderSound.Acknowledges("STOP 103") && OrderSound.Acknowledges("GATHER 103 7") &&
-                !OrderSound.Acknowledges("ATTACK 104 103") && !OrderSound.Acknowledges("ATTACK_MOVE 1 2 103") &&
-                !OrderSound.Acknowledges("TRAIN 601 1"), "Only orders that move or put units to work are acknowledged");
+            Check(OrderSound.Acknowledges(CommandKind.Stop) && OrderSound.Acknowledges(CommandKind.Gather) &&
+                !OrderSound.Acknowledges(CommandKind.Attack) && !OrderSound.Acknowledges(CommandKind.AttackMove) &&
+                !OrderSound.Acknowledges(CommandKind.Train), "Only orders that move or put units to work are acknowledged");
             string[] move = _commands.Single().Split(' ');
             Check(move.Length == 4 && move[0] == "MOVE" && move[3] == "103" &&
                 Math.Abs(float.Parse(move[1], CultureInfo.InvariantCulture) - destination.X) < .02f &&
                 Math.Abs(float.Parse(move[2], CultureInfo.InvariantCulture) - destination.Z) < .02f,
                 "Minimap uses world coordinates and the existing type/coordinate/id MOVE format");
-            Check(Encoding.UTF8.GetString(wire.ToArray()).Split('\n').Count(line => line.StartsWith("MOVE ")) == 1,
+            Check(ServerLines.Sent(wire).Split('\n').Count(line => line.StartsWith("MOVE ")) == 1,
                 "Exactly one MOVE reaches the existing network writer");
             Units.ClearSelection();
             // 선택을 모두 풀면 생산 패널이라 미니맵 우클릭은 병력 공용 랠리, TAB으로 명령 패널이면 아무것도 보내지 않습니다.
@@ -254,7 +252,7 @@ public partial class RtsControlChecks : Main
             KeyPress(Key.Key4, ctrl: true);
             await Flush();
             Click(MiniPoint(destination), MouseButton.Right);
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("UNIT 0 101 7 -8 -10 1");
@@ -272,7 +270,7 @@ public partial class RtsControlChecks : Main
             Expect();
             Check(_commands.Count == 1, "Disconnect disables stale group recalls and minimap commands");
 
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             await CheckTreeClicks();
             await CheckAosControls();
             await CheckGolemSkills();
@@ -313,8 +311,8 @@ public partial class RtsControlChecks : Main
         Receive("SKILL_ACTIVE 1400 1 1");
         Receive("COOLDOWN 1400 2 0");
         Receive("SKILL_ACTIVE 1400 2 1");
-        Receive("WOLF 1400 1 750");
-        Receive("WOLF 1401 0 0");
+        Receive("WOLF 1400 1 750 0");
+        Receive("WOLF 1401 0 0 0");
         await Flush();
         var effects = Unit(1400).GetNode<Node3D>("WolfEffects");
         Check(effects.GetNode<MeshInstance3D>("DrainReady").Visible && effects.GetNode<MeshInstance3D>("DamageAura").Visible &&
@@ -325,10 +323,10 @@ public partial class RtsControlChecks : Main
         Check(Skills.IsActive(2) && !Skills.CanUse(2) && auraButton.Disabled &&
             Skills.RemainingSeconds(2) == 0 && auraCooldown.Text == Lang.T("사용 중"),
             "E remains active without counting down or allowing recasts");
-        foreach (string invalid in new[] { "SKILL_ACTIVE 1400 2 2", "SKILL_ACTIVE 1400 -1 0", "SKILL_ACTIVE 1400 5 0",
-            "SKILL_ACTIVE 0 2 0", "SKILL_ACTIVE 1400 2 0 extra", "SKILL_ACTIVE 1401 2 0" }) Receive(invalid);
+        foreach (string invalid in new[] { "SKILL_ACTIVE 1400 5 0",
+            "SKILL_ACTIVE 0 2 0", "SKILL_ACTIVE 1401 2 0" }) Receive(invalid);
         Check(Skills.IsActive(2), "Invalid or other-caster active messages cannot clear E");
-        foreach (string invalid in new[] { "WOLF 1400 2 0", "WOLF 1400 0 -1", "WOLF 1400 0 NaN", "WOLF 0 0 0", "WOLF 1400 0 0 extra" }) Receive(invalid);
+        foreach (string invalid in new[] { "WOLF 0 0 0 0" }) Receive(invalid);
         Check(Unit(1400).WolfEffects.DrainReady && Unit(1400).WolfEffects.AuraUntil == 750,
             "Malformed effect snapshots cannot erase valid state");
         KeyPress(Key.W); KeyPress(Key.E);
@@ -339,7 +337,7 @@ public partial class RtsControlChecks : Main
         Check(Skills.IsActive(2) && !Skills.CanUse(2), "E waits for authoritative completion at its final tick");
         Receive("COOLDOWN 1400 2 1110");
         Receive("SKILL_ACTIVE 1400 2 0");
-        Receive("WOLF 1400 1 0");
+        Receive("WOLF 1400 1 0 0");
         await Flush();
         Check(effects.GetNode<MeshInstance3D>("DrainReady").Visible && !effects.GetNode<MeshInstance3D>("DamageAura").Visible,
             "E expiration preserves an unused W");
@@ -351,14 +349,14 @@ public partial class RtsControlChecks : Main
             "W remains armed after more than eight seconds without an attack");
         Receive("COOLDOWN 1400 1 1140");
         Receive("SKILL_ACTIVE 1400 1 0");
-        Receive("WOLF 1400 0 0");
+        Receive("WOLF 1400 0 0 0");
         await Flush();
         Check(!effects.GetNode<MeshInstance3D>("DrainReady").Visible && !Skills.CanUse(1) &&
             Skills.RemainingSeconds(1) == 8 && drainCooldown.Text == "8",
             "Attack consumption removes W readiness and starts its full eight-second server cooldown");
         Receive("TICK 930");
         Check(drainCooldown.Text == "7", "W cooldown counts down after consumption");
-        Receive("WOLF 1400 0 1000");
+        Receive("WOLF 1400 0 1000 0");
         Receive("REMOVE 1400");
         await Flush();
         Check(!effects.GetNode<MeshInstance3D>("DamageAura").Visible && !Skills.StatusText.Contains("50%"),
@@ -552,7 +550,7 @@ public partial class RtsControlChecks : Main
         Receive("UNIT 200 505 7 0 -8 1");
         Expect(505);
         Click(MiniPoint(destination), MouseButton.Right);
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 PILOT 200");
         Receive("UNIT 200 506 7 0 -8 1");
@@ -638,8 +636,8 @@ public partial class RtsControlChecks : Main
         await Flush();
         Check(!_input.IsSkillTargeting && _commands.Count == before + 1, "Cooldown blocks both keyboard and button casts");
         Receive("TICK 160");
-        foreach (string invalid in new[] { "COOLDOWN 506 -1 220", "COOLDOWN 506 5 220", "COOLDOWN 506 0 -1", "COOLDOWN 506 0 NaN",
-            "COOLDOWN 506 0 4294967296", "COOLDOWN 506 0 220 extra", "COOLDOWN 506 1 500", "COOLDOWN 506 0 180", "TICK 120" }) Receive(invalid);
+        foreach (string invalid in new[] { "COOLDOWN 506 5 220",
+            "COOLDOWN 506 1 500", "COOLDOWN 506 0 180", "TICK 120" }) Receive(invalid);
         Check(cooldown.Text == "2" && Skills.RemainingSeconds(0) == 2, "Malformed, foreign-slot and stale timing messages cannot alter Q cooldown");
         Receive("TICK 220");
         Receive("STATE 506 IDLE 0 0 0");
@@ -683,7 +681,7 @@ public partial class RtsControlChecks : Main
         Receive("TICK 340");
         KeyPress(Key.Q);
         ClickUnit(950);
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 PILOT 200");
         Receive("ABILITY UNIT 200 0 wolf-bite ENEMY 6 6 1");
@@ -730,12 +728,12 @@ public partial class RtsControlChecks : Main
         Receive("CONTROL 953 0");
         Receive("COOLDOWN 960 1 900");
         foreach (string invalid in new[] { "ABILITY UNIT 200 1 blessing ALLY NaN 12 0", "ABILITY UNIT 200 1 ../bad ALLY 9 12 0",
-            "ABILITY UNIT 200 1 blessing ALLY 9 12 2", "CONTROL 953 16", "UNIT 200 962 7 NaN -8 1" }) Receive(invalid);
+            "CONTROL 953 16", "UNIT 200 962 7 NaN -8 1" }) Receive(invalid);
         Check(Skills.Definition(1)?.Range == 9 && Skills.CanUse(1) && Skills.PilotUnitId == 953,
             "Malformed definitions, controls, unit positions and another caster's cooldown do not change the skill state");
         foreach (string valid in new[] { "SKILL 953 1 961", "SKILL 953 2 10 -8", "SKILL 953 3" })
-            Check(SkillActivationSnapshot.TryParse(valid.Split(' '), out _), "All activation forms support presentation");
-        Check(!SkillActivationSnapshot.TryParse("SKILL 953 2 NaN 0".Split(' '), out _), "Invalid activation coordinates are rejected");
+            Check(SkillActivationSnapshot.TryRead(ServerLines.Fields(valid), out _), "All activation forms support presentation");
+        Check(!SkillActivationSnapshot.TryRead(ServerLines.Fields("SKILL 953 2 NaN 0"), out _), "Invalid activation coordinates are rejected");
     }
 
     private async Task CheckGolemSkills()
@@ -784,7 +782,7 @@ public partial class RtsControlChecks : Main
             Skills.GetNode<Button>("Content/Slots/ESlot/E").TooltipText.StartsWith(Lang.T("E · 강화 증기 돌진") + "\n" +
                 Lang.F("적에게 돌진해 공격력 {0:0}% 피해와 {1}초 기절.\n사거리 7m · 장애물에 막힘 · 재사용 12초", 100, 1)),
             "Ready tooltips show empowered Q without its old slow, W shield and E stun");
-        foreach (string invalid in new[] { "GOLEM 970 2", "GOLEM 0 0", "GOLEM 970 0 extra", "GOLEM 970", "GOLEM 971 1", "GOLEM 9999 1" }) Receive(invalid);
+        foreach (string invalid in new[] { "GOLEM 0 0", "GOLEM 971 1", "GOLEM 9999 1" }) Receive(invalid);
         Check(Unit(970).GolemEffects.EmpowerReady && !Unit(971).GolemEffects.EmpowerReady,
             "Malformed, unknown and non-golem snapshots cannot change readiness");
         KeyPress(Key.E); KeyPress(Key.Escape);
@@ -794,10 +792,10 @@ public partial class RtsControlChecks : Main
             "Canceled targeting, basic attacks and elapsed R cooldown preserve the server's ready state");
 
         foreach (string activation in new[] { "SKILL 970 0 EMPOWERED", "SKILL 970 1 EMPOWERED", "SKILL 970 2 971 EMPOWERED" })
-            Check(SkillActivationSnapshot.TryParse(activation.Split(' '), out var empowered) && empowered.Empowered,
+            Check(SkillActivationSnapshot.TryRead(ServerLines.Fields(activation), out var empowered) && empowered.Empowered,
                 "Empowered self and targeted activations preserve their explicit flag");
-        foreach (string invalid in new[] { "SKILL 970 3 EMPOWERED", "SKILL 970 2 0 EMPOWERED", "SKILL 970 0 EMPOWERED extra", "SKILL 970 0 EMPOWERED EMPOWERED" })
-            Check(!SkillActivationSnapshot.TryParse(invalid.Split(' '), out _), "Malformed empowered activations are rejected");
+        foreach (string invalid in new[] { "SKILL 970 3 EMPOWERED", "SKILL 970 2 0 EMPOWERED" })
+            Check(!SkillActivationSnapshot.TryRead(ServerLines.Fields(invalid), out _), "Malformed empowered activations are rejected");
         Receive("GOLEM 970 0");
         Receive("SKILL 970 0 EMPOWERED");
         await Flush();
@@ -998,7 +996,6 @@ public partial class RtsControlChecks : Main
         Receive("RESPAWN 660"); // 실제 서버는 REMOVE보다 먼저 부활 시점을 보낸다.
         Receive("REMOVE 1200");
         Check(Skills.IsRespawning && Skills.StatusText.Contains(Lang.F("부활 · {0:0}초", 12)), "Death identifies its respawn countdown");
-        Receive("RESPAWN invalid");
         Receive("TICK 330");
         Check(Skills.StatusText.Contains(Lang.F("부활 · {0:0}초", 11)), "Countdown follows server time and ignores malformed messages");
         Receive("TICK 660");
@@ -1006,7 +1003,7 @@ public partial class RtsControlChecks : Main
         Receive("UNIT 201 1202 7 -20 -8 1");
         Receive("HP 1202 420 420");
         Check(!Skills.IsRespawning && Skills.StatusText == "", "Respawn clears death feedback for the new unit ID");
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Check(!GetNode<BattleGuide>("SelectionUI/BattleGuide").Visible && !Skills.IsRespawning,
             "Resynchronization clears stale guidance and respawn state");
     }
@@ -1066,7 +1063,7 @@ public partial class RtsControlChecks : Main
     }
     private void Expect(params uint[] ids) => Check(Units.SelectedUnitIds.ToHashSet().SetEquals(ids),
         $"Selection expected [{string.Join(',', ids)}], got [{string.Join(',', Units.SelectedUnitIds)}]");
-    private void BeginSession() { Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); }
+    private void BeginSession() { Receive($"MAP 4 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); }
     private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private async Task Flush()

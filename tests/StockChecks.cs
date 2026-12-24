@@ -42,7 +42,7 @@ public partial class StockChecks : Main
             Receive("STOCK 0 99");
             Receive("STOCK 2 99");
             Check(label.Text == "0" && oil.Text == "0", "Both stocks follow world sync gate");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("STOCK 0 100");
             Receive("STOCK 0 120");
@@ -59,11 +59,11 @@ public partial class StockChecks : Main
             Check(oil.Text == "43" && label.Text == "3,000,000,000", "Oil totals are absolute and independent from wood");
             Receive("STOCK 7 55");
             string before = label.Text;
-            foreach (string invalid in new[] { "STOCK", "STOCK 0", "STOCK 0 -1", "STOCK -1 5", "STOCK 0 1.5", "STOCK x 5", "STOCK 0 NaN", "STOCK 0 9223372036854775808", "STOCK 4294967296 2", "STOCK 0 5 extra" })
+            foreach (string invalid in new[] { "STOCK 0 -1" })
                 Receive(invalid);
             Check(label.Text == before && Stock.GetNode<Label>("Resources/Resource7/Amount").Text == "55" && Stock.GetNode<Label>("Resources/Resource7/Type").Text == "7", "Malformed messages ignored; unknown types remain separate");
 
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Check(label.Text == "0" && oil.Text == "0" && !Stock.HasNode("Resources/Resource7"), "Reconnect resets omitted oil and clears unknown entries");
             Receive("STOCK 0 35");

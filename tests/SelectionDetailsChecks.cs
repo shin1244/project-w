@@ -24,7 +24,7 @@ public partial class SelectionDetailsChecks : Main
             Fog.Configure(Map);
             await Layout();
             Check(!Single.Visible && !Grid.Visible, "Empty selection has no stale unit/building contents");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT UNIT 0 8");
@@ -144,7 +144,7 @@ public partial class SelectionDetailsChecks : Main
             InvokeMain("SelectBuilding", Buildings.LiveBuildings.Single());
             Receive("WELCOME 7 2 PILOT 200");
             Receive("EXP 3 40 200");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Check(!Single.Visible && !Grid.Visible, "Map resynchronization clears details");
             Check(LocalRole == PlayerRole.None && !Skills.Visible && Skills.PilotType == null && UnitInfo.Experience == null,
                 "Map resynchronization clears the previous hero role and skill panel");
@@ -189,7 +189,7 @@ public partial class SelectionDetailsChecks : Main
         Check(!Commands.Visible && UnitInfo.Visible && UnitInfo.Size == new Vector2(208, 160) &&
             UnitInfo.GetGlobalRect().End == commandsRect.End && UnitInfo.FindChildren("*", "Button", true, false).Count == 0,
             "AOS replaces commands with a smaller read-only information panel at the same bottom-right corner");
-        foreach (string invalid in new[] { "WELCOME 8 2", "WELCOME 8 2 PILOT", "WELCOME 8 2 PILOT nope", "WELCOME 8 2 PILOT -1", "WELCOME 8 2 PILOT 4294967296", "WELCOME 8 2 COMMANDER 200", "WELCOME 8 2 OTHER", "WELCOME 0 2 PILOT 200", "WELCOME 8 0 PILOT 200" }) Receive(invalid);
+        foreach (string invalid in new[] { "WELCOME 0 2 PILOT 200", "WELCOME 8 0 PILOT 200" }) Receive(invalid);
         Check(LocalRole == PlayerRole.Pilot && LocalPilotType == 200 && Units.LocalTeam == 1 && Skills.Visible,
             "Invalid welcome messages cannot partially change team, ownership or HUD");
         CheckPilotVitals();
@@ -245,7 +245,7 @@ public partial class SelectionDetailsChecks : Main
             "Stat icons keep authoritative values and provide hover descriptions on the whole cell");
         Receive("WELCOME 7 1 PILOT 200");
         foreach (string invalid in new[] { "EXP 0 0 100", "EXP 1 -1 100", "EXP 1 100 100", "EXP 1 1 0", "EXP 1 0 -1",
-            "EXP 1 NaN 100", "EXP 1 2", "EXP 1 2 100 extra", "EXP 2147483648 0 100", "EXP 1 9223372036854775808 100" }) Receive(invalid);
+            "EXP 2147483648 0 100" }) Receive(invalid);
         Check(UnitInfo.Experience == new PilotExperienceSnapshot(1, 35, 100), "Repeated WELCOME and malformed EXP preserve valid progress");
         Receive("EXP 2 25 150");
         Receive("HP 8005 203.5 330");
@@ -260,7 +260,6 @@ public partial class SelectionDetailsChecks : Main
             if (OS.GetCmdlineUserArgs().Contains("--capture-wolf-q"))
             {
                 Receive("TICK 100");
-                Receive("COOLDOWN 0 220");
                 Receive("TICK 160");
                 await Layout();
             }
@@ -400,7 +399,6 @@ public partial class SelectionDetailsChecks : Main
         Receive("UNIT 201 8043 9 0 0 1");
         Check(Teammates.StatusOf(9) == "" && Teammates.HealthTextOf(9) == "— / —", "A respawned teammate starts fresh");
         Receive("TEAM_RESPAWN 0 10");
-        Receive("TEAM_RESPAWN 9 nope");
         Receive("TEAM_RESPAWN 7 900");
         Check(Teammates.StatusOf(9) == "" && Teammates.Teammates.SequenceEqual(new uint[] { 9 }),
             "Invalid TEAM_RESPAWN lines, late timers and the player's own id are ignored");

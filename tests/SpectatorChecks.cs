@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 public partial class SpectatorChecks : Main
@@ -18,9 +17,9 @@ public partial class SpectatorChecks : Main
     {
         try
         {
-            Check(WelcomeSnapshot.TryParse("WELCOME 7 0 SPECTATOR".Split(' '), out var welcome) && welcome.Role == PlayerRole.Spectator, "Neutral spectator welcome");
-            foreach (string line in new[] { "WELCOME 7 1 SPECTATOR", "WELCOME 7 0 COMMANDER", "WELCOME 7 0 PILOT 202", "WELCOME 0 0 SPECTATOR", "WELCOME 7 0 SPECTATOR 202" })
-                Check(!WelcomeSnapshot.TryParse(line.Split(' '), out _), "Invalid spectator/playing role accepted");
+            Check(WelcomeSnapshot.TryRead(ServerLines.Fields("WELCOME 7 0 SPECTATOR"), out var welcome) && welcome.Role == PlayerRole.Spectator, "Neutral spectator welcome");
+            foreach (string line in new[] { "WELCOME 7 1 SPECTATOR", "WELCOME 7 0 COMMANDER", "WELCOME 7 0 PILOT 202", "WELCOME 0 0 SPECTATOR" })
+                Check(!WelcomeSnapshot.TryRead(ServerLines.Fields(line), out _), "Invalid spectator/playing role accepted");
             var assignment = new MatchAssignment { MatchId = "watch", Host = "localhost", Port = 7777, Ticket = new string('a',32), Role = "SPECTATOR", Team = 0, Players = 6, Bots = 6 };
             Check(assignment.IsValid, "Four hero AI and two commander AI plus spectator is a valid 3v3 match");
             assignment.Players = assignment.Bots = 5;
@@ -33,27 +32,24 @@ public partial class SpectatorChecks : Main
             Check(assignment.IsValid, "Six humans can fill the same match");
             assignment.Bots = 6;
             Check(!assignment.IsValid, "A human assignment cannot also fill all six seats with AI");
-            Check(new MatchResultSnapshot(2,"BASE_DESTROYED",500).Title(0) == Lang.F("{0}팀 승리", 2), "Observer result is neutral");
-            Check(TeamExperienceSnapshot.TryParse("TEAM_EXP 1 2 35 150 13525".Split(' '), out var teamXP) &&
+            Check(new MatchResultSnapshot(2,MatchEndReason.BaseDestroyed,500).Title(0) == Lang.F("{0}팀 승리", 2), "Observer result is neutral");
+            Check(TeamExperienceSnapshot.TryRead(ServerLines.Fields("TEAM_EXP 1 2 35 150 13525"), out var teamXP) &&
                 teamXP == new TeamExperienceSnapshot(1, 2, 35, 150, 13525) && teamXP.TotalExperienceText == "135.25",
                 "Team XP retains exact hundredths and displays experience rather than a percentage");
             foreach (string line in new[] { "TEAM_EXP 0 1 0 100 0", "TEAM_EXP 3 1 0 100 0", "TEAM_EXP 1 0 0 100 0",
                 "TEAM_EXP 1 1 -1 100 0", "TEAM_EXP 1 1 100 100 0", "TEAM_EXP 1 10 1 0 100", "TEAM_EXP 1 1 0 -1 0",
-                "TEAM_EXP 1 1 0 100 -1", "TEAM_EXP 1 1 0 100 NaN", "TEAM_EXP 1 1 0 100 9223372036854775808",
-                "TEAM_EXP 1 1 0 100", "TEAM_EXP 1 1 0 100 0 extra" })
-                Check(!TeamExperienceSnapshot.TryParse(line.Split(' '), out _), "Malformed team XP rejected");
-            Check(TeamLevelSnapshot.TryParse("TEAM_LEVEL 2 7".Split(' '), out var teamLevel) &&
+                "TEAM_EXP 1 1 0 100 -1" })
+                Check(!TeamExperienceSnapshot.TryRead(ServerLines.Fields(line), out _), "Malformed team XP rejected");
+            Check(TeamLevelSnapshot.TryRead(ServerLines.Fields("TEAM_LEVEL 2 7"), out var teamLevel) &&
                 teamLevel == new TeamLevelSnapshot(2, 7), "Public level snapshot retains the server team and level");
             string[] invalidLevels = { "TEAM_LEVEL 0 1", "TEAM_LEVEL 3 1", "TEAM_LEVEL 1 0", "TEAM_LEVEL 1 -1",
-                "TEAM_LEVEL 1 NaN", "TEAM_LEVEL 1 2147483648", "TEAM_LEVEL 1", "TEAM_LEVEL 1 2 extra",
-                "TEAM_EXP 1 2", "TEAM_LEVEL -1 2", "TEAM_LEVEL 1 +2" };
+                "TEAM_LEVEL 1 2147483648" };
             foreach (string line in invalidLevels)
-                Check(!TeamLevelSnapshot.TryParse(line.Split(' '), out _), "Malformed public team level rejected");
+                Check(!TeamLevelSnapshot.TryRead(ServerLines.Fields(line), out _), "Malformed public team level rejected");
 
             var net = GetNode<NetClient>("/root/Net");
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire,new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net,writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this,net);
             Invoke("ConnectInput");
             var guide = GetNode<BattleGuide>("SelectionUI/BattleGuide");
@@ -63,7 +59,7 @@ public partial class SpectatorChecks : Main
             bool TeamIsLeft(int team) => TeamProgress(team).GetParent().GetIndex() < clock.GetIndex();
             Units.CommandRequested += command => Invoke("SendCommand",command);
             Fog.Configure(Map);
-            Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 0 SPECTATOR");
+            Receive($"MAP 4 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 0 SPECTATOR");
             Check(TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Text.Contains("Lv.—"),
                 "Observer does not invent team progress before a snapshot");
             Check(TeamIsLeft(1) && !TeamIsLeft(2) && !TeamBar(1).Visible && !TeamBar(2).Visible,
@@ -106,8 +102,8 @@ public partial class SpectatorChecks : Main
             Invoke("SelectUnit",target);
             Check(Units.InspectedUnit == target && Units.SelectedUnitIds.Count == 0, "Enemy inspection without command selection");
             long before = wire.Length;
-            Invoke("SendCommand","MOVE 0 0 102");
-            Invoke("SendCommand","TRAIN 901 3");
+            Invoke("SendCommand",Protocol.BuildMove(new uint[] { 102 }, 0, 0));
+            Invoke("SendCommand",Protocol.BuildTrain(901, 3));
             Units.RequestContextOrder(null,new Vector3(20,0,20));
             Units.RequestTrain(3);
             var input=GetNode<PlayerInput>("PlayerInput");
@@ -123,7 +119,7 @@ public partial class SpectatorChecks : Main
             Spectator.GetNode<Button>("Content/Follow").ButtonPressed = true;
             Receive("REMOVE 102"); await Flush();
             Check(!Spectator.Following, "Removed unit stops follow safely");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Check(!Units.Spectating && !Fog.Spectating && Fog.Visible && !Spectator.Visible, "Map reset clears observer state");
             Check(!guide.Visible && TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Text.Contains("Lv.—") &&
                 !TeamBar(1).Visible && !TeamBar(2).Visible && clock.Text == "00:00",

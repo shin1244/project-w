@@ -121,16 +121,17 @@ public partial class SettingsChecks : Node
     // and effects are worded from the server's numbers. What this client does not know stays Korean.
     private void CheckShopItems()
     {
-        const string sword = "{\"id\":1,\"key\":\"sword\",\"name\":\"검\",\"description\":\"공격력 +9 · 최대 체력 +20\",\"cost\":1,\"effects\":[{\"stat\":\"attack\",\"value\":9},{\"stat\":\"maxHp\",\"value\":20}]}";
-        Check(PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [" + sword +
-            ",{\"id\":2,\"key\":\"not_in_po\",\"name\":\"새 장비\",\"description\":\"새 효과 +1\",\"cost\":1,\"effects\":[{\"stat\":\"attack\",\"value\":1},{\"stat\":\"mana\",\"value\":1}]}" +
-            ",{\"id\":3,\"key\":\"boots\",\"name\":\"장화\",\"description\":\"이동 속도 +0.5\",\"cost\":1}]", out var items) &&
-            !PilotItemDefinition.TryParseCatalog("ITEM_CATALOG [" + sword.Replace("{\"stat\":\"attack\",\"value\":9}", "null") + "]", out _),
+        const string line = "ITEM_CATALOG 3" +
+            " 1 \"sword\" \"검\" \"공격력\\u0020+9\\u0020·\\u0020최대\\u0020체력\\u0020+20\" 1 0 0 2 attack 9 maxHp 20" +
+            " 2 \"not_in_po\" \"새\\u0020장비\" \"새\\u0020효과\\u0020+1\" 1 0 0 0" +
+            " 3 \"boots\" \"장화\" \"이동\\u0020속도\\u0020+0.5\" 1 0 0 0";
+        Check(PilotItemDefinition.TryReadCatalog(ServerLines.Fields(line), out var items) &&
+            !PilotItemDefinition.TryReadCatalog(ServerLines.Fields(line.Replace("attack 9", "attack NaN")), out _),
             "Item effects parse, and a broken one rejects the catalog");
         Check(_settings.Language == Lang.English && items[0].DisplayName == Lang.T("sword", "item") && items[0].DisplayName != "검" &&
             items[0].EffectText == "Attack +9 · Max HP +20", "An item shows English by its key, with its effects worded from the server's numbers");
         Check(items[1].DisplayName == "새 장비" && items[1].EffectText == "새 효과 +1" && items[2].EffectText == "이동 속도 +0.5",
-            "An unknown key, an unknown effect, or no effects (an older server) show the server's Korean");
+            "An unknown key or an item without effects shows the server's Korean");
         _settings.SetLanguage(Lang.Korean);
         Check(items[0].DisplayName == "검" && items[0].EffectText == "공격력 +9 · 최대 체력 +20", "Korean shows the server's name");
         _settings.SetLanguage(Lang.English);

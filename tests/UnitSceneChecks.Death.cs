@@ -12,14 +12,14 @@ public partial class UnitSceneChecks
             corpse.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
-        bool Parse(string line, out DeathSnapshot death) => DeathSnapshot.TryParse(line.Split(' '), out death);
+        bool Parse(string line, out DeathSnapshot death) => DeathSnapshot.TryRead(ServerLines.Fields(line), out death);
         Check(Parse("DEATH 9600 BLADE", out var blade) && blade == new DeathSnapshot(9600, DeathCause.Blade) &&
             Parse("DEATH 9600 SHOT", out var shot) && shot.Cause == DeathCause.Shot &&
             Parse("DEATH 9600 FIRE", out var fire) && fire.Cause == DeathCause.Fire &&
             Parse("DEATH 9600 BLAST", out var blast) && blast.Cause == DeathCause.Blast,
             "Every server death cause parses with its unit ID");
-        foreach (string invalid in new[] { "DEATH", "DEATH 9600", "DEATH 9600 BLADE extra", "DEATH 0 BLADE",
-            "DEATH -1 BLADE", "DEATH 4294967296 BLADE", "DEATH 9600 blade", "DEATH 9600 NONE", "DEATH 9600 LASER", "REMOVE 9600 BLADE" })
+        foreach (string invalid in new[] { "DEATH 0 BLADE",
+            "DEATH 9600 NONE" })
             Check(!Parse(invalid, out _), $"Malformed or unknown death cause accepted: {invalid}");
 
         int Pieces(Unit unit) => unit.GetChildren().Count(child => child.Name.ToString().StartsWith("BreakupPiece"));

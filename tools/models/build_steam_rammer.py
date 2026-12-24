@@ -1,6 +1,6 @@
 """램머(units/models/SteamRammer.glb)를 Blender에서 만든다.
 
-    blender -b -t 2 --python-exit-code 1 --python tools/build_steam_rammer.py [-- 출력.glb]
+    blender -b -t 2 --python-exit-code 1 --python tools/models/build_steam_rammer.py [-- 출력.glb]
 
 축은 오른쪽 x, 앞 y, 위 z다(Godot에서는 x, -z, y). 재료와 부품 함수는 steam_walker.py에 있고, 자세는
 units/RammerRig.cs가 맞춘다. 노드 이름과 원점을 바꾸면 그 파일도 함께 고친다.

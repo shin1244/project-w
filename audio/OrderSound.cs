@@ -38,15 +38,12 @@ public partial class OrderSound : Node
         AddChild(_player);
     }
 
-    // Orders that move units or put them to work, by protocol verb; attacks and production stay silent.
-    public static bool Acknowledges(string command)
-    {
-        int space = command.IndexOf(' ');
-        return (space < 0 ? command : command[..space]) is "MOVE" or "GATHER" or "RETURN" or "BUILD" or "CONSTRUCT" or
-            "STOP" or "HOLD" or "RALLY" or "TUNNEL" or "PICKUP_CRATE" or "DELIVER_ITEM" or "NUGGET" or "TRIBUTE";
-    }
+    // Orders that move units or put them to work; attacks and production stay silent.
+    public static bool Acknowledges(CommandKind command) => command is CommandKind.Move or CommandKind.Gather or CommandKind.Return or
+        CommandKind.Build or CommandKind.Construct or CommandKind.Stop or CommandKind.Hold or CommandKind.Rally or CommandKind.Tunnel or
+        CommandKind.PickupCrate or CommandKind.DeliverItem or CommandKind.Nugget or CommandKind.Tribute;
 
-    public static void For(string command)
+    public static void For(CommandKind command)
     {
         if (Acknowledges(command)) Instance?.Play();
     }

@@ -5,7 +5,7 @@ Every other frame (about 7.5fps), 512x320, one 127-colour octree palette per GIF
 and index 127 for pixels unchanged since the previous frame. Packs every scene-N folder the capture
 has (`--scenes=` can limit a capture). Needs Pillow and NumPy.
 
-    python tools/pack-battle-gif.py <capture folder> docs/images/store
+    python tools/bake/pack-battle-gif.py <capture folder> docs/images/store
 """
 
 import os

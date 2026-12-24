@@ -4,7 +4,7 @@ using System.Linq;
 
 // F6 alternates an unmarked death and a blast. Use --heavy for a 2x2 shot of the four heavy rigs.
 // `-- --capture=DIR` records one fall as DIR/scene-7 and one blast as DIR/scene-8 as JPGs for
-// tools/pack-battle-gif.py (run with --fixed-fps 15, as the battle GIFs are).
+// tools/bake/pack-battle-gif.py (run with --fixed-fps 15, as the battle GIFs are).
 public partial class DeathEffectsPreview : Node3D
 {
     private string[] Victims = { "Worker", "Knight", "Archer", "SteamArtillery" };

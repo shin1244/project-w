@@ -39,7 +39,7 @@ public partial class InterpolationChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
     }

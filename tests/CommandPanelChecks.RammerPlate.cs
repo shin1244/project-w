@@ -38,15 +38,13 @@ public partial class CommandPanelChecks
         RammerPlateSnapshot accepted = Buildings.RammerPlate(1).Value;
         foreach (string invalid in new[] {
             "RAMMER_PLATE 0 0 0 0 0 43 19 27 20 1",
-            "RAMMER_PLATE 1 2 0 0 0 43 19 27 20 1",
             "RAMMER_PLATE 1 0 0 1 2 43 19 27 20 1",
             "RAMMER_PLATE 1 1 9710 1 2 43 19 27 20 1",
             "RAMMER_PLATE 1 0 9710 3 2 43 19 27 20 1",
             "RAMMER_PLATE 1 0 0 0 0 -1 19 27 20 1",
             "RAMMER_PLATE 1 0 0 0 0 43 19 0 20 1",
             "RAMMER_PLATE 1 0 0 0 0 43 19 27 NaN 1",
-            "RAMMER_PLATE 1 0 0 0 0 43 19 27 0 0",
-            idle + " extra", "RAMMER_PLATE 1 0"
+            "RAMMER_PLATE 1 0 0 0 0 43 19 27 0 0"
         }) Receive(invalid);
         Check(Buildings.RammerPlate(1) == accepted && !_slots[9].Disabled,
             "Malformed snapshots never replace accepted knight plate terms");

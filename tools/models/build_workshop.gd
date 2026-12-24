@@ -7,7 +7,7 @@ func _initialize() -> void:
 	var state := GLTFState.new()
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 1 or document.append_from_file(args[0], state) != OK:
-		push_error("Expected Workshop.glb from tools/build_workshop.py")
+		push_error("Expected Workshop.glb from tools/models/build_workshop.py")
 		quit(1)
 		return
 	var scene := document.generate_scene(state)

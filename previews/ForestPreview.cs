@@ -20,12 +20,11 @@ public partial class ForestPreview : Main
         uint side = 0;
         Buildings.SetLocalTeam(1);
         foreach (var point in data.RootElement.GetProperty("bases").EnumerateArray())
-            Buildings.HandleSpawn(new[] { "BUILDING", "0", (id++).ToString(), (++side).ToString(),
-                point[0].GetRawText(), point[1].GetRawText(), "0" });
+            Buildings.HandleSpawn(new BuildingSnapshot(0, id++, ++side, new Vector3(point[0].GetSingle(), 0, point[1].GetSingle()), 0));
         if (data.RootElement.TryGetProperty("towers", out var towers))
             foreach (var tower in towers.EnumerateArray())
-                Buildings.HandleSpawn(new[] { "BUILDING", "1", (id++).ToString(), tower.GetProperty("side").GetRawText(),
-                    tower.GetProperty("pos")[0].GetRawText(), tower.GetProperty("pos")[1].GetRawText(), "0" });
+                Buildings.HandleSpawn(new BuildingSnapshot(1, id++, tower.GetProperty("side").GetUInt32(),
+                    new Vector3(tower.GetProperty("pos")[0].GetSingle(), 0, tower.GetProperty("pos")[1].GetSingle()), 0));
         GD.Print($"Forest preview: {Resources.GetChildCount()} trees");
         // Wait for the camera's deferred map-bound fit before selecting a capture view.
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

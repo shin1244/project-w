@@ -1,5 +1,3 @@
-using System.Globalization;
-
 // 작업판의 작업 하나(JOB). 건설은 건물 중심 좌표,
 // 운반·줍기는 집을 더미(집은 뒤에는 나르는 크루) 좌표를 씁니다.
 // Amount: 건설은 아직 오지 않은 자재, 운반·줍기는 짐 양, 그 밖은 0. 운반의 Target은 자원 종류, Building은 짐이 갈 생산 건물(0이면 공사 자리).
@@ -16,21 +14,15 @@ public readonly record struct WorkJob(uint Id, int Kind, uint Target, float X, f
 
     // JOB 작업ID 종류 대상 x z 크루ID 건물ID 위험(0|1) 양, 또는 끝난 작업 JOB 작업ID 0. 끝난 작업이면 job은 null.
     // 위험 1: 그 작업을 하던 크루가 방금 적에게 맞았습니다(하던 일은 계속합니다).
-    public static bool TryParse(string[] parts, out uint id, out WorkJob? job)
+    public static bool TryRead(MessageReader fields, out uint id, out WorkJob? job)
     {
         job = null;
-        id = 0;
-        if (parts.Length < 3 || !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out id) ||
-            !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int kind)) return false;
-        if (kind == 0) return parts.Length == 3;
-        if (parts.Length != 10 || kind is not (Build or Haul or Pickup) || parts[8] is not ("0" or "1") ||
-            !int.TryParse(parts[9], NumberStyles.None, CultureInfo.InvariantCulture, out int amount) ||
-            !uint.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out uint target) ||
-            !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) || !float.IsFinite(x) ||
-            !float.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) || !float.IsFinite(z) ||
-            !uint.TryParse(parts[6], NumberStyles.None, CultureInfo.InvariantCulture, out uint crew) ||
-            !uint.TryParse(parts[7], NumberStyles.None, CultureInfo.InvariantCulture, out uint building)) return false;
-        job = new WorkJob(id, kind, target, x, z, crew, building, parts[8] == "1", amount);
-        return true;
+        id = fields.UInt();
+        if (fields.Word(2) == 0) return fields.Done;
+        int kind = (int)fields.UInt();
+        uint target = fields.UInt();
+        float x = fields.Float(), z = fields.Float();
+        job = new WorkJob(id, kind, target, x, z, fields.UInt(), fields.UInt(), fields.Bool(), fields.Count());
+        return fields.Done && kind is Build or Haul or Pickup;
     }
 }

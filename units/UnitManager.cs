@@ -1,6 +1,5 @@
 using Godot;
 using System;
-using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -98,7 +97,7 @@ public partial class UnitManager : Node3D
     }
     public override void _ExitTree() => _targetIndicator.Clear();
 
-    public event Action<string> CommandRequested;
+    public event Action<ClientCommand> CommandRequested;
 
     public void Clear()
     {
@@ -395,7 +394,7 @@ public partial class UnitManager : Node3D
     public bool RequestGatherIdle()
     {
         if (!CommanderControl) return false;
-        CommandRequested?.Invoke(Protocol.GatherIdle);
+        CommandRequested?.Invoke(Protocol.BuildGatherIdle());
         return true;
     }
 
@@ -459,7 +458,7 @@ public partial class UnitManager : Node3D
             GD.Print("내 유닛을 좌클릭으로 먼저 선택하세요.");
             return;
         }
-        string command = Protocol.BuildMove(
+        ClientCommand command = Protocol.BuildMove(
             _selectedUnitIds,
             point.X,
             point.Z
@@ -741,7 +740,7 @@ public partial class UnitManager : Node3D
             return;
 
         uint id = target is Unit unit ? unit.UnitId : ((Building)target).BuildingId;
-        string command = Protocol.BuildAttack(id, _selectedUnitIds);
+        ClientCommand command = Protocol.BuildAttack(id, _selectedUnitIds);
         _targetIndicator.Show(target);
         CommandRequested?.Invoke(command);
     }
@@ -770,15 +769,13 @@ public partial class UnitManager : Node3D
     }
 
     // Only explicit server healing events create effects. Neither changes local HP.
-    public void HandleGearHeal(string[] parts)
+    // GEAR_HEAL id x z radius
+    public void HandleGearHeal(MessageReader fields)
     {
-        if (parts.Length != 5 || parts[0] != "GEAR_HEAL" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
-            !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) ||
-            !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) ||
-            !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float radius) ||
-            !float.IsFinite(x) || !float.IsFinite(z) || !float.IsFinite(radius) || radius <= 0 ||
-            !_units.TryGetValue(id, out Unit source) ||
+        uint id = fields.UInt();
+        Vector3 center = fields.Point();
+        float radius = fields.Float();
+        if (!fields.Done || radius <= 0 || !_units.TryGetValue(id, out Unit source) ||
             source.UnitType != UnitCatalog.GearHealer ||
             !CanInspect(source) || HasNode($"MinionHeal_{id}")) return;
 
@@ -787,20 +784,16 @@ public partial class UnitManager : Node3D
             VisibilityCheck = EffectVisibilityCheck
         };
         AddChild(pulse);
-        pulse.GlobalPosition = new Vector3(x, .08f, z);
+        pulse.GlobalPosition = center with { Y = .08f };
     }
 
     // GEAR_ARC sourceId fromX fromZ toX toZ: one bounce of an arc gear's attack, sent to
     // teams that know the enemy it jumped to. The source may be out of sight.
-    public void HandleGearArc(string[] parts)
+    public void HandleGearArc(MessageReader fields)
     {
-        if (parts.Length != 6 || parts[0] != "GEAR_ARC" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
-            !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float fromX) || !float.IsFinite(fromX) ||
-            !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float fromZ) || !float.IsFinite(fromZ) ||
-            !float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float toX) || !float.IsFinite(toX) ||
-            !float.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out float toZ) || !float.IsFinite(toZ)) return;
-        Vector3 from = new(fromX, 0, fromZ), to = new(toX, 0, toZ);
+        uint id = fields.UInt();
+        Vector3 from = fields.Point(), to = fields.Point();
+        if (!fields.Done || id == 0) return;
         // The chain starts when the arrow lands (ArrowFlight takes distance / 32 seconds).
         float delay = _units.TryGetValue(id, out Unit source) ? Mathf.Clamp(source.GlobalPosition.DistanceTo(from) / 32, .10f, .30f) : 0;
         AddChild(new GearArcBolt { Name = $"MinionArc_{id}_{GetChildCount()}", From = from, To = to, Delay = delay,
@@ -833,40 +826,10 @@ public partial class UnitManager : Node3D
             unit.CapturePosition(_interpolation.CurrentTick);
     }
 
-    public void HandleSpawn(string[] parts)
+    public void HandleSpawn(UnitSnapshot snapshot)
     {
-        // UNIT type id owner x z team. 기어·이벤트 유닛은 owner 0으로 자동 행동한다.
-        if (parts.Length != 7)
-            return;
-
-        if (!uint.TryParse(parts[1], out uint unitType))
-            return;
-
-        if (!uint.TryParse(parts[2], out uint unitId) || unitId == 0)
-            return;
-
-        if (!uint.TryParse(parts[3], out uint ownerID))
-            return;
-
-        if ((ownerID == 0) != UnitCatalog.IsAutonomous(unitType)) return;
-
-        // Team 0 is only for neutral jungle monsters.
-        if (!uint.TryParse(parts[6], out uint team) || (team == 0) != UnitCatalog.IsNeutral(unitType))
-            return;
-
-        if (!float.TryParse(
-                parts[4], NumberStyles.Float,
-                CultureInfo.InvariantCulture, out float x))
-            return;
-
-        if (!float.TryParse(
-                parts[5], NumberStyles.Float,
-                CultureInfo.InvariantCulture, out float z))
-            return;
-
-        if (!float.IsFinite(x) || !float.IsFinite(z))
-            return;
-
+        var (unitType, unitId, ownerID, position, team) = snapshot;
+        (float x, float z) = (position.X, position.Z);
         PackedScene scene = SceneFor(unitType);
 
         if (scene == null)
@@ -934,11 +897,8 @@ public partial class UnitManager : Node3D
         if (selectionChanged) SelectionChanged?.Invoke();
     }
 
-    public void HandleRemove(string[] parts)
+    public void HandleRemove(uint unitId)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], out uint unitId))
-            return;
-
         if (!_units.Remove(unitId, out Unit unit))
             return;
 
@@ -957,9 +917,8 @@ public partial class UnitManager : Node3D
     }
 
     // HIDE는 사망이 아닙니다. 대상 조회·입력에서 즉시 빼고, 재등장 시 새 스냅샷을 받습니다.
-    public void HandleHide(string[] parts)
+    public void HandleHide(uint id)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], out uint id)) return;
         if (GetNodeOrNull<GearHealPulse>($"MinionHeal_{id}") is GearHealPulse pulse)
         {
             RemoveChild(pulse);

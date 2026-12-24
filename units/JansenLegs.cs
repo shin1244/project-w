@@ -2,7 +2,7 @@ using Godot;
 using System;
 using static SteamWalker;
 
-// 2티어 디젤 기체(타설포·벌목기)가 함께 쓰는 얀센 링크 여덟 다리(tools/jansen_walker.py): 걸은 거리만큼 크랭크를 돌리고,
+// 2티어 디젤 기체(타설포·벌목기)가 함께 쓰는 얀센 링크 여덟 다리(tools/models/jansen_walker.py): 걸은 거리만큼 크랭크를 돌리고,
 // 모드 전환 때 한 쌍씩 벌렸다 모은다. 차체가 어디 있는지는 유닛마다의 Rig가 정한다. 좌표는 모델 단위이고 앞이 -Z다.
 public sealed class JansenLegs
 {

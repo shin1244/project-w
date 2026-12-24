@@ -16,9 +16,9 @@ public partial class BuildingManager
     public IReadOnlyDictionary<uint, WorkJob> Jobs => _jobs;
     public event Action JobsChanged;
 
-    public bool HandleJob(string[] parts)
+    public bool HandleJob(MessageReader fields)
     {
-        if (!WorkJob.TryParse(parts, out uint id, out WorkJob? parsed)) return false;
+        if (!WorkJob.TryRead(fields, out uint id, out WorkJob? parsed)) return false;
         bool had = _jobs.TryGetValue(id, out WorkJob old);
         if (parsed is not WorkJob job)
         {

@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 // 화면용 안개. 적의 존재 여부는 서버의 UNIT/HIDE만 결정하며 이 마스크로 판단하지 않습니다.
 public partial class FogOfWar : MeshInstance3D
@@ -89,28 +88,25 @@ public partial class FogOfWar : MeshInstance3D
     }
 
     // SIGHT UNIT|BUILDING type radius: 접속 시 서버 정의를 받아 하드코딩을 피합니다.
-    public void HandleSight(string[] parts)
+    public void HandleSight(MessageReader fields)
     {
-        if (parts.Length != 4 || !uint.TryParse(parts[2], out uint type) ||
-            !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float radius) ||
-            !float.IsFinite(radius) || radius < 0) return;
-        Dictionary<uint, float> definitions = parts[1] switch
-        {
-            "UNIT" => _unitSight, "BUILDING" => _buildingSight, _ => null
-        };
-        if (definitions == null) return;
+        Dictionary<uint, float> definitions = fields.Word(2) == 0 ? _unitSight : _buildingSight;
+        uint type = fields.UInt();
+        float radius = fields.Float();
+        if (!fields.Done || radius < 0) return;
         definitions[type] = radius;
         Invalidate();
     }
 
     public void Invalidate() => _dirty = true;
 
-    public void HandleBuildingVision(string[] parts)
+    public void HandleBuildingVision(MessageReader fields)
     {
-        if (parts.Length != 3 || !uint.TryParse(parts[1], out uint id) || id == 0 ||
-            parts[2] is not ("0" or "1")) return;
-        _buildingVision[id] = parts[2] == "1";
-        if (parts[2] == "1" && GodotObject.IsInstanceValid(Buildings) &&
+        uint id = fields.UInt();
+        bool visible = fields.Bool();
+        if (!fields.Done || id == 0) return;
+        _buildingVision[id] = visible;
+        if (visible && GodotObject.IsInstanceValid(Buildings) &&
             Buildings.TryGetBuilding(id, out Building building)) building.MarkSeen();
         Invalidate();
     }
@@ -120,16 +116,14 @@ public partial class FogOfWar : MeshInstance3D
     public float UnitBodyRadius(Unit unit) => _unitRadii.GetValueOrDefault(unit.UnitType, unit.PlacementRadius);
 
     // 서버의 충돌 몸체를 사용하여 외형 크기와 판정 크기가 섞이지 않도록 합니다.
-    public void HandleBody(string[] parts)
+    public void HandleBody(MessageReader fields)
     {
-        if (parts.Length < 4 || !uint.TryParse(parts[2], out uint type) ||
-            !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float size) ||
-            !float.IsFinite(size) || size < 0) return;
-        if (parts[1] == "UNIT" && parts.Length == 4) _unitRadii[type] = size;
-        else if (parts[1] == "BUILDING" && parts.Length == 5 &&
-            float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float depth) &&
-            float.IsFinite(depth) && size > 0 && depth > 0) _buildingSizes[type] = new(size, depth);
-        else return;
+        bool building = fields.Word(2) == 1;
+        uint type = fields.UInt();
+        float size = fields.Float(), depth = building ? fields.Float() : 0;
+        if (!fields.Done || size < 0 || building && (size == 0 || depth <= 0)) return;
+        if (building) _buildingSizes[type] = new(size, depth);
+        else _unitRadii[type] = size;
         _occlusion?.Invalidate();
         Invalidate();
     }

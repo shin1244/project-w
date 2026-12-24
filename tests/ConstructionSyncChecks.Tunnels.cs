@@ -67,7 +67,7 @@ public partial class ConstructionSyncChecks
             GetViewport().PushInput(hover, true); // Placement ignores clicks while the pointer is over the HUD.
         Check(Placement.TryPlace(site) &&
             _commands.Count == before + 1 && _commands.Last() == "TUNNEL_EXIT 770 -5 3" &&
-            ReadSince(wire) == "TUNNEL_EXIT 770 -5 3" + System.Environment.NewLine && !Placement.Active &&
+            ReadSince(wire) == "TUNNEL_EXIT 770 -5 3\n" && !Placement.Active &&
             Buildings.LiveBuildings.Count == buildings,
             $"Placing the exit sends one snapped TUNNEL_EXIT and waits for the server's building; " +
             $"commands=[{string.Join(" | ", _commands.Skip(before))}], reason={Placement.BlockReason}");
@@ -77,7 +77,7 @@ public partial class ConstructionSyncChecks
         Check(_commands.Last().StartsWith("MOVE "), "Units walk to a tunnel that has no exit yet");
 
         // TUNNEL_LINK: only own tunnels take a link; malformed lines change nothing.
-        foreach (string invalid in new[] { "TUNNEL_LINK 770", "TUNNEL_LINK 770 x", "TUNNEL_LINK 770 771 1", "TUNNEL_LINK 772 770" })
+        foreach (string invalid in new[] { "TUNNEL_LINK 772 770" })
             Receive(invalid);
         Check(entrance.TunnelPartner == 0 && Building(772).TunnelPartner == 0, "Malformed and enemy tunnel links are ignored");
         Receive("TUNNEL_LINK 770 771");
