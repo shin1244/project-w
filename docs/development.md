@@ -32,7 +32,7 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 
 ## README 그림
 
-저장소 첫 화면의 `README.md`는 영어판이고 한국어판은 `README.ko.md`입니다. 그림은 두 판이 함께 쓰므로, 글이나 그림을 바꿀 때는 두 파일을 함께 고칩니다.
+저장소 첫 화면의 `README.md`는 영어판이고 한국어판은 `README.ko.md`입니다. 글자가 없는 그림은 두 판이 함께 쓰고, 경기 화면 두 장과 리플레이 GIF는 화면 글자가 달라 영어판용(`-en`)을 따로 둡니다. 글이나 그림을 바꿀 때는 두 판을 함께 고칩니다.
 
 `docs/images/store/`와 `docs/images/guide/`의 README 그림은 네 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-24). README는 큰 흐름만 설명하므로 그림은 여섯 장 안팎으로 둡니다. 지금 쓰는 것은 `battle-1.gif`, `magic-stone.gif`, `hq-siege.gif`, `commander-screen.png`, `mercenary-screen.png`, `replay-sync.gif`이고, 나머지 `store/` 그림은 다른 소개 글에 쓸 수 있게 남겨 둡니다.
 

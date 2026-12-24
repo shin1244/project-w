@@ -36,7 +36,7 @@ Different punk cultures collide on one battlefield. One player builds up the fac
 ## 🏭 RTS: one player builds the faction
 
 <p align="center">
-  <img src="docs/images/guide/commander-screen.png" alt="The RTS view. The headquarters with its twin-barrel turret stands in the middle, wood is piled in the storage zone around it, and crews cut trees in the forest on the right" width="100%">
+  <img src="docs/images/guide/commander-screen-en.png" alt="The RTS view. The headquarters with its twin-barrel turret stands in the middle, wood is piled in the storage zone around it, and heavies wait by the forest on the right" width="100%">
 </p>
 
 - **Gather and protect.** Collect the resources your faction needs and store them somewhere safe.
@@ -48,7 +48,7 @@ There is one playable faction for now: **steampunk + dieselpunk**.
 ## ⚔️ MOBA: two players fight on the front
 
 <p align="center">
-  <img src="docs/images/guide/mercenary-screen.png" alt="The MOBA view. A pilot fights beside allies in the top lane, with health and skills at the bottom" width="100%">
+  <img src="docs/images/guide/mercenary-screen-en.png" alt="The MOBA view. A pilot fights among steam machines beside an enemy fortress, with health and skills at the bottom" width="100%">
 </p>
 
 - **Get stronger step by step.** Fight, grow and become the heart of the battle.
@@ -61,7 +61,7 @@ The characters are being redesigned, so for now they appear as capsules in diffe
 ## 🎬 Replays
 
 <p align="center">
-  <img src="docs/images/store/replay-sync.gif" alt="On the left, heavies and gears fight in the top lane of a real match. On the right, the replay map shows the same moment. The clocks and unit movements of both run together" width="100%">
+  <img src="docs/images/store/replay-sync-en.gif" alt="On the left, heavies and gears fight in the top lane of a real match. On the right, the replay map shows the same moment. The clocks and unit movements of both run together" width="100%">
 </p>
 
 The server records each match, so a past match can be watched again on the map exactly as it happened. For now, replays are used to train the AI and check the balance.
