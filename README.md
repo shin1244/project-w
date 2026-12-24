@@ -213,12 +213,19 @@ A*를 덜 돌리는 장치도 함께 둡니다.
 
 </details>
 
+## 📄 라이선스 및 기여
+
+- **클라이언트 소스 코드**: [Apache License 2.0](LICENSE)
+- **3D 모델·텍스처·이미지·합성 효과음·세계관 문서**: [CC BY-NC-SA 4.0](LICENSE-ASSETS) (외부 CC0 효과음 원본은 [`audio/sfx/CREDITS.md`](audio/sfx/CREDITS.md) 참고)
+- **기여 안내**: 코드·번역·3D 모델 수정 및 신규 제작 PR을 환영합니다. 기여자 권리 및 라이선스 안내는 [CONTRIBUTING.md](CONTRIBUTING.md)를 확인해 주세요.
+
 ---
 
 <p align="center">
   <a href="docs/development.md">개발 안내</a> &nbsp;·&nbsp;
   <a href="docs/art-direction.md">아트 디렉션</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">변경 이력</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">기여 안내</a> &nbsp;·&nbsp;
   <a href="AGENTS.md">작업 규칙</a>
 </p>
 

@@ -1,0 +1,36 @@
+# Asset & Worldbuilding License (CC BY-NC-SA 4.0)
+
+Copyright (c) 2026 Burn Quarter Contributors (shin1244)
+
+Unless otherwise noted in a file or directory (such as `audio/sfx/CREDITS.md` for CC0 public-domain recordings), all **art, 3D models, textures, images, audio, and worldbuilding assets** in this repository are licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**.
+
+- Summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+- Full Legal Code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+## Scope (Covered by CC BY-NC-SA 4.0)
+
+This asset license applies to the following content in this repository:
+
+- 3D models, rigs, meshes, and textures (`*.glb`, `*.gltf`, `*.png`, `*.jpg`, `*.webp`, `*.gif`, `*.res`), including:
+  - `units/models/`
+  - `previews/` (3D model/texture previews such as `previews/TimberHarvester/`)
+  - `ui/portraits/`, `ui/build-previews/`, `ui/icons/`
+  - `docs/images/`
+  - `maps/resources/`
+- Procedural 3D model and SFX generator scripts (`tools/models/`, `tools/sfx/`) and original synthesized sound effects in `audio/sfx/` (excluding third-party CC0 recordings listed in `audio/sfx/CREDITS.md`).
+- Worldbuilding, faction lore, and art-direction documents (`docs/world.md`, `docs/art-direction.md`, `docs/factions-art-direction.md`).
+
+All **client source code** (`*.cs`, `*.gd`, `*.gdshader`, `*.tscn` gameplay logic, `tests/`, `locale/`, build/export scripts) is separately licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE)).
+
+## What You Can and Cannot Do
+
+- **Allowed**:
+  - Download, inspect, and modify the 3D models and assets.
+  - Submit Pull Requests with improved or newly created models/assets to Burn Quarter (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+  - Create and share non-commercial fan art, mods, and community packs under the same CC BY-NC-SA 4.0 license with attribution.
+- **Not Allowed (without separate written permission)**:
+  - Commercial use, sale, or redistribution of these assets in another commercial game, product, or asset store.
+
+## Trademarks
+
+Neither `LICENSE` nor `LICENSE-ASSETS` grants permission to use the **Burn Quarter** name, logos, or branding to imply official endorsement or to distribute misleadingly named forks.
