@@ -5,7 +5,7 @@ using Godot;
 public partial class TakaPreview : Node3D
 {
     // 미리보기용 박자. 실제 값은 서버가 보낸다.
-    private const float Cycle = 14, DeployAt = 4, PackAt = 11, Interval = 1.4f, Range = 8;
+    private const float Cycle = 14, DeployAt = 4, PackAt = 11, Interval = 1.4f, Range = 8, Transition = 2;
     private const uint TicksPerSecond = 30;
 
     private Unit _taka, _target;
@@ -51,12 +51,12 @@ public partial class TakaPreview : Node3D
     public override void _Process(double delta)
     {
         _clock += (float)delta;
-        float t = _clock % Cycle, around = Mathf.Clamp((t - DeployAt - 2.5f) / (PackAt - DeployAt - 2.5f), 0, 1);
+        float t = _clock % Cycle, around = Mathf.Clamp((t - DeployAt - Transition) / (PackAt - DeployAt - Transition), 0, 1);
         float distance = Mathf.Lerp(Range, 3.5f, Mathf.Sin(around * Mathf.Pi));
         Vector3 at = Vector3.Right.Rotated(Vector3.Up, around * Mathf.Tau) * distance;
         _target.ApplyServerPosition(at.X, at.Z);
 
-        uint tick = (uint)(_clock * TicksPerSecond), length = (uint)(SteamWalker.TransitionSeconds * TicksPerSecond);
+        uint tick = (uint)(_clock * TicksPerSecond), length = (uint)(Transition * TicksPerSecond);
         _taka.EffectTick = tick;
         bool deployed = t >= DeployAt && t < PackAt;
         SiegeSnapshot siege = _taka.Siege ?? new SiegeSnapshot(_taka.UnitId, SiegeMode.Mobile, 0, 0);

@@ -5,7 +5,7 @@ using Godot;
 public partial class PourCannonPreview : Node3D
 {
     // 미리보기용 박자. 실제 값은 서버가 보낸다.
-    private const float Cycle = 20, WalkFor = 3, DeployAt = 6.5f, PackAt = 17, Interval = 2, Range = 9, Speed = 3;
+    private const float Cycle = 20, WalkFor = 3, DeployAt = 6.5f, PackAt = 17, Interval = 2, Range = 9, Speed = 3, Transition = 2;
     private const uint TicksPerSecond = 30;
 
     private Unit _cannon, _target;
@@ -51,14 +51,14 @@ public partial class PourCannonPreview : Node3D
     public override void _Process(double delta)
     {
         _clock += (float)delta;
-        float t = _clock % Cycle, around = Mathf.Clamp((t - DeployAt - 2.5f) / (PackAt - DeployAt - 2.5f), 0, 1);
+        float t = _clock % Cycle, around = Mathf.Clamp((t - DeployAt - Transition) / (PackAt - DeployAt - Transition), 0, 1);
         float distance = Mathf.Lerp(Range, 5, Mathf.Sin(around * Mathf.Pi));
         Vector3 at = Vector3.Right.Rotated(Vector3.Up, around * Mathf.Tau) * distance;
         _target.ApplyServerPosition(at.X, at.Z);
         bool walking = t < WalkFor;
         _cannon.ApplyServerPosition(0, Mathf.Max(0, WalkFor - t) * Speed);
 
-        uint tick = (uint)(_clock * TicksPerSecond), length = (uint)(SteamWalker.TransitionSeconds * TicksPerSecond);
+        uint tick = (uint)(_clock * TicksPerSecond), length = (uint)(Transition * TicksPerSecond);
         _cannon.EffectTick = tick;
         bool deployed = t >= DeployAt && t < PackAt;
         SiegeSnapshot siege = _cannon.Siege ?? new SiegeSnapshot(_cannon.UnitId, SiegeMode.Mobile, 0, 0);

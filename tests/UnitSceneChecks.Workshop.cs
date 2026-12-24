@@ -68,7 +68,8 @@ public partial class UnitSceneChecks
         bool clear = true;
         void Play(string mode, uint begin)
         {
-            uint length = (uint)(SteamWalker.TransitionSeconds * 30);
+            // 동작을 짠 길이(SteamWalker.TransitionSeconds)와 다른 서버 시간으로 확인한다.
+            const uint length = 60;
             cannon.EffectTick = begin;
             Receive($"SIEGE_STATE 9501 {mode} {begin} {begin + length}");
             for (uint tick = begin; tick <= begin + length; tick++)
@@ -80,7 +81,7 @@ public partial class UnitSceneChecks
         }
         int before = Shells();
         cannon.EffectTick = 100;
-        Receive("SIEGE_STATE 9501 PACKING 100 175");
+        Receive("SIEGE_STATE 9501 PACKING 100 160");
         Receive("STATE 9501 ATTACK 0 9502 82");
         Run(.1f);
         Check(!fire.Visible && Shells() <= before, "A delayed attack state cannot fire while the artillery changes mode");

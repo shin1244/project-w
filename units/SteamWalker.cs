@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // 1티어 증기 자동기계(램머·타카)의 자세 계산이 함께 쓰는 재질, 움직임 곡선, 뼈대 계산.
 public static class SteamWalker
 {
-    // 모드 전환 동작의 길이. 실제 시간은 서버가 정하고 SiteModeClock이 진행률을 이 눈금에 맞춘다.
+    // 모드 전환 동작을 짠 눈금의 길이. 실제 시간은 서버가 정하고, 다르면 SiteModeClock이 진행률에 맞춰 동작 전체를 빠르거나 느리게 한다.
     public const float TransitionSeconds = 2.5f;
 
     private static readonly Dictionary<string, StandardMaterial3D> Finishes = new();
