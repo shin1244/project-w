@@ -75,9 +75,18 @@ public partial class TowerSyncChecks : Main
             hall.StateChanged += (_, fired) => { if (fired) hallShots++; };
             Receive("STATE 502 ATTACK 0 101 1");
             Check(hall.HasServerState && hallShots == 0 && !hall.HasNode("ShotTrace"), "Town hall snapshot does not replay historical shots");
+            var left = hall.GetNode<Node3D>("Turret/Cradle/Left");
+            var right = hall.GetNode<Node3D>("Turret/Cradle/Right");
+            Vector3 restLeft = left.Position, restRight = right.Position;
             Receive("STATE 502 ATTACK 0 101 2");
             Receive("STATE 502 ATTACK 0 101 2");
             Check(hallShots == 1 && hall.HasNode("ShotTrace"), "Town hall shows one trace per new server shot");
+            Check(left.Position.Z > restLeft.Z && right.Position == restRight &&
+                hall.GetNode<Node3D>("MuzzleFlash").GlobalPosition.IsEqualApprox(left.GetNode<Node3D>("Muzzle").GlobalPosition),
+                "The first gun recoils and flashes at its muzzle");
+            Receive("STATE 502 ATTACK 0 101 3");
+            Check(hallShots == 2 && left.Position == restLeft && right.Position.Z > restRight.Z,
+                "The next server shot uses the other gun");
 
             Receive("BUILDING 6 601 1 10 7 0");
             Building smallTower = Buildings.GetNode<Building>("Building_601");

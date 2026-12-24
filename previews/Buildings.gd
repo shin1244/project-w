@@ -14,9 +14,9 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 2)
 	add_child(layout)
 	for entry in [
-		["res://previews/TownHall.tscn", "HQ", "5 × 5", 10.2],
-		["res://previews/Fortress.tscn", "요새", "4 × 4", 10.2],
-		["res://previews/Tower.tscn", "감시탑", "2 × 2", 10.2]
+		["res://previews/TownHall.tscn", "HQ", "7 × 7", 14.8],
+		["res://previews/Fortress.tscn", "요새", "4 × 4", 14.8],
+		["res://previews/Tower.tscn", "감시탑", "2 × 2", 14.8]
 	]:
 		var panel := SubViewportContainer.new()
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -34,7 +34,7 @@ func _ready() -> void:
 		var camera: Camera3D = model.get_node("Camera3D")
 		camera.size = entry[3]
 		camera.position = Vector3(6.5, 8.0, -10.4)
-		camera.look_at(Vector3(0, 2.75, 0))
+		camera.look_at(Vector3(0, 3.5, 0))
 		var title := Label.new()
 		title.text = entry[1] + "  /  " + entry[2]
 		title.position = Vector2(28, 20)
