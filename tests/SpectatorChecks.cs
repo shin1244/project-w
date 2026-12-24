@@ -10,7 +10,7 @@ public partial class SpectatorChecks : Main
 {
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     private void Invoke(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
-    private void Receive(string line) => Invoke("OnMessage", line);
+    private void Receive(string line) => ServerLines.Receive(this, line);
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
     private async Task Flush() { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
 
@@ -63,7 +63,7 @@ public partial class SpectatorChecks : Main
             bool TeamIsLeft(int team) => TeamProgress(team).GetParent().GetIndex() < clock.GetIndex();
             Units.CommandRequested += command => Invoke("SendCommand",command);
             Fog.Configure(Map);
-            Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 0 SPECTATOR");
+            Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 0 SPECTATOR");
             Check(TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Text.Contains("Lv.—"),
                 "Observer does not invent team progress before a snapshot");
             Check(TeamIsLeft(1) && !TeamIsLeft(2) && !TeamBar(1).Visible && !TeamBar(2).Visible,
@@ -123,7 +123,7 @@ public partial class SpectatorChecks : Main
             Spectator.GetNode<Button>("Content/Follow").ButtonPressed = true;
             Receive("REMOVE 102"); await Flush();
             Check(!Spectator.Following, "Removed unit stops follow safely");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Check(!Units.Spectating && !Fog.Spectating && Fog.Visible && !Spectator.Visible, "Map reset clears observer state");
             Check(!guide.Visible && TeamProgress(1).Text.Contains("Lv.—") && TeamProgress(2).Text.Contains("Lv.—") &&
                 !TeamBar(1).Visible && !TeamBar(2).Visible && clock.Text == "00:00",

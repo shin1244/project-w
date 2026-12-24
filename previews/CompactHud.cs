@@ -14,7 +14,7 @@ public partial class CompactHud : Main
             typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
             typeof(Main).GetMethod("ConnectInput", Private).Invoke(this, null);
             Fog.Configure(Map);
-            Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 PILOT 201");
+            Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 PILOT 201");
             Receive("SIGHT UNIT 200 10"); Receive("SIGHT UNIT 201 10"); Receive("SIGHT UNIT 202 10");
             Receive("UNIT 201 701 7 -4 0 1"); Receive("HP 701 730 980"); Receive("MANA 701 180 360");
             Receive("STATS 701 68 0.8 1.2 5.5 10 0"); Receive("STATE 701 IDLE 0 0 0");
@@ -55,5 +55,5 @@ public partial class CompactHud : Main
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
 
-    private void Receive(string message) => typeof(Main).GetMethod("OnMessage", Private).Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
 }

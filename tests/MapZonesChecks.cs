@@ -18,7 +18,7 @@ public partial class MapZonesChecks : Node3D
             var map = new MapWorld { Resources = resources, MapPath = "res://tests/fixtures/map-zones.json" };
             AddChild(map);
             Check(map.SyncError == null, "Road-aware map loads");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && map.CompleteSync(), "Road-aware map synchronizes");
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }) && map.CompleteSync(), "Road-aware map synchronizes");
             string Issue(float x, float z, float width, float depth) =>
                 PlacementRules.Check(map, null, null, new Vector3(x, 0, z), new Vector2(width, depth));
             Check(map.IsRoad(5, 4) && !map.IsTerrainBlocked(5, 4), "Road is not a vision obstacle");
@@ -32,7 +32,7 @@ public partial class MapZonesChecks : Node3D
             Check(Issue(3, 4, 2, 2) == null, "Cleared forest permits construction");
             Check(map.IsTerrainBlocked(8, 4), "Harvest preserves permanent walls");
             Check(Issue(6, 4, 2, 2)?.Contains(Lang.T("도로에는 건물을 지을 수 없습니다.")) == true, "Harvest never unlocks the road");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && map.CompleteSync() &&
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }) && map.CompleteSync() &&
                 Issue(3, 4, 2, 2)?.Contains(Lang.T("벽이나 나무가 있는 곳에는 지을 수 없습니다.")) == true && Issue(6, 4, 2, 2)?.Contains(Lang.T("도로에는 건물을 지을 수 없습니다.")) == true,
                 "Reconnect restores trees and retains road restrictions");
             GD.Print("PASS: road/wall construction restrictions and tree harvest/reconnect");

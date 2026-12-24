@@ -254,7 +254,7 @@ public partial class RtsControlChecks : Main
             KeyPress(Key.Key4, ctrl: true);
             await Flush();
             Click(MiniPoint(destination), MouseButton.Right);
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("UNIT 0 101 7 -8 -10 1");
@@ -552,7 +552,7 @@ public partial class RtsControlChecks : Main
         Receive("UNIT 200 505 7 0 -8 1");
         Expect(505);
         Click(MiniPoint(destination), MouseButton.Right);
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 PILOT 200");
         Receive("UNIT 200 506 7 0 -8 1");
@@ -683,7 +683,7 @@ public partial class RtsControlChecks : Main
         Receive("TICK 340");
         KeyPress(Key.Q);
         ClickUnit(950);
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 PILOT 200");
         Receive("ABILITY UNIT 200 0 wolf-bite ENEMY 6 6 1");
@@ -1006,7 +1006,7 @@ public partial class RtsControlChecks : Main
         Receive("UNIT 201 1202 7 -20 -8 1");
         Receive("HP 1202 420 420");
         Check(!Skills.IsRespawning && Skills.StatusText == "", "Respawn clears death feedback for the new unit ID");
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Check(!GetNode<BattleGuide>("SelectionUI/BattleGuide").Visible && !Skills.IsRespawning,
             "Resynchronization clears stale guidance and respawn state");
     }
@@ -1066,8 +1066,8 @@ public partial class RtsControlChecks : Main
     }
     private void Expect(params uint[] ids) => Check(Units.SelectedUnitIds.ToHashSet().SetEquals(ids),
         $"Selection expected [{string.Join(',', ids)}], got [{string.Join(',', Units.SelectedUnitIds)}]");
-    private void BeginSession() { Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); }
-    private void Receive(string message) => InvokeMain("OnMessage", message);
+    private void BeginSession() { Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); }
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private async Task Flush()
     {

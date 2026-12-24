@@ -283,7 +283,7 @@ public partial class MapWorld : Node3D
     {
         IsSynchronized = false;
         _accepted = false;
-        if (_map == null || parts.Length != 3 || parts[1] != "2" || parts[2] != MapHash)
+        if (_map == null || parts.Length != 3 || parts[1] != "3" || parts[2] != MapHash)
             return Fail(Lang.T("서버와 맵 파일 또는 맵 프로토콜이 다릅니다. 같은 maps/test.json을 사용하세요."));
         ResetTrees(); // 재접속 시 기본 상태에서 현재 변경분을 다시 적용합니다.
         ResetLoggingZone();

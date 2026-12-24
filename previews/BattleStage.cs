@@ -31,7 +31,6 @@ public partial class BattleStage : Main
     // Deployed pourCannon as the server has it (workshop_units.go): blast radius, minimum range, transition.
     private const float BlastRadius = 2, GunMinRange = 4;
     private const uint DeployTicks = TickRate * 2;
-    private static readonly MethodInfo Receive = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private enum SlotKind { None, Fixed, Ring, Wait, Hold }
 
@@ -107,7 +106,7 @@ public partial class BattleStage : Main
         AddChild(stone);
         typeof(Main).GetField("_tributeView", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, stone);
         // The same handshake a server sends: map hash, world ready, then a spectator seat.
-        Send($"MAP 2 {Map.MapHash}");
+        Send($"MAP 3 {Map.MapHash}");
         Send("WORLD_READY");
         Send("WELCOME 99 0 SPECTATOR");
         using var data = JsonDocument.Parse(FileAccess.GetFileAsBytes(Map.MapPath));
@@ -147,7 +146,7 @@ public partial class BattleStage : Main
 
     private void Send(string line)
     {
-        try { Receive.Invoke(this, new object[] { line }); }
+        try { ServerLines.Receive(this, line); }
         catch (Exception error) { GD.PrintErr($"{line}: {error.InnerException ?? error}"); }
     }
 

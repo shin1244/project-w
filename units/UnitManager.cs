@@ -807,27 +807,8 @@ public partial class UnitManager : Node3D
             VisibilityCheck = EffectVisibilityCheck });
     }
 
-    public void HandlePosition(string[] parts)
+    public void HandlePosition(uint unitId, float x, float z)
     {
-        if (parts.Length != 4)
-            return;
-
-        if (!uint.TryParse(parts[1], out uint unitId))
-            return;
-
-        if (!float.TryParse(
-                parts[2], NumberStyles.Float,
-                CultureInfo.InvariantCulture, out float x))
-            return;
-
-        if (!float.TryParse(
-                parts[3], NumberStyles.Float,
-                CultureInfo.InvariantCulture, out float z))
-            return;
-
-        if (!float.IsFinite(x) || !float.IsFinite(z))
-            return;
-
         if (_units.TryGetValue(unitId, out Unit unit))
         {
             if (_interpolation.HasTick) unit.BufferServerPosition(x, z);
@@ -835,10 +816,8 @@ public partial class UnitManager : Node3D
         }
     }
 
-    public void HandleTick(string[] parts)
+    public void HandleTick(uint tick)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None,
-                CultureInfo.InvariantCulture, out uint tick)) return;
         bool hadTick = _interpolation.HasTick;
         long completedTick = _interpolation.CurrentTick;
         if (!_interpolation.BeginTick(tick)) return;
@@ -847,10 +826,9 @@ public partial class UnitManager : Node3D
             unit.CapturePosition(hadTick ? completedTick : _interpolation.CurrentTick - 1);
     }
 
-    public void HandleTickEnd(string[] parts)
+    public void HandleTickEnd(uint tick)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], NumberStyles.None,
-                CultureInfo.InvariantCulture, out uint tick) || !_interpolation.CompleteTick(tick)) return;
+        if (!_interpolation.CompleteTick(tick)) return;
         foreach (Unit unit in _units.Values)
             unit.CapturePosition(_interpolation.CurrentTick);
     }

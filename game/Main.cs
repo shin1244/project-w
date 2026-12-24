@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // 입력·통신과 각 관리자를 연결합니다. 개별 오브젝트의 상태는 관리자에게 맡깁니다.
-public partial class Main : Node3D
+public partial class Main : Node3D, IServerRecords
 {
     [Export] public UnitManager Units;
     [Export] public BuildingManager Buildings;
@@ -88,6 +88,7 @@ public partial class Main : Node3D
 
         _net = GetNode<NetClient>("/root/Net");
         _net.MessageReceived += OnMessage;
+        _net.Records = this;
         _net.ConnectionClosed += OnConnectionClosed;
         _matchSession = GetNodeOrNull<MatchSession>("/root/MatchSession");
         var match = _matchSession?.Match;
@@ -587,25 +588,6 @@ public partial class Main : Node3D
                     _matchSession?.Finish(result, Units.LocalTeam);
                 }
                 break;
-            case "TICK":
-                Units.HandleTick(parts);
-                Skills?.HandleTick(parts);
-                Teammates?.HandleTick(parts);
-                _battleGuide?.HandleTick(parts);
-                if (parts.Length == 2 && uint.TryParse(parts[1], System.Globalization.NumberStyles.None,
-                    System.Globalization.CultureInfo.InvariantCulture, out uint tick))
-                {
-                    _serverTick = tick;
-                    Shop?.SetTick(tick);
-                    foreach (Unit unit in Units.LiveUnits) unit.EffectTick=tick;
-                    Gears?.SetTick(tick);
-                    _tributeView?.SetTick(tick);
-                    _tributePanel?.SetTick(tick);
-                    foreach (var nugget in _nuggets.Values) nugget.SetTick(tick);
-                    foreach (var ether in _ether.Values) ether.SetTick(tick);
-                    Minimap?.SetEtherTick(tick);
-                }
-                break;
             case "NUGGET":
                 if (GoldNuggetSnapshot.TryParse(parts, out var gold))
                 {
@@ -711,9 +693,6 @@ public partial class Main : Node3D
             case "TEAM_RESPAWN":
                 if (TeamRespawnSnapshot.TryParse(parts, out var teamRespawn)) Teammates?.HandleRespawn(teamRespawn);
                 break;
-            case "TICK_END":
-                Units.HandleTickEnd(parts);
-                break;
             case "WELCOME":
                 if (WelcomeSnapshot.TryParse(parts, out var welcome))
                 {
@@ -773,9 +752,6 @@ public partial class Main : Node3D
                 Buildings?.HandleConstruction(parts);
                 Fog?.Invalidate();
                 break;
-            case "QUEUE":
-                Buildings?.HandleProduction(parts);
-                break;
             case "RALLY":
                 Buildings?.HandleRally(parts);
                 break;
@@ -791,56 +767,8 @@ public partial class Main : Node3D
             case "PUMP_STAFF":
                 if (Buildings != null && !Buildings.HandlePumpStaff(parts)) GD.PushWarning("잘못된 PUMP_STAFF 메시지: " + message);
                 break;
-            case "POS":
-                Units.HandlePosition(parts);
-                Fog?.Invalidate();
-                Minimap?.Invalidate();
-                break;
-            case "HP":
-                if (HealthSnapshot.TryParse(parts, out var health))
-                {
-                    NotifyAttackAlert(health);
-                    Units.HandleHealth(health);
-                    Buildings?.HandleHealth(health);
-                    Skills?.HandleHealth(health);
-                    Teammates?.HandleHealth(health);
-                }
-                break;
-            case "SHIELD":
-                if (ShieldSnapshot.TryParse(parts, out var shield))
-                {
-                    Units.HandleShield(shield);
-                    Buildings?.HandleShield(shield);
-                    Skills?.HandleShield(shield);
-                }
-                break;
-            case "MANA":
-                if (ManaSnapshot.TryParse(parts, out var mana) && Units.TryGetUnit(mana.Id, out Unit manaUnit) &&
-                    UnitCatalog.HasMana(manaUnit.UnitType) && Units.CanInspect(manaUnit))
-                {
-                    manaUnit.Mana = mana;
-                    if (UnitCatalog.IsPilot(manaUnit.UnitType))
-                    {
-                        Skills?.ApplyMana(mana.Id, mana.Current, mana.Maximum);
-                        Teammates?.HandleMana(mana);
-                    }
-                }
-                break;
             case "MANA_COST":
                 if (ManaCostSnapshot.TryParse(parts, out var manaCost)) Skills?.HandleManaCost(manaCost);
-                break;
-            case "STATS":
-                if (StatsSnapshot.TryParse(parts, out var stats))
-                {
-                    if (Units.TryGetUnit(stats.Id, out Unit statsUnit))
-                    {
-                        statsUnit.Stats = stats;
-                        if (Units.SelectedUnitIds.Contains(stats.Id))
-                            RefreshAttackRanges();
-                    }
-                    if (Buildings != null && Buildings.TryGetBuilding(stats.Id, out Building statsBuilding)) statsBuilding.Stats = stats;
-                    Fog?.Invalidate();
-                }
                 break;
             case "PILOT_SKILLS":
                 if (LocalRole == PlayerRole.Pilot && PilotSkillProgressSnapshot.TryParse(parts, out var progress)) Skills?.HandleProgress(progress);
@@ -875,9 +803,6 @@ public partial class Main : Node3D
                 break;
             case "ABILITY":
                 if (SkillDefinitionSnapshot.TryParse(parts, out var definition)) Skills?.HandleDefinition(definition);
-                break;
-            case "CONTROL":
-                if (ControlSnapshot.TryParse(parts, out var control)) Skills?.HandleControl(control);
                 break;
             case "SKILL":
                 if (SkillActivationSnapshot.TryParse(parts, out var skill) && Units.TryGetUnit(skill.CasterId, out Unit caster) &&
@@ -945,14 +870,6 @@ public partial class Main : Node3D
             case "RAM_IMPACT":
                 if (RamImpactSnapshot.TryParse(parts, out var impact)) Units.HandleRamImpact(impact);
                 break;
-            case "STATE":
-                if (StateSnapshot.TryParse(parts, out var state))
-                {
-                    Units.HandleState(state);
-                    Buildings?.HandleState(state);
-                    Skills?.HandleState(state);
-                }
-                break;
             case "SIEGE_STATE":
                 if (SiegeSnapshot.TryParse(parts, out var siege)) Units.HandleSiege(siege);
                 break;
@@ -991,6 +908,100 @@ public partial class Main : Node3D
                 GD.Print($"받음: {message}");
                 break;
         }
+    }
+
+    // ---- The binary records of a packet: what the server sends many times a second.
+
+    private bool TakesUpdates => Result == null && Map.IsSynchronized;
+
+    public void OnTick(uint tick)
+    {
+        if (!TakesUpdates) return;
+        Units.HandleTick(tick);
+        Skills?.HandleTick(tick);
+        Teammates?.HandleTick(tick);
+        _battleGuide?.HandleTick(tick);
+        _serverTick = tick;
+        Shop?.SetTick(tick);
+        foreach (Unit unit in Units.LiveUnits) unit.EffectTick=tick;
+        Gears?.SetTick(tick);
+        _tributeView?.SetTick(tick);
+        _tributePanel?.SetTick(tick);
+        foreach (var nugget in _nuggets.Values) nugget.SetTick(tick);
+        foreach (var ether in _ether.Values) ether.SetTick(tick);
+        Minimap?.SetEtherTick(tick);
+    }
+
+    public void OnTickEnd(uint tick)
+    {
+        if (TakesUpdates) Units.HandleTickEnd(tick);
+    }
+
+    public void OnPosition(uint id, float x, float z)
+    {
+        if (!TakesUpdates) return;
+        Units.HandlePosition(id, x, z);
+        Fog?.Invalidate();
+        Minimap?.Invalidate();
+    }
+
+    public void OnHealth(HealthSnapshot health)
+    {
+        if (!TakesUpdates) return;
+        NotifyAttackAlert(health);
+        Units.HandleHealth(health);
+        Buildings?.HandleHealth(health);
+        Skills?.HandleHealth(health);
+        Teammates?.HandleHealth(health);
+    }
+
+    public void OnShield(ShieldSnapshot shield)
+    {
+        if (!TakesUpdates) return;
+        Units.HandleShield(shield);
+        Buildings?.HandleShield(shield);
+        Skills?.HandleShield(shield);
+    }
+
+    public void OnMana(ManaSnapshot mana)
+    {
+        if (!TakesUpdates || !Units.TryGetUnit(mana.Id, out Unit unit) ||
+            !UnitCatalog.HasMana(unit.UnitType) || !Units.CanInspect(unit)) return;
+        unit.Mana = mana;
+        if (!UnitCatalog.IsPilot(unit.UnitType)) return;
+        Skills?.ApplyMana(mana.Id, mana.Current, mana.Maximum);
+        Teammates?.HandleMana(mana);
+    }
+
+    public void OnState(StateSnapshot state)
+    {
+        if (!TakesUpdates) return;
+        Units.HandleState(state);
+        Buildings?.HandleState(state);
+        Skills?.HandleState(state);
+    }
+
+    public void OnStats(StatsSnapshot stats)
+    {
+        if (!TakesUpdates) return;
+        if (Units.TryGetUnit(stats.Id, out Unit unit))
+        {
+            unit.Stats = stats;
+            if (Units.SelectedUnitIds.Contains(stats.Id))
+                RefreshAttackRanges();
+        }
+        if (Buildings != null && Buildings.TryGetBuilding(stats.Id, out Building building)) building.Stats = stats;
+        Fog?.Invalidate();
+    }
+
+    public void OnControl(ControlSnapshot control)
+    {
+        if (TakesUpdates) Skills?.HandleControl(control);
+    }
+
+    public void OnProduction(ProductionSnapshot production)
+    {
+        if (TakesUpdates) Buildings?.HandleProduction(production);
     }
 
     private void SendCommand(string command)
@@ -1268,6 +1279,7 @@ public partial class Main : Node3D
         if (_net != null)
         {
             _net.MessageReceived -= OnMessage;
+            _net.Records = null;
             _net.ConnectionClosed -= OnConnectionClosed;
             _net.Disconnect();
         }

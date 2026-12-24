@@ -102,7 +102,7 @@ public partial class SiegeRamChecks : Main
             SpawnRam(803, 0, 0, 1);
             Receive("RAM_IMPACT 803 0 0 1");
             Check(Impacts == 1, "A fresh session resets the impact ID deduplication");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("RAM_IMPACT 803 0 0 1");
             Check(Units.LiveUnits.Count == 0 && Impacts == 0 && Tribute == null && !panel.Visible,
                 "Map resynchronization clears models, effects and event HUD and gates stale impacts");
@@ -132,7 +132,7 @@ public partial class SiegeRamChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
         Receive("SIGHT UNIT 1 18");
@@ -183,7 +183,7 @@ public partial class SiegeRamChecks : Main
         GetViewport().PushInput(click, true);
     }
 
-    private void Receive(string message) => InvokeMain("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private async Task Flush()
     {

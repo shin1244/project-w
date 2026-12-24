@@ -33,20 +33,20 @@ public partial class MapSyncChecks : Node3D
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
             var mesh = map.GetNode<MeshInstance3D>("SymmetricArena/TerrainSurface").Mesh;
             Check(mesh != null, "Runtime terrain created from JSON");
-            Check(!map.AcceptMap(new[] { "MAP", "2", new string('0', 64) }) && !map.CompleteSync(), "Mismatched map blocks play");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }), "Matching hash accepted");
+            Check(!map.AcceptMap(new[] { "MAP", "3", new string('0', 64) }) && !map.CompleteSync(), "Mismatched map blocks play");
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }), "Matching hash accepted");
             Check(!map.IsSynchronized, "Wait for snapshot completion");
             Check(map.ApplyTree(new[] { "TREE", "4412", "375" }) && map.CompleteSync(), "Partial harvest snapshot");
             Check(resources.TryGetResource(firstTree, out tree) && tree.Amount == 375, "Remaining amount applied");
             Check(map.ApplyTree(new[] { "TREE", "4412", "0" }) && !resources.TryGetResource(firstTree, out _), "Live removal");
             Check(map.ApplyTree(new[] { "TREE", "4412", "0" }), "Duplicate deletion is safe");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && resources.GetChildCount() == 39, "Reconnect resets base state");
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }) && resources.GetChildCount() == 39, "Reconnect resets base state");
             Check(map.ApplyTree(new[] { "TREE", "4412", "0" }) && map.CompleteSync() && resources.GetChildCount() == 38,
                 "Reconnect applies tombstone without respawning deleted tree");
             Check(!map.ApplyTree(new[] { "TREE", "4412", "400" }) && !map.IsSynchronized, "A used-up tree never comes back");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && resources.GetChildCount() == 39, "Resync after a rejected regrowth");
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }) && resources.GetChildCount() == 39, "Resync after a rejected regrowth");
             Check(!map.ApplyTree(new[] { "TREE", "1", "10" }) && !map.IsSynchronized, "Reject non-tree ID");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) &&
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }) &&
                 !map.ApplyTree(new[] { "TREE", "4412", "-1" }), "Reject invalid amount");
             CheckMainRouting(map, resources);
             map.MapPath = "res://tests/fixtures/map-trees-2x2.json";
@@ -54,7 +54,7 @@ public partial class MapSyncChecks : Node3D
             Check(resources.GetChildCount() == 2 && resources.TryGetResource(10, out var largeTree) &&
                 largeTree.Position.IsEqualApprox(new Vector3(2, 0, 2)) && largeTree.Scale == Vector3.One,
                 "2x2 tree uses footprint center and unchanged model scale");
-            Check(map.AcceptMap(new[] { "MAP", "2", map.MapHash }) && map.ApplyTree(new[] { "TREE", "10", "0" }) &&
+            Check(map.AcceptMap(new[] { "MAP", "3", map.MapHash }) && map.ApplyTree(new[] { "TREE", "10", "0" }) &&
                 !resources.TryGetResource(10, out _) && resources.TryGetResource(13, out _), "Remove one 2x2 tree without affecting neighbor");
             GD.Print($"PASS: runtime map, hash handshake, tree deltas, tombstones, reconnect; SHA256 {map.MapHash}");
             GetTree().Quit();
@@ -77,15 +77,14 @@ public partial class MapSyncChecks : Node3D
         AddChild(units);
         var main = new Main { Map = map, Resources = resources, Units = units };
         typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(main, net);
-        var onMessage = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
         var sendCommand = typeof(Main).GetMethod("SendCommand", BindingFlags.Instance | BindingFlags.NonPublic);
-        void Receive(string msg) => onMessage.Invoke(main, new object[] { msg });
+        void Receive(string msg) => ServerLines.Receive(main, msg);
         units.CommandRequested += command => sendCommand.Invoke(main, new object[] { command });
         string[] Sent() => Encoding.UTF8.GetString(sent.ToArray()).Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim()).ToArray();
         sendCommand.Invoke(main, new object[] { "MOVE 0 0 16000" });
         Check(sent.Length == 0, "Commands blocked before map verification");
-        Receive($"MAP 2 {map.MapHash}");
+        Receive($"MAP 3 {map.MapHash}");
         Check(Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} COMMANDER" }), "Main acknowledges exact hash and requests the default commander role");
         Receive("UNIT 1 16000 7 0 0 1");
         Check(units.GetChildCount() == 0, "Units ignored before snapshot end");
@@ -94,7 +93,7 @@ public partial class MapSyncChecks : Node3D
         Receive("WELCOME 7 1 COMMANDER");
         Receive("UNIT 1 16000 7 0 0 1");
         Check(map.IsSynchronized && units.GetChildCount() == 1 && !resources.TryGetResource(4412, out _), "Main dispatches snapshot and unit messages");
-        Receive($"MAP 2 {map.MapHash}");
+        Receive($"MAP 3 {map.MapHash}");
         Check(units.GetChildCount() == 0 && !map.IsSynchronized && resources.TryGetResource(4412, out _), "Reconnect clears stale units and resets trees");
 
         var aos = GD.Load<PackedScene>("res://game/AOS.tscn").Instantiate<Main>();
@@ -105,7 +104,7 @@ public partial class MapSyncChecks : Node3D
         main.RequestedPilotType = aos.RequestedPilotType;
         aos.Free();
         sent.SetLength(0);
-        Receive($"MAP 2 {map.MapHash}");
+        Receive($"MAP 3 {map.MapHash}");
         Check(Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} PILOT 200" }) && main.LocalRole == PlayerRole.None,
             "Hero request includes its type and waits for the server to confirm the role");
         Receive("UNIT 200 16000 7 0 0 2");
@@ -143,7 +142,7 @@ public partial class MapSyncChecks : Node3D
         Receive("REMOVE 16000");
         Check(!units.TryGetUnit(16000, out _) && pilot.IsDying, "Hero death uses the common removal flow");
         sent.SetLength(0);
-        Receive($"MAP 2 {map.MapHash}");
+        Receive($"MAP 3 {map.MapHash}");
         Check(!units.LiveUnits.Any() && main.LocalRole == PlayerRole.None && main.LocalPilotType == null &&
             Sent().SequenceEqual(new[] { $"MAP_READY {map.MapHash} PILOT 200" }), "Reconnect clears the hero and retains the requested role");
         main.Free();

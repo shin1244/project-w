@@ -10,7 +10,10 @@ public partial class NetClient : Node
 {
     private const int MaxPendingWrites = 256;
     private static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(5);
-    public event Action<string> MessageReceived;
+    public event Action<string> MessageReceived; // The text lines of a packet.
+    public event Action PacketReceived;
+    // Takes the binary records of a packet, in order with its lines. The game scene sets it.
+    public IServerRecords Records { get; set; }
     public event Action<string> ConnectionClosed;
 
     private TcpClient _tcp;
@@ -20,7 +23,7 @@ public partial class NetClient : Node
     private int _session;
     // A closing entry holds the Korean reason and the exception's detail; it is translated on
     // the main thread, since the language may change while a socket thread runs.
-    private readonly ConcurrentQueue<(int Session, string Message, bool Closed, string Detail)> _inbox = new();
+    private readonly ConcurrentQueue<(int Session, byte[] Packet, string Closed, string Detail)> _inbox = new();
 
     private sealed class SendQueue
     {
@@ -50,35 +53,35 @@ public partial class NetClient : Node
             if (session != _session) { tcp.Dispose(); return; }
             var stream = tcp.GetStream();
             _writer = new StreamWriter(stream) { AutoFlush = true };
-            _ = Task.Run(() => ReadLoop(new StreamReader(stream), session, cancellation));
+            _ = Task.Run(() => ReadLoop(stream, session, cancellation));
             GD.Print("서버 연결됨");
         }
         catch (Exception e)
         {
             tcp.Dispose();
             if (!cancellation.IsCancellationRequested)
-                _inbox.Enqueue((session, "연결 실패: {0}", true, e.Message));
+                _inbox.Enqueue((session, null, "연결 실패: {0}", e.Message));
         }
     }
 
-    // 백그라운드 스레드: 받은 줄을 큐에 넣기만 함
-    private async Task ReadLoop(StreamReader reader, int session, CancellationToken cancellation)
+    // 백그라운드 스레드: 받은 패킷을 큐에 넣기만 함
+    private async Task ReadLoop(Stream stream, int session, CancellationToken cancellation)
     {
         string reason = "서버 연결이 종료되었습니다.", detail = null;
         try
         {
-            using (reader)
+            using (stream)
             {
-                string line;
-                while ((line = await reader.ReadLineAsync(cancellation).ConfigureAwait(false)) != null)
-                    _inbox.Enqueue((session, line, false, null));
+                byte[] packet;
+                while ((packet = await ServerPacket.ReceiveAsync(stream, cancellation).ConfigureAwait(false)) != null)
+                    _inbox.Enqueue((session, packet, null, null));
             }
         }
         catch (Exception error) { reason = "서버 연결 종료: {0}"; detail = error.Message; }
         finally
         {
             if (!cancellation.IsCancellationRequested)
-                _inbox.Enqueue((session, reason, true, detail));
+                _inbox.Enqueue((session, null, reason, detail));
         }
     }
 
@@ -88,9 +91,28 @@ public partial class NetClient : Node
         while (_inbox.TryDequeue(out var msg))
         {
             if (msg.Session != _session) continue;
-            if (msg.Closed) { Disconnect(); ConnectionClosed?.Invoke(Lang.F(msg.Message, msg.Detail)); }
-            else MessageReceived?.Invoke(msg.Message);
+            if (msg.Closed != null) Close(msg.Closed, msg.Detail);
+            else Deliver(msg.Packet);
         }
+    }
+
+    private void Deliver(byte[] packet)
+    {
+        int session = _session;
+        PacketReceived?.Invoke();
+        try
+        {
+            var messages = new ServerPacket(packet);
+            // A message may end the connection (a wrong map, leaving the match); the rest is then void.
+            while (session == _session && messages.ReadNext(MessageReceived, Records)) { }
+        }
+        catch (InvalidDataException error) { Close("서버 연결 종료: {0}", error.Message); }
+    }
+
+    private void Close(string reason, string detail)
+    {
+        Disconnect();
+        ConnectionClosed?.Invoke(Lang.F(reason, detail));
     }
 
     public void Send(string line)
@@ -134,7 +156,7 @@ public partial class NetClient : Node
     private void FailSend(SendQueue queue, string reason, string detail)
     {
         if (Interlocked.Exchange(ref queue.Failed, 1) == 0)
-            _inbox.Enqueue((queue.Session, reason, true, detail));
+            _inbox.Enqueue((queue.Session, null, reason, detail));
     }
 
     // Sends one last line and closes once it is written. The client is free for a new

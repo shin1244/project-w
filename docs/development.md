@@ -91,6 +91,7 @@ docs/             설명과 미리보기 이미지
 
 ## 코드 역할
 
+- `network/ServerPacket.cs`: 서버가 보낸 바이너리 패킷을 풉니다. 자주 오는 10종(`TICK`, `POS`, `HP` 등)은 `IServerRecords`의 메서드로, 나머지는 텍스트 줄로 `Main`에 넘깁니다. 형식은 서버의 `docs/network-messages.md`가 기준입니다.
 - `game/Main.cs`: PlayerInput 이벤트를 관리자에 연결하고, 서버 메시지를 분기합니다. 관리자가 요청한 명령을 NetClient로 전송합니다.
 - `units/UnitManager.cs`: 유닛 목록, UNIT/POS/REMOVE 적용, 선택, 소유권 확인, MOVE/ATTACK/GATHER/BUILD/CONSTRUCT 명령 생성을 담당합니다. 생성한 유닛은 Main/Units 아래에 둡니다.
 - `buildings/BuildingManager.cs`, `buildings/ConstructionSite.cs`: 건물 타입 0~6과 서버 공사 진행률을 반영하고, 공통 테두리·팻말과 완성 모델을 전환합니다.

@@ -14,7 +14,7 @@ public partial class BuildingPlacementChecks : Main
     private PlayerInput _input;
     private MemoryStream _wire;
     private void Invoke(string method, params object[] args) => typeof(Main).GetMethod(method, Private).Invoke(this, args);
-    private void Receive(string message) => Invoke("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private Unit Unit(uint id = 101) { Check(Units.TryGetUnit(id, out Unit unit), $"Unit {id} exists"); return unit; }
     private Button Slot(int number) => Commands.GetNode<Button>($"Slots/Slot{number}");
     // With no number this picks the 3x3 coal drill from the tier-two menu (slot 7); numbers pick tier-one slots.
@@ -233,7 +233,7 @@ public partial class BuildingPlacementChecks : Main
             Receive("UNIT 0 101 7 -12 2 1");
             Invoke("SelectUnit", Unit());
             ChooseBuilding();
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Check(!Placement.Active, "Map resynchronization clears placement and stale worker identity");
             Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER"); Receive("UNIT 0 101 7 -12 2 1");
             Invoke("SelectUnit", Unit());
@@ -264,7 +264,7 @@ public partial class BuildingPlacementChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+        Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
     }
 
     private static Vector2I TestPiece(MapWorld map, float x, float z, int cells) => new(
@@ -522,7 +522,7 @@ public partial class BuildingPlacementChecks : Main
         Receive("REMOVE 507");
         Placement.UpdatePreview(Screen(-4, 0));
         Check(Placement.CanPlace, "Server removal releases the oilfield for another derrick");
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Check(!Placement.Active, "Map resynchronization cancels the snapped oilfield preview");
     }
 

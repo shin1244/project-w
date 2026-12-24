@@ -29,7 +29,7 @@ public partial class RallyChecks : Main
             Units.CommandRequested += command => { _commands.Add(command); Invoke("SendCommand", command); };
             _input = GetNode<PlayerInput>("PlayerInput");
             Fog.Configure(Map);
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT BUILDING 0 12");
@@ -129,7 +129,7 @@ public partial class RallyChecks : Main
             Map.StopSync();
             Units.RequestContextOrder(null, Vector3.Zero);
             Check(wire.Length == wireBefore, "Unsynchronized world blocks wire transmission");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Check(!marker.Visible && Buildings.SelectedBuilding == null, "Resynchronization clears rally display");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
@@ -190,7 +190,7 @@ public partial class RallyChecks : Main
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
-    private void Receive(string message) => Invoke("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void Invoke(string name, params object[] args) => typeof(Main).GetMethod(name, Private).Invoke(this, args);
     private static void Check(bool condition, string message)
     {

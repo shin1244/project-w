@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 // (room list), the room, loading and the game. Gameplay state remains in Main.
 public partial class MatchSession : Node
 {
-    public const int LobbyProtocol = 1;
+    public const int LobbyProtocol = 2;
     public const int NameMaxLength = 16, RoomNameMaxLength = 24, ChatMaxLength = 200;
     private const string LobbyScene = "res://lobby/Lobby.tscn", RoomScene = "res://lobby/Room.tscn";
     private const int ChatKeep = 100;
@@ -82,6 +82,7 @@ public partial class MatchSession : Node
         }
         _net = GetNode<NetClient>("/root/Net");
         _net.MessageReceived += OnMessage;
+        _net.PacketReceived += OnPacket;
         _net.ConnectionClosed += OnClosed;
     }
 
@@ -492,10 +493,11 @@ public partial class MatchSession : Node
         Changed?.Invoke();
     }
 
+    private void OnPacket() => _silence = 0;
+
     private void OnMessage(string message)
     {
         if (Match == null) return;
-        _silence = 0;
         if (message == "MATCH_START")
         {
             Started = true;
@@ -617,6 +619,7 @@ public partial class MatchSession : Node
         ++_lobbyGeneration;
         _pinger?.Dispose();
         _net.MessageReceived -= OnMessage;
+        _net.PacketReceived -= OnPacket;
         _net.ConnectionClosed -= OnClosed;
         _http.Dispose();
     }

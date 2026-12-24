@@ -24,7 +24,7 @@ public partial class SelectionDetailsChecks : Main
             Fog.Configure(Map);
             await Layout();
             Check(!Single.Visible && !Grid.Visible, "Empty selection has no stale unit/building contents");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT UNIT 0 8");
@@ -144,7 +144,7 @@ public partial class SelectionDetailsChecks : Main
             InvokeMain("SelectBuilding", Buildings.LiveBuildings.Single());
             Receive("WELCOME 7 2 PILOT 200");
             Receive("EXP 3 40 200");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Check(!Single.Visible && !Grid.Visible, "Map resynchronization clears details");
             Check(LocalRole == PlayerRole.None && !Skills.Visible && Skills.PilotType == null && UnitInfo.Experience == null,
                 "Map resynchronization clears the previous hero role and skill panel");
@@ -356,11 +356,9 @@ public partial class SelectionDetailsChecks : Main
         Receive("MANA 8001 45 90");
         Receive("HP 8001 450 600");
         Receive("HP 8002 1 600");
-        Receive("HP 8001 NaN 600");
         Receive("MANA 8002 0 90");
-        Receive("MANA 8001 NaN 90");
         Check(health.Value == 75 && mana.Value == 50 && hpText.Text == "450 / 600" && mpText.Text == "45 / 90",
-            "Health and authoritative mana update independently and ignore invalid/foreign values");
+            "Health and authoritative mana update independently and ignore foreign values");
         Receive("UNIT 200 8001 7 1 0 1");
         Receive("WELCOME 7 1 PILOT 200");
         Check(health.Value == 75 && mana.Value == 50, "Repeated snapshots retain current vitals");
@@ -424,9 +422,8 @@ public partial class SelectionDetailsChecks : Main
             "Shield snapshot reaches the world bar, hero HUD and inspected health");
         Check(Math.Abs(fill.AnchorLeft - 2f / 3) < .001 && fill.AnchorRight == 1,
             "Shield exceeding maximum HP is shown within the bar");
-        foreach (string invalid in new[] { "SHIELD 8020 -1", "SHIELD 8020 NaN", "SHIELD 8020 Infinity", "SHIELD 0 50", "SHIELD 8020 10 extra" }) Receive(invalid);
         Receive("SHIELD 999 50");
-        Check(Unit(8020).HealthBar.Shield == 150 && hpText.Text.Contains("(+150)"), "Invalid and foreign shields do not change the hero HUD");
+        Check(Unit(8020).HealthBar.Shield == 150 && hpText.Text.Contains("(+150)"), "Foreign shields do not change the hero HUD");
         Receive("SHIELD 8020 70");
         Check(Unit(8020).HealthBar.Shield == 70 && hpText.Text.Contains("(+70)"), "Absorbed shield updates without an HP message");
         Receive("SHIELD 8020 0");
@@ -453,8 +450,6 @@ public partial class SelectionDetailsChecks : Main
         await Layout();
         Check(Attack("5", "0.5", "1") && Detail("Speed").Text == "5" && Detail("Sight").Text == "8" && Detail("Armor").Text == "2",
             "Info panel uses server damage, range, attack interval, speed, sight and armor");
-        foreach (string invalid in new[] { "STATS 101 NaN 1 1 1 1 0", "STATS 101 -1 1 1 1 1 0", "STATS 0 1 1 1 1 1 0", "STATS 101 1 1 1 1 1", "STATS 101 1 1 1 Infinity 1 0", "STATS 101 1 1 1 1 1 -1" }) Receive(invalid);
-        Check(Unit(101).Stats?.Damage == 5, "Malformed stats do not overwrite the last known server values");
         Receive("STATS 101 7 0.75 1.2 6 9 0");
         await Layout();
         Check(Attack("7", "0.75", "1.2"), "Stats update without reselection");
@@ -571,7 +566,7 @@ public partial class SelectionDetailsChecks : Main
         Detail("Damage").IsVisibleInTree() && Detail("Damage").Text == damage && Detail("Range").Text == range && Detail("Interval").Text == interval + "s";
     private Unit Unit(uint id) => Units.LiveUnits.Single(unit => unit.UnitId == id);
     private void SelectAll() => InvokeMain("SelectBox", GetViewport().GetVisibleRect());
-    private void Receive(string message) => InvokeMain("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string method, params object[] args) => typeof(Main).GetMethod(method, Private).Invoke(this, args);
     private async Task Layout()
     {

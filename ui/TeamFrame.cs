@@ -97,9 +97,8 @@ public partial class TeamFrame : PanelContainer
         Refresh();
     }
 
-    public void HandleTick(string[] parts)
+    public void HandleTick(uint tick)
     {
-        if (parts.Length != 2 || !uint.TryParse(parts[1], out uint tick)) return;
         _tick = tick; _hasTick = true;
         if (_mates.Values.Any(m => m.Dead)) Refresh();
     }

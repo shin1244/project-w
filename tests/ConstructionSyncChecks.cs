@@ -15,7 +15,7 @@ public partial class ConstructionSyncChecks : Main
     private MemoryStream _wire;
     private SelectionDetails _details;
     private void Invoke(string method, params object[] args) => typeof(Main).GetMethod(method, Private).Invoke(this, args);
-    private void Receive(string message) => Invoke("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private Label Detail(string name) => (Label)typeof(SelectionDetails).GetField(name, Private).GetValue(_details);
     private Unit Crew(uint id = 101)
     {
@@ -250,10 +250,6 @@ public partial class ConstructionSyncChecks : Main
         Check(Crew().State == new UnitState(UnitActivity.Gather, 9, 750, 3, ResourceType.Oil) &&
             Crew().ActionTarget == derrick, "Oil cargo and extraction focus route from Main to the selected worker");
         UnitState oilState = Crew().State;
-        foreach (string invalid in new[] { "STATE 101 GATHER 9 750 4 -1", "STATE 101 GATHER 9 750 4 1",
-            "STATE 101 GATHER 9 750 4 3", "STATE 101 GATHER 9 750 4 oil", "STATE 101 GATHER 9 750 4 2 extra",
-            "STATE 101 GATHER -9 750 4 2", "STATE 101 GATHER 9 750 4 9999999999999999" }) Receive(invalid);
-        Check(Crew().State == oilState, "Invalid cargo resource IDs and malformed state leave accepted oil unchanged");
         UnitState soldierState = Crew(201).State;
         Receive("STATE 201 GATHER 9 750 4 2");
         Check(Crew(201).State == soldierState, "A combat unit cannot acquire an oil-carrying state");
@@ -336,7 +332,7 @@ public partial class ConstructionSyncChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 2 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+        Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
     }
     private string ReadSince(long offset) => Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)offset));
     private static void Check(bool condition, string message)

@@ -7,7 +7,6 @@ using System.Reflection;
 // 실제 서버 메시지 형식으로 소유권과 진영을 따로 검증합니다. 서버 연결은 필요 없습니다.
 public partial class GearSyncChecks : Main
 {
-    private static readonly MethodInfo Handler = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
 
     public override void _Ready()
     {
@@ -116,6 +115,6 @@ public partial class GearSyncChecks : Main
         finally { Map?.Free(); }
     }
 
-    private void Receive(string message) => Handler.Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
 }

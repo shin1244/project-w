@@ -4,7 +4,6 @@ using System.Reflection;
 
 public partial class StockChecks : Main
 {
-    private static readonly MethodInfo Handler = typeof(Main).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic);
 
     public override void _Ready()
     {
@@ -43,7 +42,7 @@ public partial class StockChecks : Main
             Receive("STOCK 0 99");
             Receive("STOCK 2 99");
             Check(label.Text == "0" && oil.Text == "0", "Both stocks follow world sync gate");
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("STOCK 0 100");
             Receive("STOCK 0 120");
@@ -64,7 +63,7 @@ public partial class StockChecks : Main
                 Receive(invalid);
             Check(label.Text == before && Stock.GetNode<Label>("Resources/Resource7/Amount").Text == "55" && Stock.GetNode<Label>("Resources/Resource7/Type").Text == "7", "Malformed messages ignored; unknown types remain separate");
 
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Receive("WORLD_READY");
             Check(label.Text == "0" && oil.Text == "0" && !Stock.HasNode("Resources/Resource7"), "Reconnect resets omitted oil and clears unknown entries");
             Receive("STOCK 0 35");
@@ -80,6 +79,6 @@ public partial class StockChecks : Main
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
 
-    private void Receive(string message) => Handler.Invoke(this, new object[] { message });
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
 }

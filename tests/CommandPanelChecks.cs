@@ -143,7 +143,7 @@ public partial class CommandPanelChecks : Main
             _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_wire.Length == sentBeforeSyncGate, "Main blocks training transmission before world synchronization");
             Buildings.HandleRequirements("REQUIRES UNIT 0 5".Split(' '));
-            Receive($"MAP 2 {Map.MapHash}");
+            Receive($"MAP 3 {Map.MapHash}");
             Expect("A new map synchronization clears the previous selection");
             Check(Buildings.UnitRequirementBlockReason(0) == null, "New sessions discard old requirement definitions");
             Check(Buildings.TrainingTerms(UnitCatalog.PourCannon) == null,
@@ -1204,12 +1204,8 @@ public partial class CommandPanelChecks : Main
         Receive("QUEUE 602 75 2");
         SelectBuilding(601);
         Check(progress.Value == 25 && progress.IsVisibleInTree(), "Switching back restores the first building's progress");
-        foreach (string invalid in new[]
-        {
-            "QUEUE 601 -1 1", "QUEUE 601 101 1", "QUEUE 601 25 0", "QUEUE 601 25 99",
-            "QUEUE 601 25", "QUEUE 601 nope 1", "QUEUE 601 25 1 1 1 1 1 1", "QUEUE 0 25 1", "QUEUE 999 50 1"
-        }) Receive(invalid);
-        Check(progress.Value == 25, "Malformed queues cannot corrupt current progress");
+        foreach (string foreign in new[] { "QUEUE 601 40 99", "QUEUE 999 50 1" }) Receive(foreign);
+        Check(progress.Value == 25, "Queues of an unknown building or unit type leave the shown progress alone");
         Receive("QUEUE 601 30 1 2 1 2 1");
         count = _commands.Count;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
@@ -1286,8 +1282,6 @@ public partial class CommandPanelChecks : Main
             "Cancel click does not predict queue removal, progress or refund");
         Check(Buildings.SelectedBuilding == producer && Units.SelectedUnitIds.Count == 0, "Queue click does not select the world beneath it");
 
-        foreach (string malformed in new[] { "QUEUE 601 50 0:1:7:1", "QUEUE 601 50 9001:1:0:1", "QUEUE 601 50 9001:1:7:1 9001:2:7:1", "QUEUE 601 50 9001:1:7:1 2", "QUEUE 601 50 9001:4:7:1", "QUEUE 601 50 9001:1:7:8:1", "QUEUE 601 50 9001:1:7", "QUEUE 601 50 9001:1:7:2" }) Receive(malformed);
-        Check(producer.ProductionPercent == 40 && producer.ProductionJobs.Count == 3, "Malformed job IDs and owners do not corrupt the queue");
         _slots[3].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands[^1] == "CANCEL_TRAIN 601 9001", "Command button cancels active production");
         var input = GetNode<PlayerInput>("PlayerInput");
@@ -1388,12 +1382,12 @@ public partial class CommandPanelChecks : Main
 
     private void BeginSession(uint player, uint team)
     {
-        Receive($"MAP 2 {Map.MapHash}");
+        Receive($"MAP 3 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive($"WELCOME {player} {team} COMMANDER");
     }
 
-    private void Receive(string message) => InvokeMain("OnMessage", message);
+    private void Receive(string message) => ServerLines.Receive(this, message);
     private void InvokeMain(string name, params object[] args) => typeof(Main).GetMethod(name, PrivateInstance).Invoke(this, args);
 
     private static void Check(bool condition, string message)

@@ -110,7 +110,7 @@ public partial class SupportUpdateChecks : Main
                 "Less 에테르 than one slot locks the + button");
             Receive("GEAR_LANE 0 2 8 100 100 100 101 101 101 102 100");CheckLaneExperience(0,90);
             Receive("GEAR_LANE 0 3 12 100 100 100 101 101 101 102 100 100 100 100 100");CheckLaneExperience(0,70);
-            Receive("STOCK 4 200");Receive($"MAP 2 {Map.MapHash}");
+            Receive("STOCK 4 200");Receive($"MAP 3 {Map.MapHash}");
             Check(Gears.AddCost==null && Gears.SlotFunds==0 && !Gears.IsPickerOpen,"Map reset drops the old price, 에테르 and picker");
             Begin();ConfigureGears(false);
             Check(!Gears.GetNode<Label>("Body/Content/Lanes/Rows/Lane0/Name").Text.Contains(Lang.T("경험치 {0}%").Split("{0}")[0]),
@@ -124,7 +124,7 @@ public partial class SupportUpdateChecks : Main
         }
         catch(Exception error) { GD.PushError(error.ToString());GetTree().Quit(1); }
     }
-    private void Begin() { Receive($"MAP 2 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 COMMANDER"); }
+    private void Begin() { Receive($"MAP 3 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 COMMANDER"); }
     private void ConfigureGears(bool experienceRule=true)
     {
         Receive("GEAR_RULES 12 30");
@@ -153,7 +153,7 @@ public partial class SupportUpdateChecks : Main
         Check(picture.SavePng("res://docs/images/minion-experience-update.png")==Error.Ok,"Save update preview");
     }
     private async Task Flush() { await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame); }
-    private void Receive(string line)=>Invoke("OnMessage",line);
+    private void Receive(string line) => ServerLines.Receive(this, line);
     private void Invoke(string name,params object[] args)=>typeof(Main).GetMethod(name,Private).Invoke(this,args);
     private static string After(MemoryStream wire,long before)=>Encoding.UTF8.GetString(wire.ToArray()[(int)before..]).Replace("\r\n","\n");
     private static void Check(bool condition,string message) { if(!condition) throw new InvalidOperationException(message); }

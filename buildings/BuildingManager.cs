@@ -60,7 +60,7 @@ public partial class BuildingManager : Node3D
             building.SetLocalTeam(team);
             if (building.SideId != team)
             {
-                building.ApplyProduction(new ProductionSnapshot(building.BuildingId, 0, Array.Empty<uint>()));
+                building.ApplyProduction(new ProductionSnapshot(building.BuildingId, 0, Array.Empty<ProductionJob>()));
                 building.Rally = null;
                 building.TunnelPartner = 0;
                 building.Staff = null;
@@ -120,7 +120,7 @@ public partial class BuildingManager : Node3D
                 bool selectedSideChanged = _selected == existing && existing.SideId != sideId;
                 if (existing.SideId != sideId)
                 {
-                    existing.ApplyProduction(new ProductionSnapshot(id, 0, Array.Empty<uint>()));
+                    existing.ApplyProduction(new ProductionSnapshot(id, 0, Array.Empty<ProductionJob>()));
                     existing.Rally = null;
                 }
                 existing.ApplySnapshot(id, sideId, x, z, yaw);
@@ -184,14 +184,13 @@ public partial class BuildingManager : Node3D
         if (_buildings.TryGetValue(snapshot.Id, out Building building)) building.ApplyServerState(snapshot.State);
     }
 
-    public void HandleProduction(string[] parts)
+    public void HandleProduction(ProductionSnapshot snapshot)
     {
-        if (!ProductionSnapshot.TryParse(parts, out var snapshot) ||
-            !_buildings.TryGetValue(snapshot.BuildingId, out Building building) ||
+        if (!_buildings.TryGetValue(snapshot.BuildingId, out Building building) ||
             _localTeam == 0 || building.SideId != _localTeam ||
             !building.IsProducer) return;
-        foreach (uint type in snapshot.UnitTypes)
-            if (!building.CanTrain(type)) return;
+        foreach (ProductionJob job in snapshot.Jobs)
+            if (!building.CanTrain(job.UnitType)) return;
         if (building.ApplyProduction(snapshot) && _selected == building) ProductionChanged?.Invoke();
         UpdateWork(building);
     }
