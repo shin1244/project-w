@@ -344,6 +344,11 @@ public partial class CommandPanelChecks : Main
         Check(tabs.IsVisibleInTree() && tabs.GetChildCount() == 4, "All production tabs remain visible during selection");
         Check(Alerts.Covered(tabs.GetNode<Button>("Page1").GetGlobalRect().GetCenter(), 0),
             "Off-screen attack arrows keep off the production tabs above the panel");
+        // 파일럿 상점은 화면 전체에 깔린 층이라, 그 자체를 판으로 세면 화살표가 화면 한가운데로 밀립니다.
+        bool shopShown = Shop.Visible;
+        Shop.Visible = true;
+        Check(!Alerts.Covered(GetViewport().GetVisibleRect().GetCenter(), 0), "The pilot shop's full-screen layer does not cover the battlefield");
+        Shop.Visible = shopShown;
         tabs.GetNode<Button>("Page2").EmitSignal(BaseButton.SignalName.Pressed);
         Check(Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build, "Clicking F2 opens buildings from a selection");
         Commands.ShowSelectionCommands();

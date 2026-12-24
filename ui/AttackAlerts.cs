@@ -69,8 +69,9 @@ public partial class AttackAlerts : Control
 
     private static bool Covers(Control control, Vector2 point, float margin, int depth)
     {
-        // 마우스를 무시하는 배치용 줄(탭 줄 등)은 자기 영역이 아니라 안의 버튼만 가립니다.
-        bool strip = control is Container and not PanelContainer && control.MouseFilter == MouseFilterEnum.Ignore;
+        // 마우스를 무시하는 배치용 줄(탭 줄 등)과 화면 전체에 깔린 층(파일럿 상점)은 자기 영역이 아니라 안의 판만 가립니다.
+        bool strip = control is not PanelContainer && control.MouseFilter == MouseFilterEnum.Ignore &&
+            (control is Container || control.GetGlobalRect().Encloses(control.GetViewportRect()));
         if (!strip && control.GetGlobalRect().Grow(margin).HasPoint(point)) return true;
         if (depth == 0) return false;
         foreach (Node child in control.GetChildren())
