@@ -25,7 +25,6 @@ public partial class CommandPanelChecks
         Receive("PUMP_STAFF 9500 0 0 3");
         Check(!_slots[7].Disabled && _slots[8].Disabled, "Zero locks W");
         Receive("PUMP_STAFF 9500 4 0 3");
-        Receive("PUMP_STAFF 9500 x 0 3");
         Receive("PUMP_STAFF 9501 5 5 8");
         Check(Buildings.TryGetBuilding(9500, out Building derrick) && derrick.Staff == new PumpStaff(0, 0, 3) &&
             Buildings.TryGetBuilding(9501, out Building enemy) && enemy.Staff == null,

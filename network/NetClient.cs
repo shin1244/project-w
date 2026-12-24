@@ -10,14 +10,14 @@ public partial class NetClient : Node
 {
     private const int MaxPendingWrites = 256;
     private static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(5);
-    public event Action<string> MessageReceived; // The text lines of a packet.
+    public event ServerMessageHandler MessageReceived;
     public event Action PacketReceived;
-    // Takes the binary records of a packet, in order with its lines. The game scene sets it.
+    // Takes what the server sends many times a second, in order with the other messages. The game scene sets it.
     public IServerRecords Records { get; set; }
     public event Action<string> ConnectionClosed;
 
     private TcpClient _tcp;
-    private StreamWriter _writer;
+    private Stream _stream;
     private CancellationTokenSource _lifetime;
     private SendQueue _sendQueue;
     private int _session;
@@ -27,14 +27,14 @@ public partial class NetClient : Node
 
     private sealed class SendQueue
     {
-        public readonly StreamWriter Writer;
+        public readonly Stream Stream;
         public readonly CancellationToken Cancellation;
         public readonly int Session;
         public Task Tail = Task.CompletedTask;
         public int Pending, Failed;
 
-        public SendQueue(StreamWriter writer, CancellationToken cancellation, int session)
-        { Writer = writer; Cancellation = cancellation; Session = session; }
+        public SendQueue(Stream stream, CancellationToken cancellation, int session)
+        { Stream = stream; Cancellation = cancellation; Session = session; }
     }
 
     public async void ConnectToServer(string host, int port)
@@ -52,7 +52,7 @@ public partial class NetClient : Node
             await tcp.ConnectAsync(host, port, timeout.Token);
             if (session != _session) { tcp.Dispose(); return; }
             var stream = tcp.GetStream();
-            _writer = new StreamWriter(stream) { AutoFlush = true };
+            _stream = stream;
             _ = Task.Run(() => ReadLoop(stream, session, cancellation));
             GD.Print("서버 연결됨");
         }
@@ -115,12 +115,12 @@ public partial class NetClient : Node
         ConnectionClosed?.Invoke(Lang.F(reason, detail));
     }
 
-    public void Send(string line)
+    public void Send(ClientCommand command)
     {
-        if (_writer == null) return;
+        if (_stream == null) return;
         _lifetime ??= new CancellationTokenSource();
-        if (_sendQueue == null || _sendQueue.Writer != _writer)
-            _sendQueue = new SendQueue(_writer, _lifetime.Token, _session);
+        if (_sendQueue == null || _sendQueue.Stream != _stream)
+            _sendQueue = new SendQueue(_stream, _lifetime.Token, _session);
         SendQueue queue = _sendQueue;
         if (Volatile.Read(ref queue.Failed) != 0 || queue.Cancellation.IsCancellationRequested) return;
         if (Interlocked.Increment(ref queue.Pending) > MaxPendingWrites)
@@ -129,12 +129,12 @@ public partial class NetClient : Node
             FailSend(queue, "전송 대기열이 가득 찼습니다. 서버 연결을 확인해 주세요.", null);
             return;
         }
-        // Each operation captures this connection's writer and waits for the prior
+        // Each operation captures this connection's stream and waits for the prior
         // write. Network backpressure never blocks the Godot main thread.
-        queue.Tail = WriteQueued(queue, queue.Tail, line);
+        queue.Tail = WriteQueued(queue, queue.Tail, command.Packet());
     }
 
-    private async Task WriteQueued(SendQueue queue, Task previous, string line)
+    private async Task WriteQueued(SendQueue queue, Task previous, byte[] packet)
     {
         try
         {
@@ -142,7 +142,7 @@ public partial class NetClient : Node
             if (queue.Cancellation.IsCancellationRequested || Volatile.Read(ref queue.Failed) != 0) return;
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(queue.Cancellation);
             timeout.CancelAfter(WriteTimeout);
-            await queue.Writer.WriteLineAsync(line.AsMemory(), timeout.Token).ConfigureAwait(false);
+            await queue.Stream.WriteAsync(packet, timeout.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (queue.Cancellation.IsCancellationRequested) { }
         catch (Exception error)
@@ -159,11 +159,11 @@ public partial class NetClient : Node
             _inbox.Enqueue((queue.Session, null, reason, detail));
     }
 
-    // Sends one last line and closes once it is written. The client is free for a new
-    // connection right away; the old socket only lives until the line leaves (or times out).
-    public void Leave(string farewell)
+    // Sends one last command and closes once it is written. The client is free for a new
+    // connection right away; the old socket only lives until the command leaves (or times out).
+    public void Leave(ClientCommand farewell)
     {
-        if (_writer == null) { Disconnect(); return; }
+        if (_stream == null) { Disconnect(); return; }
         Send(farewell);
         Task written = _sendQueue?.Tail ?? Task.CompletedTask;
         TcpClient tcp = _tcp;
@@ -191,7 +191,7 @@ public partial class NetClient : Node
         _lifetime = null;
         _tcp?.Close();
         _tcp = null;
-        _writer = null;
+        _stream = null;
         _sendQueue = null;
         _inbox.Clear();
     }

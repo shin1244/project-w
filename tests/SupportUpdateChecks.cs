@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 public partial class SupportUpdateChecks : Main
@@ -15,8 +14,7 @@ public partial class SupportUpdateChecks : Main
         {
             var net=GetNode<NetClient>("/root/Net");
             using var wire=new MemoryStream();
-            using var writer=new StreamWriter(wire,new UTF8Encoding(false)) { AutoFlush=true };
-            typeof(NetClient).GetField("_writer",Private).SetValue(net,writer);
+            typeof(NetClient).GetField("_stream",Private).SetValue(net, wire);
             typeof(Main).GetField("_net",Private).SetValue(this,net);
             Invoke("ConnectInput");
             Units.CommandRequested+=command=>Invoke("SendCommand",command);
@@ -65,7 +63,7 @@ public partial class SupportUpdateChecks : Main
                 Check(Apart(hook) < rammer.BodyRadius, "The crane hook follows the patient around the planted walker");
                 Check(rig.GetNode<Node3D>("FootLF").GlobalPosition.DistanceTo(planted) < .01f, "The feet stay planted while the crane turns");
             }
-            foreach (string malformed in new[]{"HEALING 951","HEALING 951 953 1","HEALING 951 -1","HEALING 951 951","HEALING x 953"}) Receive(malformed);
+            foreach (string malformed in new[]{"HEALING 951 951"}) Receive(malformed);
             Receive("HEALING 952 953");
             Check(doctor.HealingTargetId==952 && rammer.HealingTargetId==0,"Malformed lines and non-healers never change a patient");
             Receive("MANA 951 37 200");
@@ -79,9 +77,9 @@ public partial class SupportUpdateChecks : Main
 
             ConfigureGears();
             CheckLaneExperience(0,100);CheckLaneExperience(1,100);
-            foreach (string malformed in new[]{"GEAR_XP_RULE 0 5","GEAR_XP_RULE 6 -1","GEAR_XP_RULE 6 101","GEAR_XP_RULE 6 10 extra","GEAR_XP_RULE 99999999999 5"}) Receive(malformed);
+            foreach (string malformed in new[]{"GEAR_XP_RULE 0 5","GEAR_XP_RULE 6 -1","GEAR_XP_RULE 6 101","GEAR_XP_RULE 99999999999 5"}) Receive(malformed);
             Receive("GEAR_ADD_COST 4 100");Receive("STOCK 0 0");Receive("STOCK 4 200");
-            foreach (string malformed in new[]{"GEAR_ADD_COST 4 -1","GEAR_ADD_COST 4 100 extra","GEAR_ADD_COST x 100","GEAR_ADD_COST 4 99999999999999999999"}) Receive(malformed);
+            foreach (string malformed in new[]{"GEAR_ADD_COST 4 -1"}) Receive(malformed);
             Check(Gears.AddCost==new GearAddCostSnapshot(4,100) && Gears.SlotFunds==200 && Gears.CanAffordAdd,
                 "Malformed slot prices cannot replace the server's 에테르 price");
             Gears.SwitchView(true);await Flush();
@@ -110,7 +108,7 @@ public partial class SupportUpdateChecks : Main
                 "Less 에테르 than one slot locks the + button");
             Receive("GEAR_LANE 0 2 8 100 100 100 101 101 101 102 100");CheckLaneExperience(0,90);
             Receive("GEAR_LANE 0 3 12 100 100 100 101 101 101 102 100 100 100 100 100");CheckLaneExperience(0,70);
-            Receive("STOCK 4 200");Receive($"MAP 3 {Map.MapHash}");
+            Receive("STOCK 4 200");Receive($"MAP 4 {Map.MapHash}");
             Check(Gears.AddCost==null && Gears.SlotFunds==0 && !Gears.IsPickerOpen,"Map reset drops the old price, 에테르 and picker");
             Begin();ConfigureGears(false);
             Check(!Gears.GetNode<Label>("Body/Content/Lanes/Rows/Lane0/Name").Text.Contains(Lang.T("경험치 {0}%").Split("{0}")[0]),
@@ -124,7 +122,7 @@ public partial class SupportUpdateChecks : Main
         }
         catch(Exception error) { GD.PushError(error.ToString());GetTree().Quit(1); }
     }
-    private void Begin() { Receive($"MAP 3 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 COMMANDER"); }
+    private void Begin() { Receive($"MAP 4 {Map.MapHash}");Receive("WORLD_READY");Receive("WELCOME 7 1 COMMANDER"); }
     private void ConfigureGears(bool experienceRule=true)
     {
         Receive("GEAR_RULES 12 30");
@@ -155,6 +153,6 @@ public partial class SupportUpdateChecks : Main
     private async Task Flush() { await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame); }
     private void Receive(string line) => ServerLines.Receive(this, line);
     private void Invoke(string name,params object[] args)=>typeof(Main).GetMethod(name,Private).Invoke(this,args);
-    private static string After(MemoryStream wire,long before)=>Encoding.UTF8.GetString(wire.ToArray()[(int)before..]).Replace("\r\n","\n");
+    private static string After(MemoryStream wire,long before)=>ServerLines.Sent(wire, before);
     private static void Check(bool condition,string message) { if(!condition) throw new InvalidOperationException(message); }
 }

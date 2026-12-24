@@ -5,9 +5,9 @@ public partial class BuildingManager
     private readonly Dictionary<uint, ItemResearchSnapshot> _itemResearch = new();
     public ItemResearchSnapshot? ItemResearch(uint team) => _itemResearch.TryGetValue(team, out var state) ? state : null;
 
-    public void HandleItemResearch(string[] parts)
+    public void HandleItemResearch(MessageReader fields)
     {
-        if (!ItemResearchSnapshot.TryParse(parts, out var state)) return;
+        if (!ItemResearchSnapshot.TryRead(fields, out var state)) return;
         _itemResearch[state.Team] = state;
         RefreshWork();
         RequirementsChanged?.Invoke();

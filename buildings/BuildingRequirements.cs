@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 public partial class BuildingManager
 {
@@ -10,25 +9,26 @@ public partial class BuildingManager
     private readonly Dictionary<uint, int> _buildingTierRequirements = new();
     public event Action RequirementsChanged;
 
-    public void HandleRequirements(string[] parts)
+    // REQUIRES UNIT|BUILDING type [선행 건물 타입...]
+    public void HandleRequirements(MessageReader fields)
     {
-        if (parts.Length < 3 || parts[1] is not ("UNIT" or "BUILDING") ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint type)) return;
-        var required = new uint[parts.Length - 3];
-        for (int i = 0; i < required.Length; i++)
-            if (!uint.TryParse(parts[i + 3], NumberStyles.None, CultureInfo.InvariantCulture, out required[i])) return;
-        var definitions = parts[1] == "UNIT" ? _unitRequirements : _buildingRequirements;
+        var definitions = fields.Word(2) == 0 ? _unitRequirements : _buildingRequirements;
+        uint type = fields.UInt();
+        var required = new uint[fields.Entries()];
+        for (int i = 0; i < required.Length; i++) required[i] = fields.UInt();
+        if (!fields.Done) return;
         definitions[type] = required;
         RequirementsChanged?.Invoke();
     }
 
     public string UnitRequirementBlockReason(uint type) => RequirementBlockReason(_unitRequirements, type);
-    public void HandleTierRequirements(string[] parts)
+    // REQUIRES_TIER BUILDING type tier
+    public void HandleTierRequirements(MessageReader fields)
     {
-        if (parts.Length != 4 || parts[0] != "REQUIRES_TIER" || parts[1] != "BUILDING" ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) ||
-            !BuildingCatalog.IsPlayerBuildable(type) ||
-            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int tier) || tier is < 1 or > 3) return;
+        bool building = fields.Word(2) == 1;
+        uint type = fields.UInt();
+        int tier = fields.Count();
+        if (!fields.Done || !building || !BuildingCatalog.IsPlayerBuildable(type) || tier is < 1 or > 3) return;
         _buildingTierRequirements[type] = tier;
         RequirementsChanged?.Invoke();
     }

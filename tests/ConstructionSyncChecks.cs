@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // Main의 실제 메시지 라우팅/입력 연결/송신 경로를 메모리 스트림으로 검증합니다.
@@ -39,10 +38,9 @@ public partial class ConstructionSyncChecks : Main
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             using var wire = new MemoryStream();
             _wire = wire;
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             Invoke("ConnectInput");
-            Units.CommandRequested += _commands.Add;
+            Units.CommandRequested += command => _commands.Add(ServerLines.Text(command));
             Units.CommandRequested += command => Invoke("SendCommand", command);
             Placement.SetProcess(false);
             Units.SetProcess(false);
@@ -75,7 +73,7 @@ public partial class ConstructionSyncChecks : Main
             CheckCoalDrill();
             CheckTunnels();
             Building site = Building(504);
-            Receive("CONSTRUCTION 504 0");
+            Receive("CONSTRUCTION 504 0 0");
             Check(site.IsUnderConstruction && site.ConstructionPercent == 0 && site.GetNode<ConstructionSite>("ConstructionSite").Visible,
                 "Main CONSTRUCTION branch activates the zero-percent common site");
             Receive("HP 504 60 400");
@@ -83,7 +81,7 @@ public partial class ConstructionSyncChecks : Main
             Check(Detail("_title").Text == Lang.T("격납고") && Detail("_activity").Text == Lang.F("공사 중   {0}%", 0) &&
                 Detail("_extra").Text == Lang.T("크루 우클릭 · 이어 짓기"),
                 "Selected barracks site shows its construction percentage and continuation hint");
-            Receive("CONSTRUCTION 504 37");
+            Receive("CONSTRUCTION 504 37 0");
             Check(Detail("_activity").Text.Contains("37%") && site.GetNode<ConstructionSite>("ConstructionSite").Percent == 37,
                 "Server percentage refreshes selected details and construction state without requiring a world-space label");
 
@@ -96,7 +94,7 @@ public partial class ConstructionSyncChecks : Main
             long beforeWire = _wire.Length;
             Units.RequestContextOrder(site, site.GlobalPosition);
             Check(_commands.Count == beforeCount + 1 && _commands.Last() == "CONSTRUCT 504 101" &&
-                ReadSince(beforeWire) == "CONSTRUCT 504 101" + System.Environment.NewLine,
+                ReadSince(beforeWire) == "CONSTRUCT 504 101\n",
                 "Friendly site right-click sends exactly one CONSTRUCT through Main/Net using the lowest selected owned worker ID");
             Check(Crew().State == beforeState && site.ConstructionPercent == 37 && Units.SelectedUnitIds.Count == 3,
                 "A continuation request preserves selection and waits for authoritative worker/progress snapshots");
@@ -132,15 +130,15 @@ public partial class ConstructionSyncChecks : Main
 
             Invoke("SelectUnit", Crew());
             Receive("BUILDING 4 602 2 8 6 0");
-            Receive("CONSTRUCTION 602 24");
+            Receive("CONSTRUCTION 602 24 0");
             Building enemy = Building(602);
             Check(!Units.RequestConstruct(enemy, 101), "An enemy site cannot receive a direct construct request");
             beforeWire = _wire.Length;
             Units.RequestContextOrder(enemy, enemy.GlobalPosition);
-            Check(_commands.Last() == "ATTACK 602 101" && ReadSince(beforeWire) == "ATTACK 602 101" + System.Environment.NewLine,
+            Check(_commands.Last() == "ATTACK 602 101" && ReadSince(beforeWire) == "ATTACK 602 101\n",
                 "Enemy construction sites retain the normal attack context action");
 
-            Receive("CONSTRUCTION 504 100");
+            Receive("CONSTRUCTION 504 100 0");
             Invoke("SelectBuilding", site);
             Check(!site.IsUnderConstruction && site.GetNode<MeshInstance3D>("Visual").Visible &&
                 Detail("_activity").Text == "" && Detail("_extra").Text == "",
@@ -148,10 +146,10 @@ public partial class ConstructionSyncChecks : Main
             Invoke("SelectUnit", Crew());
             beforeWire = _wire.Length;
             Units.RequestContextOrder(site, site.GlobalPosition);
-            Check(_commands.Last() == "MOVE 4 -7 101" && ReadSince(beforeWire) == "MOVE 4 -7 101" + System.Environment.NewLine &&
+            Check(_commands.Last() == "MOVE 4 -7 101" && ReadSince(beforeWire) == "MOVE 4 -7 101\n" &&
                 !Units.RequestConstruct(site, 101), "A completed friendly building is walked to instead of continuing construction");
 
-            Receive("CONSTRUCTION 504 45");
+            Receive("CONSTRUCTION 504 45 0");
             Receive("STATE 101 BUILD 17 504 13");
             Invoke("SelectBuilding", site);
             Receive("REMOVE 504");
@@ -166,11 +164,11 @@ public partial class ConstructionSyncChecks : Main
                 "Server IDLE after destruction releases the worker while preserving its carried resources");
             beforeCount = _commands.Count;
             Units.RequestContextOrder(site, Vector3.Zero);
-            Receive("CONSTRUCTION 504 100");
+            Receive("CONSTRUCTION 504 100 0");
             Check(_commands.Count == beforeCount && !Buildings.TryGetBuilding(504, out _), "Stale clicks/progress cannot recreate or command a removed site");
 
             Receive("BUILDING 5 605 1 -7 -5 0");
-            Receive("CONSTRUCTION 605 23");
+            Receive("CONSTRUCTION 605 23 0");
             Building forge = Building(605);
             Map.StopSync();
             beforeWire = _wire.Length;
@@ -180,7 +178,7 @@ public partial class ConstructionSyncChecks : Main
             Check(Buildings.LiveBuildings.Count == 0 && Units.LiveUnits.Count == 0 && Units.SelectedUnitIds.Count == 0,
                 "Map resynchronization clears construction sites and stale worker identities");
             Receive("BUILDING 5 605 1 -7 -5 0");
-            Receive("CONSTRUCTION 605 64");
+            Receive("CONSTRUCTION 605 64 0");
             Receive("UNIT 0 101 7 -12 2 1");
             bool historicalSwing = false;
             Crew().StateChanged += (_, swung) => historicalSwing |= swung;
@@ -237,7 +235,7 @@ public partial class ConstructionSyncChecks : Main
             }
             string actualCommands = string.Join(" | ", _commands.Skip(before));
             Check(_commands.Count == before + 1 && _commands.Last() == "GATHER 750 101 102" &&
-                ReadSince(wire) == "GATHER 750 101 102" + System.Environment.NewLine,
+                ReadSince(wire) == "GATHER 750 101 102\n",
                 $"Actual derrick right-click sends one framed GATHER for selected owned workers only; " +
                 $"commands=[{actualCommands}], target={contextTarget}, selected=[{string.Join(",", Units.SelectedUnitIds)}], " +
                 $"synced={Map.IsSynchronized}, placement={Placement.Active}, wire=[{ReadSince(wire).Trim()}]");
@@ -261,7 +259,7 @@ public partial class ConstructionSyncChecks : Main
         before = _commands.Count;
         Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
         Check(_commands.Count == before + 1 && _commands.Last() == "RETURN 500 101 102" &&
-            ReadSince(wire) == "RETURN 500 101 102" + System.Environment.NewLine && Crew().State == oilState,
+            ReadSince(wire) == "RETURN 500 101 102\n" && Crew().State == oilState,
             "A friendly hall returns both oil and wood carriers with no optimistic cargo deduction");
         Receive("STATE 102 IDLE 0 0 0 0");
         Units.RequestContextOrder(Building(500), Building(500).GlobalPosition);
@@ -332,9 +330,9 @@ public partial class ConstructionSyncChecks : Main
 
     private void BeginSession()
     {
-        Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+        Receive($"MAP 4 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
     }
-    private string ReadSince(long offset) => Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)offset));
+    private string ReadSince(long offset) => ServerLines.Sent(_wire, offset);
     private static void Check(bool condition, string message)
     {
         if (!condition) throw new InvalidOperationException(message);

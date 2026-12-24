@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // 에테르 분출구·떨어진 가스통(ETHER, ETHER_REMOVE): 서버 메시지만으로 나타나고, 크루를 고른 지휘관의 우클릭은
@@ -21,14 +20,13 @@ public partial class EtherChecks : Main
             CheckSnapshots();
             var net = GetNode<NetClient>("/root/Net");
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             InvokeMain("ConnectInput");
-            Units.CommandRequested += command => _commands.Add(command);
+            Units.CommandRequested += command => _commands.Add(ServerLines.Text(command));
             Fog.Configure(Map);
 
-            Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+            Receive($"MAP 4 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
             Receive("UNIT 0 101 7 -3 0 1");
             Receive("TICK 1000");
             Receive("ETHER 50 0 0.00 0.00 0 0");
@@ -62,7 +60,7 @@ public partial class EtherChecks : Main
             await Flush();
             Check(!Ether.ContainsKey(60), "A picked-up canister is removed");
 
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             await Flush();
             Check(Ether.Count == 0, "Resynchronising the map clears vents and canisters");
 
@@ -86,12 +84,12 @@ public partial class EtherChecks : Main
 
     private static void CheckSnapshots()
     {
-        Check(EtherSnapshot.TryParse("ETHER 5 0 -11.00 -18.00 50 900".Split(' '), out var vent) && !vent.Canister &&
+        Check(EtherSnapshot.TryRead(ServerLines.Fields("ETHER 5 0 -11.00 -18.00 50 900"), out var vent) && !vent.Canister &&
             vent.Position == new Vector3(-11, 0, -18) && vent.HasGas && vent.Warned(899) && !vent.Warned(900) &&
             vent.SecondsUntilEruption(870) == 1, "Vent snapshots carry gas and the announced eruption");
-        foreach (string bad in new[] { "ETHER", "ETHER 0 0 0 0 0 0", "ETHER 5 2 0 0 0 0", "ETHER 5 0 NaN 0 0 0",
-            "ETHER 5 0 0 0 -1 0", "ETHER 5 1 0 0 0 0", "ETHER 5 1 0 0 10 5", "ETHER 5 0 0 0 0 0 extra" })
-            Check(!EtherSnapshot.TryParse(bad.Split(' '), out _), $"Malformed ether line accepted: {bad}");
+        foreach (string bad in new[] { "ETHER 0 0 0 0 0 0", "ETHER 5 2 0 0 0 0", "ETHER 5 0 NaN 0 0 0",
+            "ETHER 5 0 0 0 -1 0", "ETHER 5 1 0 0 0 0", "ETHER 5 1 0 0 10 5" })
+            Check(!EtherSnapshot.TryRead(ServerLines.Fields(bad), out _), $"Malformed ether line accepted: {bad}");
     }
 
     private Unit UnitOf(uint id) => Units.TryGetUnit(id, out Unit unit) ? unit : throw new InvalidOperationException($"unit {id} missing");

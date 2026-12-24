@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // 실제 입력/메시지 경로를 사용하고 네트워크 전송만 메모리에 기록한다.
@@ -22,14 +21,13 @@ public partial class RallyChecks : Main
             CheckProtocol();
             var net = GetNode<NetClient>("/root/Net");
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             Invoke("ConnectInput");
-            Units.CommandRequested += command => { _commands.Add(command); Invoke("SendCommand", command); };
+            Units.CommandRequested += command => { _commands.Add(ServerLines.Text(command)); Invoke("SendCommand", command); };
             _input = GetNode<PlayerInput>("PlayerInput");
             Fog.Configure(Map);
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT BUILDING 0 12");
@@ -65,7 +63,7 @@ public partial class RallyChecks : Main
             Receive("QUEUE 201 48 800:0:7:1");
 
             RallySnapshot? accepted = hall.Rally;
-            foreach (string invalid in new[] { "RALLY 201 MOVE NaN 0", "RALLY 201 GATHER 1 2 0", "RALLY 201 CLEAR junk", "RALLY 999 MOVE 1 2" }) Receive(invalid);
+            foreach (string invalid in new[] { "RALLY 201 MOVE NaN 0", "RALLY 201 GATHER 1 2 0", "RALLY 999 MOVE 1 2" }) Receive(invalid);
             Check(hall.Rally == accepted && marker.Visible, "Malformed or unknown rally updates cannot replace valid state");
             Building a = Select(202);
             Check(!marker.Visible, "Unconfigured producer selection hides the prior flag");
@@ -129,7 +127,7 @@ public partial class RallyChecks : Main
             Map.StopSync();
             Units.RequestContextOrder(null, Vector3.Zero);
             Check(wire.Length == wireBefore, "Unsynchronized world blocks wire transmission");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Check(!marker.Visible && Buildings.SelectedBuilding == null, "Resynchronization clears rally display");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
@@ -139,7 +137,7 @@ public partial class RallyChecks : Main
             Check(marker.Visible, "Join snapshot restores the server's rally");
             Invoke("OnConnectionClosed", "rally check disconnect");
             Check(!marker.Visible && Buildings.SelectedBuilding == null, "Disconnect clears rally and selection");
-            string sent = Encoding.UTF8.GetString(wire.ToArray()).Replace("\r\n", "\n");
+            string sent = ServerLines.Sent(wire);
             Check(sent.Contains("RALLY 201 GATHER 1000000\n") && sent.Contains("RALLY 201 CLEAR\n"), "Rally commands use normal framed network output");
             GD.Print("PASS: rally right-click input, auto-gather requests, server acknowledgement, independent building flags, minimap, clear, invalid messages, ownership, construction, depletion and reconnect");
             GetTree().Quit();
@@ -153,11 +151,11 @@ public partial class RallyChecks : Main
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-            Check(Protocol.BuildRallyMove(9, 1.25f, -2.5f) == "RALLY 9 MOVE 1.25 -2.5", "Rally coordinates use invariant culture");
-            Check(RallySnapshot.TryParse("RALLY 9 GATHER 1.25 -2.5 8".Split(' '), out var r) && r.Position == new Vector3(1.25f, 0, -2.5f) && r.ResourceId == 8,
+            Check(ServerLines.Text(Protocol.BuildRallyMove(9, 1.25f, -2.5f)) == "RALLY 9 MOVE 1.25 -2.5", "Rally coordinates use invariant culture");
+            Check(RallySnapshot.TryRead(ServerLines.Fields("RALLY 9 GATHER 1.25 -2.5 8"), out var r) && r.Position == new Vector3(1.25f, 0, -2.5f) && r.ResourceId == 8,
                 "Resource snapshot uses server coordinates and ID");
-            foreach (string line in new[] { "RALLY", "RALLY 0 CLEAR", "RALLY -1 CLEAR", "RALLY 9 MOVE 1", "RALLY 9 MOVE Inf 1", "RALLY 9 GATHER 1 2", "RALLY 9 GATHER 1 2 -1", "RALLY 9 UNKNOWN" })
-                Check(!RallySnapshot.TryParse(line.Split(' '), out _), "Reject malformed rally: " + line);
+            foreach (string line in new[] { "RALLY 0 CLEAR" })
+                Check(!RallySnapshot.TryRead(ServerLines.Fields(line), out _), "Reject malformed rally: " + line);
         }
         finally { CultureInfo.CurrentCulture = previous; }
     }

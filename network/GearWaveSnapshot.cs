@@ -1,19 +1,14 @@
-using System.Globalization;
+using System.Linq;
 
 // 조합과 가격은 서버 스냅샷만 사용한다. 클라이언트는 구매 요청 후 새 리비전을 기다린다.
 public readonly record struct GearRulesSnapshot(int MaxSlots, int IntervalSeconds)
 {
     public const int SupportedSlotLimit = 64;
 
-    public static bool TryParse(string[] parts, out GearRulesSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearRulesSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length != 3 || parts[0] != "GEAR_RULES" ||
-            !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int maximum) ||
-            maximum is < 1 or > SupportedSlotLimit ||
-            !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int interval) || interval < 1) return false;
-        snapshot = new(maximum, interval);
-        return true;
+        snapshot = new(fields.Count(), (int)fields.Float());
+        return fields.Done && snapshot.MaxSlots is >= 1 and <= SupportedSlotLimit && snapshot.IntervalSeconds >= 1;
     }
 }
 
@@ -21,31 +16,19 @@ public readonly record struct GearExperienceRuleSnapshot(int BaseSlots, int Redu
 {
     public int PercentForCount(int count) => System.Math.Max(0, 100 - System.Math.Max(0, count - BaseSlots) * ReductionPerSlot);
 
-    public static bool TryParse(string[] parts, out GearExperienceRuleSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearExperienceRuleSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length != 3 || parts[0] != "GEAR_XP_RULE" ||
-            !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int baseline) ||
-            baseline is < 1 or > GearRulesSnapshot.SupportedSlotLimit ||
-            !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int reduction) ||
-            reduction is < 0 or > 100) return false;
-        snapshot = new(baseline, reduction);
-        return true;
+        snapshot = new(fields.Count(), fields.Count());
+        return fields.Done && snapshot.BaseSlots is >= 1 and <= GearRulesSnapshot.SupportedSlotLimit && snapshot.ReductionPerSlot <= 100;
     }
 }
 
 public readonly record struct GearOptionSnapshot(uint UnitType, uint ResourceId, long ReplaceCost, long AddCost)
 {
-    public static bool TryParse(string[] parts, out GearOptionSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearOptionSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length != 5 || parts[0] != "GEAR_OPTION" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) || type is < 100 or >= 200 ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
-            !long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out long replace) ||
-            !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out long add)) return false;
-        snapshot = new(type, resource, replace, add);
-        return true;
+        snapshot = new(fields.UInt(), fields.UInt(), fields.Amount(), fields.Amount());
+        return fields.Done && UnitCatalog.IsGear(snapshot.UnitType);
     }
 }
 
@@ -57,69 +40,47 @@ public readonly record struct GearCost(uint Resource, long Amount);
 public readonly record struct GearUpgradeSnapshot(uint UnitType, uint FromType, int Tier, double Radius, double Percent,
     GearCost[] Costs)
 {
-    public static bool TryParse(string[] parts, out GearUpgradeSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearUpgradeSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length < 8 || (parts.Length - 6) % 2 != 0 || parts[0] != "GEAR_UPGRADE" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) || type is < 100 or >= 200 ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint from) || from is < 100 or >= 200 || from == type ||
-            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int tier) || tier is < 1 or > 3 ||
-            !double.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out double radius) || !double.IsFinite(radius) || radius < 0 ||
-            !double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double percent) || !double.IsFinite(percent) || percent < 0) return false;
-        var costs = new GearCost[(parts.Length - 6) / 2];
-        for (int i = 0; i < costs.Length; i++)
-        {
-            if (!uint.TryParse(parts[6 + 2 * i], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
-                !long.TryParse(parts[7 + 2 * i], NumberStyles.None, CultureInfo.InvariantCulture, out long amount) ||
-                System.Array.Exists(costs[..i], cost => cost.Resource == resource)) return false;
-            costs[i] = new(resource, amount);
-        }
+        uint type = fields.UInt(), from = fields.UInt();
+        int tier = fields.Count();
+        float radius = fields.Float(), percent = fields.Float();
+        var costs = new GearCost[fields.Entries()];
+        for (int i = 0; i < costs.Length; i++) costs[i] = new(fields.UInt(), fields.Amount());
         snapshot = new(type, from, tier, radius, percent, costs);
-        return true;
+        return fields.Done && UnitCatalog.IsGear(type) && UnitCatalog.IsGear(from) && from != type && tier is >= 1 and <= 3 &&
+            radius >= 0 && percent >= 0 && costs.Length > 0 && costs.Select(cost => cost.Resource).Distinct().Count() == costs.Length;
     }
 }
 
 // GEAR_ADD_COST resource amount: what one extra slot costs (에테르 today). Commanders only.
 public readonly record struct GearAddCostSnapshot(uint ResourceId, long Amount)
 {
-    public static bool TryParse(string[] parts, out GearAddCostSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearAddCostSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length != 3 || parts[0] != "GEAR_ADD_COST" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
-            !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long amount)) return false;
-        snapshot = new(resource, amount);
-        return true;
+        snapshot = new(fields.UInt(), fields.Amount());
+        return fields.Done;
     }
 }
 
 public readonly record struct GearLaneSnapshot(int LaneIndex, uint Revision, uint[] UnitTypes)
 {
-    public static bool TryParse(string[] parts, out GearLaneSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearLaneSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length < 4 || parts[0] != "GEAR_LANE" ||
-            !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int lane) ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint revision) ||
-            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int count) ||
-            count > GearRulesSnapshot.SupportedSlotLimit || parts.Length != 4 + count) return false;
-        var types = new uint[count];
-        for (int i = 0; i < count; i++)
-            if (!uint.TryParse(parts[4 + i], NumberStyles.None, CultureInfo.InvariantCulture, out types[i]) ||
-                types[i] is < 100 or >= 200) return false;
+        int lane = (int)fields.UInt();
+        uint revision = fields.UInt();
+        var types = new uint[fields.Entries()];
+        for (int i = 0; i < types.Length; i++) types[i] = fields.UInt();
         snapshot = new(lane, revision, types);
-        return true;
+        return fields.Done && types.Length <= GearRulesSnapshot.SupportedSlotLimit && types.All(UnitCatalog.IsGear);
     }
 }
 
 public readonly record struct GearWaveSnapshot(uint NextWaveTick)
 {
-    public static bool TryParse(string[] parts, out GearWaveSnapshot snapshot)
+    public static bool TryRead(MessageReader fields, out GearWaveSnapshot snapshot)
     {
-        snapshot = default;
-        if (parts.Length != 2 || parts[0] != "GEAR_WAVE" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint tick)) return false;
-        snapshot = new(tick);
-        return true;
+        snapshot = new(fields.UInt());
+        return fields.Done;
     }
 }

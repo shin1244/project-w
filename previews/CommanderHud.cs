@@ -15,7 +15,7 @@ public partial class CommanderHud : Main
             typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
             Invoke("ConnectInput");
             Fog.Configure(Map);
-            Receive($"MAP 3 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
+            Receive($"MAP 4 {Map.MapHash}"); Receive("WORLD_READY"); Receive("WELCOME 7 1 COMMANDER");
             foreach (string sight in new[] { "SIGHT UNIT 0 8", "SIGHT UNIT 1 8", "SIGHT UNIT 2 8", "SIGHT BUILDING 0 12" }) Receive(sight);
             Receive("BUILDING 0 301 1 0 0 0"); Receive("HP 301 2100 2800");
             Receive("UNIT 0 401 7 -5 4 1"); Receive("UNIT 0 402 7 -6 5 1");
@@ -33,7 +33,7 @@ public partial class CommanderHud : Main
             Receive("STATS 301 120 8 1.4 0 12 0"); Receive("QUEUE 301 48 800:0:7:1 801:0:7:1 802:0:7:0 803:0:7:0 804:0:7:0");
             await Capture("hq-busy");
             Receive("BUILDING 9 9600 1 -14 14 0"); Receive("HP 9600 900 1200");
-            Receive("ITEM_RESEARCH 1 0 9600 4.5 13.5 37 11 13.5 15");
+            Receive("ITEM_RESEARCH 1 0 9600 5 14 37 11 14 15");
             Buildings.TryGetBuilding(9600, out Building lab);
             Invoke("ClearSelection");
             Invoke("SelectBuilding", lab);

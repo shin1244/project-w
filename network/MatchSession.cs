@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 // (room list), the room, loading and the game. Gameplay state remains in Main.
 public partial class MatchSession : Node
 {
-    public const int LobbyProtocol = 2;
+    public const int LobbyProtocol = 3;
     public const int NameMaxLength = 16, RoomNameMaxLength = 24, ChatMaxLength = 200;
     private const string LobbyScene = "res://lobby/Lobby.tscn", RoomScene = "res://lobby/Room.tscn";
     private const int ChatKeep = 100;
@@ -467,7 +467,7 @@ public partial class MatchSession : Node
     public void ReturnToLobby()
     {
         bool running = Match != null && Result == null;
-        if (running && !Reconnecting) _net.Leave("LEAVE");
+        if (running && !Reconnecting) _net.Leave(Protocol.BuildLeave());
         else _net.Disconnect();
         if (running) _leftMatchId = Match.MatchId;
         InGame = false;
@@ -495,17 +495,17 @@ public partial class MatchSession : Node
 
     private void OnPacket() => _silence = 0;
 
-    private void OnMessage(string message)
+    private void OnMessage(ServerMessage kind, MessageReader fields)
     {
         if (Match == null) return;
-        if (message == "MATCH_START")
+        if (kind == ServerMessage.MatchStart)
         {
             Started = true;
             Rejoining = false;
             EndReconnect();
             Changed?.Invoke();
         }
-        else if (!Started && message.StartsWith("ERR ", StringComparison.Ordinal)) Fail(message[4..]);
+        else if (!Started && kind == ServerMessage.Err) Fail(fields.Text());
     }
 
     private void OnClosed(string reason)
@@ -521,7 +521,7 @@ public partial class MatchSession : Node
         if (Match == null || Result != null) { _heartbeat = 0; return; }
         if (Reconnecting) { ContinueReconnect(delta); return; }
         _heartbeat += delta;
-        if (_heartbeat >= 10) { _heartbeat = 0; _net.Send("PING"); }
+        if (_heartbeat >= 10) { _heartbeat = 0; _net.Send(Protocol.BuildPing()); }
         // A running server sends TICK every frame. Silence means a dead link the OS has not
         // reported yet; a long local stall must not look like one, hence the per-frame cap.
         if (!InGame || !Started) return;

@@ -1,13 +1,12 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 // 중앙 HUD의 두 보기를 전환한다. 선택 유닛과 이미 출발한 웨이브는 변경하지 않는다.
 public partial class GearPanel : Control
 {
-    public event Action<string> CommandRequested;
+    public event Action<ClientCommand> CommandRequested;
     public event Action<bool> ViewChanged;
     public bool IsGearView { get; private set; }
     public bool IsPickerOpen => _picker?.Visible == true;
@@ -197,38 +196,38 @@ public partial class GearPanel : Control
         _body.Visible = IsGearView;
     }
 
-    public void HandleMessage(string[] parts)
+    public void HandleMessage(ServerMessage kind, MessageReader fields)
     {
-        if (!_enabled || parts.Length == 0) return;
-        if (GearAddCostSnapshot.TryParse(parts, out var addCost))
+        if (!_enabled) return;
+        if (kind == ServerMessage.GearAddCost && GearAddCostSnapshot.TryRead(fields, out var addCost))
         {
             AddCost = addCost;
             RefreshStoneLabel();
             RefreshPurchases();
         }
-        else if (GearRulesSnapshot.TryParse(parts, out var rules))
+        else if (kind == ServerMessage.GearRules && GearRulesSnapshot.TryRead(fields, out var rules))
         {
             _rules = rules;
             ClosePicker();
             RebuildLanes();
             RefreshTimer();
         }
-        else if (GearExperienceRuleSnapshot.TryParse(parts, out var experienceRule))
+        else if (kind == ServerMessage.GearXpRule && GearExperienceRuleSnapshot.TryRead(fields, out var experienceRule))
         {
             _experienceRule = experienceRule;
             RebuildLanes();
         }
-        else if (GearOptionSnapshot.TryParse(parts, out var option))
+        else if (kind == ServerMessage.GearOption && GearOptionSnapshot.TryRead(fields, out var option))
         {
             _options[option.UnitType] = option;
             RebuildLanes();
         }
-        else if (GearUpgradeSnapshot.TryParse(parts, out var upgrade))
+        else if (kind == ServerMessage.GearUpgrade && GearUpgradeSnapshot.TryRead(fields, out var upgrade))
         {
             _upgrades[upgrade.UnitType] = upgrade;
             RebuildLanes();
         }
-        else if (GearLaneSnapshot.TryParse(parts, out var lane))
+        else if (kind == ServerMessage.GearLane && GearLaneSnapshot.TryRead(fields, out var lane))
         {
             if (_rules is GearRulesSnapshot limits && lane.UnitTypes.Length > limits.MaxSlots ||
                 _lanes.TryGetValue(lane.LaneIndex, out var previous) && unchecked((int)(lane.Revision - previous.Revision)) < 0) return;
@@ -243,27 +242,28 @@ public partial class GearPanel : Control
             else if (!_pendingLane.HasValue) SetHint("");
             RebuildLanes();
         }
-        else if (GearWaveSnapshot.TryParse(parts, out var wave))
+        else if (kind == ServerMessage.GearWave && GearWaveSnapshot.TryRead(fields, out var wave))
         {
             if (_hasNextWave && unchecked((int)(wave.NextWaveTick - _nextWaveTick)) < 0) return;
             _nextWaveTick = wave.NextWaveTick;
             _hasNextWave = true;
             RefreshTimer();
         }
-        else if (parts[0] == "ERR" && _pendingLane.HasValue)
-        {
-            _pendingLane = null;
-            SetHint(parts.Length > 1 ? string.Join(" ", parts, 1, parts.Length - 1) : Lang.T("구매 요청을 처리하지 못했습니다"), true);
-            RefreshPurchases();
-        }
     }
 
-    public void HandleStock(string[] parts)
+    // The server refused a command; a purchase that was waiting for its answer is over.
+    public void HandleError(string message)
     {
-        if (!_enabled || parts.Length != 3 || parts[0] != "STOCK" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint resource) ||
-            !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long amount)) return;
-        _stock[resource] = amount;
+        if (!_enabled || !_pendingLane.HasValue) return;
+        _pendingLane = null;
+        SetHint(message, true);
+        RefreshPurchases();
+    }
+
+    public void HandleStock(StockSnapshot stock)
+    {
+        if (!_enabled) return;
+        _stock[stock.Resource] = stock.Amount;
         RefreshStoneLabel();
         RefreshPurchases();
     }
@@ -419,9 +419,9 @@ public partial class GearPanel : Control
             if (candidate.UnitType == type) choice = candidate;
         // 슬롯 추가는 에테르, 2티어 강화는 서버가 보낸 비용(목재·기름)으로 한다.
         if (choice is not { } option || option.Upgrade is { } upgrade && upgrade.Tier > _teamTier || !Affordable(option)) return;
-        string command = _pickerSlot < 0
-            ? FormattableString.Invariant($"GEAR_ADD {_pickerLane} {lane.Revision} {type}")
-            : FormattableString.Invariant($"GEAR_SET {_pickerLane} {lane.Revision} {_pickerSlot} {type}");
+        ClientCommand command = _pickerSlot < 0
+            ? Protocol.BuildGearAdd(_pickerLane, lane.Revision, type)
+            : Protocol.BuildGearSet(_pickerLane, lane.Revision, _pickerSlot, type);
         _pendingLane = _pickerLane;
         _pendingRevision = lane.Revision;
         ClosePicker();
@@ -509,7 +509,7 @@ public partial class GearPanel : Control
         ClosePicker();
         SetHint(Lang.T("순서 변경 요청 중…"));
         RefreshPurchases();
-        CommandRequested?.Invoke(FormattableString.Invariant($"GEAR_MOVE {laneIndex} {lane.Revision} {source} {destination}"));
+        CommandRequested?.Invoke(Protocol.BuildGearMove(laneIndex, lane.Revision, source, destination));
     }
 
     private void CancelSlotDrag()

@@ -71,7 +71,7 @@ public partial class Loading : Control
         if (!_loadedSent && unitsReady && _game.Map.IsSynchronized && _game.LocalRole != PlayerRole.None)
         {
             _loadedSent = true;
-            GetNode<NetClient>("/root/Net").Send("LOADED");
+            GetNode<NetClient>("/root/Net").Send(Protocol.BuildLoaded());
         }
         if (!_session.Started || !_game.Map.IsSynchronized || _game.LocalRole == PlayerRole.None) return;
         _finished = true;

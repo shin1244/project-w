@@ -2,127 +2,84 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
+// Builds the commands. The fields and their order are the server's internal/wire/schema.txt.
 public static class Protocol
 {
-    public static string BuildUpgradeTownHall(uint buildingId) => FormattableString.Invariant($"UPGRADE_TOWNHALL {buildingId}");
-    public static string BuildUpgradeArmy(uint forgeId, bool attack)
-        => FormattableString.Invariant($"UPGRADE_ARMY {forgeId} {(attack ? ArmyUpgradeSnapshot.AttackKind : ArmyUpgradeSnapshot.HpKind)}");
-    public static string BuildItemDiscountResearch(uint labId) => FormattableString.Invariant($"RESEARCH_ITEM_DISCOUNT {labId}");
-    public static string BuildRammerPlateResearch(uint forgeId) => FormattableString.Invariant($"RESEARCH_RAMMER_PLATE {forgeId}");
-    public static string BuildBuyItem(uint itemId) => FormattableString.Invariant($"BUY_ITEM {itemId}");
-    public static string BuildSellItem(int slot) => FormattableString.Invariant($"SELL_ITEM {slot}");
-    public static string BuildRecall(uint pilotId) => FormattableString.Invariant($"RECALL {pilotId}");
-    public static string BuildPickupCrate(uint pilotId, uint crateId)
-        => FormattableString.Invariant($"PICKUP_CRATE {pilotId} {crateId}");
-    public static string BuildDeliverItem(uint crateId, uint crewId)
-        => FormattableString.Invariant($"DELIVER_ITEM {crateId} {crewId}");
-    public static string BuildTribute(uint pilotId, uint eventId)
-        => FormattableString.Invariant($"TRIBUTE {pilotId} {eventId}");
-    public static string BuildCollectGold(uint pilotId, uint nuggetId)
-        => FormattableString.Invariant($"NUGGET {pilotId} {nuggetId}");
-    // SIGNAL kind x z [target]: a ping for teammates (project-w-server docs/signals.md).
-    public static string BuildSignal(TeamSignalKind kind, float x, float z, uint targetId) => targetId == 0
-        ? FormattableString.Invariant($"SIGNAL {TeamSignalKinds.Wire(kind)} {x} {z}")
-        : FormattableString.Invariant($"SIGNAL {TeamSignalKinds.Wire(kind)} {x} {z} {targetId}");
+    private static ClientCommand New(CommandKind kind) => new(kind);
 
-    public static string BuildTargetSkill(int slot, uint targetId)
-        => FormattableString.Invariant($"SKILL {slot} {targetId}");
-    public static string BuildPointSkill(int slot, float x, float z)
-        => FormattableString.Invariant($"SKILL {slot} {x} {z}");
-    public static string BuildUpgradeSkill(int slot) => FormattableString.Invariant($"UPGRADE_SKILL {slot}");
-    public static string BuildSelfSkill(int slot)
-        => FormattableString.Invariant($"SKILL {slot}");
-
-    public static string BuildMapReady(string hash, PlayerRole role, uint pilotType) => role switch
+    public static ClientCommand BuildMapReady(string hash, PlayerRole role, uint pilotType) => role switch
     {
-        PlayerRole.Commander => $"MAP_READY {hash} COMMANDER",
-        PlayerRole.Pilot => FormattableString.Invariant($"MAP_READY {hash} PILOT {pilotType}"),
+        PlayerRole.Commander => New(CommandKind.MapReady).Text(hash).Word(0),
+        PlayerRole.Pilot => New(CommandKind.MapReady).Text(hash).Word(1).UInt(pilotType),
         _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
+    // The seat the lobby gave this player.
+    public static ClientCommand BuildMapReady(string hash, string ticket) => New(CommandKind.MapReady).Text(hash).Word(2).Text(ticket);
+    public static ClientCommand BuildLoaded() => New(CommandKind.Loaded);
+    public static ClientCommand BuildPing() => New(CommandKind.Ping);
+    public static ClientCommand BuildLeave() => New(CommandKind.Leave);
 
-    public static string BuildStop(IEnumerable<uint> unitIds)
-        => $"STOP {string.Join(" ", unitIds)}";
-
-    public static string BuildHold(IEnumerable<uint> unitIds)
-        => $"HOLD {string.Join(" ", unitIds)}";
-
-    public static string BuildSiege(bool deploy, IEnumerable<uint> unitIds)
-        => $"SIEGE {(deploy ? 1 : 0)} {string.Join(" ", unitIds)}";
-
-    public static string BuildRallyMove(uint buildingId, float x, float z)
-        => FormattableString.Invariant($"RALLY {buildingId} MOVE {x} {z}");
-    public static string BuildRallyGather(uint buildingId, uint resourceId)
-        => FormattableString.Invariant($"RALLY {buildingId} GATHER {resourceId}");
-    public static string BuildRallyClear(uint buildingId)
-        => FormattableString.Invariant($"RALLY {buildingId} CLEAR");
-    public static string BuildCancelTrain(uint buildingId, uint jobId)
-        => FormattableString.Invariant($"CANCEL_TRAIN {buildingId} {jobId}");
-
-    public static string BuildCancelConstruction(uint buildingId)
-        => FormattableString.Invariant($"CANCEL_BUILD {buildingId}");
-
-    public static string BuildConstruct(uint buildingId, uint crewId)
-        => FormattableString.Invariant($"CONSTRUCT {buildingId} {crewId}");
-
-    // BUILD 건물타입 x z [크루ID]: 크루ID 0이면 빼서 작업판이 가까운 크루를 고르게 합니다.
-    public static string BuildConstruction(uint buildingType, float x, float z, uint crewId)
-        => crewId == 0 ? FormattableString.Invariant($"BUILD {buildingType} {x} {z}")
-            : FormattableString.Invariant($"BUILD {buildingType} {x} {z} {crewId}");
-
-    // JOB_CANCEL 작업ID: 작업판의 건설·길 작업 취소
-    public static string BuildCancelJob(uint jobId) => FormattableString.Invariant($"JOB_CANCEL {jobId}");
-
-    // GATHER_IDLE: 쉬는 크루 전부 벌목 구역으로
-    public const string GatherIdle = "GATHER_IDLE";
-    // CREW_TARGET n: 크루가 n보다 적으면 서버가 HQ에서 크루를 자동 생산합니다(0이면 끔).
-    public static string BuildCrewTarget(int target) => FormattableString.Invariant($"CREW_TARGET {target}");
-
-    // TRAIN 건물ID 유닛타입. 요청자의 ID는 서버 접속 정보로 판별합니다.
-    public static string BuildTrain(uint buildingId, uint unitType)
-    {
-        return FormattableString.Invariant($"TRAIN {buildingId} {unitType}");
-    }
-
-    // ATTACK 대상ID 내유닛ID... (줄바꿈은 NetClient.Send에서 붙입니다.)
-    public static string BuildAttack(uint targetId, IEnumerable<uint> unitIds)
-    {
-        return FormattableString.Invariant($"ATTACK {targetId} {string.Join(" ", unitIds)}");
-    }
-
-    public static string BuildMove(IEnumerable<uint> unitIds, float x, float z)
-    {
-        string ids = string.Join(" ", unitIds);
-
-        return FormattableString.Invariant($"MOVE {x} {z} {ids}");
-    }
-
-    public static string BuildGather(uint targetId, IEnumerable<uint> unitIds)
-    {
-        return FormattableString.Invariant($"GATHER {targetId} {string.Join(" ", unitIds)}");
-    }
-
-    // LOG_ZONE(채집)·STORE_ZONE(저장) 1|0 x0 z0 x1 z1: 구역 지정(1)·해제(0). 두 모서리 칸 포함
-    public static string BuildZone(ZoneKind kind, bool add, Vector2I from, Vector2I to)
-        => FormattableString.Invariant($"{(kind == ZoneKind.Store ? "STORE_ZONE" : "LOG_ZONE")} {(add ? 1 : 0)} {from.X} {from.Y} {to.X} {to.Y}");
-
-    public static string BuildArmyRally(float x, float z) => FormattableString.Invariant($"ARMY_RALLY MOVE {x} {z}");
+    public static ClientCommand BuildMove(IEnumerable<uint> unitIds, float x, float z) => New(CommandKind.Move).Float(x, z).Ids(unitIds);
+    public static ClientCommand BuildAttackMove(IEnumerable<uint> unitIds, float x, float z) => New(CommandKind.AttackMove).Float(x, z).Ids(unitIds);
+    public static ClientCommand BuildAttack(uint targetId, IEnumerable<uint> unitIds) => New(CommandKind.Attack).UInt(targetId).Ids(unitIds);
+    public static ClientCommand BuildStop(IEnumerable<uint> unitIds) => New(CommandKind.Stop).Ids(unitIds);
+    public static ClientCommand BuildHold(IEnumerable<uint> unitIds) => New(CommandKind.Hold).Ids(unitIds);
+    public static ClientCommand BuildSiege(bool deploy, IEnumerable<uint> unitIds) => New(CommandKind.Siege).Bool(deploy).Ids(unitIds);
+    public static ClientCommand BuildTunnel(uint tunnelId, IEnumerable<uint> unitIds) => New(CommandKind.Tunnel).UInt(tunnelId).Ids(unitIds);
+    public static ClientCommand BuildGather(uint targetId, IEnumerable<uint> unitIds) => New(CommandKind.Gather).UInt(targetId).Ids(unitIds);
+    public static ClientCommand BuildReturn(uint dropoffId, IEnumerable<uint> unitIds) => New(CommandKind.Return).UInt(dropoffId).Ids(unitIds);
     // 파일럿 호위대(project-w-server docs/pilot-escort.md): 새 병력·고른 병력을 아군 파일럿에게 붙이고, 파일럿은 해산합니다.
-    public static string BuildArmyRallyFollow(uint pilotPlayerId) => FormattableString.Invariant($"ARMY_RALLY FOLLOW {pilotPlayerId}");
-    public static string BuildFollow(uint pilotUnitId, IEnumerable<uint> unitIds)
-        => FormattableString.Invariant($"FOLLOW {pilotUnitId} {string.Join(" ", unitIds)}");
-    public const string EscortRelease = "ESCORT_RELEASE";
-    public static string BuildPumpCrews(uint buildingId, int count) => FormattableString.Invariant($"PUMP_CREWS {buildingId} {count}");
-    public static string BuildTunnelExit(uint tunnelId, float x, float z)
-        => FormattableString.Invariant($"TUNNEL_EXIT {tunnelId} {x} {z}");
+    public static ClientCommand BuildFollow(uint pilotUnitId, IEnumerable<uint> unitIds) => New(CommandKind.Follow).UInt(pilotUnitId).Ids(unitIds);
+    public static ClientCommand BuildEscortRelease() => New(CommandKind.EscortRelease);
+    // 쉬는 크루 전부 벌목 구역으로
+    public static ClientCommand BuildGatherIdle() => New(CommandKind.GatherIdle);
 
-    public static string BuildTunnel(uint tunnelId, IEnumerable<uint> unitIds)
-        => FormattableString.Invariant($"TUNNEL {tunnelId} {string.Join(" ", unitIds)}");
+    // 크루ID 0이면 작업판이 가까운 크루를 고릅니다.
+    public static ClientCommand BuildConstruction(uint buildingType, float x, float z, uint crewId) =>
+        New(CommandKind.Build).UInt(buildingType).Float(x, z).UInt(crewId);
+    public static ClientCommand BuildConstruct(uint buildingId, uint crewId) => New(CommandKind.Construct).UInt(buildingId, crewId);
+    public static ClientCommand BuildCancelConstruction(uint buildingId) => New(CommandKind.CancelBuild).UInt(buildingId);
+    public static ClientCommand BuildTunnelExit(uint tunnelId, float x, float z) => New(CommandKind.TunnelExit).UInt(tunnelId).Float(x, z);
+    // 요청자의 ID는 서버 접속 정보로 판별합니다.
+    public static ClientCommand BuildTrain(uint buildingId, uint unitType) => New(CommandKind.Train).UInt(buildingId, unitType);
+    public static ClientCommand BuildCancelTrain(uint buildingId, uint jobId) => New(CommandKind.CancelTrain).UInt(buildingId, jobId);
+    public static ClientCommand BuildRallyClear(uint buildingId) => New(CommandKind.Rally).UInt(buildingId).Word(0);
+    public static ClientCommand BuildRallyMove(uint buildingId, float x, float z) => New(CommandKind.Rally).UInt(buildingId).Word(1).Float(x, z);
+    public static ClientCommand BuildRallyGather(uint buildingId, uint resourceId) => New(CommandKind.Rally).UInt(buildingId).Word(2).UInt(resourceId);
+    public static ClientCommand BuildArmyRally(float x, float z) => New(CommandKind.ArmyRally).Word(1).Float(x, z);
+    public static ClientCommand BuildArmyRallyFollow(uint pilotPlayerId) => New(CommandKind.ArmyRally).Word(2).UInt(pilotPlayerId);
+    // 크루가 이 수보다 적으면 서버가 HQ에서 크루를 자동 생산합니다(0이면 끔).
+    public static ClientCommand BuildCrewTarget(int target) => New(CommandKind.CrewTarget).UInt((uint)target);
+    public static ClientCommand BuildPumpCrews(uint buildingId, int count) => New(CommandKind.PumpCrews).UInt(buildingId, (uint)count);
+    // 작업판의 건설·길 작업 취소
+    public static ClientCommand BuildCancelJob(uint jobId) => New(CommandKind.JobCancel).UInt(jobId);
+    // 구역 지정(add)·해제. 두 모서리 칸 포함
+    public static ClientCommand BuildZone(ZoneKind kind, bool add, Vector2I from, Vector2I to) =>
+        New(kind == ZoneKind.Store ? CommandKind.StoreZone : CommandKind.LogZone).Bool(add).Int(from.X, from.Y, to.X, to.Y);
 
-    public static string BuildReturn(uint dropoffId, IEnumerable<uint> unitIds)
-        => FormattableString.Invariant($"RETURN {dropoffId} {string.Join(" ", unitIds)}");
+    public static ClientCommand BuildUpgradeTownHall(uint buildingId) => New(CommandKind.UpgradeTownhall).UInt(buildingId);
+    public static ClientCommand BuildUpgradeArmy(uint forgeId, bool attack) => New(CommandKind.UpgradeArmy).UInt(forgeId).Word(attack ? 0 : 1);
+    public static ClientCommand BuildRammerPlateResearch(uint forgeId) => New(CommandKind.ResearchRammerPlate).UInt(forgeId);
+    public static ClientCommand BuildItemDiscountResearch(uint labId) => New(CommandKind.ResearchItemDiscount).UInt(labId);
+    // 기어 편성. revision이 서버의 지금 값과 다르면 거절됩니다.
+    public static ClientCommand BuildGearSet(int lane, uint revision, int slot, uint unitType) =>
+        New(CommandKind.GearSet).UInt((uint)lane, revision, (uint)slot, unitType);
+    public static ClientCommand BuildGearAdd(int lane, uint revision, uint unitType) => New(CommandKind.GearAdd).UInt((uint)lane, revision, unitType);
+    public static ClientCommand BuildGearMove(int lane, uint revision, int from, int to) =>
+        New(CommandKind.GearMove).UInt((uint)lane, revision, (uint)from, (uint)to);
 
-    public static string BuildAttackMove(IEnumerable<uint> unitIds, float x, float z)
-    {
-        return FormattableString.Invariant($"ATTACK_MOVE {x} {z} {string.Join(" ", unitIds)}");
-    }
+    public static ClientCommand BuildSelfSkill(int slot) => New(CommandKind.Skill).UInt((uint)slot).Word(0);
+    public static ClientCommand BuildTargetSkill(int slot, uint targetId) => New(CommandKind.Skill).UInt((uint)slot).Word(1).UInt(targetId);
+    public static ClientCommand BuildPointSkill(int slot, float x, float z) => New(CommandKind.Skill).UInt((uint)slot).Word(2).Float(x, z);
+    public static ClientCommand BuildUpgradeSkill(int slot) => New(CommandKind.UpgradeSkill).UInt((uint)slot);
+    public static ClientCommand BuildRecall(uint pilotId) => New(CommandKind.Recall).UInt(pilotId);
+    public static ClientCommand BuildBuyItem(uint itemId) => New(CommandKind.BuyItem).UInt(itemId);
+    public static ClientCommand BuildSellItem(int slot) => New(CommandKind.SellItem).UInt((uint)slot);
+    public static ClientCommand BuildDeliverItem(uint crateId, uint crewId) => New(CommandKind.DeliverItem).UInt(crateId).Ids(new[] { crewId });
+    public static ClientCommand BuildPickupCrate(uint pilotId, uint crateId) => New(CommandKind.PickupCrate).UInt(pilotId, crateId);
+    public static ClientCommand BuildTribute(uint pilotId, uint eventId) => New(CommandKind.Tribute).UInt(pilotId, eventId);
+    public static ClientCommand BuildCollectGold(uint pilotId, uint nuggetId) => New(CommandKind.Nugget).UInt(pilotId, nuggetId);
+    // A ping for teammates (project-w-server docs/signals.md); target 0 marks only the point.
+    public static ClientCommand BuildSignal(TeamSignalKind kind, float x, float z, uint targetId) =>
+        New(CommandKind.Signal).Word((int)kind).Float(x, z).UInt(targetId);
 }

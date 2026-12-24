@@ -25,7 +25,7 @@ public partial class GearSyncChecks : Main
             AddChild(camera);
             Units.Camera = camera;
             var sent = new List<string>();
-            Units.CommandRequested += sent.Add;
+            Units.CommandRequested += command => sent.Add(ServerLines.Text(command));
 
             Receive("WELCOME 7 2 COMMANDER"); // 플레이어 ID로 진영을 추측하면 실패하는 사례
             Receive("UNIT 0 101 7 0 0 2");
@@ -65,10 +65,8 @@ public partial class GearSyncChecks : Main
             Check(Units.GetNode<Unit>("Unit_202") == enemy && enemy.Team == 2 && sent.Count == count,
                 "Duplicate snapshot updates team and stops friendly attacks");
 
-            foreach (string invalid in new[] { "UNIT 100 401 0 0 0", "UNIT 100 401 0 0 0 nope", "UNIT 100 401 0 0 0 0", "UNIT 100 401 0 0 0 2 extra", "UNIT 100 0 0 0 0 2" }) Receive(invalid);
+            foreach (string invalid in new[] { "UNIT 100 401 0 0 0 0", "UNIT 100 0 0 0 0 2" }) Receive(invalid);
             Check(Units.GetChildCount() == 4, "Missing or invalid team never spawns a unit");
-            Receive("WELCOME 8 nope");
-            Receive("WELCOME 8");
             Units.SelectSingle(own);
             Check(Units.SelectedUnitIds.Contains(101u), "Malformed welcome does not change local ownership");
 
@@ -87,7 +85,7 @@ public partial class GearSyncChecks : Main
             Receive("HP 402 25 50");
             Check(healer.HealthBar.CurrentHP == 25, "Healing minions use normal server health snapshots");
             foreach (string invalid in new[] { "GEAR_HEAL 9999 3 -2 4", "GEAR_HEAL 101 3 -2 4",
-                "GEAR_HEAL 402 NaN -2 4", "GEAR_HEAL 402 3 -2 0", "GEAR_HEAL 402 3 -2 4 extra" }) Receive(invalid);
+                "GEAR_HEAL 402 NaN -2 4", "GEAR_HEAL 402 3 -2 0" }) Receive(invalid);
             Check(!Units.GetChildren().OfType<GearHealPulse>().Any(), "Invalid or unknown-source healing events cannot create a pulse");
             Receive("GEAR_HEAL 402 3 -2 4");
             Receive("GEAR_HEAL 402 3 -2 4");

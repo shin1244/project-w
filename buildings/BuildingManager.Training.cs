@@ -13,23 +13,23 @@ public partial class BuildingManager
         TrainingTerms(type) is TrainingDefinition { PerCrewWood: > 0 } && TrainingTimeNow(type) is TrainingTime now ? now.Wood : null;
     public BuildingDefinition? BuildingTerms(uint type) => _buildingDefinitions.TryGetValue(type, out var terms) ? terms : null;
 
-    public void HandleTrainingDefinition(string[] parts)
+    public void HandleTrainingDefinition(MessageReader fields)
     {
-        if (!TrainingDefinition.TryParse(parts, out var definition)) return;
+        if (!TrainingDefinition.TryRead(fields, out var definition)) return;
         _trainingDefinitions[definition.UnitType] = definition;
         RequirementsChanged?.Invoke();
     }
 
-    public void HandleTrainingTime(string[] parts)
+    public void HandleTrainingTime(MessageReader fields)
     {
-        if (!TrainingTime.TryParse(parts, out var time) || _trainingTimes.TryGetValue(time.UnitType, out var known) && known == time) return;
+        if (!TrainingTime.TryRead(fields, out var time) || _trainingTimes.TryGetValue(time.UnitType, out var known) && known == time) return;
         _trainingTimes[time.UnitType] = time;
         RequirementsChanged?.Invoke();
     }
 
-    public void HandleBuildingDefinition(string[] parts)
+    public void HandleBuildingDefinition(MessageReader fields)
     {
-        if (!BuildingDefinition.TryParse(parts, out var definition)) return;
+        if (!BuildingDefinition.TryRead(fields, out var definition)) return;
         _buildingDefinitions[definition.BuildingType] = definition;
         RequirementsChanged?.Invoke();
     }

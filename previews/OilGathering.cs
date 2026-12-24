@@ -15,7 +15,7 @@ public partial class OilGathering : Main
             typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
             typeof(Main).GetMethod("ConnectInput", Private).Invoke(this, null);
             Fog.Configure(Map);
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT UNIT 0 12");

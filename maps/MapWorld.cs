@@ -15,6 +15,7 @@ public partial class MapWorld : Node3D
     public string[] LaneNames => _map?.Lanes?.Select(lane => lane?.Name ?? "").ToArray() ?? Array.Empty<string>();
     public bool IsSynchronized { get; private set; }
     public string SyncError { get; private set; }
+    private const uint ProtocolVersion = 4; // The server's protocolVersion.
     private MapFile _map;
     private bool _accepted;
     private bool[] _visionBlocked;
@@ -279,11 +280,14 @@ public partial class MapWorld : Node3D
         _map.OriginX + (x + _map.TreeSize * 0.5f) * _map.CellSize, 0,
         _map.OriginZ + (z + _map.TreeSize * 0.5f) * _map.CellSize);
 
-    public bool AcceptMap(string[] parts)
+    // MAP version hash
+    public bool AcceptMap(MessageReader fields)
     {
         IsSynchronized = false;
         _accepted = false;
-        if (_map == null || parts.Length != 3 || parts[1] != "3" || parts[2] != MapHash)
+        uint version = fields.UInt();
+        string hash = fields.Text();
+        if (_map == null || !fields.Done || version != ProtocolVersion || hash != MapHash)
             return Fail(Lang.T("서버와 맵 파일 또는 맵 프로토콜이 다릅니다. 같은 maps/test.json을 사용하세요."));
         ResetTrees(); // 재접속 시 기본 상태에서 현재 변경분을 다시 적용합니다.
         ResetLoggingZone();
@@ -292,11 +296,11 @@ public partial class MapWorld : Node3D
         return true;
     }
 
-    public bool ApplyTree(string[] parts)
+    public bool ApplyTree(MessageReader fields)
     {
-        if (!_accepted || parts.Length != 3 || !uint.TryParse(parts[1], out uint id) ||
-            !int.TryParse(parts[2], out int amount) || amount < 0 || amount > _map.TreeAmount ||
-            id == 0 || id > (long)_map.Rows.Length * _map.Rows[0].Length)
+        uint id = fields.UInt();
+        int amount = fields.Count();
+        if (!_accepted || !fields.Done || amount > _map.TreeAmount || id == 0 || id > (long)_map.Rows.Length * _map.Rows[0].Length)
             return Fail(Lang.T("잘못된 TREE 메시지"));
         int index = (int)id - 1;
         if (_map.Rows[index / _map.Rows[0].Length][index % _map.Rows[0].Length] != 'T')

@@ -74,7 +74,7 @@ lobby/            게스트 입장·방 목록·방·실제 전장 로딩, 설�
 settings/         언어 설정 저장(자동 로드 Settings)과 번역 도우미 Lang
 locale/           영어 번역(en.po). 원문은 코드의 한국어
 input/            마우스 입력과 맵 카메라
-network/          TCP 연결과 명령 문자열
+network/          TCP 연결, 서버 메시지 읽기, 명령 만들기
 events/           서버 상태로 표시하는 마석·장비 상자와 그 효과
 units/            UnitManager, 공통 유닛 스크립트와 크루·헤비·기어·파일럿 씬
   models/         유닛 GLB 모델·텍스처·리그 씬
@@ -98,7 +98,9 @@ docs/             설명과 미리보기 이미지
 
 ## 코드 역할
 
-- `network/ServerPacket.cs`: 서버가 보낸 바이너리 패킷을 풉니다. 자주 오는 10종(`TICK`, `POS`, `HP` 등)은 `IServerRecords`의 메서드로, 나머지는 텍스트 줄로 `Main`에 넘깁니다. 형식은 서버의 `docs/network-messages.md`가 기준입니다.
+- `network/ServerPacket.cs`, `network/MessageReader.cs`: 서버가 보낸 바이너리 패킷을 풉니다. 자주 오는 10종(`TICK`, `POS`, `HP` 등)은 `IServerRecords`의 메서드로, 나머지는 번호(`ServerMessage`)와 칸을 읽는 `MessageReader`로 `Main`에 넘깁니다. 받는 쪽은 칸을 정해진 순서대로 읽고 `Done`이 참일 때만 적용합니다.
+- `network/Protocol.cs`, `network/ClientCommand.cs`: 서버로 보내는 명령을 바이너리로 만듭니다. 명령마다 `Protocol`에 만드는 함수가 하나 있습니다.
+- 메시지와 명령의 번호·칸은 서버의 `internal/wire/schema.txt`가 기준입니다. 메시지나 명령을 더할 때 할 일은 서버의 `docs/network-messages.md`에 있습니다.
 - `game/Main.cs`: PlayerInput 이벤트를 관리자에 연결하고, 서버 메시지를 분기합니다. 관리자가 요청한 명령을 NetClient로 전송합니다.
 - `units/UnitManager.cs`: 유닛 목록, UNIT/POS/REMOVE 적용, 선택, 소유권 확인, MOVE/ATTACK/GATHER/BUILD/CONSTRUCT 명령 생성을 담당합니다. 생성한 유닛은 Main/Units 아래에 둡니다.
 - `buildings/BuildingManager.cs`, `buildings/ConstructionSite.cs`: 건물 타입 0~6과 서버 공사 진행률을 반영하고, 공통 테두리·팻말과 완성 모델을 전환합니다.

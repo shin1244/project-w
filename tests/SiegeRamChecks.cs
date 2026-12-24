@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // Main messages and real viewport input, without a live server or client-side combat.
@@ -21,11 +20,10 @@ public partial class SiegeRamChecks : Main
             CheckParser();
             var net = GetNode<NetClient>("/root/Net");
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             InvokeMain("ConnectInput");
-            Units.CommandRequested += command => { _commands.Add(command); InvokeMain("SendCommand", command); };
+            Units.CommandRequested += command => { _commands.Add(ServerLines.Text(command)); InvokeMain("SendCommand", command); };
             Fog.Configure(Map);
             Receive("UNIT 300 801 0 -4 0 1");
             Receive("RAM_IMPACT 801 -4 0 1");
@@ -63,7 +61,7 @@ public partial class SiegeRamChecks : Main
             Click(enemy.GlobalPosition + Vector3.Up, MouseButton.Right);
             await Flush();
             Check(_commands.Skip(before).SequenceEqual(new[] { "ATTACK 802 101" }) &&
-                Encoding.UTF8.GetString(wire.ToArray()[(int)offset..]) == "ATTACK 802 101" + System.Environment.NewLine,
+                ServerLines.Sent(wire, offset) == "ATTACK 802 101\n",
                 "Enemy ram viewport picking sends one ordinary ATTACK command over the network path");
 
             Receive("HP 802 680 700");
@@ -102,7 +100,7 @@ public partial class SiegeRamChecks : Main
             SpawnRam(803, 0, 0, 1);
             Receive("RAM_IMPACT 803 0 0 1");
             Check(Impacts == 1, "A fresh session resets the impact ID deduplication");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("RAM_IMPACT 803 0 0 1");
             Check(Units.LiveUnits.Count == 0 && Impacts == 0 && Tribute == null && !panel.Visible,
                 "Map resynchronization clears models, effects and event HUD and gates stale impacts");
@@ -115,24 +113,23 @@ public partial class SiegeRamChecks : Main
 
     private static void CheckParser()
     {
-        Check(RamImpactSnapshot.TryParse("RAM_IMPACT 803 -1.25 2.5 2".Split(' '), out var impact) &&
+        Check(RamImpactSnapshot.TryRead(ServerLines.Fields("RAM_IMPACT 803 -1.25 2.5 2"), out var impact) &&
             impact.UnitId == 803 && impact.Team == 2 && impact.Position == new Vector3(-1.25f, 0, 2.5f),
             "Impact parser preserves finite world coordinates and server identity");
         foreach (string invalid in InvalidImpacts())
-            Check(!RamImpactSnapshot.TryParse(invalid.Split(' '), out _), $"Invalid impact accepted: {invalid}");
+            Check(!RamImpactSnapshot.TryRead(ServerLines.Fields(invalid), out _), $"Invalid impact accepted: {invalid}");
     }
 
     private static string[] InvalidImpacts() => new[]
     {
-        "RAM_IMPACT", "RAM_IMPACT 801 0 0", "RAM_IMPACT 801 0 0 1 extra", "OTHER 801 0 0 1",
-        "RAM_IMPACT 0 0 0 1", "RAM_IMPACT -1 0 0 1", "RAM_IMPACT 4294967296 0 0 1",
+        "RAM_IMPACT 0 0 0 1",
         "RAM_IMPACT 801 NaN 0 1", "RAM_IMPACT 801 0 Infinity 1", "RAM_IMPACT 801 -Infinity 0 1",
-        "RAM_IMPACT 801 0 0 0", "RAM_IMPACT 801 0 0 3", "RAM_IMPACT 801 0 0 -1"
+        "RAM_IMPACT 801 0 0 0", "RAM_IMPACT 801 0 0 3"
     };
 
     private void BeginSession()
     {
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
         Receive("SIGHT UNIT 1 18");

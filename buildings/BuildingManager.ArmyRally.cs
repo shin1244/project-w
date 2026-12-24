@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Godot;
 
 // ARMY_RALLY CLEAR | MOVE x z | FOLLOW 파일럿플레이어ID: 지휘관의 병력 공용 랠리(그 지휘관에게만). 격납고·공장에 건물 랠리가
@@ -18,18 +17,12 @@ public partial class BuildingManager
     private bool _rallyOverview;
     private double _overviewClock;
 
-    public bool HandleArmyRally(string[] parts)
+    public bool HandleArmyRally(MessageReader fields)
     {
-        Vector3? next = null;
-        uint pilot = 0;
-        if (parts.Length == 2 && parts[1] == "CLEAR") next = null;
-        else if (parts.Length == 3 && parts[1] == "FOLLOW" && uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out pilot) && pilot != 0)
-            next = null;
-        else if (parts.Length == 4 && parts[1] == "MOVE" &&
-            float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) && float.IsFinite(x) &&
-            float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float z) && float.IsFinite(z))
-            next = new Vector3(x, 0, z);
-        else return false;
+        int target = fields.Word(3); // CLEAR, MOVE, FOLLOW
+        Vector3? next = target == 1 ? fields.Point() : null;
+        uint pilot = target == 2 ? fields.UInt() : 0;
+        if (!fields.Done || target == 2 && pilot == 0) return false;
         if (ArmyRally == next && ArmyRallyPilot == pilot) return true;
         ArmyRally = next;
         ArmyRallyPilot = pilot;

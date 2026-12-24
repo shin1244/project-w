@@ -17,24 +17,23 @@ public partial class CommandPanelChecks
         Check(Units.AlliedPilot(ally) == ally && Units.AlliedPilot(foe) == null && Units.LivePilotOf(9) == ally && Units.LivePilotOf(4) == foe,
             "An allied hero of another player is an escort target; an enemy hero is not");
 
-        Check(Units.RequestProductionRally(ally, ally.GlobalPosition, false) && _commands[^1] == Protocol.BuildArmyRallyFollow(9),
+        Check(Units.RequestProductionRally(ally, ally.GlobalPosition, false) && _commands[^1] == ServerLines.Text(Protocol.BuildArmyRallyFollow(9)),
             "A production-panel right-click on an allied hero points the army rally at that hero's player");
         Check(Units.RequestProductionRally(foe, foe.GlobalPosition, false) && _commands[^1].StartsWith("ARMY_RALLY MOVE "),
             "An enemy hero is only a rally point");
 
         int sent = _commands.Count;
-        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "FOLLOW", "9" }) && Buildings.ArmyRallyPilot == 9 && Buildings.ArmyRally == null,
+        Check(Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY FOLLOW 9")) && Buildings.ArmyRallyPilot == 9 && Buildings.ArmyRally == null,
             "ARMY_RALLY FOLLOW stores the hero's player");
         Vector3 at = ally.GlobalPosition;
         Check(Buildings.ArmyRallyPoint() == new Vector3(at.X, 0, at.Z), "The follow rally line ends at the hero it follows");
-        Check(!Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "FOLLOW", "0" }) && !Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "FOLLOW", "-9" }) &&
-            !Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "FOLLOW" }) && Buildings.ArmyRallyPilot == 9,
+        Check(!Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY FOLLOW 0")) && Buildings.ArmyRallyPilot == 9,
             "A malformed follow rally is rejected without changing the rally");
-        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "MOVE", "1", "2" }) && Buildings.ArmyRallyPilot == 0 &&
+        Check(Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY MOVE 1 2")) && Buildings.ArmyRallyPilot == 0 &&
             Buildings.ArmyRally == new Vector3(1, 0, 2), "A point rally replaces the follow rally");
-        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "FOLLOW", "5" }) && Buildings.ArmyRallyPilot == 5 && Buildings.ArmyRallyPoint() == null,
+        Check(Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY FOLLOW 5")) && Buildings.ArmyRallyPilot == 5 && Buildings.ArmyRallyPoint() == null,
             "A follow rally on a hero we cannot see draws no line");
-        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "CLEAR" }) && Buildings.ArmyRallyPilot == 0 && Buildings.ArmyRallyPoint() == null,
+        Check(Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY CLEAR")) && Buildings.ArmyRallyPilot == 0 && Buildings.ArmyRallyPoint() == null,
             "ARMY_RALLY CLEAR removes the follow rally");
         Check(_commands.Count == sent, "Receiving the follow rally sends nothing");
 
@@ -42,18 +41,18 @@ public partial class CommandPanelChecks
         Check(Units.SelectedUnitIds.OrderBy(id => id).SequenceEqual(new uint[] { 101, 102 }), "Box selection takes the worker and the knight, not the heroes");
         sent = _commands.Count;
         Units.RequestContextOrder(ally, at);
-        Check(_commands.Count == sent + 2 && _commands[^2] == Protocol.BuildFollow(110, new uint[] { 102 }) &&
-            _commands[^1] == Protocol.BuildMove(new uint[] { 101 }, at.X, at.Z),
+        Check(_commands.Count == sent + 2 && _commands[^2] == ServerLines.Text(Protocol.BuildFollow(110, new uint[] { 102 })) &&
+            _commands[^1] == ServerLines.Text(Protocol.BuildMove(new uint[] { 101 }, at.X, at.Z)),
             "Right-clicking an allied hero attaches the army as its escort and moves the worker there");
         SelectUnit(101);
         sent = _commands.Count;
         Units.RequestContextOrder(ally, at);
-        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildMove(new uint[] { 101 }, at.X, at.Z),
+        Check(_commands.Count == sent + 1 && _commands[^1] == ServerLines.Text(Protocol.BuildMove(new uint[] { 101 }, at.X, at.Z)),
             "Workers alone just move to the hero");
         SelectUnit(102);
         sent = _commands.Count;
         Units.RequestContextOrder(foe, foe.GlobalPosition);
-        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildAttack(111, new uint[] { 102 }), "An enemy hero is still attacked");
+        Check(_commands.Count == sent + 1 && _commands[^1] == ServerLines.Text(Protocol.BuildAttack(111, new uint[] { 102 })), "An enemy hero is still attacked");
 
         InvokeMain("ClearSelection");
         Receive("REMOVE 110");

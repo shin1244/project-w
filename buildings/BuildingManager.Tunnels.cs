@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using Godot;
 
 // TUNNEL_LINK tunnelId partnerId: a tunnel and the exit the commander opened from it (TUNNEL_EXIT), sent only
@@ -8,12 +7,10 @@ public partial class BuildingManager
 {
     public event Action TunnelLinkChanged;
 
-    public void HandleTunnelLink(string[] parts)
+    public void HandleTunnelLink(MessageReader fields)
     {
-        if (parts.Length != 3 || parts[0] != "TUNNEL_LINK" ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint partner) ||
-            !_buildings.TryGetValue(id, out Building tunnel) || tunnel.BuildingType != BuildingCatalog.Tunnel ||
+        uint id = fields.UInt(), partner = fields.UInt();
+        if (!fields.Done || !_buildings.TryGetValue(id, out Building tunnel) || tunnel.BuildingType != BuildingCatalog.Tunnel ||
             _localTeam == 0 || tunnel.SideId != _localTeam) return;
         if (tunnel.TunnelPartner == partner) return;
         tunnel.TunnelPartner = partner;

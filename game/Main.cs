@@ -250,7 +250,7 @@ public partial class Main : Node3D, IServerRecords
         Placement?.BeginTunnelExit(tunnel);
     }
 
-    private void SendGearCommand(string command)
+    private void SendGearCommand(ClientCommand command)
     {
         if (LocalRole == PlayerRole.Commander) SendCommand(command);
     }
@@ -397,7 +397,7 @@ public partial class Main : Node3D, IServerRecords
     private void RequestEscortRelease()
     {
         if (LocalRole!=PlayerRole.Pilot || !Map.IsSynchronized || Result!=null || Shop?.EscortCount is not >0) return;
-        SendCommand(Protocol.EscortRelease);
+        SendCommand(Protocol.BuildEscortRelease());
     }
 
     // How far the camera zooms out (orthographic size): the same for every role, spectators included
@@ -508,16 +508,13 @@ public partial class Main : Node3D, IServerRecords
         OnSelectionMade();
     }
 
-    private void OnMessage(string message)
+    private void OnMessage(ServerMessage kind, MessageReader fields)
     {
-        string[] parts = message.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0)
-            return;
         if (Result != null) return;
 
-        switch (parts[0])
+        switch (kind)
         {
-            case "MAP":
+            case ServerMessage.Map:
                 _startingViewPlaced = false;
                 ResetTribute();
                 SetPlayerRole(PlayerRole.None);
@@ -525,7 +522,7 @@ public partial class Main : Node3D, IServerRecords
                 Stock?.Clear();
                 Fog?.Reset();
                 Minimap?.Reset();
-                if (!Map.AcceptMap(parts)) { RejectMap(); return; }
+                if (!Map.AcceptMap(fields)) { RejectMap(); return; }
                 Units.Clear();
                 Buildings?.Clear();
                 if (RequestedRole is not (PlayerRole.Commander or PlayerRole.Pilot) &&
@@ -535,36 +532,36 @@ public partial class Main : Node3D, IServerRecords
                     return;
                 }
                 _net.Send(_matchSession?.Match is { } match
-                    ? $"MAP_READY {Map.MapHash} TICKET {match.Ticket}"
+                    ? Protocol.BuildMapReady(Map.MapHash, match.Ticket)
                     : Protocol.BuildMapReady(Map.MapHash, RequestedRole, RequestedPilotType));
                 return;
-            case "TREE":
-                if (!Map.ApplyTree(parts)) RejectMap();
+            case ServerMessage.Tree:
+                if (!Map.ApplyTree(fields)) RejectMap();
                 else Fog?.Invalidate();
                 Minimap?.Invalidate();
                 return;
-            case "LOG_ZONE_ROW":
-                if (!Map.ApplyZoneRow(parts, ZoneKind.Gather)) RejectMap();
+            case ServerMessage.LogZoneRow:
+                if (!Map.ApplyZoneRow(fields, ZoneKind.Gather)) RejectMap();
                 return;
-            case "STORE_ZONE_ROW":
-                if (!Map.ApplyZoneRow(parts, ZoneKind.Store)) RejectMap();
+            case ServerMessage.StoreZoneRow:
+                if (!Map.ApplyZoneRow(fields, ZoneKind.Store)) RejectMap();
                 return;
-            case "PILE":
-                if (!Map.ApplyPile(parts)) RejectMap();
+            case ServerMessage.Pile:
+                if (!Map.ApplyPile(fields)) RejectMap();
                 return;
-            case "PILE_HIT":
-                HandlePileHit(parts);
+            case ServerMessage.PileHit:
+                HandlePileHit(fields);
                 return;
-            case "STORE_FULL":
-                Placement?.Notice(parts.Length > 1 && parts[1] == "2"
+            case ServerMessage.StoreFull:
+                Placement?.Notice(fields.UInt() == (uint)ResourceType.Oil
                     ? Lang.T("저장 공간 부족 · HQ 옆 기름 적재")
                     : Lang.T("저장 공간 부족 · HQ 옆 목재 적재"), true);
                 return;
-            case "JOB":
-                if (Buildings != null && !Buildings.HandleJob(parts)) GD.PushWarning("잘못된 JOB 메시지: " + message);
+            case ServerMessage.Job:
+                if (Buildings != null && !Buildings.HandleJob(fields)) GD.PushWarning("잘못된 JOB 메시지");
                 return;
-            case "WORLD_READY":
-                if (parts.Length != 1 || !Map.CompleteSync()) { RejectMap(); return; }
+            case ServerMessage.WorldReady:
+                if (!Map.CompleteSync()) { RejectMap(); return; }
                 if (SyncStatus != null) SyncStatus.Hide();
                 Minimap?.Invalidate();
                 return;
@@ -572,10 +569,10 @@ public partial class Main : Node3D, IServerRecords
         if (!Map.IsSynchronized)
             return;
 
-        switch (parts[0])
+        switch (kind)
         {
-            case "MATCH_END":
-                if (MatchResultSnapshot.TryParse(parts, out var result))
+            case ServerMessage.MatchEnd:
+                if (MatchResultSnapshot.TryRead(fields, out var result))
                 {
                     Result = result;
                     ResetTribute();
@@ -588,20 +585,20 @@ public partial class Main : Node3D, IServerRecords
                     _matchSession?.Finish(result, Units.LocalTeam);
                 }
                 break;
-            case "NUGGET":
-                if (GoldNuggetSnapshot.TryParse(parts, out var gold))
+            case ServerMessage.Nugget:
+                if (GoldNuggetSnapshot.TryRead(fields, out var gold))
                 {
                     if (!_nuggets.TryGetValue(gold.Id, out var view))
                     { view = new GoldNuggetView { Name = $"GoldNugget_{gold.Id}" }; _nuggets.Add(gold.Id, view); AddChild(view); }
                     view.Apply(gold, _serverTick, Units.LocalTeam);
                 }
                 break;
-            case "NUGGET_REMOVE":
-                if (parts.Length == 2 && WireNumber.UInt(parts[1], out uint nuggetId) && _nuggets.Remove(nuggetId, out var collected))
+            case ServerMessage.NuggetRemove:
+                if (_nuggets.Remove(fields.UInt(), out var collected))
                 { collected.Deactivate(); collected.QueueFree(); }
                 break;
-            case "ETHER":
-                if (EtherSnapshot.TryParse(parts, out var etherSource))
+            case ServerMessage.Ether:
+                if (EtherSnapshot.TryRead(fields, out var etherSource))
                 {
                     if (!_ether.TryGetValue(etherSource.Id, out var etherView))
                     {
@@ -613,50 +610,50 @@ public partial class Main : Node3D, IServerRecords
                     Minimap?.SetEther(_ether.Values);
                 }
                 break;
-            case "ETHER_REMOVE":
-                if (parts.Length == 2 && WireNumber.UInt(parts[1], out uint etherId) && _ether.Remove(etherId, out var picked))
+            case ServerMessage.EtherRemove:
+                if (_ether.Remove(fields.UInt(), out var picked))
                 { picked.Deactivate(); picked.QueueFree(); Minimap?.SetEther(_ether.Values); }
                 break;
-            case "TRIBUTE":
-                if (TributeSnapshot.TryParse(parts, out var tribute))
+            case ServerMessage.Tribute:
+                if (TributeSnapshot.TryRead(fields, out var tribute))
                 {
                     foreach (string alert in TributeSounds.Between(Tribute, tribute)) Sfx.Alert(alert);
                     Tribute = tribute;
                     ApplyTribute();
                 }
                 break;
-            case "ITEM_CATALOG":
-                if (PilotItemDefinition.TryParseCatalog(message,out var catalog)) Shop?.ApplyCatalog(catalog);
+            case ServerMessage.ItemCatalog:
+                if (PilotItemDefinition.TryReadCatalog(fields, out var catalog)) Shop?.ApplyCatalog(catalog);
                 break;
-            case "TEAM_TIER":
-                Buildings?.HandleTeamTier(parts);
+            case ServerMessage.TeamTier:
+                Buildings?.HandleTeamTier(fields);
                 if (LocalRole == PlayerRole.Commander && Buildings != null) Gears?.SetTeamTier(Buildings.TeamTier(Units.LocalTeam).Tier);
                 break;
-            case "ARMY_UPGRADE":
-                Buildings?.HandleArmyUpgrade(parts);
+            case ServerMessage.ArmyUpgrade:
+                Buildings?.HandleArmyUpgrade(fields);
                 break;
-            case "GEAR_UPGRADE_STEP":
-                Buildings?.HandleGearUpgradeStep(parts);
+            case ServerMessage.GearUpgradeStep:
+                Buildings?.HandleGearUpgradeStep(fields);
                 break;
-            case "RAMMER_PLATE":
-                Buildings?.HandleRammerPlate(parts);
+            case ServerMessage.RammerPlate:
+                Buildings?.HandleRammerPlate(fields);
                 break;
-            case "ITEM_RESEARCH":
-                Buildings?.HandleItemResearch(parts);
+            case ServerMessage.ItemResearch:
+                Buildings?.HandleItemResearch(fields);
                 break;
-            case "PILOT_ITEMS":
-                if (LocalRole==PlayerRole.Pilot && PilotInventorySnapshot.TryParse(parts,out var inventory)) Shop?.ApplyInventory(inventory);
+            case ServerMessage.PilotItems:
+                if (LocalRole==PlayerRole.Pilot && PilotInventorySnapshot.TryRead(fields, out var inventory)) Shop?.ApplyInventory(inventory);
                 break;
-            case "ITEM_CRATE":
-                if ((Units.LocalTeam!=0 || LocalRole==PlayerRole.Spectator) && ItemCrateSnapshot.TryParse(parts,out var crate))
+            case ServerMessage.ItemCrate:
+                if ((Units.LocalTeam!=0 || LocalRole==PlayerRole.Spectator) && ItemCrateSnapshot.TryRead(fields, out var crate))
                 {
                     if (!_crates.TryGetValue(crate.Id,out var view))
                     { view=new ItemCrateView { Name=$"ItemCrate_{crate.Id}" };_crates.Add(crate.Id,view);AddChild(view); }
                     view.Apply(crate,Units.LocalTeam,Shop?.Catalog.GetValueOrDefault(crate.ItemId)?.DisplayName ?? Lang.T("보급 상자"));
                 }
                 break;
-            case "ITEM_CRATE_REMOVE":
-                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint crateId) && _crates.Remove(crateId,out var removedCrate))
+            case ServerMessage.ItemCrateRemove:
+                if (_crates.Remove(fields.UInt(), out var removedCrate))
                 {
                     // The message has no reason; the owner's pilot beside the crate means it was handed over.
                     if (removedCrate.Visible && ItemCrateHandoff.Receiver(removedCrate,Units.LiveUnits) is { } receiver)
@@ -664,37 +661,34 @@ public partial class Main : Node3D, IServerRecords
                     removedCrate.Deactivate();removedCrate.QueueFree();
                 }
                 break;
-            case "RECALL":
-                if (LocalRole==PlayerRole.Pilot && RecallSnapshot.TryParse(parts,out var recall) && Skills?.PilotUnitId==recall.PilotId)
+            case ServerMessage.Recall:
+                if (LocalRole==PlayerRole.Pilot && RecallSnapshot.TryRead(fields, out var recall) && Skills?.PilotUnitId==recall.PilotId)
                     Shop?.SetRecall(recall);
                 break;
-            case "ESCORT": // ESCORT 파일럿플레이어ID 호위수: 내 파일럿의 호위대 크기만 상점 줄에 보입니다.
-                if (parts.Length == 3 && WireNumber.UInt(parts[1], out uint escortPilot) && int.TryParse(parts[2], out int escorts) && escorts >= 0)
-                {
-                    if (LocalRole == PlayerRole.Pilot && escortPilot == Units.LocalPlayerId) Shop?.SetEscort(escorts);
-                }
-                else GD.PushWarning("잘못된 ESCORT 메시지: " + message);
+            case ServerMessage.Escort: // ESCORT 파일럿플레이어ID 호위수: 내 파일럿의 호위대 크기만 상점 줄에 보입니다.
+                uint escortPilot = fields.UInt();
+                int escorts = fields.Count();
+                if (fields.Done && LocalRole == PlayerRole.Pilot && escortPilot == Units.LocalPlayerId) Shop?.SetEscort(escorts);
                 break;
-            case "RESPAWN":
-                if (LocalRole == PlayerRole.Pilot) Skills?.HandleRespawn(parts);
+            case ServerMessage.Respawn:
+                if (LocalRole == PlayerRole.Pilot) Skills?.HandleRespawn(fields.UInt());
                 break;
-            case "AWAY":
-                if (parts.Length == 3 && WireNumber.UInt(parts[1], out uint awayPlayer) && parts[2] is "0" or "1")
-                {
-                    bool away = parts[2] == "1";
-                    if (away) _away.Add(awayPlayer); else _away.Remove(awayPlayer);
-                    Teammates?.SetAway(awayPlayer, away);
-                    RefreshAwayNotice();
-                }
+            case ServerMessage.Away:
+                uint awayPlayer = fields.UInt();
+                bool away = fields.Bool();
+                if (!fields.Done) break;
+                if (away) _away.Add(awayPlayer); else _away.Remove(awayPlayer);
+                Teammates?.SetAway(awayPlayer, away);
+                RefreshAwayNotice();
                 break;
-            case "SIGNAL":
-                if (SignalSnapshot.TryParse(parts, out var signal)) Signals?.Add(signal, PlayerName(signal.Sender));
+            case ServerMessage.Signal:
+                if (SignalSnapshot.TryRead(fields, out var signal)) Signals?.Add(signal, PlayerName(signal.Sender));
                 break;
-            case "TEAM_RESPAWN":
-                if (TeamRespawnSnapshot.TryParse(parts, out var teamRespawn)) Teammates?.HandleRespawn(teamRespawn);
+            case ServerMessage.TeamRespawn:
+                if (TeamRespawnSnapshot.TryRead(fields, out var teamRespawn)) Teammates?.HandleRespawn(teamRespawn);
                 break;
-            case "WELCOME":
-                if (WelcomeSnapshot.TryParse(parts, out var welcome))
+            case ServerMessage.Welcome:
+                if (WelcomeSnapshot.TryRead(fields, out var welcome))
                 {
                     Units.SetLocalPlayer(welcome.PlayerId, welcome.Team);
                     Buildings?.SetLocalTeam(welcome.Team);
@@ -704,108 +698,106 @@ public partial class Main : Node3D, IServerRecords
                     ApplyTribute();
                 }
                 break;
-            case "SIGHT":
-                Fog?.HandleSight(parts);
+            case ServerMessage.Sight:
+                Fog?.HandleSight(fields);
                 break;
-            case "REQUIRES":
-                Buildings?.HandleRequirements(parts);
+            case ServerMessage.Requires:
+                Buildings?.HandleRequirements(fields);
                 break;
-            case "REQUIRES_TIER":
-                Buildings?.HandleTierRequirements(parts);
+            case ServerMessage.RequiresTier:
+                Buildings?.HandleTierRequirements(fields);
                 break;
-            case "TRAIN_DEF":
-                Buildings?.HandleTrainingDefinition(parts);
+            case ServerMessage.TrainDef:
+                Buildings?.HandleTrainingDefinition(fields);
                 break;
-            case "TRAIN_TIME":
-                Buildings?.HandleTrainingTime(parts);
+            case ServerMessage.TrainTime:
+                Buildings?.HandleTrainingTime(fields);
                 break;
-            case "BUILD_DEF":
-                Buildings?.HandleBuildingDefinition(parts);
+            case ServerMessage.BuildDef:
+                Buildings?.HandleBuildingDefinition(fields);
                 break;
-            case "BODY":
-                Fog?.HandleBody(parts);
+            case ServerMessage.Body:
+                Fog?.HandleBody(fields);
                 RefreshAttackRanges();
                 break;
-            case "BUILDING_VISION":
-                Fog?.HandleBuildingVision(parts);
+            case ServerMessage.BuildingVision:
+                Fog?.HandleBuildingVision(fields);
                 Minimap?.Invalidate();
                 break;
-            case "BUILDING_HIDE":
-                if (parts.Length == 2 && uint.TryParse(parts[1], out uint hiddenBuilding)) Fog?.ForgetBuilding(hiddenBuilding);
-                Buildings?.HandleHide(parts);
+            case ServerMessage.BuildingHide:
+                uint hiddenBuilding = fields.UInt();
+                Fog?.ForgetBuilding(hiddenBuilding);
+                Buildings?.HandleHide(hiddenBuilding);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;
-            case "UNIT":
-                Units.HandleSpawn(parts);
-                Skills?.HandleUnit(parts);
-                Teammates?.HandleUnit(parts);
+            case ServerMessage.Unit:
+                if (!UnitSnapshot.TryRead(fields, out var unit)) break;
+                Units.HandleSpawn(unit);
+                Skills?.HandleUnit(unit);
+                Teammates?.HandleUnit(unit);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;
-            case "BUILDING":
-                Buildings?.HandleSpawn(parts);
+            case ServerMessage.Building:
+                if (BuildingSnapshot.TryRead(fields, out var building)) Buildings?.HandleSpawn(building);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;
-            case "CONSTRUCTION":
-                Buildings?.HandleConstruction(parts);
+            case ServerMessage.Construction:
+                Buildings?.HandleConstruction(fields);
                 Fog?.Invalidate();
                 break;
-            case "RALLY":
-                Buildings?.HandleRally(parts);
+            case ServerMessage.Rally:
+                Buildings?.HandleRally(fields);
                 break;
-            case "CREW_TARGET":
-                if (ArmyCount != null && !ArmyCount.HandleCrewTarget(parts)) GD.PushWarning("잘못된 CREW_TARGET 메시지: " + message);
+            case ServerMessage.CrewTarget:
+                if (ArmyCount != null && !ArmyCount.HandleCrewTarget(fields)) GD.PushWarning("잘못된 CREW_TARGET 메시지");
                 break;
-            case "ARMY_RALLY":
-                if (Buildings != null && !Buildings.HandleArmyRally(parts)) GD.PushWarning("잘못된 ARMY_RALLY 메시지: " + message);
+            case ServerMessage.ArmyRally:
+                if (Buildings != null && !Buildings.HandleArmyRally(fields)) GD.PushWarning("잘못된 ARMY_RALLY 메시지");
                 break;
-            case "TUNNEL_LINK":
-                Buildings?.HandleTunnelLink(parts);
+            case ServerMessage.TunnelLink:
+                Buildings?.HandleTunnelLink(fields);
                 break;
-            case "PUMP_STAFF":
-                if (Buildings != null && !Buildings.HandlePumpStaff(parts)) GD.PushWarning("잘못된 PUMP_STAFF 메시지: " + message);
+            case ServerMessage.PumpStaff:
+                if (Buildings != null && !Buildings.HandlePumpStaff(fields)) GD.PushWarning("잘못된 PUMP_STAFF 메시지");
                 break;
-            case "MANA_COST":
-                if (ManaCostSnapshot.TryParse(parts, out var manaCost)) Skills?.HandleManaCost(manaCost);
+            case ServerMessage.ManaCost:
+                if (ManaCostSnapshot.TryRead(fields, out var manaCost)) Skills?.HandleManaCost(manaCost);
                 break;
-            case "PILOT_SKILLS":
-                if (LocalRole == PlayerRole.Pilot && PilotSkillProgressSnapshot.TryParse(parts, out var progress)) Skills?.HandleProgress(progress);
+            case ServerMessage.PilotSkills:
+                if (LocalRole == PlayerRole.Pilot && PilotSkillProgressSnapshot.TryRead(fields, out var progress)) Skills?.HandleProgress(progress);
                 break;
-            case "PILOT_ABILITY":
-                if (LocalRole == PlayerRole.Pilot)
-                {
-                    var abilityParts = (string[])parts.Clone(); abilityParts[0] = "ABILITY";
-                    if (SkillDefinitionSnapshot.TryParse(abilityParts, out var ownAbility)) Skills?.HandlePilotDefinition(ownAbility);
-                }
+            case ServerMessage.PilotAbility:
+                if (LocalRole == PlayerRole.Pilot && SkillDefinitionSnapshot.TryRead(fields, out var ownAbility)) Skills?.HandlePilotDefinition(ownAbility);
                 break;
-            case "EXP":
-                if (LocalRole == PlayerRole.Pilot && PilotExperienceSnapshot.TryParse(parts, out var experience))
+            case ServerMessage.Exp:
+                if (LocalRole == PlayerRole.Pilot && PilotExperienceSnapshot.TryRead(fields, out var experience))
                     UnitInfo?.ApplyExperience(experience);
                 break;
-            case "TEAM_LEVEL":
-                if (TeamLevelSnapshot.TryParse(parts, out var teamLevel)) _battleGuide?.ApplyTeamLevel(teamLevel);
+            case ServerMessage.TeamLevel:
+                if (TeamLevelSnapshot.TryRead(fields, out var teamLevel)) _battleGuide?.ApplyTeamLevel(teamLevel);
                 break;
-            case "TEAM_EXP":
-                if (TeamExperienceSnapshot.TryParse(parts, out var teamExperience) &&
+            case ServerMessage.TeamExp:
+                if (TeamExperienceSnapshot.TryRead(fields, out var teamExperience) &&
                     (LocalRole == PlayerRole.Spectator ||
                      LocalRole is PlayerRole.Pilot or PlayerRole.Commander && teamExperience.Team == Units.LocalTeam))
                     _battleGuide?.ApplyTeamExperience(teamExperience);
                 break;
-            case "COOLDOWN":
-                if (LocalRole == PlayerRole.Pilot && SkillCooldownSnapshot.TryParse(parts, out var cooldown))
+            case ServerMessage.Cooldown:
+                if (LocalRole == PlayerRole.Pilot && SkillCooldownSnapshot.TryRead(fields, out var cooldown))
                     Skills?.ApplyCooldown(cooldown);
                 break;
-            case "SKILL_ACTIVE":
-                if (LocalRole == PlayerRole.Pilot && SkillActiveSnapshot.TryParse(parts, out var activeSkill))
+            case ServerMessage.SkillActive:
+                if (LocalRole == PlayerRole.Pilot && SkillActiveSnapshot.TryRead(fields, out var activeSkill))
                     Skills?.ApplyActive(activeSkill);
                 break;
-            case "ABILITY":
-                if (SkillDefinitionSnapshot.TryParse(parts, out var definition)) Skills?.HandleDefinition(definition);
+            case ServerMessage.Ability:
+                if (SkillDefinitionSnapshot.TryRead(fields, out var definition)) Skills?.HandleDefinition(definition);
                 break;
-            case "SKILL":
-                if (SkillActivationSnapshot.TryParse(parts, out var skill) && Units.TryGetUnit(skill.CasterId, out Unit caster) &&
+            case ServerMessage.Skill:
+                if (SkillActivationSnapshot.TryRead(fields, out var skill) && Units.TryGetUnit(skill.CasterId, out Unit caster) &&
                     Units.CanInspect(caster))
                 {
                     Node3D shotTarget = null;
@@ -826,8 +818,8 @@ public partial class Main : Node3D, IServerRecords
                     }
                 }
                 break;
-            case "WOLF":
-                if (WolfEffectSnapshot.TryParse(parts, out var wolf) &&
+            case ServerMessage.Wolf:
+                if (WolfEffectSnapshot.TryRead(fields, out var wolf) &&
                     Units.TryGetUnit(wolf.UnitId, out Unit wolfUnit) && wolfUnit.UnitType == UnitCatalog.PilotWolf &&
                     Units.CanInspect(wolfUnit))
                 {
@@ -835,8 +827,8 @@ public partial class Main : Node3D, IServerRecords
                     Skills?.HandleWolfEffects(wolf);
                 }
                 break;
-            case "GOLEM":
-                if (GolemEffectSnapshot.TryParse(parts, out var golem) &&
+            case ServerMessage.Golem:
+                if (GolemEffectSnapshot.TryRead(fields, out var golem) &&
                     Units.TryGetUnit(golem.UnitId, out Unit golemUnit) && golemUnit.UnitType == UnitCatalog.PilotGolem &&
                     Units.CanInspect(golemUnit))
                 {
@@ -844,73 +836,79 @@ public partial class Main : Node3D, IServerRecords
                     Skills?.HandleGolemEffects(golem);
                 }
                 break;
-            case "MARSHAL":
-                if (MarshalEffectSnapshot.TryParse(parts,out var marshal) &&
+            case ServerMessage.Marshal:
+                if (MarshalEffectSnapshot.TryRead(fields, out var marshal) &&
                     Units.TryGetUnit(marshal.UnitId,out Unit marshalUnit) && marshalUnit.UnitType==UnitCatalog.PilotMarshal && Units.CanInspect(marshalUnit))
                 { marshalUnit.MarshalEffects=marshal;marshalUnit.EffectTick=_serverTick;Skills?.HandleMarshalEffects(marshal); }
                 break;
-            case "GEAR_RULES":
-            case "GEAR_XP_RULE":
-            case "GEAR_ADD_COST":
-            case "GEAR_OPTION":
-            case "GEAR_UPGRADE":
-            case "GEAR_LANE":
-            case "GEAR_WAVE":
-                if (LocalRole == PlayerRole.Commander) Gears?.HandleMessage(parts);
+            case ServerMessage.GearRules:
+            case ServerMessage.GearXpRule:
+            case ServerMessage.GearAddCost:
+            case ServerMessage.GearOption:
+            case ServerMessage.GearUpgrade:
+            case ServerMessage.GearLane:
+            case ServerMessage.GearWave:
+                if (LocalRole == PlayerRole.Commander) Gears?.HandleMessage(kind, fields);
                 break;
-            case "GEAR_HEAL":
-                Units.HandleGearHeal(parts);
+            case ServerMessage.GearHeal:
+                Units.HandleGearHeal(fields);
                 break;
-            case "GEAR_ARC":
-                Units.HandleGearArc(parts);
+            case ServerMessage.GearArc:
+                Units.HandleGearArc(fields);
                 break;
-            case "DEATH":
-                if (DeathSnapshot.TryParse(parts, out var death)) Units.HandleDeath(death);
+            case ServerMessage.Death:
+                if (DeathSnapshot.TryRead(fields, out var death)) Units.HandleDeath(death);
                 break;
-            case "RAM_IMPACT":
-                if (RamImpactSnapshot.TryParse(parts, out var impact)) Units.HandleRamImpact(impact);
+            case ServerMessage.RamImpact:
+                if (RamImpactSnapshot.TryRead(fields, out var impact)) Units.HandleRamImpact(impact);
                 break;
-            case "SIEGE_STATE":
-                if (SiegeSnapshot.TryParse(parts, out var siege)) Units.HandleSiege(siege);
+            case ServerMessage.SiegeState:
+                if (SiegeSnapshot.TryRead(fields, out var siege)) Units.HandleSiege(siege);
                 break;
-            case "HEALING":
-                if (HealingSnapshot.TryParse(parts, out var healing)) Units.HandleHealing(healing);
+            case ServerMessage.Healing:
+                if (HealingSnapshot.TryRead(fields, out var healing)) Units.HandleHealing(healing);
                 break;
-            case "STOCK":
-                Stock?.HandleStock(parts);
-                if (LocalRole == PlayerRole.Commander) Buildings?.HandleCommanderStock(parts);
-                if (LocalRole == PlayerRole.Commander) Gears?.HandleStock(parts);
+            case ServerMessage.Stock:
+                if (!StockSnapshot.TryRead(fields, out var stock)) break;
+                Stock?.HandleStock(stock);
+                if (LocalRole != PlayerRole.Commander) break;
+                Buildings?.HandleCommanderStock(stock);
+                Gears?.HandleStock(stock);
                 break;
-            case "REMOVE":
-                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint removedPilot) && Skills?.PilotUnitId==removedPilot) Shop?.SetRecall(default);
-                if (parts.Length == 2 && uint.TryParse(parts[1], out uint removedBuilding)) Fog?.ForgetBuilding(removedBuilding);
-                Units.HandleRemove(parts);
-                Buildings?.HandleRemove(parts);
-                Skills?.HandleRemove(parts);
-                Teammates?.HandleRemove(parts);
+            case ServerMessage.Remove:
+                uint removed = fields.UInt();
+                if (Skills?.PilotUnitId == removed) Shop?.SetRecall(default);
+                Fog?.ForgetBuilding(removed);
+                Units.HandleRemove(removed);
+                Buildings?.HandleRemove(removed);
+                Skills?.HandleRemove(removed, dead: true);
+                Teammates?.HandleRemove(removed);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;
-            case "HIDE":
-                if (parts.Length==2 && WireNumber.UInt(parts[1],out uint hiddenPilot) && Skills?.PilotUnitId==hiddenPilot) Shop?.SetRecall(default);
-                Units.HandleHide(parts);
-                Skills?.HandleRemove(parts);
+            case ServerMessage.Hide:
+                uint hidden = fields.UInt();
+                if (Skills?.PilotUnitId == hidden) Shop?.SetRecall(default);
+                Units.HandleHide(hidden);
+                Skills?.HandleRemove(hidden, dead: false);
                 Fog?.Invalidate();
                 Minimap?.Invalidate();
                 break;
-            case "ERR":
-                Shop?.Notice(message.Length>4 ? message[4..] : Lang.T("요청을 처리할 수 없습니다."));
-                Gears?.HandleMessage(parts);
-                Placement?.Notice(message.Length > 4 ? message[4..] : Lang.T("요청을 처리할 수 없습니다."), true);
-                GD.Print($"서버 안내: {message}");
+            case ServerMessage.Err:
+                string error = fields.Text();
+                if (error.Length == 0) error = Lang.T("요청을 처리할 수 없습니다.");
+                Shop?.Notice(error);
+                Gears?.HandleError(error);
+                Placement?.Notice(error, true);
+                GD.Print($"서버 안내: {error}");
                 break;
             default:
-                GD.Print($"받음: {message}");
+                GD.Print($"받음: {kind}");
                 break;
         }
     }
 
-    // ---- The binary records of a packet: what the server sends many times a second.
+    // ---- What the server sends many times a second.
 
     private bool TakesUpdates => Result == null && Map.IsSynchronized;
 
@@ -1004,11 +1002,11 @@ public partial class Main : Node3D, IServerRecords
         if (TakesUpdates) Buildings?.HandleProduction(production);
     }
 
-    private void SendCommand(string command)
+    private void SendCommand(ClientCommand command)
     {
         if (!Map.IsSynchronized || Result != null || LocalRole == PlayerRole.Spectator) return;
         _net.Send(command);
-        OrderSound.For(command);
+        OrderSound.For(command.Kind);
         GD.Print($"전송 요청: {command}");
     }
 
@@ -1172,12 +1170,12 @@ public partial class Main : Node3D, IServerRecords
 
     // PILE_HIT 더미ID x z: 우리 자원 더미가 적에게 맞고 있습니다(서버가 같은 더미는 몇 초에 한 번만 보냄).
     // 미니맵과 신호 목록에 '위험' 신호로, 화면 위에 알림으로 보여 줍니다.
-    private void HandlePileHit(string[] parts)
+    private void HandlePileHit(MessageReader fields)
     {
-        if (parts.Length != 4 ||
-            !float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x) ||
-            !float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z)) return;
-        Signals?.Add(new SignalSnapshot(0, TeamSignalKind.Danger, new Vector3(x, 0, z), 0), Lang.T("자원 더미"));
+        fields.UInt();
+        Vector3 at = fields.Point();
+        if (!fields.Done) return;
+        Signals?.Add(new SignalSnapshot(0, TeamSignalKind.Danger, at, 0), Lang.T("자원 더미"));
         Placement?.Notice(Lang.T("자원 더미가 공격받고 있습니다"), true);
     }
 

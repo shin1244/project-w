@@ -1,30 +1,18 @@
 using System;
-using System.Globalization;
 using System.Linq;
 
-public enum SkillTargetMode { Enemy, Ally, Point, Self }
+// In the order of the server's ABILITY message.
+public enum SkillTargetMode { Point, Self, Enemy, Ally }
 
 public readonly record struct SkillDefinitionSnapshot(uint UnitType, int Slot, string Id,
     SkillTargetMode Target, float Range, float Cooldown, bool MovesCaster)
 {
-    public static bool TryParse(string[] parts, out SkillDefinitionSnapshot value)
+    public static bool TryRead(MessageReader fields, out SkillDefinitionSnapshot snapshot)
     {
-        value = default;
-        if (parts.Length != 9 || parts[0] != "ABILITY" || parts[1] != "UNIT" ||
-            !uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) ||
-            !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out int slot) || slot > 4 ||
-            parts[4].Length is < 1 or > 64 || !parts[4].All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ||
-            !float.TryParse(parts[6], NumberStyles.Float, CultureInfo.InvariantCulture, out float range) || !float.IsFinite(range) || range < 0 ||
-            !float.TryParse(parts[7], NumberStyles.Float, CultureInfo.InvariantCulture, out float cooldown) || !float.IsFinite(cooldown) || cooldown < 0 ||
-            parts[8] is not ("0" or "1")) return false;
-        SkillTargetMode? mode = parts[5] switch
-        {
-            "ENEMY" => SkillTargetMode.Enemy, "ALLY" => SkillTargetMode.Ally,
-            "POINT" => SkillTargetMode.Point, "SELF" => SkillTargetMode.Self, _ => null
-        };
-        if (!mode.HasValue) return false;
-        value = new(type, slot, parts[4], mode.Value, range, cooldown, parts[8] == "1");
-        return true;
+        bool building = fields.Word(2) == 1;
+        snapshot = new(fields.UInt(), (int)fields.UInt(), fields.Text(), (SkillTargetMode)fields.Word(4), fields.Float(), fields.Float(), fields.Bool());
+        return fields.Done && !building && snapshot.Slot is >= 0 and <= 4 && snapshot.Range >= 0 && snapshot.Cooldown >= 0 &&
+            snapshot.Id.Length is >= 1 and <= 64 && snapshot.Id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }
 

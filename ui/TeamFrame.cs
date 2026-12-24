@@ -53,12 +53,11 @@ public partial class TeamFrame : PanelContainer
         Refresh();
     }
 
-    public void HandleUnit(string[] parts)
+    public void HandleUnit(UnitSnapshot unit)
     {
-        if (!_active || parts.Length != 7 ||
-            !uint.TryParse(parts[1], out uint type) || !uint.TryParse(parts[2], out uint id) || id == 0 ||
-            !uint.TryParse(parts[3], out uint owner) || !uint.TryParse(parts[6], out uint team)) return;
-        if (!UnitCatalog.IsPilot(type) || team != _team || owner == 0 || owner == _localPlayer) return;
+        if (!_active) return;
+        var (type, id, owner, _, team) = unit;
+        if (!UnitCatalog.IsPilot(type) || team != _team || owner == _localPlayer) return;
         Mate mate = Get(owner);
         if (mate.UnitId == id && mate.Type == type) return;
         mate.UnitId = id; mate.Type = type; mate.Dead = false; mate.RespawnTick = null;
@@ -81,9 +80,9 @@ public partial class TeamFrame : PanelContainer
     }
 
     // REMOVE is a death; allies are never hidden from their own team.
-    public void HandleRemove(string[] parts)
+    public void HandleRemove(uint id)
     {
-        if (parts.Length != 2 || parts[0] != "REMOVE" || !uint.TryParse(parts[1], out uint id) || Find(id) is not Mate mate) return;
+        if (Find(id) is not Mate mate) return;
         mate.UnitId = 0; mate.Dead = true; mate.Hp = 0;
         Refresh();
     }

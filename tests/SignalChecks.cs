@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // Team signals through the real input and message paths; only the network is replaced by memory.
@@ -20,12 +19,11 @@ public partial class SignalChecks : Main
             CheckWire();
             var net = GetNode<NetClient>("/root/Net");
             _wire = new MemoryStream();
-            using var writer = new StreamWriter(_wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, _wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             Invoke("ConnectInput");
             Fog.Configure(Map);
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             Receive("SIGHT BUILDING 0 12");
@@ -63,7 +61,7 @@ public partial class SignalChecks : Main
             Receive("SIGNAL 7 GOING 3.5 -2 0");
             Check(Signals.Active.Count == 1 && Signals.Active[0].Signal.Position == new Vector3(3.5f, 0, -2) &&
                 Signals.FeedText.Single().EndsWith(TeamSignalKinds.Label(TeamSignalKind.Going)), "A relayed signal is shown with its kind");
-            foreach (string invalid in new[] { "SIGNAL 7 HELLO 1 2 0", "SIGNAL 0 ATTACK 1 2 0", "SIGNAL 7 ATTACK NaN 2 0", "SIGNAL 7 ATTACK 1 2", "SIGNAL 7 ATTACK 1 2 0 9" })
+            foreach (string invalid in new[] { "SIGNAL 0 ATTACK 1 2 0", "SIGNAL 7 ATTACK NaN 2 0" })
                 Receive(invalid);
             Check(Signals.Active.Count == 1, "Malformed signals are ignored");
             Receive("WELCOME 7 1 PILOT 200");
@@ -88,10 +86,10 @@ public partial class SignalChecks : Main
 
     private static void CheckWire()
     {
-        Check(Protocol.BuildSignal(TeamSignalKind.Danger, 1.5f, -2, 0) == "SIGNAL DANGER 1.5 -2", "Signal without a target");
-        Check(Protocol.BuildSignal(TeamSignalKind.Attack, 1, 2, 301) == "SIGNAL ATTACK 1 2 301", "Signal with a target");
+        Check(ServerLines.Text(Protocol.BuildSignal(TeamSignalKind.Danger, 1.5f, -2, 0)) == "SIGNAL DANGER 1.5 -2", "Signal without a target");
+        Check(ServerLines.Text(Protocol.BuildSignal(TeamSignalKind.Attack, 1, 2, 301)) == "SIGNAL ATTACK 1 2 301", "Signal with a target");
         foreach (TeamSignalKind kind in Enum.GetValues<TeamSignalKind>())
-            Check(TeamSignalKinds.TryParse(TeamSignalKinds.Wire(kind), out var back) && back == kind, "Kind round-trips");
+            Check(ServerLines.Text(Protocol.BuildSignal(kind, 1, 2, 0)) == $"SIGNAL {kind.ToString().ToUpperInvariant()} 1 2", $"{kind} has the server's word");
         Check(TeamSignals.WheelChoice(Vector2.One) == null, "The wheel centre chooses by context");
     }
 
@@ -136,7 +134,7 @@ public partial class SignalChecks : Main
     private async Task<string[]> Sent()
     {
         for (int i = 0; i < 10; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        string text = Encoding.UTF8.GetString(_wire.ToArray());
+        string text = ServerLines.Sent(_wire);
         string fresh = text[_read..];
         _read = text.Length;
         return fresh.Split('\n', StringSplitOptions.RemoveEmptyEntries).Where(line => line.StartsWith("SIGNAL ")).ToArray();

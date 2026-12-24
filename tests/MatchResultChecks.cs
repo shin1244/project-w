@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 
 public partial class MatchResultChecks : Main
 {
@@ -14,27 +13,26 @@ public partial class MatchResultChecks : Main
     {
         try
         {
-            foreach (string invalid in new[] { "MATCH_END", "MATCH_END 3 BASE_DESTROYED 1", "MATCH_END 0 BASE_DESTROYED 1",
-                "MATCH_END 1 TIME_LIMIT 1", "MATCH_END 0 TIME_LIMIT -1", "MATCH_END 1 UNKNOWN 3", "MATCH_END 1 BASE_DESTROYED 1 extra" })
-                Check(!MatchResultSnapshot.TryParse(invalid.Split(' '), out _), "invalid result accepted");
-            Check(new MatchResultSnapshot(1, "BASE_DESTROYED", 123).Title(1) == Lang.T("승리") &&
-                new MatchResultSnapshot(2, "BASE_DESTROYED", 123).Title(1) == Lang.T("패배") &&
-                new MatchResultSnapshot(0, "BOTH_BASES", 123).Title(1) == Lang.T("무승부"), "wrong perspective");
+            foreach (string invalid in new[] { "MATCH_END 3 BASE_DESTROYED 1", "MATCH_END 0 BASE_DESTROYED 1",
+                "MATCH_END 1 TIME_LIMIT 1" })
+                Check(!MatchResultSnapshot.TryRead(ServerLines.Fields(invalid), out _), "invalid result accepted");
+            Check(new MatchResultSnapshot(1, MatchEndReason.BaseDestroyed, 123).Title(1) == Lang.T("승리") &&
+                new MatchResultSnapshot(2, MatchEndReason.BaseDestroyed, 123).Title(1) == Lang.T("패배") &&
+                new MatchResultSnapshot(0, MatchEndReason.BothBases, 123).Title(1) == Lang.T("무승부"), "wrong perspective");
             var net = GetNode<NetClient>("/root/Net");
             var session = GetNode<MatchSession>("/root/MatchSession");
             session.RememberAddress = false;
             using var wire = new MemoryStream();
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", Private).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", Private).SetValue(net, wire);
             typeof(Main).GetField("_net", Private).SetValue(this, net);
             typeof(Main).GetField("_matchSession", Private).SetValue(this, session);
             InvokeMain("ConnectInput");
-            foreach (string line in new[] { $"MAP 3 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 COMMANDER", "UNIT 1 101 7 0 -8 1" })
+            foreach (string line in new[] { $"MAP 4 {Map.MapHash}", "WORLD_READY", "WELCOME 7 1 COMMANDER", "UNIT 1 101 7 0 -8 1" })
                 ServerLines.Receive(this, line);
-            InvokeMain("SendCommand", "MOVE 1 1 101");
+            InvokeMain("SendCommand", Protocol.BuildMove(new uint[] { 101 }, 1, 1));
             long before = wire.Length;
             ServerLines.Receive(this, "MATCH_END 1 BASE_DESTROYED 558");
-            InvokeMain("SendCommand", "MOVE 5 5 101");
+            InvokeMain("SendCommand", Protocol.BuildMove(new uint[] { 101 }, 5, 5));
             ServerLines.Receive(this, "MATCH_END 2 BASE_DESTROYED 559");
             InvokeMain("OnConnectionClosed", "server finished");
             Check(wire.Length == before && Result?.Winner == 1 && session.Result == Result &&

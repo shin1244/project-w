@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using System.IO;
-using System.Text;
 using System.Globalization;
 
 // Runs the existing message handler without connecting to a real game server.
@@ -50,7 +49,6 @@ public partial class UnitSceneChecks : Main
             Receive("POS 202 10.25 -7.5");
             Check(nailer.GlobalPosition.IsEqualApprox(new Vector3(10.25f, 0, -7.5f)), "POS routes by ID");
             Check(rammer.GlobalPosition.IsEqualApprox(new Vector3(-6, 0, 4)), "Other unit unaffected");
-            Receive("UNIT 2 broken 7 0 0 1");
             Check(Units.GetChildCount() == 2 && float.IsFinite(nailer.GlobalPosition.X), "Malformed data ignored");
 
             await CheckRangedFeedback(nailer);
@@ -260,9 +258,8 @@ public partial class UnitSceneChecks : Main
     private async Task CheckAttack(PlayerInput input, Camera3D camera, Unit rammer, Unit enemy)
     {
         using var sent = new MemoryStream();
-        using var writer = new StreamWriter(sent, new UTF8Encoding(false), 1024, true) { AutoFlush = true };
         var net = new NetClient();
-        typeof(NetClient).GetField("_writer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, writer);
+        typeof(NetClient).GetField("_stream", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, sent);
         typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, net);
         Action<Node3D> attack = target => Units.RequestAttack(target);
         Action<Node3D, Vector3> right = Units.RequestContextOrder;
@@ -272,8 +269,7 @@ public partial class UnitSceneChecks : Main
         input.ContextClicked += right;
 
 
-        string[] Lines() => Encoding.UTF8.GetString(sent.ToArray()).Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Trim()).ToArray();
+        string[] Lines() => ServerLines.Sent(sent).Split('\n', StringSplitOptions.RemoveEmptyEntries).ToArray();
         Vector2 ownPoint = camera.UnprojectPosition(rammer.GlobalPosition + Vector3.Up);
         Vector2 enemyPoint = camera.UnprojectPosition(enemy.GlobalPosition + Vector3.Up);
         Vector2 ground = camera.UnprojectPosition(new Vector3(0, 0, 10));
@@ -392,15 +388,13 @@ public partial class UnitSceneChecks : Main
     private async Task CheckGather(PlayerInput input, Camera3D camera)
     {
         using var sent = new MemoryStream();
-        using var writer = new StreamWriter(sent, new UTF8Encoding(false), 1024, true) { AutoFlush = true };
         var net = new NetClient();
-        typeof(NetClient).GetField("_writer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, writer);
+        typeof(NetClient).GetField("_stream", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, sent);
         typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, net);
         input.ContextClicked += Units.RequestContextOrder;
         input.AttackTargetClicked += Units.RequestAttack;
         input.AttackGroundClicked += Units.RequestAttackMove;
-        string[] Lines() => Encoding.UTF8.GetString(sent.ToArray()).Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Trim()).ToArray();
+        string[] Lines() => ServerLines.Sent(sent).Split('\n', StringSplitOptions.RemoveEmptyEntries).ToArray();
 
         var resources = new ResourceManager { OakScene = GD.Load<PackedScene>("res://resources/trees/Oak.tscn") };
         AddChild(resources);
@@ -519,9 +513,8 @@ public partial class UnitSceneChecks : Main
 
         // Exercise Main's actual MOVE handler and writer, without a game server.
         using var sent = new MemoryStream();
-        using var writer = new StreamWriter(sent, new UTF8Encoding(false), 1024, true) { AutoFlush = true };
         var net = new NetClient();
-        typeof(NetClient).GetField("_writer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, writer);
+        typeof(NetClient).GetField("_stream", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(net, sent);
         typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, net);
         Action<Node3D, Vector3> sendMove = Units.RequestContextOrder;
         input.ContextClicked += sendMove;
@@ -531,7 +524,7 @@ public partial class UnitSceneChecks : Main
         Button(input, end, MouseButton.Left, false);
         Click(input, camera.UnprojectPosition(new Vector3(3, 0, 8)), MouseButton.Right);
         await FlushPhysics();
-        string[] command = Encoding.UTF8.GetString(sent.ToArray()).Trim().Split(' ');
+        string[] command = ServerLines.Sent(sent).Trim().Split(' ');
         Check(command.Length == 5 && command[0] == "MOVE" &&
             command.Skip(3).ToHashSet().SetEquals(new[] { "101", "303" }), "Drag then right click sends both IDs in one MOVE");
         input.ContextClicked -= sendMove;

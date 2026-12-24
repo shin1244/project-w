@@ -35,16 +35,16 @@ public partial class CommandPanelChecks
         Receive("STOCK 0 61");
         TrainingDefinition accepted = Buildings.TrainingTerms(UnitCatalog.PourCannon).Value;
         foreach (string invalid in new[] { "TRAIN_DEF 5 8 -1 0 1 1 0 0", "TRAIN_DEF 5 8 0 -1 1 1 0 0", "TRAIN_DEF 5 8 0 0 1 -1 0 0",
-            "TRAIN_DEF 5 8 0 0 1 x 0 0", "TRAIN_DEF 5 8 0 0 1 99 0 0",
+            "TRAIN_DEF 5 8 0 0 1 99 0 0",
             "TRAIN_DEF 5 8 0 0 NaN 1 0 0", "TRAIN_DEF 5 8 0 0 Infinity 1 0 0", "TRAIN_DEF 5 8 0 0 -1 1 0 0", "TRAIN_DEF 5 8 0 0 1 1 -1 0",
-            "TRAIN_DEF 5 8 0 0 1 1 NaN 0", "TRAIN_DEF 5 8 0 0 1 1", "TRAIN_DEF 5 8 0 0 1 1 0 0 extra", "TRAIN_DEF 5 8 0 0 1 1 0 -1", "TRAIN_DEF 5 9 0 0 1 1 0 0",
+            "TRAIN_DEF 5 8 0 0 1 1 NaN 0", "TRAIN_DEF 5 8 0 0 1 1 0 -1", "TRAIN_DEF 5 9 0 0 1 1 0 0",
             "TRAIN_DEF 999 8 0 0 1 1 0 0" }) Receive(invalid);
         Check(Buildings.TrainingTerms(UnitCatalog.PourCannon) == accepted && !_slots[8].Disabled,
             "Malformed training definitions cannot partially replace accepted terms");
         long wire = _wire.Length;
         KeyStroke(input, Key.W);
         Check(_commands.Count == before + 1 && _commands[^1] == "TRAIN 9300 5" &&
-            System.Text.Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)wire)) == "TRAIN 9300 5" + System.Environment.NewLine &&
+            ServerLines.Sent(_wire, wire) == "TRAIN 9300 5\n" &&
             Buildings.CommanderWood == 61 && Buildings.CommanderOil == 23,
             "Workshop W sends one framed TRAIN and does not optimistically spend resources");
         // The flame automaton (type 4) and the refueler (type 6) were removed; an old server's terms for them open no button.
@@ -113,8 +113,7 @@ public partial class CommandPanelChecks
         Receive("REMOVE 9205");
         SiegeSnapshot acceptedSiege = pourCannon.Siege.Value;
         foreach (string invalid in new[] { "SIEGE_STATE 9201 MOBILE 1 2", "SIEGE_STATE 9201 DEPLOYED 0 2",
-            "SIEGE_STATE 9201 DEPLOYING 10 10", "SIEGE_STATE 9201 PACKING 20 10", "SIEGE_STATE 9201 UNKNOWN 0 0",
-            "SIEGE_STATE 9201 MOBILE 0 0 extra", "SIEGE_STATE 9201 DEPLOYING -1 10" }) Receive(invalid);
+            "SIEGE_STATE 9201 DEPLOYING 10 10", "SIEGE_STATE 9201 PACKING 20 10" }) Receive(invalid);
         Check(pourCannon.Siege == acceptedSiege, "Malformed siege state preserves the last valid mode");
         SelectUnit(9202);
         Units.TryGetUnit(9201, out pourCannon);
@@ -129,7 +128,7 @@ public partial class CommandPanelChecks
         wire = _wire.Length;
         KeyStroke(input, Key.Z);
         Check(_commands[^1] == "SIEGE 1 9201 9202" && pourCannon.Siege == acceptedSiege &&
-            System.Text.Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)wire)) == "SIEGE 1 9201 9202" + System.Environment.NewLine,
+            ServerLines.Sent(_wire, wire) == "SIEGE 1 9201 9202\n",
             "Mixed combat selection toggles only owned artillery once, with no optimistic mode change");
         SelectUnit(9201);
         Receive("SIEGE_STATE 9201 DEPLOYING 80 100");

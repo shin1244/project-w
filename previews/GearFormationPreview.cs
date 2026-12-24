@@ -21,7 +21,7 @@ public partial class GearFormationPreview : Main
         {
             typeof(Main).GetField("_net", Private).SetValue(this, GetNode<NetClient>("/root/Net"));
             typeof(Main).GetMethod("ConnectInput", Private).Invoke(this, null);
-            Map.AcceptMap(new[] { "MAP", "3", Map.MapHash });
+            Map.AcceptMap(ServerLines.Fields($"MAP 4 {Map.MapHash}"));
             Map.CompleteSync();
             Fog.Configure(Map);
             Receive("WELCOME 7 1 COMMANDER");
@@ -31,7 +31,7 @@ public partial class GearFormationPreview : Main
             Receive("GEAR_OPTION 102 0 140 540");
             Receive("GEAR_UPGRADE 103 100 2 3 1 0 200 2 200");
             Receive("GEAR_UPGRADE 104 100 2 5 9 0 200 2 200");
-            Receive("TEAM_TIER 1 2 0 0 0 0");
+            Receive("TEAM_TIER 1 2 0 0 0 0 0 0 0");
             for (int lane = 0; lane < _lanes.Length; lane++) SendLane(lane);
             Receive($"STOCK 0 {_wood}");
             Receive("STOCK 2 600");
@@ -70,9 +70,9 @@ public partial class GearFormationPreview : Main
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
 
-    private void PurchasePreview(string command)
+    private void PurchasePreview(ClientCommand command)
     {
-        string[] parts = command.Split(' ');
+        string[] parts = ServerLines.Text(command).Split(' ');
         int lane = int.Parse(parts[1]);
         if (parts[0] == "GEAR_MOVE")
         {

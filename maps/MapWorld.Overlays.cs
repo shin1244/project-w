@@ -1,5 +1,4 @@
 using Godot;
-using System.Globalization;
 
 // 경기 중에 바뀌는 바닥 표시: 우리 팀 채집·저장 구역(LoggingZones 두 장)과
 // 채집 구역에 걸친 나무의 테두리, 저장 구역의 자원 더미(ResourcePiles).
@@ -60,18 +59,18 @@ public partial class MapWorld
 
     // LOG_ZONE_ROW(채집)·STORE_ZONE_ROW(저장) z [x 칸수 …]: 그 줄에서 그 종류 구역 전부.
     // 묶음이 없으면 그 줄에 그 구역이 없습니다.
-    public bool ApplyZoneRow(string[] parts, ZoneKind kind)
+    public bool ApplyZoneRow(MessageReader fields, ZoneKind kind)
     {
-        string name = kind == ZoneKind.Store ? "STORE_ZONE_ROW" : "LOG_ZONE_ROW";
-        if (!_accepted || kind == ZoneKind.None || parts.Length < 2 || parts.Length % 2 != 0 || !Cell(parts[1], out int z) || z >= GridSize.Y)
-            return Fail(Lang.F("잘못된 {0} 메시지", name));
+        int z = (int)fields.UInt();
         var row = new bool[GridSize.X];
-        for (int i = 2; i < parts.Length; i += 2)
+        bool valid = _accepted && kind != ZoneKind.None && z >= 0 && z < GridSize.Y;
+        for (int runs = fields.Entries(); runs > 0 && valid; runs--)
         {
-            if (!Cell(parts[i], out int x) || !Cell(parts[i + 1], out int count) || count < 1 || x + count > GridSize.X)
-                return Fail(Lang.F("잘못된 {0} 메시지", name));
-            for (int dx = 0; dx < count; dx++) row[x + dx] = true;
+            uint x = fields.UInt(), count = fields.UInt();
+            valid = count >= 1 && (ulong)x + count <= (ulong)GridSize.X;
+            if (valid) System.Array.Fill(row, true, (int)x, (int)count);
         }
+        if (!valid || !fields.Done) return Fail(Lang.F("잘못된 {0} 메시지", kind == ZoneKind.Store ? "STORE_ZONE_ROW" : "LOG_ZONE_ROW"));
         LoggingZones layer = ZoneLayer(kind);
         for (int x = 0; x < GridSize.X; x++)
         {
@@ -149,19 +148,16 @@ public partial class MapWorld
 
     // PILE id 팀 종류 cx cz 칸수 양 흘림: 더미 하나가 (cx, cz)부터 칸수×칸수 칸을 덮습니다. 양 0이면 없어졌습니다.
     // 적 더미는 시야 안에 있을 때만 옵니다.
-    public bool ApplyPile(string[] parts)
+    public bool ApplyPile(MessageReader fields)
     {
-        if (!_accepted || parts.Length != 9 ||
-            !uint.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out uint id) || id == 0 ||
-            !uint.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out uint type) ||
-            !Cell(parts[4], out int x) || !Cell(parts[5], out int z) || !Cell(parts[6], out int side) || side < 1 ||
-            x + side > GridSize.X || z + side > GridSize.Y ||
-            !Cell(parts[7], out int amount) || (parts[8] != "0" && parts[8] != "1"))
-            return Fail(Lang.T("잘못된 PILE 메시지"));
-        if (!uint.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out uint team))
+        uint id = fields.UInt(), team = fields.UInt(), type = fields.UInt();
+        int x = fields.Count(), z = fields.Count(), side = fields.Count(), amount = fields.Count();
+        bool loose = fields.Bool();
+        if (!_accepted || !fields.Done || id == 0 || side < 1 || side > GridSize.X || side > GridSize.Y ||
+            x > GridSize.X - side || z > GridSize.Y - side)
             return Fail(Lang.T("잘못된 PILE 메시지"));
         if (amount == 0) _piles?.Remove(id); // 없어졌거나 시야에서 벗어난 적 더미
-        else _piles?.Set(id, type, new Rect2I(x, z, side, side), amount, parts[8] == "1", team);
+        else _piles?.Set(id, type, new Rect2I(x, z, side, side), amount, loose, team);
         return true;
     }
 
@@ -172,7 +168,4 @@ public partial class MapWorld
         var cell = new Vector2I(Mathf.FloorToInt((point.X - GridOrigin.X) / CellSize), Mathf.FloorToInt((point.Z - GridOrigin.Y) / CellSize));
         return _piles.EnemyAt(cell, localTeam);
     }
-
-    private static bool Cell(string text, out int value) =>
-        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
 }

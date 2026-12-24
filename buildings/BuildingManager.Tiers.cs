@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 
 public partial class BuildingManager
 {
@@ -12,9 +11,9 @@ public partial class BuildingManager
     public bool IsTownHallUpgrading(Building building) => building != null &&
         building.BuildingType == BuildingCatalog.TownHall && TeamTier(building.SideId) is { Upgrading: true } state && state.HallId == building.BuildingId;
 
-    public void HandleTeamTier(string[] parts)
+    public void HandleTeamTier(MessageReader fields)
     {
-        if (!TeamTierSnapshot.TryParse(parts, out var state)) return;
+        if (!TeamTierSnapshot.TryRead(fields, out var state)) return;
         _teamTiers[state.Team] = state;
         RefreshWork();
         RequirementsChanged?.Invoke();
@@ -23,9 +22,9 @@ public partial class BuildingManager
 
     public ArmyUpgradeSnapshot ArmyUpgrade(uint team) => _armyUpgrades.GetValueOrDefault(team, ArmyUpgradeSnapshot.Empty(team));
 
-    public void HandleArmyUpgrade(string[] parts)
+    public void HandleArmyUpgrade(MessageReader fields)
     {
-        if (!ArmyUpgradeSnapshot.TryParse(parts, out var state)) return;
+        if (!ArmyUpgradeSnapshot.TryRead(fields, out var state)) return;
         _armyUpgrades[state.Team] = state;
         RefreshWork();
         RequirementsChanged?.Invoke();
@@ -35,19 +34,18 @@ public partial class BuildingManager
     // Fixed per-level forge research gains of each lane gear type, in type order.
     public IEnumerable<GearUpgradeStep> GearUpgradeSteps => _gearUpgradeSteps.Values;
 
-    public void HandleGearUpgradeStep(string[] parts)
+    public void HandleGearUpgradeStep(MessageReader fields)
     {
-        if (!GearUpgradeStep.TryParse(parts, out var step)) return;
+        if (!GearUpgradeStep.TryRead(fields, out var step)) return;
         _gearUpgradeSteps[step.UnitType] = step;
         ProductionChanged?.Invoke();
     }
 
-    public void HandleCommanderStock(string[] parts)
+    public void HandleCommanderStock(StockSnapshot stock)
     {
-        if (parts.Length != 3 || parts[0] != "STOCK" || parts[1] is not ("0" or "2") ||
-            !long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out long amount)) return;
-        if (parts[1] == "0") CommanderWood = amount;
-        else CommanderOil = amount;
+        if (stock.Resource == (uint)ResourceType.Wood) CommanderWood = stock.Amount;
+        else if (stock.Resource == (uint)ResourceType.Oil) CommanderOil = stock.Amount;
+        else return;
         RequirementsChanged?.Invoke();
     }
 

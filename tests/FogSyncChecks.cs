@@ -54,7 +54,7 @@ public partial class FogSyncChecks : Main
             typeof(Main).GetField("_net", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, net);
             Receive("SIGHT UNIT 0 8");
             Check(Fog.Team == 0, "Fog remains closed before handshake");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Receive("WORLD_READY");
             Receive("WELCOME 7 1 COMMANDER");
             foreach (string definition in new[] { "SIGHT UNIT 0 8", "SIGHT UNIT 1 8", "SIGHT UNIT 2 8", "SIGHT UNIT 100 8", "SIGHT UNIT 101 8", "SIGHT BUILDING 0 12", "SIGHT BUILDING 1 12" }) Receive(definition);
@@ -89,7 +89,7 @@ public partial class FogSyncChecks : Main
             Fog.RefreshVision();
             Check(Fog.IsVisibleAt(new(8.8f, 0, 0)), "Server radius overrides the decorative model size");
             Receive("BODY UNIT 0 0.4");
-            foreach (string bad in new[] { "BODY UNIT 0 NaN", "BODY UNIT 0 -2", "BODY UNIT 0 100 extra", "BODY BUILDING 1 4 NaN", "BODY BUILDING 1 0 0", "BODY OTHER 0 100" }) Receive(bad);
+            foreach (string bad in new[] { "BODY UNIT 0 NaN", "BODY UNIT 0 -2", "BODY BUILDING 1 4 NaN", "BODY BUILDING 1 0 0" }) Receive(bad);
             Fog.RefreshVision();
             Check(!Fog.IsVisibleAt(new(8.8f, 0, 0)), "Body changes invalidate cached contours; malformed definitions are ignored");
 
@@ -127,7 +127,7 @@ public partial class FogSyncChecks : Main
             Fog.RefreshVision();
             Check(knownEnemy.Visible && knownEnemy.IsGhost && !Buildings.CanInspect(knownEnemy),
                 "Server-hidden building stays only as a non-inspectable ghost despite local interpolation");
-            foreach (string bad in new[] { "BUILDING_VISION 302 2", "BUILDING_VISION 302 1 extra", "BUILDING_VISION -1 1", "BUILDING_VISION 0 1" }) Receive(bad);
+            foreach (string bad in new[] { "BUILDING_VISION 0 1" }) Receive(bad);
             Fog.RefreshVision();
             Check(knownEnemy.IsGhost && !Buildings.CanInspect(knownEnemy), "Malformed building visibility is ignored");
             Receive("BUILDING_VISION 302 1");
@@ -161,7 +161,6 @@ public partial class FogSyncChecks : Main
                 !rediscovered.IsUnderConstruction, "Rediscovery restores current state to a fresh building");
             Receive("BUILDING_HIDE 302");
             Receive("BUILDING_HIDE 302");
-            Receive("BUILDING_HIDE 301 extra");
             Check(Buildings.TryGetBuilding(301, out _), "Malformed hide cannot remove an allied building");
             Check(Buildings.GhostBuildings.Count == 1, "Second hide leaves the ghost again");
             Receive("POS 101 55 0");
@@ -187,7 +186,7 @@ public partial class FogSyncChecks : Main
             Unit own = Units.GetNode<Unit>("Unit_101");
             Unit enemy = Units.GetNode<Unit>("Unit_201");
             var commands = new List<string>();
-            Units.CommandRequested += commands.Add;
+            Units.CommandRequested += command => commands.Add(ServerLines.Text(command));
             Units.SelectSingle(own);
             Units.RequestAttack(enemy);
             Receive("STATE 101 ATTACK 0 201 1");
@@ -201,8 +200,6 @@ public partial class FogSyncChecks : Main
             Check(commands.Count == sent, "Cannot attack a hidden stale reference");
             Receive("HIDE 201");
             Receive("HIDE 301");
-            Receive("HIDE 101 extra");
-            Receive("HIDE nope");
             Receive("POS 201 50 50");
             Receive("HP 201 1 60");
             Receive("STATE 201 ATTACK 0 101 99");
@@ -224,7 +221,7 @@ public partial class FogSyncChecks : Main
             Check(returned.IsDying, "REMOVE still uses the normal death effect");
 
             Receive("SIGHT UNIT 0 3");
-            foreach (string bad in new[] { "SIGHT UNIT 0 NaN", "SIGHT UNIT 0 -8", "SIGHT OTHER 0 100", "SIGHT UNIT 0 100 extra" }) Receive(bad);
+            foreach (string bad in new[] { "SIGHT UNIT 0 NaN", "SIGHT UNIT 0 -8" }) Receive(bad);
             Fog.RefreshVision();
             Check(Fog.IsVisibleAt(Vector3.Zero) && !Fog.IsVisibleAt(new Vector3(7, 0, 0)), "Server sight changes apply; invalid settings do not expand vision");
             Receive("POS 101 -20 20");
@@ -233,7 +230,7 @@ public partial class FogSyncChecks : Main
             Receive("REMOVE 301");
             Fog.RefreshVision();
             Check(!Fog.IsVisibleAt(new Vector3(-40, 0, 0)), "Destroyed tower stops granting sight");
-            Receive($"MAP 3 {Map.MapHash}");
+            Receive($"MAP 4 {Map.MapHash}");
             Check(Fog.Team == 0 && !Fog.IsVisibleAt(new Vector3(25, 0, 0)) && Units.LiveUnits.Count == 0 &&
                 !Fog.IsExploredAt(Vector3.Zero) && Buildings.GhostBuildings.Count == 0,
                 "Reconnect resets sight, explored terrain, ghosts and units");
@@ -259,7 +256,7 @@ public partial class FogSyncChecks : Main
         Map.MapPath = "res://tests/fixtures/map-fog-occlusion.json";
         Map.LoadLocalMap();
         Fog.Configure(Map);
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
         Receive("SIGHT UNIT 0 8");
@@ -292,7 +289,7 @@ public partial class FogSyncChecks : Main
         grid.Refresh(Map);
         float corner = grid.RayDistance(new Vector2(-14.5f, -10.5f), Vector2.One.Normalized(), 8);
         Check(Math.Abs(corner - MathF.Sqrt(.5f)) < .0001f, "Closed diagonal corner stops a ray at the first cell boundary");
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive("WELCOME 7 1 COMMANDER");
         Receive("SIGHT UNIT 0 8");

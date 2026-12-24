@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 // 실제 Main 씬에 서버 스냅샷만 주입해 선택에 따른 표시를 확인합니다. 서버에는 연결하지 않습니다.
@@ -23,8 +22,7 @@ public partial class CommandPanelChecks : Main
             typeof(Main).GetField("_net", PrivateInstance).SetValue(this, net);
             using var wire = new MemoryStream();
             _wire = wire;
-            using var writer = new StreamWriter(wire, new UTF8Encoding(false)) { AutoFlush = true };
-            typeof(NetClient).GetField("_writer", PrivateInstance).SetValue(net, writer);
+            typeof(NetClient).GetField("_stream", PrivateInstance).SetValue(net, wire);
             InvokeMain("ConnectInput");
             Fog.Configure(Map);
             Check(Map.HasMap && Map.SyncError == null, "The real Main scene loads its map");
@@ -32,7 +30,7 @@ public partial class CommandPanelChecks : Main
                 Commands.Buildings == Buildings, "Main wires the command panel to the live selection managers");
             Check(GetNode<PlayerInput>("PlayerInput").Commands == Commands,
                 "PlayerInput routes construction hotkeys through the command panel");
-            Units.CommandRequested += _commands.Add;
+            Units.CommandRequested += command => _commands.Add(ServerLines.Text(command));
             Units.CommandRequested += command => InvokeMain("SendCommand", command);
             for (int number = 1; number <= 12; number++)
                 _slots.Add(number, Commands.GetNode<Button>($"Slots/Slot{number}"));
@@ -142,8 +140,8 @@ public partial class CommandPanelChecks : Main
             long sentBeforeSyncGate = _wire.Length;
             _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
             Check(_wire.Length == sentBeforeSyncGate, "Main blocks training transmission before world synchronization");
-            Buildings.HandleRequirements("REQUIRES UNIT 0 5".Split(' '));
-            Receive($"MAP 3 {Map.MapHash}");
+            Buildings.HandleRequirements(ServerLines.Fields("REQUIRES UNIT 0 5"));
+            Receive($"MAP 4 {Map.MapHash}");
             Expect("A new map synchronization clears the previous selection");
             Check(Buildings.UnitRequirementBlockReason(0) == null, "New sessions discard old requirement definitions");
             Check(Buildings.TrainingTerms(UnitCatalog.PourCannon) == null,
@@ -151,7 +149,7 @@ public partial class CommandPanelChecks : Main
             Check(Buildings.ItemResearch(1) == null && Buildings.ItemResearch(2) == null &&
                 Buildings.RammerPlate(1) == null && Buildings.RammerPlate(2) == null,
                 "Map synchronization discards both teams' lab and forge research unlocks, progress and costs");
-            Receive("TEAM_TIER 2 3 203 0 0 0");
+            Receive("TEAM_TIER 2 3 203 0 0 0 0 0 0");
             Check(Buildings.BuildingRequirementBlockReason(BuildingCatalog.Workshop) == Lang.T("건설 조건 수신 대기") &&
                 Buildings.BuildingRequirementBlockReason(BuildingCatalog.ResearchLab) == Lang.T("건설 조건 수신 대기"),
                 "Map synchronization discards tier definitions even if a new team tier has already arrived");
@@ -185,7 +183,7 @@ public partial class CommandPanelChecks : Main
             Receive("REQUIRES_TIER BUILDING 8 2");
             Receive("REQUIRES_TIER BUILDING 9 2");
             Check(_slots[4].Disabled && _slots[5].Disabled, "Fresh definitions cannot reuse the previous session's unlocked tier");
-            Receive("TEAM_TIER 2 2 204 0 0 0");
+            Receive("TEAM_TIER 2 2 204 0 0 0 0 0 0");
             Check(!_slots[4].Disabled && !_slots[5].Disabled, "Reconnect unlocks construction after fresh definitions and team state");
             InvokeMain("OnConnectionClosed", "Command panel test disconnect");
             Expect("Disconnect clears the visible commands");
@@ -222,14 +220,14 @@ public partial class CommandPanelChecks : Main
         Receive("BUILDING 4 901 1 -12 12 0");
         Receive("BUILDING 5 902 2 12 12 0");
         Receive("BUILDING 5 903 1 0 12 0");
-        Receive("CONSTRUCTION 903 99");
+        Receive("CONSTRUCTION 903 99 0");
         SelectBuilding(901);
         int sent = _commands.Count;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
         Units.RequestTrain(UnitCatalog.Rammer);
         Check(_slots[7].Disabled && !_slots[8].Disabled && _slots[7].TooltipText.Contains(Lang.T("병기연구소")) &&
             _commands.Count == sent, "Enemy and incomplete prerequisites do not unlock training or direct commands");
-        Receive("CONSTRUCTION 903 100");
+        Receive("CONSTRUCTION 903 100 0");
         Check(!_slots[7].Disabled, "Completion immediately refreshes the selected producer");
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
         Check(_commands.Count == sent + 1 && _commands[^1] == "TRAIN 901 1", "Unlocked training uses the normal request path");
@@ -237,7 +235,6 @@ public partial class CommandPanelChecks : Main
         Receive("REMOVE 903");
         Check(_slots[7].Disabled && Buildings.SelectedBuilding.ProductionQueue.Count == 1,
             "Destroying a prerequisite locks new training without removing already queued work");
-        Receive("REQUIRES UNIT 1 4 invalid");
         Check(_slots[7].Disabled, "Malformed requirements cannot partially replace a valid definition");
         Receive("REQUIRES UNIT 1");
         Check(!_slots[7].Disabled, "An explicit empty requirement list restores training");
@@ -255,9 +252,9 @@ public partial class CommandPanelChecks : Main
         Receive("BUILDING 4 904 2 0 12 0");
         Check(_slots[5].Disabled, "Enemy prerequisites do not unlock construction");
         Receive("BUILDING 4 904 1 0 12 0");
-        Receive("CONSTRUCTION 904 0");
+        Receive("CONSTRUCTION 904 0 0");
         Check(_slots[5].Disabled, "Construction sites do not count as complete prerequisites");
-        Receive("CONSTRUCTION 904 100");
+        Receive("CONSTRUCTION 904 100 0");
         Check(!_slots[5].Disabled && Commands.IsBuildMenuOpen, "Completion unlocks the existing open menu");
         Receive("BUILDING 4 905 1 8 12 0");
         Receive("REMOVE 904");
@@ -303,7 +300,7 @@ public partial class CommandPanelChecks : Main
         Building hall = Units.PanelProducer(UnitCatalog.Crew);
         Check(hall?.BuildingId == 201, "The panel trains workers at the friendly hall");
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildTrain(201, UnitCatalog.Crew),
+        Check(_commands.Count == sent + 1 && _commands[^1] == ServerLines.Text(Protocol.BuildTrain(201, UnitCatalog.Crew)),
             "Q on the production panel trains a worker without selecting the hall");
         sent = _commands.Count;
         _slots[11].EmitSignal(BaseButton.SignalName.Pressed);
@@ -311,16 +308,16 @@ public partial class CommandPanelChecks : Main
         CheckProductionPages();
 
         // 우클릭: 지형은 병력 공용 랠리, Ctrl(크루)은 우리 HQ마다 RALLY. 서버 ARMY_RALLY가 오면 흰 선을 긋습니다.
-        Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), false) && _commands[^1] == Protocol.BuildArmyRally(3, -4),
+        Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), false) && _commands[^1] == ServerLines.Text(Protocol.BuildArmyRally(3, -4)),
             "A production-panel right-click on the ground sets the shared army rally");
-        Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), true) && _commands[^1] == Protocol.BuildRallyMove(201, 3, -4),
+        Check(Units.RequestProductionRally(null, new Vector3(3, 0, -4), true) && _commands[^1] == ServerLines.Text(Protocol.BuildRallyMove(201, 3, -4)),
             "Ctrl+right-click sets the worker rally on every friendly hall");
         sent = _commands.Count;
-        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "MOVE", "3", "-4" }) && Buildings.ArmyRally == new Vector3(3, 0, -4),
+        Check(Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY MOVE 3 -4")) && Buildings.ArmyRally == new Vector3(3, 0, -4),
             "ARMY_RALLY MOVE stores the shared army rally");
-        Check(!Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "MOVE", "nan", "1" }) && !Buildings.HandleArmyRally(new[] { "ARMY_RALLY" }) &&
+        Check(!Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY MOVE nan 1")) &&
             Buildings.ArmyRally == new Vector3(3, 0, -4), "Malformed ARMY_RALLY is rejected without changing the rally");
-        Check(Buildings.HandleArmyRally(new[] { "ARMY_RALLY", "CLEAR" }) && Buildings.ArmyRally == null, "ARMY_RALLY CLEAR removes it");
+        Check(Buildings.HandleArmyRally(ServerLines.Fields("ARMY_RALLY CLEAR")) && Buildings.ArmyRally == null, "ARMY_RALLY CLEAR removes it");
         Check(_commands.Count == sent, "Receiving the rally sends nothing");
         CheckEscortOrders();
         Check(Commands.ProductionView, "The commander is back on the production panel after the escort checks");
@@ -470,7 +467,6 @@ public partial class CommandPanelChecks : Main
         sent = _commands.Count;
         ArmyCount.Step(-1);
         Check(_commands.Count == sent && ArmyCount.CrewTarget == 0, "The target never goes below 0");
-        Receive("CREW_TARGET x");
         Check(ArmyCount.CrewTarget == 0, "A malformed CREW_TARGET is ignored");
     }
 
@@ -526,7 +522,7 @@ public partial class CommandPanelChecks : Main
         foreach (uint id in new uint[] { 955, 956, 957, 958 }) Receive($"JOB {id} 0");
         int sent = _commands.Count;
         JobList.GetNode<Button>("Content/Rows/Row0/Cancel").EmitSignal(BaseButton.SignalName.Pressed);
-        Check(_commands.Count == sent + 1 && _commands[^1] == Protocol.BuildCancelJob(950), "✕ cancels that job");
+        Check(_commands.Count == sent + 1 && _commands[^1] == ServerLines.Text(Protocol.BuildCancelJob(950)), "✕ cancels that job");
         foreach (uint id in new uint[] { 950, 951, 952 }) Receive($"JOB {id} 0");
         Check(!JobList.Visible, "The list hides once every job is done");
     }
@@ -625,7 +621,7 @@ public partial class CommandPanelChecks : Main
         Placement.Cancel();
         KeyStroke(input, Key.X);
         ExpectTierTwoMenu("X opens the tier-two construction menu");
-        Receive("TEAM_TIER 1 3 201 0 0 0");
+        Receive("TEAM_TIER 1 3 201 0 0 0 0 0 0");
         int before = _commands.Count;
         Check(_slots[4].Disabled && _slots[5].Disabled && _slots[7].Disabled && _slots[8].Disabled &&
             !Units.RequestBuild(BuildingCatalog.Workshop, Vector3.Zero, 101) &&
@@ -640,23 +636,23 @@ public partial class CommandPanelChecks : Main
         Receive("REQUIRES_TIER BUILDING 11 3");
         Buildings.ResetTeamTiers();
         Check(_slots[4].Disabled && _slots[5].Disabled && _slots[7].Disabled && _slots[8].Disabled, "Missing team state counts as tier one");
-        Receive("TEAM_TIER 1 1 201 2 4 9");
-        Receive("TEAM_TIER 2 3 203 0 0 0");
+        Receive("TEAM_TIER 1 1 201 2 4 9 37 11 13");
+        Receive("TEAM_TIER 2 3 203 0 0 0 0 0 0");
         Check(_slots[4].Disabled && _slots[5].Disabled && _slots[7].Disabled && _slots[8].Disabled,
             "An ongoing upgrade and the enemy team's completed tier cannot unlock local construction");
         foreach (string invalid in new[] { "REQUIRES_TIER BUILDING 8 0", "REQUIRES_TIER BUILDING 8 4",
-            "REQUIRES_TIER BUILDING 8 -1", "REQUIRES_TIER BUILDING 8 bad", "REQUIRES_TIER BUILDING 8 1 extra",
-            "REQUIRES_TIER UNIT 8 1", "REQUIRES_TIER BUILDING bad 1" }) Receive(invalid);
+            "REQUIRES_TIER BUILDING 8 -1",
+            "REQUIRES_TIER UNIT 8 1" }) Receive(invalid);
         _slots[4].EmitSignal(BaseButton.SignalName.Pressed);
         KeyStroke(input, Key.A);
         Check(Commands.IsBuildMenuOpen && !Placement.Active && _commands.Count == before,
             "Malformed definitions, locked buttons and shortcuts cannot request a building");
 
-        Receive("TEAM_TIER 1 2 201 3 7 11");
+        Receive("TEAM_TIER 1 2 201 3 7 11 37 11 13");
         Check(_slots[4].Disabled && !_slots[5].Disabled && !_slots[7].Disabled && _slots[8].Disabled &&
             _slots[4].TooltipText.Contains(Lang.F("HQ {0}티어 완료 필요", 3)) && _slots[8].TooltipText.Contains(Lang.F("HQ {0}티어 완료 필요", 3)),
             "Each button follows its own server-defined completed tier while the next upgrade runs");
-        Receive("TEAM_TIER 1 3 201 0 0 0");
+        Receive("TEAM_TIER 1 3 201 0 0 0 0 0 0");
         Check(!_slots[4].Disabled && !_slots[5].Disabled && !_slots[7].Disabled && !_slots[8].Disabled,
             "Completion immediately unlocks an already-open construction menu");
 
@@ -686,7 +682,7 @@ public partial class CommandPanelChecks : Main
         finally { Commands.BuildRequested -= requested.Add; }
 
         Check(Placement.Begin(BuildingCatalog.Workshop), "The unlocked workshop can begin placement");
-        Receive("TEAM_TIER 1 2 201 0 0 0");
+        Receive("TEAM_TIER 1 2 201 0 0 0 0 0 0");
         before = _commands.Count;
         Placement.TryPlace(Units.Camera.UnprojectPosition(new Vector3(-20, 0, 2)));
         Check(!Placement.CanPlace && !Units.RequestBuild(BuildingCatalog.Workshop, Vector3.Zero, 101) && _commands.Count == before,
@@ -699,14 +695,14 @@ public partial class CommandPanelChecks : Main
     private void CheckTownHallTiers()
     {
         SelectBuilding(201);
-        Receive("TEAM_TIER 1 1 201 0 0 0");
+        Buildings.ResetTeamTiers();
         Receive("STOCK 0 37");
         Receive("STOCK 2 11");
         int sent = _commands.Count;
         _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
         Units.RequestUpgradeTownHall();
         Check(_slots[1].Disabled && _commands.Count == sent && !Buildings.TeamTier(1).HasUpgradeTerms &&
-            _slots[1].TooltipText.Contains(Lang.T("업그레이드 정보 수신 대기")), "Legacy tier snapshots display state but cannot guess upgrade costs");
+            _slots[1].TooltipText.Contains(Lang.T("업그레이드 정보 수신 대기")), "Upgrade costs are never guessed before the server sends them");
         Receive("TEAM_TIER 1 1 201 0 0 0 37 11 13");
         Receive("STOCK 0 36");
         Units.RequestUpgradeTownHall();
@@ -720,7 +716,7 @@ public partial class CommandPanelChecks : Main
         Units.RequestUpgradeTownHall();
         Check(_slots[1].Disabled && _commands.Count == sent && _slots[1].TooltipText.Contains(Lang.T("기름 부족")),
             "Insufficient oil blocks hotkey, button and direct upgrade requests even with enough wood");
-        foreach (string invalid in new[] { "STOCK 2 -1", "STOCK 2 oil", "STOCK 2 11 extra", "STOCK 2 999999999999999999999" }) Receive(invalid);
+        foreach (string invalid in new[] { "STOCK 2 -1" }) Receive(invalid);
         Check(Buildings.CommanderOil == 10 && _slots[1].Disabled, "Malformed oil snapshots cannot unlock an upgrade");
         Receive("STOCK 2 11");
         Check(!_slots[1].Disabled, "Receiving enough oil immediately unlocks the selected hall");
@@ -732,7 +728,7 @@ public partial class CommandPanelChecks : Main
         Check(_commands.Count == sent + 1 && _commands[^1] == "UPGRADE_TOWNHALL 201" &&
             Buildings.TeamTier(1).Tier == 1 && Buildings.CommanderWood == 37 && Buildings.CommanderOil == 11,
             "Z sends exactly the selected hall, without predicting tier or charging either resource");
-        Receive("TEAM_TIER 1 1 201 2 6.5 13 37 11 13");
+        Receive("TEAM_TIER 1 1 201 2 7 14 37 11 13");
         sent = _commands.Count;
         _slots[1].EmitSignal(BaseButton.SignalName.Pressed);
         Units.RequestUpgradeTownHall();
@@ -741,15 +737,12 @@ public partial class CommandPanelChecks : Main
         Check(_slots[1].Disabled && _slots[7].Disabled && progress.Value == 50 && progress.IsVisibleInTree() &&
             _commands.Count == sent, "Server progress disables duplicate upgrade and worker production");
         TeamTierSnapshot accepted = Buildings.TeamTier(1);
-        foreach (string invalid in new[] { "TEAM_TIER 1 1 201 3 6.5 13", "TEAM_TIER 1 1 201 2 14 13", "TEAM_TIER 1 1 201 0 1 13",
-            "TEAM_TIER 1 4 201 0 0 0", "TEAM_TIER 1 1 201 2 NaN 13", "TEAM_TIER 1 1 201 0 0 0 -1 11 13",
-            "TEAM_TIER 1 1 201 0 0 0 37 -1 13", "TEAM_TIER 1 1 201 0 0 0 37 11 NaN", "TEAM_TIER 1 1 201 0 0 0 37 11 0",
-            "TEAM_TIER 1 1 201 0 0 0 37 11", "TEAM_TIER 1 3 201 0 0 0 37 11 13", "TEAM_TIER 1 1 201 0 0 0 37 11 13 extra" }) Receive(invalid);
+        foreach (string invalid in new[] { "TEAM_TIER 1 1 201 3 7 14 37 11 13", "TEAM_TIER 1 1 201 2 14 13 37 11 13", "TEAM_TIER 1 1 201 0 1 13 0 0 0",
+            "TEAM_TIER 1 4 201 0 0 0 0 0 0", "TEAM_TIER 1 1 201 0 0 0 -1 11 13",
+            "TEAM_TIER 1 1 201 0 0 0 37 -1 13", "TEAM_TIER 1 1 201 0 0 0 37 11 0",
+            "TEAM_TIER 1 3 201 0 0 0 37 11 13" }) Receive(invalid);
         Check(Buildings.TeamTier(1) == accepted, "Malformed tier or cost snapshots preserve valid progress and upgrade terms");
-        Receive("TEAM_TIER 1 1 201 2 6.5 13");
-        Check(progress.Value == 50 && _slots[7].Disabled && !Buildings.TeamTier(1).HasUpgradeTerms,
-            "Legacy progress remains visible while clearing any previously known cost terms");
-        Receive("TEAM_TIER 2 2 203 3 9.5 19 61 23 19");
+        Receive("TEAM_TIER 2 2 203 3 10 20 61 23 19");
         Check(Buildings.TeamTier(2).TargetTier == 3 && Buildings.TeamTier(1).Tier == 1, "Enemy public tier is stored independently");
         Receive("TEAM_TIER 1 2 201 0 0 0 61 23 19");
         Receive("STOCK 0 61");
@@ -767,7 +760,7 @@ public partial class CommandPanelChecks : Main
             Caption(1) == Lang.F("{0}티어", 2) + " " + Lang.T("최고 단계") &&
             Units.TownHallUpgradeBlockReason(Buildings.LiveBuildings.First(b => b.BuildingId == 201)) == Lang.T("최고 단계"),
             "Zero next-tier terms make the current tier the top even below three");
-        foreach (string invalid in new[] { "TEAM_TIER 1 1 201 2 4 9 0 0 0", "TEAM_TIER 1 1 201 0 0 0 0 0 -1" }) Receive(invalid);
+        foreach (string invalid in new[] { "TEAM_TIER 1 1 201 2 4 9 0 0 0" }) Receive(invalid);
         Check(Buildings.TeamTier(1) is { Tier: 2, TopTier: true }, "An upgrade cannot run toward no next tier");
         SelectBuilding(203);
         Units.RequestUpgradeTownHall();
@@ -794,7 +787,7 @@ public partial class CommandPanelChecks : Main
             "A forge shows both researches, locked until the server sends terms");
         Receive("ARMY_UPGRADE 1 0 0 15 5 0 0 0 0 300 120 45 0 0 0 0 300 120 45");
         foreach (string line in new[] { "GEAR_UPGRADE_STEP 100 40 4", "GEAR_UPGRADE_STEP 102 20 1.5",
-                     "GEAR_UPGRADE_STEP 1 99 99", "GEAR_UPGRADE_STEP 101 -1 2", "GEAR_UPGRADE_STEP 101 nan 2", "GEAR_UPGRADE_STEP 101 30" })
+                     "GEAR_UPGRADE_STEP 1 99 99", "GEAR_UPGRADE_STEP 101 -1 2" })
             Receive(line);
         Receive("STOCK 0 299");
         Receive("STOCK 2 120");
@@ -823,8 +816,7 @@ public partial class CommandPanelChecks : Main
         foreach (string invalid in new[] { "ARMY_UPGRADE 1 6 0 15 5 0 0 0 0 0 0 0 0 0 0 0 300 120 45",
                      "ARMY_UPGRADE 1 0 0 15 5 206 2 30 45 300 120 45 0 0 0 0 300 120 45",
                      "ARMY_UPGRADE 1 0 0 15 5 206 1 50 45 300 120 45 0 0 0 0 300 120 45",
-                     "ARMY_UPGRADE 1 0 0 15 5 0 0 0 0 300 120 45 0 0 0 0 0 0 0", "ARMY_UPGRADE 1 0 0 15",
-                     "ARMY_UPGRADE 1 0 0 15 0 0 0 0 300 45 0 0 0 0 300 45" }) // The old format without oil or the maximum.
+                     "ARMY_UPGRADE 1 0 0 15 5 0 0 0 0 300 120 45 0 0 0 0 0 0 0" })
             Receive(invalid);
         Check(Buildings.ArmyUpgrade(1).Attack.Remaining == 30, "Malformed research snapshots preserve valid progress");
         Receive("ARMY_UPGRADE 1 4 0 15 5 0 0 0 0 350 350 70 0 0 0 0 300 120 45");
@@ -861,7 +853,7 @@ public partial class CommandPanelChecks : Main
             string[] parts = _commands[^1].Split(' ');
             Check(_commands.Count == before + 1 && parts[0] == verb && parts.Length == 3 &&
                 parts.Skip(1).ToHashSet().SetEquals(new[] { "101", "102" }) &&
-                Encoding.UTF8.GetString(_wire.ToArray().AsSpan(bytes)) == _commands[^1] + System.Environment.NewLine,
+                ServerLines.Sent(_wire, bytes) == _commands[^1] + "\n",
                 "One button press sends selected IDs through Main/Net without client coordinates");
             Check(!input.IsAttackTargeting && crew.State == state && crew.GlobalPosition == position,
                 "Stop/hold exit targeting and wait for server state and position");
@@ -1102,7 +1094,7 @@ public partial class CommandPanelChecks : Main
         string expected = $"TRAIN {Buildings.SelectedBuilding.BuildingId} 0";
         Check(_commands.Count == commandsBefore + 1 && _commands[^1] == expected,
             "One worker click includes the selected town hall and unit type, without a player ID");
-        Check(Encoding.UTF8.GetString(_wire.ToArray().AsSpan(bytesBefore)) == expected + System.Environment.NewLine,
+        Check(ServerLines.Sent(_wire, bytesBefore) == expected + "\n",
             "The existing Main and NetClient path writes exactly one correctly framed training line");
         Check(Units.LiveUnits.Count == unitsBefore && Stock.GetNode<Label>("Resources/Resource0/Amount").Text == stockBefore,
             "A training request does not create a local unit or deduct local stock");
@@ -1126,7 +1118,7 @@ public partial class CommandPanelChecks : Main
             _slots[7].TooltipText.Contains(Lang.F("크루 1명당 +{0:0.##}초 (지금 {1}명)", 0.25, 13)),
             "The worker button shows the server's current time, price and crew count");
         foreach (string invalid in new[] { "TRAIN_TIME 0 -1 13 63", "TRAIN_TIME 0 NaN 13 63", "TRAIN_TIME 0 9 -1 63", "TRAIN_TIME 0 9 13 -1",
-                     "TRAIN_TIME 99 9 1 63", "TRAIN_TIME 0 9 13", "TRAIN_TIME 0 9 13 63 extra" })
+                     "TRAIN_TIME 99 9 1 63" })
             Receive(invalid);
         Check(Buildings.TrainingTimeNow(UnitCatalog.Crew) == new TrainingTime(UnitCatalog.Crew, 9.75, 13, 63),
             "Malformed TRAIN_TIME lines are ignored");
@@ -1138,7 +1130,7 @@ public partial class CommandPanelChecks : Main
         Receive("BUILDING 4 601 1 -10 15 0");
         Receive("BUILDING 4 602 1 0 15 0");
         Receive("BUILDING 4 603 1 10 15 0");
-        Receive("CONSTRUCTION 603 20");
+        Receive("CONSTRUCTION 603 20 0");
         Receive("BUILDING 4 604 2 20 15 0");
         Receive("BUILDING_VISION 604 1"); // 조회할 적 건물은 실제 시야 스냅샷도 필요하다.
         Receive("HP 601 800 800");
@@ -1164,7 +1156,7 @@ public partial class CommandPanelChecks : Main
             _slots[slot].EmitSignal(BaseButton.SignalName.Pressed);
             string expected = $"TRAIN 601 {slot - 6}";
             Check(_commands.Count == before + 1 && _commands[^1] == expected &&
-                Encoding.UTF8.GetString(_wire.ToArray().AsSpan(bytes)) == expected + System.Environment.NewLine,
+                ServerLines.Sent(_wire, bytes) == expected + "\n",
                 "Each barracks button sends the selected building ID and correct unit type exactly once");
         }
         Check(Units.LiveUnits.Count == unitCount && Stock.GetNode<Label>("Resources/Resource0/Amount").Text == stock,
@@ -1238,7 +1230,7 @@ public partial class CommandPanelChecks : Main
         Receive("QUEUE 604 50 1");
         Check(Buildings.SelectedBuilding.ProductionQueue.Count == 0, "Enemy production snapshots are ignored");
         SelectBuilding(603);
-        Receive("CONSTRUCTION 603 100");
+        Receive("CONSTRUCTION 603 100 0");
         Expect("Finishing construction enables production immediately", (7, UnitCatalog.Name(UnitCatalog.Rammer) + "(Q)"), (8, Cap("타카", "W")), (9, UnitCatalog.Name(UnitCatalog.Ash) + "(E)"));
         Receive("REMOVE 603");
         Expect("Destroying the selected barracks clears its commands and progress");
@@ -1276,7 +1268,7 @@ public partial class CommandPanelChecks : Main
         using (var down = new InputEventMouseButton { Position = click, GlobalPosition = click, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left }) GetViewport().PushInput(down, true);
         using (var up = new InputEventMouseButton { Position = click, GlobalPosition = click, ButtonIndex = MouseButton.Left, Pressed = false }) GetViewport().PushInput(up, true);
         Check(_commands.Count == before + 1 && _commands[^1] == "CANCEL_TRAIN 601 9002" &&
-            Encoding.UTF8.GetString(_wire.ToArray().AsSpan((int)bytes)) == "CANCEL_TRAIN 601 9002" + System.Environment.NewLine,
+            ServerLines.Sent(_wire, bytes) == "CANCEL_TRAIN 601 9002\n",
             "Clicking the queued portrait sends exactly that stable job ID");
         Check(producer.ProductionJobs.Count == 3 && producer.ProductionPercent == 40 && Stock.GetNode<Label>("Resources/Resource0/Amount").Text == stockBefore,
             "Cancel click does not predict queue removal, progress or refund");
@@ -1382,7 +1374,7 @@ public partial class CommandPanelChecks : Main
 
     private void BeginSession(uint player, uint team)
     {
-        Receive($"MAP 3 {Map.MapHash}");
+        Receive($"MAP 4 {Map.MapHash}");
         Receive("WORLD_READY");
         Receive($"WELCOME {player} {team} COMMANDER");
     }
