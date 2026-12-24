@@ -227,7 +227,7 @@ public partial class CommandPanelChecks : Main
         int sent = _commands.Count;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
         Units.RequestTrain(UnitCatalog.Rammer);
-        Check(_slots[7].Disabled && !_slots[8].Disabled && _slots[7].TooltipText.Contains(Lang.T("비허가 실험실")) &&
+        Check(_slots[7].Disabled && !_slots[8].Disabled && _slots[7].TooltipText.Contains(Lang.T("병기연구소")) &&
             _commands.Count == sent, "Enemy and incomplete prerequisites do not unlock training or direct commands");
         Receive("CONSTRUCTION 903 100");
         Check(!_slots[7].Disabled, "Completion immediately refreshes the selected producer");
@@ -537,7 +537,7 @@ public partial class CommandPanelChecks : Main
     private bool BuildPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Build;
     private bool UnitsPage => Commands.ProductionView && Commands.Page == CommandPanel.ProductionPage.Units;
 
-    // 생산 패널 F1(기본): Q 크루, W·E·R 인력 사무소, S 공장 유닛(A는 지운 화염기계 자리). 쉬는 크루 채집은 ` 키로만 부릅니다.
+    // 생산 패널 F1(기본): Q 크루, W·E·R 격납고, S 공장 유닛(A는 지운 화염기계 자리). 쉬는 크루 채집은 ` 키로만 부릅니다.
     private static (int Slot, string Text)[] CommanderBoard => new[]
     {
         (7, UnitCatalog.Name(UnitCatalog.Crew) + "(Q)"), (8, UnitCatalog.Name(UnitCatalog.Rammer) + "(W)"),
@@ -1047,8 +1047,8 @@ public partial class CommandPanelChecks : Main
 
     private void ExpectTierMenu(string message)
     {
-        Expect(message, (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
-            (5, Cap("비허가 실험실", "S")), (3, Cap("뒤로", "C")));
+        Expect(message, (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("격납고", "A")),
+            (5, Cap("병기연구소", "S")), (3, Cap("뒤로", "C")));
     }
 
     private void ExpectTierTwoMenu(string message)

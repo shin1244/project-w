@@ -54,7 +54,12 @@ public static class ContactShadow
         _shader ??= GD.Load<Shader>("res://visuals/ContactShadow.gdshader");
         var material = new ShaderMaterial { Shader = _shader };
         material.SetShaderParameter("half_size", half);
-        material.SetShaderParameter("spread", Spread);
+        // Keep the corners of a round foundation clear, even when its bounds are square.
+        if (visual.GetMeta("round_plinth", false).AsBool())
+        {
+            material.SetShaderParameter("corner", Mathf.Min(half.X, half.Y));
+            material.SetShaderParameter("spread", Spread * .6f);
+        }
         var shadow = new MeshInstance3D
         {
             Name = "ContactShadow",

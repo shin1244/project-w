@@ -21,6 +21,25 @@ public partial class CommandPanelChecks
         Check(WorkParts(9406).OfType<CpuParticles3D>().All(smoke => smoke.Emitting),
             "Buildings that never produce or research keep their smoke");
 
+        Receive("BUILDING 4 9407 1 10 10 0");
+        Check(Buildings.TryGetBuilding(9407, out Building hangar), "Hangar exists");
+        var shutter = hangar.GetNode<AnimationPlayer>("Visual/Shutter");
+        var bottom = hangar.GetNode<Node3D>("Visual/Slat0");
+        float closed = bottom.Position.Y;
+        Receive("QUEUE 9407 84 9907:1:9:1");
+        Check(hangar.IsWorking && !shutter.IsPlaying(), "Hangar drive starts before dispatch");
+        Receive("QUEUE 9407 85 9907:1:9:1");
+        shutter.Advance(1);
+        Check(bottom.Position.Y > closed + .9f, "Hangar opens for dispatch");
+        Receive("QUEUE 9407 0 9908:1:9:1");
+        shutter.Advance(1);
+        Check(hangar.IsWorking && Mathf.IsEqualApprox(bottom.Position.Y, closed), "Next job closes the bay");
+        Receive("QUEUE 9407 90 9908:1:9:1");
+        shutter.Advance(.35);
+        Receive("QUEUE 9407 0");
+        shutter.Advance(1);
+        Check(!hangar.IsWorking && Mathf.IsEqualApprox(bottom.Position.Y, closed), "Cancellation closes the bay");
+
         Receive("QUEUE 9400 10 9900:0:9:1");
         Receive("QUEUE 9401 0 9901:5:9:1");
         ExpectWork("Queued workers and machines start the hall and the workshop", 9402, 9403, 9404, 9405);

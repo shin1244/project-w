@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 선택한 크루의 건설 메뉴, HQ·인력 사무소의 생산 버튼, 조병창 연구 버튼을 표시합니다. 생산 진행도는 정보 패널에 표시합니다.
+// 선택한 크루의 건설 메뉴, HQ·격납고의 생산 버튼, 병기연구소 연구 버튼을 표시합니다. 생산 진행도는 정보 패널에 표시합니다.
 public partial class CommandPanel : PanelContainer
 {
     [Export] public UnitManager Units;
@@ -732,7 +732,7 @@ public partial class CommandPanel : PanelContainer
 
     public static string RammerPlateDescription(RammerPlateSnapshot state) =>
         Lang.F("아군 {0} 최대 체력 +{1:0.##} · 방어력 +{2:0.##}", UnitCatalog.Name(UnitCatalog.Rammer), state.Hp, state.Armor) + "\n" +
-        Lang.T("한 번만 연구 · 이후 생산한 병력에도 적용 · 비허가 실험실을 잃어도 유지");
+        Lang.T("한 번만 연구 · 이후 생산한 병력에도 적용 · 병기연구소를 잃어도 유지");
 
     public static string ItemResearchDescription(ItemResearchSnapshot state) =>
         Lang.F("우리 팀 파일럿의 아이템 가격 {0}% 할인", state.Percent) + "\n" + Lang.T("연구가 끝나면 상점 가격에 바로 반영 · 기술연구소를 잃어도 유지");
@@ -747,7 +747,7 @@ public partial class CommandPanel : PanelContainer
         (DisplayMode.BuildTierTwo, 8) => BuildingCatalog.Tunnel,
         (DisplayMode.BuildTierTwo, 4) => BuildingCatalog.Workshop,
         (DisplayMode.BuildTierTwo, 5) => BuildingCatalog.ResearchLab,
-        // 생산 패널 건물 쪽: 1티어 E 시추탑 · R 감시탑 · A 인력 사무소 · S 비허가 실험실(Q 브랜치·W 다듬기는 지운 자리라 비움),
+        // 생산 패널 건물 쪽: 1티어 E 시추탑 · R 감시탑 · A 격납고 · S 병기연구소(Q 브랜치·W 다듬기는 지운 자리라 비움),
         // 2티어 D 공장 · F 기술연구소 · Z 석탄 시추기 · X 땅굴, V 작업 취소(C는 구역이 따로 쪽을 가져 비움)
         (DisplayMode.ProductionBuild, 9) => BuildingCatalog.OilDerrick,
         (DisplayMode.ProductionBuild, 10) => BuildingCatalog.Tower,
@@ -901,7 +901,7 @@ public partial class CommandPanel : PanelContainer
         RefreshSelection();
     }
 
-    // 생산 패널의 유닛 칸: Q 크루, W·E·R 인력 사무소, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
+    // 생산 패널의 유닛 칸: Q 크루, W·E·R 격납고, S 공장 (A는 2026-12-21에 지운 화염기계 자리)
     private static uint? PanelUnit(int number) => number switch
     {
         7 => UnitCatalog.Crew, 8 => UnitCatalog.Rammer, 9 => UnitCatalog.Nailer, 10 => UnitCatalog.Ash,

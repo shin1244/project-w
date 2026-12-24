@@ -2,10 +2,13 @@
 
 [ext_resource type="Script" path="res://buildings/Building.cs" id="1_aspq1"]
 [ext_resource type="ArrayMesh" path="res://buildings/meshes/Forge.res" id="2_lvs7m"]
-[ext_resource type="ArrayMesh" path="res://buildings/meshes/ForgeHammer.res" id="3_dwmtk"]
-[ext_resource type="Script" path="res://visuals/ReciprocatingPart.cs" id="4_wyges"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/ForgeHammer.res" id="3_81shm"]
+[ext_resource type="Script" path="res://visuals/ReciprocatingPart.cs" id="4_hfdup"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/ForgeNeedle.res" id="5_n545w"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/ForgeDrive.res" id="6_qiu2m"]
+[ext_resource type="Script" path="res://visuals/SpinningPart.cs" id="7_l081l"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k21gd"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dg2ak"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
@@ -14,14 +17,14 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_81shm"]
-material = SubResource("StandardMaterial3D_k21gd")
+[sub_resource type="QuadMesh" id="QuadMesh_aj5qg"]
+material = SubResource("StandardMaterial3D_dg2ak")
 size = Vector2(0.035, 0.035)
 
-[sub_resource type="Gradient" id="Gradient_hfdup"]
+[sub_resource type="Gradient" id="Gradient_rcsht"]
 colors = PackedColorArray(1, 0.85, 0.45, 1, 1, 0.35, 0.1, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n545w"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eeaqp"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
@@ -30,48 +33,48 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_qiu2m"]
-material = SubResource("StandardMaterial3D_n545w")
+[sub_resource type="QuadMesh" id="QuadMesh_bnxbx"]
+material = SubResource("StandardMaterial3D_eeaqp")
 size = Vector2(0.035, 0.035)
 
-[sub_resource type="Gradient" id="Gradient_l081l"]
+[sub_resource type="Gradient" id="Gradient_ac528"]
 colors = PackedColorArray(1, 0.85, 0.45, 1, 1, 0.35, 0.1, 0)
 
-[sub_resource type="Gradient" id="Gradient_dg2ak"]
+[sub_resource type="Gradient" id="Gradient_0rfib"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_aj5qg"]
-gradient = SubResource("Gradient_dg2ak")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_03kad"]
+gradient = SubResource("Gradient_0rfib")
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rcsht"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xb343"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = SubResource("GradientTexture2D_aj5qg")
+albedo_texture = SubResource("GradientTexture2D_03kad")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_eeaqp"]
-material = SubResource("StandardMaterial3D_rcsht")
+[sub_resource type="QuadMesh" id="QuadMesh_1qm13"]
+material = SubResource("StandardMaterial3D_xb343")
 size = Vector2(0.9, 0.9)
 
-[sub_resource type="Curve" id="Curve_bnxbx"]
+[sub_resource type="Curve" id="Curve_g7707"]
 _data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Gradient" id="Gradient_ac528"]
+[sub_resource type="Gradient" id="Gradient_m17ll"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(0.03, 0.028, 0.026, 0.9, 0.06, 0.056, 0.052, 0.7, 0.13, 0.12, 0.11, 0)
+colors = PackedColorArray(0.03, 0.028, 0.026, 0.95, 0.06, 0.056, 0.052, 0.78, 0.13, 0.12, 0.11, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dwmtk"]
 size = Vector3(4, 4.14, 3)
 
-[node name="Forge" type="Node3D" unique_id=846106703]
+[node name="Forge" type="Node3D" unique_id=1438181153]
 script = ExtResource("1_aspq1")
 BuildingType = 5
 HealthBarHeight = 4.59
@@ -79,73 +82,86 @@ metadata/role = "forge"
 metadata/footprint = Vector2i(4, 3)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=16616092]
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1043854849]
 transform = Transform3D(1.3333334, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 mesh = ExtResource("2_lvs7m")
 
-[node name="SteamHammer" type="MeshInstance3D" parent="Visual" unique_id=1912275186]
+[node name="SteamHammer" type="MeshInstance3D" parent="Visual" unique_id=1354499694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.285, -0.06)
-mesh = ExtResource("3_dwmtk")
-script = ExtResource("4_wyges")
+mesh = ExtResource("3_81shm")
+script = ExtResource("4_hfdup")
 Travel = 0.32
 Period = 1.5
 
-[node name="HammerSparks" type="CPUParticles3D" parent="Visual" unique_id=1529025138]
+[node name="PressureNeedle" type="MeshInstance3D" parent="Visual" unique_id=205930414]
+transform = Transform3D(0, 0.9489846, 0.31532237, 0.8628071, 0.15940598, -0.47974336, -0.50553334, 0.2720624, -0.8187907, -0.47, 2.1728883, 0.013236865)
+mesh = ExtResource("5_n545w")
+script = ExtResource("4_hfdup")
+Period = 1.5
+Swing = -2.42
+
+[node name="DriveGear" type="MeshInstance3D" parent="Visual" unique_id=1899020863]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1.17, 0.81, -0.842)
+mesh = ExtResource("6_qiu2m")
+script = ExtResource("7_l081l")
+Speed = 1.1
+
+[node name="HammerSparks" type="CPUParticles3D" parent="Visual" unique_id=635832622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.305, -0.12)
 cast_shadow = 0
 amount = 6
 lifetime = 0.9
 preprocess = 0.9
-mesh = SubResource("QuadMesh_81shm")
+mesh = SubResource("QuadMesh_aj5qg")
 direction = Vector3(0, 1, 0)
 spread = 60.0
 gravity = Vector3(0, -2.5, 0)
 initial_velocity_min = 0.54
 initial_velocity_max = 0.9
 scale_amount_min = 0.6
-color_ramp = SubResource("Gradient_hfdup")
+color_ramp = SubResource("Gradient_rcsht")
 
-[node name="FurnaceSparks" type="CPUParticles3D" parent="Visual" unique_id=1350155321]
+[node name="FurnaceSparks" type="CPUParticles3D" parent="Visual" unique_id=2095544390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.78, 0.35)
 cast_shadow = 0
 amount = 10
 lifetime = 0.9
 preprocess = 0.9
-mesh = SubResource("QuadMesh_qiu2m")
+mesh = SubResource("QuadMesh_bnxbx")
 direction = Vector3(0, 1, 0)
 spread = 60.0
 gravity = Vector3(0, -2.5, 0)
 initial_velocity_min = 0.84
 initial_velocity_max = 1.4
 scale_amount_min = 0.6
-color_ramp = SubResource("Gradient_l081l")
+color_ramp = SubResource("Gradient_ac528")
 
-[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=29754703]
+[node name="Smoke" type="CPUParticles3D" parent="Visual" unique_id=1668573227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.8, 0.35)
 cast_shadow = 0
 amount = 12
-lifetime = 3.6
+lifetime = 5.0
 preprocess = 3.6
-mesh = SubResource("QuadMesh_eeaqp")
+mesh = SubResource("QuadMesh_1qm13")
 direction = Vector3(0, 1, 0)
 spread = 10.0
 gravity = Vector3(0.18, 0.22, 0.05)
-initial_velocity_min = 0.45
-initial_velocity_max = 0.7
+initial_velocity_min = 0.7
+initial_velocity_max = 1.05
 scale_amount_min = 0.45
 scale_amount_max = 0.7
-scale_amount_curve = SubResource("Curve_bnxbx")
-color_ramp = SubResource("Gradient_ac528")
+scale_amount_curve = SubResource("Curve_g7707")
+color_ramp = SubResource("Gradient_m17ll")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=1380082065]
+[node name="SelectionArea" type="Area3D" parent="." unique_id=109260071]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=127226135]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=1449461206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.07, 0)
 shape = SubResource("BoxShape3D_dwmtk")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=1634830279]
+[node name="Entrance" type="Marker3D" parent="." unique_id=30943213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
