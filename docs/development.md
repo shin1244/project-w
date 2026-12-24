@@ -32,11 +32,11 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 
 ## README 그림
 
-`docs/images/store/`와 `docs/images/guide/`의 README 그림은 세 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-15).
+`docs/images/store/`와 `docs/images/guide/`의 README 그림은 세 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-24).
 
 - **교전·설명 GIF**: 아래의 서버 없는 연출 장면(`previews/BattleStage.tscn`, `previews/DeathEffects.tscn`).
-- **대표 그림·건물 그림**(`header.png`, `commander-buildings.png`. 파일럿은 리메이크 예정이라 2026-12-15에 뺌): `tools/bake/BakeReadmeArt.tscn`이 경기에 쓰는 모델 장면을 투명 배경 PNG로 굽고, `tools/bake/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경과 제목을 입힙니다. 제목 글꼴은 Caladea Bold이고, 없으면 Georgia Bold·DejaVu Serif Bold를 씁니다.
-- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 7분쯤 격납고를 고른 장면, 파일럿 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 파일럿 화면에서 잘라 냅니다.
+- **건물 그림**(`commander-buildings.png`): `tools/bake/BakeReadmeArt.tscn`이 경기에 쓰는 건물 장면을 투명 배경 PNG로 굽고, `tools/bake/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경에 나란히 놓습니다. 맨 위 배너와 파일럿 그림은 쓰지 않습니다.
+- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 격납고를 고른 장면, 파일럿 화면은 윗길에서 싸우는 늑대이고, 팀 레벨·골드와 장비는 파일럿 화면에서 잘라 냅니다.
 
 ```text
 Godot --path . res://tools/bake/BakeReadmeArt.tscn -- --out=<컷 폴더>
@@ -53,9 +53,9 @@ README의 교전 GIF는 서버 없이 `previews/BattleStage.tscn`에서 연출�
 
 이동은 서버(`project-w-server`)의 규칙을 흉내 냅니다. 병력은 배치를 유지한 채 가장 느린 유닛의 속도로 나아갑니다(서버 `docs/world.md`의 이동 대형). 근접 유닛은 멈춰 선 적의 둘레에 공격 자리를 나눠 받고, 둘레가 차면 한 줄 바깥 대기 원에서 기다리거나 자리가 남은 다른 적으로 옮기며, 무리에 끼어 떨면 잠시 자리를 내놓습니다(`attack_slots.go`). 아군끼리는 밀어내고, 적과 싸우는 아군은 지나가지 못합니다(`move.go`). 몸에 막히면 서버처럼 앞으로 가는 접선 쪽으로 돌고, 정면이면 방금 돌던 쪽을 이어 가며, 쪽은 밀리기 전 명령 방향으로 정합니다(`Detour`, 서버 `sidestepAround`). 몸 크기도 헤비는 서버 반지름과 같습니다. 사거리는 서버처럼 몸 가장자리 사이로 잽니다. 서버와 다른 점은 둘입니다. 걸어오는 적에게는 자리를 나누지 않고 마주 다가가며, 둘레를 도는 길이 양쪽 다 막혀도 서지 않고 무리를 따라 미끄러집니다. 길찾기가 없는 연출에서는 두 진영이 서로의 자리를 쫓아 함께 흘러가거나 뒷줄이 통째로 서 버렸기 때문입니다. 실제 서버로 같은 장면을 돌려 녹화하지 않는 이유는, 파일럿 스킬·고정 포대처럼 규칙 없이 꾸민 장면을 서버에서 만들려면 장면 구성·메시지 녹화·재생기를 따로 만들어야 하기 때문입니다. 그래서 서버의 이동 규칙이 크게 바뀌면 `BattleStage.cs`도 손으로 맞춥니다.
 
-장면 4~6은 README의 게임 설명 GIF입니다. 같은 시뮬레이션 위에 장면마다 짧은 대본을 얹고 카메라는 고정합니다. 4(`teamwork.gif`)는 파일럿이 장비를 사면 파란 팀 부활 지점 옆에 상자(`ITEM_CRATE`)가 떨어지고, 크루가 상자를 들고 가 싸우는 파일럿에게 건넵니다. 장비를 받은 파일럿은 기어를 곧바로 쓰러뜨립니다. 5(`magic-stone.gif`)는 중앙 마석(`TRIBUTE`)에 정신집중하던 빨간 팀 골렘이 파란 팀 타카에게 처음 피해를 받자 집중이 끊기고 달아나며, 타카가 마석 앞을 차지합니다. 6(`hq-siege.gif`)는 빨간 본진의 북·남 입구로 들어온 파란 병력이 HQ를 둘러싸고 공격하며, 두 입구 뒤의 타설포가 펼쳐져 HQ를 포격하고, HQ도 맞서 쏩니다. HQ는 벽을 덮는 원으로 보고 근접 유닛에게 둘레 자리를 나눕니다. 서버는 건물에 공격 자리를 나누지 않지만, 연출에서는 둘러싼 모습을 보여 주려고 나눕니다. 떠 있는 3D 글자(상자·부활 지점 이름표)도 UI처럼 숨깁니다.
+장면 4~6은 README의 게임 설명 GIF입니다. 같은 시뮬레이션 위에 장면마다 짧은 대본을 얹고 카메라는 고정합니다. 4(`teamwork.gif`)는 파일럿이 장비를 사면 파란 팀 부활 지점 옆에 상자(`ITEM_CRATE`)가 떨어지고, 크루가 상자를 들고 가 싸우는 파일럿에게 건넵니다. 장비를 받은 파일럿은 기어를 곧바로 쓰러뜨립니다. 5(`magic-stone.gif`)는 중앙 마석(`TRIBUTE`)에 정신집중하던 빨간 팀 골렘이 파란 팀 타카 두 대에게 처음 피해를 받자 집중이 끊기고 달아나며, 타카가 마석 앞을 차지합니다. 6(`hq-siege.gif`)는 빨간 본진의 북·남 입구로 들어온 파란 병력이 HQ를 둘러싸고 공격하며, 두 입구 뒤의 타설포가 펼쳐져 HQ를 포격하고, HQ도 맞서 쏩니다. HQ는 벽을 덮는 원으로 보고 근접 유닛에게 둘레 자리를 나눕니다. 서버는 건물에 공격 자리를 나누지 않지만, 연출에서는 둘러싼 모습을 보여 주려고 나눕니다. 떠 있는 3D 글자(상자·부활 지점 이름표)도 UI처럼 숨깁니다.
 
-장면 7~8(`death-fall.gif`·`death-blast.gif`)은 전투 시뮬레이션이 아니라 `previews/DeathEffects.tscn`에서 글자 없이 찍습니다. 크루·램머·타카·타설포가 7에서는 원인 없이 넘어지고 8에서는 포격(`DEATH ... BLAST`)으로 산산조각 납니다. `Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/DeathEffects.tscn -- --capture=<프레임 폴더>`가 둘을 한 번씩 찍어 `scene-7`·`scene-8`에 두고, 같은 묶음 도구로 묶습니다.
+장면 7(`heavy-death.gif`)은 전투 시뮬레이션이 아니라 `previews/DeathEffects.tscn`에서 글자 없이 찍습니다. 램머·타카·ASH·타설포가 한꺼번에 부서집니다. `Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/DeathEffects.tscn -- --capture=<프레임 폴더>`가 한 번 찍어 `scene-7`에 두고, 같은 묶음 도구로 묶습니다.
 
 ```text
 Godot --path . --resolution 1280x800 --fixed-fps 15 res://previews/BattleStage.tscn -- --capture=<프레임 폴더>
@@ -64,7 +64,7 @@ python tools/bake/pack-battle-gif.py <프레임 폴더> docs/images/store
 
 일부 장면만 다시 찍으려면 `--capture=` 뒤에 `--scenes=4,5,6`처럼 장면 번호를 붙입니다. 묶음 도구는 프레임 폴더에 있는 장면만 묶습니다.
 
-F6으로 열면 여섯 장면을 반복 재생합니다. 유닛 움직임은 실행마다 같고, 탑 연기 같은 입자만 조금씩 다릅니다. `tools/bake/pack-battle-gif.py`(Pillow·NumPy 필요, Pillow 13에서는 자체 검증이 실패하므로 Pillow 11로 실행)는 프레임을 한 장씩 건너뛰어(약 7.5fps) 512×320으로 줄이고, 디더링 없이 127색 공용 팔레트로 바뀐 픽셀만 담은 GIF로 묶어 `docs/images/store/`에 장면 1~3은 `battle-1.gif`~`battle-3.gif`, 4~6은 `teamwork.gif`·`magic-stone.gif`·`hq-siege.gif`, 7~8은 `death-fall.gif`·`death-blast.gif`로 둡니다. 앞 프레임과 똑같은 프레임은 GIF가 앞 프레임에 합치므로 도구도 합쳐서 길이를 늘립니다. 팔레트는 옥트리 방식으로 뽑습니다. 중간 절단 방식은 팀 색이 바래고 파일도 더 큽니다. 카메라가 움직이는 교전 GIF는 한 개가 4MB 안팎이며(640×400에 디더링을 넣으면 7MB 가까이 됩니다), 카메라를 고정한 설명 GIF는 1.5MB 안쪽입니다(2026-12-15 하늘섬 바닥 무늬가 들어간 뒤 0.3~1.4MB). GIF는 Git 기록에 계속 남으므로 다시 찍을 때도 이 크기를 지킵니다. 레인저는 모델 오류로 아직 연출에 넣지 않았습니다.
+F6으로 열면 여섯 장면을 반복 재생합니다. 유닛 움직임은 실행마다 같고, 탑 연기 같은 입자만 조금씩 다릅니다. `tools/bake/pack-battle-gif.py`(Pillow·NumPy 필요, Pillow 13에서는 자체 검증이 실패하므로 Pillow 11로 실행)는 프레임을 한 장씩 건너뛰어(약 7.5fps) 512×320으로 줄이고, 디더링 없이 127색 공용 팔레트로 바뀐 픽셀만 담은 GIF로 묶어 `docs/images/store/`에 장면 1~3은 `battle-1.gif`~`battle-3.gif`, 4~6은 `teamwork.gif`·`magic-stone.gif`·`hq-siege.gif`, 7은 `heavy-death.gif`로 둡니다. 앞 프레임과 똑같은 프레임은 GIF가 앞 프레임에 합치므로 도구도 합쳐서 길이를 늘립니다. 팔레트는 옥트리 방식으로 뽑습니다. 중간 절단 방식은 팀 색이 바래고 파일도 더 큽니다. 카메라가 움직이는 교전 GIF는 한 개가 4MB 안팎이며(640×400에 디더링을 넣으면 7MB 가까이 됩니다), 카메라를 고정한 설명 GIF는 2MB 안쪽입니다(2026-12-15 하늘섬 바닥 무늬가 들어간 뒤 0.3~1.4MB). GIF는 Git 기록에 계속 남으므로 다시 찍을 때도 이 크기를 지킵니다. 레인저는 모델 오류로 아직 연출에 넣지 않았습니다.
 
 ## 폴더
 
@@ -113,8 +113,9 @@ docs/             설명과 미리보기 이미지
 
 현재 동작은 주제별 문서에 있고, 변경 이력은 [CHANGELOG.md](../CHANGELOG.md)에 날짜순으로 적습니다. 작업 규칙은 [AGENTS.md](../AGENTS.md)에 있습니다.
 
-- [세계관: 떼어 낸 땅과 두 회사](world.md): 공중섬 채굴권, 두 회사의 분쟁, 헤비 4종의 원래 용도와 이름 후보
-- [아트 디렉션: 증기, 마법 공학, 소모되는 사람들](art-direction.md): 세계관 레퍼런스, 인명경시 표현, 질감·분위기 규칙과 작업 순서
+- [세계관](world.md): 지금 정해진 설정(여러 펑크 문화의 충돌)
+- [진영별 아트 디렉션](factions-art-direction.md): 스팀→디젤·솔라·바이오펑크의 재료·실루엣·금지 요소
+- [아트 디렉션: 증기와 마법 공학](art-direction.md): 레퍼런스, 질감·분위기 규칙과 작업 순서
 - [게임 모드와 화면](game-modes.md): 3 대 3, 팀 레벨, 로비, 승패, 마석, 기어 편성, HQ 티어
 - [파일럿 화면과 조작](heroes.md): AOS 패널, 늑대·골렘·사령관 모델과 미리보기
 - [RTS 조작](controls.md): 선택, 공격, 정지·홀드, 카메라, 건설
