@@ -251,7 +251,7 @@ public partial class BattleStage : Main
                 }
             }
         };
-        return (new[] { new Shot(0, new Vector2(-70f, -7f), 15) }, 6f);
+        return (new[] { new Shot(0, new Vector2(-69.5f, -5.5f), 18) }, 6f);
     }
 
     // A red golem channels on the magic stone; blue pneumatic gunners walk up and fire, the first
@@ -294,10 +294,10 @@ public partial class BattleStage : Main
     // entrance shells the walls, and the HQ shoots back.
     private (Shot[], float) HeadquartersSiege()
     {
-        Headquarters(2, 3200, 4500);
+        Headquarters(2, 12000, 16000);
         const uint K = UnitCatalog.Rammer, A = UnitCatalog.Nailer;
-        Column(new Vector2(66, -8.5f), Vector2.Down, new uint[] { 100, K, 100 }, new uint[] { 200, 202 }, new uint[] { A, K, A });
-        Column(new Vector2(66, 8.5f), Vector2.Up, new uint[] { 100, K, 100 }, new uint[] { K, 201 }, new uint[] { A, 101, A });
+        Column(new Vector2(66, -9.7f), Vector2.Down, new uint[] { 100, K, 100 }, new uint[] { 200, 202 }, new uint[] { A, K, A });
+        Column(new Vector2(66, 9.7f), Vector2.Up, new uint[] { 100, K, 100 }, new uint[] { K, 201 }, new uint[] { A, 101, A });
         Gun(1, new Vector2(60, -12));
         Gun(1, new Vector2(60, 12));
         return (new[] { new Shot(0, new Vector2(64, 0), 26) }, 6.5f);
@@ -323,7 +323,7 @@ public partial class BattleStage : Main
         var hq = new Fighter
         {
             Id = id, Type = uint.MaxValue, Team = team, Pos = pos, March = pos, Hp = hp, MaxHp = maxHp,
-            Range = 6, Interval = 1.5f, Damage = 40, Radius = 2.9f,
+            Range = 6, Interval = 1.5f, Damage = 40, Radius = 4.7f,
             Building = true, Anchored = true, Deployed = true, Blocks = true
         };
         _fighters.Add(hq);

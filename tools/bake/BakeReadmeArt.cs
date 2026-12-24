@@ -21,7 +21,7 @@ public partial class BakeReadmeArt : Node
         try
         {
             foreach ((string name, string scene, float size, float height) in new[] {
-                ("building-hq", "TownHall", 9.8f, 2.8f), ("building-hangar", "Barracks", 8.6f, 1.6f),
+                ("building-hq", "TownHall", 13.6f, 3.8f), ("building-hangar", "Barracks", 8.6f, 1.6f),
                 ("building-workshop", "Workshop", 9.6f, 1.8f) })
                 await Shot($"{output}/{name}.png", new Vector2I(900, 860), size, new Vector3(0, height, 0),
                     new Model($"buildings/{scene}.tscn", 0, 0, 180)); // 앞면(-Z)이 카메라를 보게
