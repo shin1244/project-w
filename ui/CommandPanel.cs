@@ -600,31 +600,29 @@ public partial class CommandPanel : PanelContainer
         slot.Warning = reason ?? "";
     }
 
-    // Units whose time or price grows with headcount show the server's current terms (TRAIN_TIME) once they have arrived.
+    // Units whose time or price grows with the commander's crews show the server's current terms (TRAIN_TIME) once they have arrived.
     private CommandTerms? TrainingTermsOf(uint type)
     {
         if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return null;
         TrainingTime? now = Buildings.TrainingTimeNow(type);
         return new CommandTerms(Buildings.TrainingWoodNow(type) ?? d.Wood, d.Oil,
-            d.PerHeadSeconds > 0 && now is TrainingTime t ? t.Seconds : d.Seconds, d.Crews);
+            d.PerCrewSeconds > 0 && now is TrainingTime t ? t.Seconds : d.Seconds, d.Crews);
     }
 
-    // What the unit does, then how its time works: crews take longer the more crews and army units the
-    // commander has; army units come out as soon as the crews and their loads are in, and the building then rests.
+    // What the unit does, then how its time works: a crew takes longer the more crews the
+    // commander has; army units take their fixed time once their crews and loads are in the building.
     private string[] TrainingPoints(uint type)
     {
         var points = new List<string>(UnitPoints(type));
         if (Buildings.TrainingTerms(type) is not TrainingDefinition d) return points.ToArray();
         if (d.Crews > 1)
             points.Add(Lang.F("크루 {0}명이 함께 조종", d.Crews));
-        if (d.PerHeadSeconds > 0)
+        if (d.PerCrewSeconds > 0)
             points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
-                ? Lang.F("크루·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerHeadSeconds, now.Headcount)
-                : Lang.F("크루·병력 1명당 +{0:0.##}초", d.PerHeadSeconds));
+                ? Lang.F("크루 1명당 +{0:0.##}초 (지금 {1}명)", d.PerCrewSeconds, now.Crews)
+                : Lang.F("크루 1명당 +{0:0.##}초", d.PerCrewSeconds));
         if (d.PerCrewWood > 0)
             points.Add(Lang.F("크루 1명당 목재 +{0:N0}", d.PerCrewWood));
-        if (d.RestSeconds > 0)
-            points.Add(Lang.F("크루와 자원이 오면 바로 변신 · 건물 {0:0.##}초 재정비", d.RestSeconds));
         return points.ToArray();
     }
 
