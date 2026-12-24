@@ -227,7 +227,7 @@ public partial class CommandPanelChecks : Main
         int sent = _commands.Count;
         _slots[7].EmitSignal(BaseButton.SignalName.Pressed);
         Units.RequestTrain(UnitCatalog.Rammer);
-        Check(_slots[7].Disabled && !_slots[8].Disabled && _slots[7].TooltipText.Contains(Lang.T("비허가 실험실")) &&
+        Check(_slots[7].Disabled && !_slots[8].Disabled && _slots[7].TooltipText.Contains(Lang.T("병기연구소")) &&
             _commands.Count == sent, "Enemy and incomplete prerequisites do not unlock training or direct commands");
         Receive("CONSTRUCTION 903 100");
         Check(!_slots[7].Disabled, "Completion immediately refreshes the selected producer");
@@ -1048,7 +1048,7 @@ public partial class CommandPanelChecks : Main
     private void ExpectTierMenu(string message)
     {
         Expect(message, (9, Cap("시추탑", "E")), (10, Cap("감시탑", "R")), (4, Cap("인력 사무소", "A")),
-            (5, Cap("비허가 실험실", "S")), (3, Cap("뒤로", "C")));
+            (5, Cap("병기연구소", "S")), (3, Cap("뒤로", "C")));
     }
 
     private void ExpectTierTwoMenu(string message)

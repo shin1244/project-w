@@ -58,7 +58,7 @@ public partial class CommandPanelChecks
         details._Process(0);
         Check(_slots[9].Disabled && Caption(9) == plate + " " + Lang.F("{0:0}초", 9) && progress.IsVisibleInTree() &&
             Math.Abs(progress.Value - 100.0 * 18 / 27) < .01, "Forge progress shows the knight plate from server seconds");
-        Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.T("이 조병창은 다른 연구 중")),
+        Check(_slots[8].Disabled && _slots[8].TooltipText.Contains(Lang.T("이 병기연구소는 다른 연구 중")),
             "A forge busy with the knight plate cannot start health research");
 
         Receive("STOCK 0 1000");
@@ -66,13 +66,13 @@ public partial class CommandPanelChecks
         before = _commands.Count;
         SelectBuilding(9711);
         KeyStroke(input, Key.E);
-        Check(_slots[9].Disabled && _slots[9].TooltipText.Contains(Lang.T("다른 비허가 실험실에서 연구 중")) && _commands.Count == before &&
+        Check(_slots[9].Disabled && _slots[9].TooltipText.Contains(Lang.T("다른 병기연구소에서 연구 중")) && _commands.Count == before &&
             !_slots[8].Disabled, "Another forge cannot repeat the knight plate but may research health");
 
         Receive(idle);
         Receive("ARMY_UPGRADE 1 5 0 15 5 0 0 0 0 0 0 0 9711 1 30 45 300 120 45");
         KeyStroke(input, Key.E);
-        Check(_slots[9].Disabled && _slots[9].TooltipText.Contains(Lang.T("이 비허가 실험실은 다른 연구 중")) && _commands.Count == before,
+        Check(_slots[9].Disabled && _slots[9].TooltipText.Contains(Lang.T("이 병기연구소는 다른 연구 중")) && _commands.Count == before,
             "A forge busy with health research cannot start the knight plate");
         Receive(levels);
 

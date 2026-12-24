@@ -90,7 +90,7 @@ public partial class BuildingPlacementChecks : Main
             Check(Placement.Begin(BuildingCatalog.CoalDrill), "Completed prerequisites allow placement");
             Receive("REMOVE 900");
             Check(!Placement.TryPlace(Screen(-10.5f, -3.5f)) && Placement.Active &&
-                Placement.BlockReason.Contains(Lang.T("비허가 실험실")) && _commands.Count == 0,
+                Placement.BlockReason.Contains(Lang.T("병기연구소")) && _commands.Count == 0,
                 "Losing prerequisites during placement blocks the click without sending BUILD");
             Receive("REQUIRES BUILDING 10");
             Placement.UpdatePreview(Screen(-10.5f, -3.5f));
@@ -171,7 +171,7 @@ public partial class BuildingPlacementChecks : Main
             Check(Buildings.TryGetBuilding(505, out Building forge) && forge.BuildingType == BuildingCatalog.Forge &&
                 (Vector2)forge.GetMeta("footprint").AsVector2I() == forgeSize, "Type 5 response uses the scene footprint");
             Invoke("SelectBuilding", forge);
-            Check(title.Text == Lang.T("비허가 실험실"), "Forge selection displays its synchronized name");
+            Check(title.Text == Lang.T("병기연구소"), "Forge selection displays its synchronized name");
             Invoke("SelectUnit", Unit());
             ChooseBuilding(10);
             before = _wire.Length;

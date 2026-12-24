@@ -13,7 +13,7 @@ public static class BuildingCatalog
     public static string Name(uint type) => type switch
     {
         TownHall => "HQ", Fortress => Lang.T("요새"), Store => Lang.T("브랜치"), Supply => Lang.T("숙소"),
-        Barracks => Lang.T("인력 사무소"), Forge => Lang.T("비허가 실험실"), Tower => Lang.T("감시탑"), OilDerrick => Lang.T("시추탑"),
+        Barracks => Lang.T("인력 사무소"), Forge => Lang.T("병기연구소"), Tower => Lang.T("감시탑"), OilDerrick => Lang.T("시추탑"),
         Workshop => Lang.T("공장"), ResearchLab => Lang.T("기술연구소"), CoalDrill => Lang.T("석탄 시추기"), Tunnel => Lang.T("땅굴"), _ => Lang.T("건물")
     };
 }
