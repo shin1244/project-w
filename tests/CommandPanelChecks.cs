@@ -1118,12 +1118,12 @@ public partial class CommandPanelChecks : Main
     {
         Receive("TRAIN_DEF 0 0 0 0 6.5 0 0.25 7");
         Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 0, 0, 6.5)) &&
-            _slots[7].TooltipText.Contains(Lang.F("크루·병력 1명당 +{0:0.##}초", 0.25)) &&
+            _slots[7].TooltipText.Contains(Lang.F("크루 1명당 +{0:0.##}초", 0.25)) &&
             _slots[7].TooltipText.Contains(Lang.F("크루 1명당 목재 +{0:N0}", 7)),
             "Before TRAIN_TIME the worker button shows the base terms and the per-crew rules");
         Receive("TRAIN_TIME 0 9.75 13 63");
         Check(_slots[7].TooltipText.Contains(Lang.F("목재 {0:N0} · 기름 {1:N0} · {2:0.##}초", 63, 0, 9.75)) &&
-            _slots[7].TooltipText.Contains(Lang.F("크루·병력 1명당 +{0:0.##}초 (지금 {1}명)", 0.25, 13)),
+            _slots[7].TooltipText.Contains(Lang.F("크루 1명당 +{0:0.##}초 (지금 {1}명)", 0.25, 13)),
             "The worker button shows the server's current time, price and crew count");
         foreach (string invalid in new[] { "TRAIN_TIME 0 -1 13 63", "TRAIN_TIME 0 NaN 13 63", "TRAIN_TIME 0 9 -1 63", "TRAIN_TIME 0 9 13 -1",
                      "TRAIN_TIME 99 9 1 63", "TRAIN_TIME 0 9 13", "TRAIN_TIME 0 9 13 63 extra" })

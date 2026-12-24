@@ -619,8 +619,8 @@ public partial class CommandPanel : PanelContainer
             points.Add(Lang.F("크루 {0}명이 함께 조종", d.Crews));
         if (d.PerCrewSeconds > 0)
             points.Add(Buildings.TrainingTimeNow(type) is TrainingTime now
-                ? Lang.F("크루·병력 1명당 +{0:0.##}초 (지금 {1}명)", d.PerCrewSeconds, now.Crews)
-                : Lang.F("크루·병력 1명당 +{0:0.##}초", d.PerCrewSeconds));
+                ? Lang.F("크루 1명당 +{0:0.##}초 (지금 {1}명)", d.PerCrewSeconds, now.Crews)
+                : Lang.F("크루 1명당 +{0:0.##}초", d.PerCrewSeconds));
         if (d.PerCrewWood > 0)
             points.Add(Lang.F("크루 1명당 목재 +{0:N0}", d.PerCrewWood));
         return points.ToArray();

@@ -654,11 +654,11 @@ msgstr "Wood {0:N0} · Oil {1:N0} · Instant"
 msgid "즉시"
 msgstr "Instant"
 
-msgid "크루·병력 1명당 +{0:0.##}초 (지금 {1}명)"
-msgstr "+{0:0.##}s for each crew or troop (now {1})"
+msgid "크루 1명당 +{0:0.##}초 (지금 {1}명)"
+msgstr "+{0:0.##}s for each crew (now {1})"
 
-msgid "크루·병력 1명당 +{0:0.##}초"
-msgstr "+{0:0.##}s for each crew or troop"
+msgid "크루 1명당 +{0:0.##}초"
+msgstr "+{0:0.##}s for each crew"
 
 msgid "크루 1명당 목재 +{0:N0}"
 msgstr "+{0:N0} wood for each crew"
