@@ -37,7 +37,7 @@ public partial class TeamFrame : PanelContainer
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
-        OffsetLeft = 12; OffsetTop = 48;
+        OffsetLeft = 12; OffsetTop = 96; // 방으로 나가기 버튼(MatchSession) 바로 아래.
         AddThemeStyleboxOverride("panel", Hud.Frame(6));
         _rows = new VBoxContainer { Name = "Rows", MouseFilter = MouseFilterEnum.Ignore };
         _rows.AddThemeConstantOverride("separation", 6);
