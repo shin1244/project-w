@@ -5,6 +5,7 @@
 
 ## 2026-12-24
 
+- 본사(HQ)를 7×7로 넓히고 중앙 동력탑에 쌍열 회전포를 달았습니다. 서버가 사격을 알릴 때마다 좌우 포신이 번갈아 반동하며 포구에서 섬광과 궤적이 나옵니다. 양 팀 선택창 초상화도 교체했습니다.
 - **서버와 주고받는 메시지를 모두 바이너리로 바꿨습니다**(사용자 결정, 서버와 함께 병합). 아래 항목에서 텍스트로 남겼던 나머지 서버 메시지와 클라이언트가 보내는 명령까지 번호와 값으로 오가고, 글자를 나눠 읽던 코드는 없어졌습니다. 화면과 조작은 그대로입니다. 접속 프로토콜은 4, 로비 프로토콜은 3이라 옛 빌드는 업데이트 안내를 받습니다. [개발 안내](docs/development.md)
 - **오픈소스 공개를 위한 이중 라이선스 추가 및 폴더·구버전 모델 정리**: 클라이언트 소스 코드는 [Apache License 2.0](LICENSE), 3D 모델·텍스처·이미지·합성 효과음·모델/SFX 생성 스크립트·세계관 문서는 [CC BY-NC-SA 4.0](LICENSE-ASSETS)으로 분리하고, 기여자 저작권 유지 및 Burn Quarter 비독점 사용권을 명시한 [CONTRIBUTING.md](CONTRIBUTING.md)를 추가했습니다. Git에 추적되던 `__pycache__/*.pyc`를 제거하고 `.gitignore`에 추가했으며, 80개 파일이 평면으로 섞여 있던 `tools/`를 `tools/models/`, `tools/sfx/`, `tools/bake/`로 정리했습니다([개발 안내](docs/development.md#폴더)). 경기에서 더 이상 쓰지 않는 구버전 모델(`AshWalker.glb`·텍스처 5종, `WinchRammer.glb`, `units/models/foundry/` 12종, `KnightRig.tscn`·`RebarWalkerRig.tscn`·`RepairWalkerRig.tscn`), `previews/FoundryRammer/`, 해당 생성 스크립트 5종도 함께 삭제했습니다(`WinchRammer_Oxidation.png`는 `SteamWalker.cs`에서 사용하므로 유지).
 - **서버가 보내는 패킷을 바이너리로 읽습니다**(사용자 요청, 서버와 함께 병합). 위치·체력·상태처럼 자주 오는 10종은 바이너리 기록, 나머지는 텍스트 줄입니다. 받는 양이 접속당 약 70% 줄고 화면과 조작은 그대로입니다. 로비 프로토콜이 2로 올라 옛 빌드는 업데이트 안내를 받습니다. [개발 안내](docs/development.md)
