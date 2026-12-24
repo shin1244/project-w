@@ -21,15 +21,12 @@ public partial class BakeSelectionPortraits : Node
             bool tierTwoOnly = compactProductionOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--tier-two-only") >= 0;
             bool storeOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--store-only") >= 0;
             bool oilDerrickOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--oil-derrick-only") >= 0;
-            bool golemOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--golem-only") >= 0;
             bool rammerOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--knight-only") >= 0;
             bool ashOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--medic-only") >= 0;
             bool soldiersOnly = ashOnly || rammerOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--soldiers-only") >= 0;
             bool defensesOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--defenses-only") >= 0;
             bool inspectionOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--inspection-only") >= 0;
-            bool hunterOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--bounty-hunter-only") >= 0;
-            if (hunterOnly) portraits.Add("bounty-hunter", GetPortrait(GD.Load<PackedScene>("res://units/HeroRanger.tscn")));
-            bool pilotOnly = golemOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--hero-only") >= 0;
+            bool pilotOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--hero-only") >= 0;
             bool nailerOnly = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--archer-only") >= 0;
             bool rangedOnly = nailerOnly || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--ranged-only") >= 0;
             if (!workshopUnitsOnly && !tierTwoOnly && !oilDerrickOnly && !storeOnly && rangedOnly)
@@ -39,10 +36,8 @@ public partial class BakeSelectionPortraits : Node
                     if (!nailerOnly) portraits.Add("minion-archer" + (enemy ? "-enemy" : ""), GetPortrait(GD.Load<PackedScene>("res://units/MinionArcher.tscn"), enemy: enemy));
                 }
             if (!workshopUnitsOnly && !tierTwoOnly && !oilDerrickOnly && !storeOnly && !rangedOnly && (pilotOnly || (!soldiersOnly && !defensesOnly && !inspectionOnly && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--buildings-only") < 0)))
-                foreach (string pilot in golemOnly ? new[] { "HeroGolem" } : new[] { "HeroTest", "HeroGolem" })
-                    foreach (bool enemy in new[] { false, true })
-                        portraits.Add((pilot == "HeroGolem" ? "rune-golem" : "mutant-wolf") + (enemy ? "-enemy" : ""),
-                            GetPortrait(GD.Load<PackedScene>($"res://units/{pilot}.tscn"), enemy: enemy));
+                foreach ((string name, string pilot) in new[] { ("mutant-wolf", "HeroTest"), ("rune-golem", "HeroGolem"), ("marshal", "HeroMarshal"), ("bounty-hunter", "HeroRanger") })
+                    portraits.Add(name, GetPortrait(GD.Load<PackedScene>($"res://units/{pilot}.tscn")));
             if (!workshopUnitsOnly && !tierTwoOnly && !oilDerrickOnly && !storeOnly && !rangedOnly && !pilotOnly && !defensesOnly && !inspectionOnly && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--buildings-only") < 0)
                 foreach (string unit in ashOnly ? new[] { "Medic" } : rammerOnly ? new[] { "Knight" } : soldiersOnly ? new[] { "Knight", "Archer" } : new[] { "Worker", "Knight", "Archer", "Medic" })
                     portraits.Add(unit.ToLowerInvariant(), GetPortrait(GD.Load<PackedScene>($"res://units/{unit}.tscn")));
@@ -95,10 +90,11 @@ public partial class BakeSelectionPortraits : Node
         AddChild(viewport);
         var model = new Node3D();
         viewport.AddChild(model);
-        // 헤비는 리그와 재질을 초기화한 뒤 Visual만 남깁니다.
+        // 헤비와 파일럿은 리그와 재질을 초기화한 뒤 Visual만 남깁니다.
         Node source = scene.Instantiate();
-        if (source is Unit heavy && UnitCatalog.IsHeavyMachine(heavy.UnitType)) viewport.AddChild(source);
+        if (source is Unit built && (UnitCatalog.IsHeavyMachine(built.UnitType) || UnitCatalog.IsPilot(built.UnitType))) viewport.AddChild(source);
         bool pilot = source is Unit pilotSource && UnitCatalog.IsPilot(pilotSource.UnitType);
+        Color pilotColor = pilot ? UnitCatalog.PilotColor(((Unit)source).UnitType) : default;
         float buildingHeight = building ? ((Building)source).HealthBarHeight : 0;
         float unitHeight = source is Unit unitSource ? unitSource.HealthBarHeight : 2.4f;
         foreach (string childName in new[] { "Visual", "Turret" })
@@ -110,12 +106,10 @@ public partial class BakeSelectionPortraits : Node
             model.AddChild(visual);
         }
         source.Free();
-        if (!pilot)
-        {
-            var materials = new TeamMaterials(model);
-            materials.Apply(enemy ? 2u : 1u, 1);
-            _materials.Add(materials);
-        }
+        var materials = new TeamMaterials(model);
+        if (pilot) materials.ApplyColor(pilotColor);
+        else materials.Apply(enemy ? 2u : 1u, 1);
+        _materials.Add(materials);
 
         viewport.AddChild(new WorldEnvironment
         {
@@ -136,17 +130,15 @@ public partial class BakeSelectionPortraits : Node
         bool ash = scene.ResourcePath == "res://units/Medic.tscn";
         bool walker = scene.ResourcePath == "res://units/Archer.tscn";
         bool rammer = scene.ResourcePath == "res://units/Knight.tscn";
-        bool beast = scene.ResourcePath == "res://units/HeroTest.tscn";
-        bool golem = scene.ResourcePath == "res://units/HeroGolem.tscn";
         bool pourCannon = scene.ResourcePath == "res://units/SteamArtillery.tscn";
         var camera = new Camera3D
         {
             Projection = Camera3D.ProjectionType.Orthogonal, Current = true,
-            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : ash ? 5.6f : walker ? 4.9f : rammer ? 5.7f : pourCannon ? 6.1f : beast ? 4.0f : golem ? 3.7f : unitHeight * .94f,
-            Position = building ? new Vector3(7, 6, -10) : ash ? new Vector3(-3.4f, 3.4f, -5) : pourCannon ? new Vector3(5, 4, -7) : beast ? new Vector3(4.8f, 3.1f, -5) : new Vector3(2.4f, 2.5f, -5)
+            Size = building ? Mathf.Max(buildingHeight * 1.5f, 3f) : ash ? 5.6f : walker ? 4.9f : rammer ? 5.7f : pourCannon ? 6.1f : pilot ? 3.2f : unitHeight * .94f,
+            Position = building ? new Vector3(7, 6, -10) : ash ? new Vector3(-3.4f, 3.4f, -5) : pourCannon ? new Vector3(5, 4, -7) : new Vector3(2.4f, 2.5f, -5)
         };
         viewport.AddChild(camera);
-        camera.LookAt(ash ? new Vector3(0, 1.75f, 0) : walker ? new Vector3(0, 1.6f, 0) : rammer ? new Vector3(0, 1.85f, 0) : pourCannon ? new Vector3(.25f, 2, 0) : beast ? new Vector3(.15f, 1.38f, -.3f) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
+        camera.LookAt(ash ? new Vector3(0, 1.75f, 0) : walker ? new Vector3(0, 1.6f, 0) : rammer ? new Vector3(0, 1.85f, 0) : pourCannon ? new Vector3(.25f, 2, 0) : pilot ? new Vector3(0, 1.25f, 0) : new Vector3(0, building ? buildingHeight * .42f : unitHeight * .48f, 0));
         _cache.Add(key, viewport);
         return viewport.GetTexture();
     }

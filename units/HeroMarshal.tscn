@@ -3,20 +3,24 @@
 [ext_resource type="PackedScene" path="res://units/Unit.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://units/models/MarshalRig.tscn" id="2_rig"]
 [ext_resource type="Script" path="res://units/MarshalAnimation.cs" id="3_animation"]
+[ext_resource type="Script" path="res://units/PilotCapsule.cs" id="6_capsule"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
-radius = 0.78
-height = 3.15
+radius = 0.8
+height = 2.6
 
 [node name="HeroMarshal" instance=ExtResource("1_base")]
 UnitType = 202
-HealthBarHeight = 3.65
+HealthBarHeight = 2.9
 BodyRadius = 0.6
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_rig")]
 
+[node name="PilotCapsule" type="Node3D" parent="Visual"]
+script = ExtResource("6_capsule")
+
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
-position = Vector3(0, 1.575, 0)
+position = Vector3(0, 1.3, 0)
 shape = SubResource("Selection")
 
 [node name="SelectionRing" parent="." index="2"]

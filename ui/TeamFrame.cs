@@ -172,7 +172,7 @@ public partial class TeamFrame : PanelContainer
         {
             UnitCatalog.PilotWolf => "res://ui/portraits/mutant-wolf.png",
             UnitCatalog.PilotGolem => "res://ui/portraits/rune-golem.png",
-            UnitCatalog.PilotMarshal => "res://ui/icons/marshal.svg",
+            UnitCatalog.PilotMarshal => "res://ui/portraits/marshal.png",
             UnitCatalog.PilotRanger => "res://ui/portraits/bounty-hunter.png",
             _ => null
         };

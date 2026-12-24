@@ -61,10 +61,11 @@ public static class UnitCatalog
     // 진영색(파랑·빨강)과 헷갈리지 않는 색만 고른다.
     public static Color PilotColor(uint type) => type switch
     {
-        PilotWolf => new Color("8fa83a"),    // 약품에 절은 돌연변이 늑대: 산성 초록
-        PilotGolem => new Color("c58a3a"),   // 증기 골렘: 보일러 황동빛 호박색
-        PilotMarshal => new Color("6b4f9a"), // 귀족 사령관: 가문 보라
-        PilotRanger => new Color("b09a6a"),  // 현상금 사냥꾼: 바랜 모래색
+        // 새 모델이 나오기 전까지 파일럿은 색만 다른 캡슐(PilotCapsule)이라, 넷이 서로 멀리 떨어진 색을 쓴다.
+        PilotWolf => new Color("86b532"),    // 초록
+        PilotGolem => new Color("e58a22"),   // 주황
+        PilotMarshal => new Color("8a55c8"), // 보라
+        PilotRanger => new Color("f0e6cc"),  // 상아
         _ => new Color("9a9a9a")
     };
     public static string Description(uint type) => type switch
