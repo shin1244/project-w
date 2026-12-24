@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3dsa76y4kww7"
-path="res://.godot/imported/marshal-enemy.svg-16eceae5f3f108a75699a1208e8e1995.ctex"
+uid="uid://dfm8jp7hwyx2s"
+path="res://.godot/imported/marshal.png-d55f618d319b8d9391d9ba2b4a747912.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icons/marshal-enemy.svg"
-dest_files=["res://.godot/imported/marshal-enemy.svg-16eceae5f3f108a75699a1208e8e1995.ctex"]
+source_file="res://ui/portraits/marshal.png"
+dest_files=["res://.godot/imported/marshal.png-d55f618d319b8d9391d9ba2b4a747912.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

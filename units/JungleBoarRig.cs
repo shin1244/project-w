@@ -1,6 +1,6 @@
 using Godot;
 
-// 사육장에서 달아난 멧돼지(약한 정글몹): 그을음이 앉은 갈색 몸, 리벳 철판 안장과 가죽 띠, 쇠 재갈과 끊어진 사슬,
+// 멧돼지(약한 정글몹): 그을음이 앉은 갈색 몸, 리벳 철판 안장과 가죽 띠, 쇠 재갈과 끊어진 사슬,
 // 귀의 번호표, 안장의 청록 약병. 공격은 머리로 들이받는다(art-direction.md 정글 몬스터).
 public partial class JungleBoarRig : JungleMonsterRig
 {

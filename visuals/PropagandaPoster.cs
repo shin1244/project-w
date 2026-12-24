@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// 선전 포스터·현수막의 글자는 실제 언어가 아니라 이 세계의 가상 문자다.
+// 포스터·현수막의 글자는 실제 언어가 아니라 지어낸 가상 문자다.
 // 원·마름모·톱니·꺾쇠·점 조합의 글리프를 같은 체계로 반복해 절차적으로 그린다.
 // 실제 알파벳·한글·한자·가나와 닮은 모양은 쓰지 않는다(docs/art-direction.md).
 public static class PropagandaPoster

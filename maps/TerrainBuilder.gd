@@ -574,7 +574,7 @@ func wall_fittings(iron: SurfaceTool, gold: SurfaceTool, x: int, z: int, p: Vect
 			var strap: Vector3 = along * 0.14 + out.abs() * 0.05 + Vector3(0, 2.3, 0)
 			wall_box(iron, face + out * 0.025 + Vector3(0, 1.2, 0) - strap * 0.5, strap)
 		if crest:
-			# A gilt company crest on an iron backing, with a dark bar across it.
+			# A gilt crest on an iron backing, with a dark bar across it.
 			var top := face + Vector3(0, 2.05, 0)
 			heater_shield(iron, top + out * 0.03, along, out, 0.82, 0.98)
 			heater_shield(gold, top + out * 0.05 - Vector3(0, 0.05, 0), along, out, 0.68, 0.84)

@@ -7,7 +7,7 @@ public static class UnitDeathEffect
 {
     public const double FallSeconds = 0.45;
     public const double FadeSeconds = 0.45;
-    // 쓰러지거나 흩어진 뒤 흐려지기 전까지 그대로 남는 시간입니다. 기어는 대량 징집병이라 금방 사라집니다.
+    // 쓰러지거나 흩어진 뒤 흐려지기 전까지 그대로 남는 시간입니다. 기어는 수가 많아 금방 사라집니다.
     public const double HoldSeconds = 0.3, GearHoldSeconds = 0.1;
     // 베기는 잘린 부위가 바닥을 굴러가는 모습이 보이도록 조금 더 머뭅니다(기어는 그대로 짧게).
     public const double SeverHoldSeconds = 0.4;

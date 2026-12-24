@@ -1,7 +1,7 @@
 extends "res://tools/models/build_town_hall.gd"
-## The fortress (요새, server type 1): a riveted octagonal bastion of the company with a pivoting
+## The fortress (요새, server type 1): a riveted octagonal bastion with a pivoting
 ## steam cannon on top (docs/art-direction.md). Iron glacis over a concrete dock, an iron-banded
-## brick shaft with gun slits and a gilt shield, a company-painted parapet coping, and a boiler
+## brick shaft with gun slits and a gilt shield, a team-painted parapet coping, and a boiler
 ## exhaust that smokes. The watchtower builder reuses the cannon (build_steam_gun) at a smaller scale.
 ## Source grid 3x3, scaled to the server's 4x4; local front -Z.
 
@@ -33,7 +33,7 @@ func defence_materials() -> void:
 	material("copper", Color("b0673e"), 0.65, 0.35)
 	material("soot", Color("1e2226"))
 	material("lamp", Color("fff1c8"), 0.0, 0.3, 2.4)
-	material("roof", Color("3d5f77"), 0.15, 0.7) # Company-painted plate.
+	material("roof", Color("3d5f77"), 0.15, 0.7) # Team-painted plate.
 	material("banner", Color("376a94"))
 
 func reset_surfaces() -> void:
@@ -116,20 +116,20 @@ func build_bastion() -> void:
 		for y in [0.38, 0.6]:
 			sphere("brass", Vector3(x, y, -1.395), 0.018)
 	box("concrete", Vector3(0, 0.26, -1.42), Vector3(0.62, 0.06, 0.14))
-	# Gilt shield with the company colour on the front of the shaft.
+	# Gilt shield with the team colour on the front of the shaft.
 	var shield := Vector3(0, 2.3, -1.03)
 	box("gold", shield, Vector3(0.46, 0.36, 0.04))
 	face("gold", shield + Vector3(-0.23, -0.18, -0.02), shield + Vector3(0.23, -0.18, -0.02), shield + Vector3(0, -0.42, -0.02), shield + Vector3(-0.23, -0.18, -0.02))
 	box("banner", shield + Vector3(0, 0.02, -0.026), Vector3(0.36, 0.28, 0.01))
 	face("banner", shield + Vector3(-0.18, -0.12, -0.03), shield + Vector3(0.18, -0.12, -0.03), shield + Vector3(0, -0.33, -0.03), shield + Vector3(-0.18, -0.12, -0.03))
 	box("gold", shield + Vector3(0, 0.03, -0.034), Vector3(0.05, 0.2, 0.006))
-	# Company banners hang down both flanks.
+	# Team banners hang down both flanks.
 	for side in [-1.0, 1.0]:
 		var x: float = side * 1.035
 		box("gold", Vector3(x, 2.8, 0), Vector3(0.03, 0.04, 0.5))
 		face("banner", Vector3(x + side * 0.005, 2.78, -0.22), Vector3(x + side * 0.005, 2.78, 0.22), Vector3(x + side * 0.005, 2.0, 0.22), Vector3(x + side * 0.005, 2.0, -0.22))
 		face("banner", Vector3(x + side * 0.005, 2.0, -0.22), Vector3(x + side * 0.005, 2.0, 0.22), Vector3(x + side * 0.005, 1.84, 0.0), Vector3(x + side * 0.005, 2.0, -0.22))
-	# Gun platform with a riveted parapet; its coping is painted in the company colour.
+	# Gun platform with a riveted parapet; its coping is painted in the team colour.
 	chamfered_block("concrete", 1.12, 0.26, 2.9, 0.14)
 	for i in range(8):
 		var f := side_frame(1.07, 0.25, i)

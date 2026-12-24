@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds the town hall: a soot-stained brick factory hall of a noble house (docs/art-direction.md).
+## Builds the town hall: a soot-stained brick factory hall (docs/art-direction.md).
 ## A gilded clock tower over the gate with brass gears turning on its flanks (SpinningPart), and two
 ## great smoking chimneys over the rear boiler house.
 ## Modelled on a 3x3 grid, baked by BAKE into a 4x4 mesh, then scaled to the server's 5x5 footprint.
@@ -20,7 +20,7 @@ var materials: Dictionary = {}
 var gears: Array = [] # [name, radius, teeth, position (baked), basis, speed]
 
 func _initialize() -> void:
-	# Industrial masonry is matte; the noble trim (gold) and gear brass are polished.
+	# Industrial masonry is matte; the gilt trim and gear brass are polished.
 	material("brick", Color("8a4a3a"))
 	material("brick_dark", Color("6b382d"))
 	material("brick_light", Color("a35b46"))
@@ -238,12 +238,12 @@ func gate() -> void:
 	for i in range(8):
 		var a := TAU * i / 8.0
 		box("gold", Vector3(cos(a) * 0.18, 1.38 + sin(a) * 0.18, z - 0.06), Vector3(0.06, 0.06, 0.05))
-	# A small gilt crown over the house colour: nobility, not faith.
+	# A small gilt crown over the team colour.
 	box("gold", Vector3(0, 1.35, z - 0.1), Vector3(0.13, 0.035, 0.012))
 	for x in [-0.05, 0.0, 0.05]:
 		box("gold", Vector3(x, 1.4 if x == 0.0 else 1.39, z - 0.1), Vector3(0.025, 0.08 if x == 0.0 else 0.06, 0.012))
 		sphere("gold", Vector3(x, 1.445 if x == 0.0 else 1.425, z - 0.1), 0.013)
-	# Propaganda posters in the house colours, a gilt bar on top.
+	# Posters in the team colours, a gilt bar on top.
 	for x in [-0.4, 0.4]:
 		box("banner", Vector3(x, 0.72, z - 0.012), Vector3(0.22, 0.5, 0.012))
 		box("ivory", Vector3(x, 0.8, z - 0.02), Vector3(0.12, 0.12, 0.006))

@@ -1,6 +1,6 @@
 extends "res://tools/models/build_supply.gd"
-## The tunnel (땅굴, server type 11): one end of a paired company tunnel (docs/art-direction.md). A brick-lined
-## shaft mouth under a riveted iron arch hood whose crown plate carries the company colour, mine rails running
+## The tunnel (땅굴, server type 11): one end of a paired tunnel (docs/art-direction.md). A brick-lined
+## shaft mouth under a riveted iron arch hood whose crown plate carries the team colour, mine rails running
 ## into the dark, two gas lamps at the entrance and a vent pipe breathing steam at the back.
 ## Kept low so it reads as a way down, not a building. Modelled directly on the 2x2 footprint.
 
@@ -39,7 +39,7 @@ func tunnel_materials() -> void:
 	material("brass", Color("a88349"), 0.7, 0.32)
 	material("gold", Color("d9ae45"), 0.8, 0.25)
 	material("wood", Color("5a4232"))
-	material("roof", Color("3d5f77"), 0.35, 0.55) # Painted iron crown plate, company colour.
+	material("roof", Color("3d5f77"), 0.35, 0.55) # Painted iron crown plate, team colour.
 	material("banner", Color("376a94"))
 	material("lamp", Color("ffd37a"), 0.0, 0.5, 2.0)
 
@@ -87,7 +87,7 @@ func hood() -> void:
 			var a := PI * i / steps
 			var b := PI * (i + 1) / steps
 			beam("iron_light", arch_point(a, outer + 0.02, z), arch_point(b, outer + 0.02, z), 0.04, 0.05)
-	# The company-coloured crown plate along the top, and a gilt keystone over the mouth.
+	# The team-coloured crown plate along the top, and a gilt keystone over the mouth.
 	var crown := 0.07 + outer
 	face("roof", Vector3(-0.28, crown - 0.03 + 0.012, HOOD_FRONT + 0.06), Vector3(0.28, crown - 0.03 + 0.012, HOOD_FRONT + 0.06),
 		Vector3(0.28, crown - 0.03 + 0.012, HOOD_BACK - 0.06), Vector3(-0.28, crown - 0.03 + 0.012, HOOD_BACK - 0.06))

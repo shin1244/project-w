@@ -79,9 +79,9 @@ public partial class PilotVisualsPreview : Control
         pilot.ApplyServerState(new UnitState(UnitActivity.Idle, 0, 0, 0));
         pilot.HealthBar.Apply(100, 100);
         var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal,
-            Size = index switch { 0 => 6.6f, 1 => 6.6f, 3 => 6.0f, _ => 5.4f }, Position = new Vector3(5, 4.2f, -7), Current = true };
+            Size = 6f, Position = new Vector3(5, 4.2f, -7), Current = true };
         view.AddChild(camera);
-        camera.LookAt(new Vector3(0, index is 2 or 3 ? 1.65f : 1.2f, 0));
+        camera.LookAt(new Vector3(0, 1.2f, 0));
         _pilots.Add(pilot);
     }
 

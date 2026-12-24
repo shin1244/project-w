@@ -9,7 +9,7 @@
 - 서버는 체력·피해를 실수로 계산합니다. 화면에는 `HealthDisplay.Whole`로 반올림한 정수만 보여 줍니다.
 - 서버 메시지 형식이 바뀌면 서버와 같은 날 함께 병합합니다.
 - 새 파일럿 추가는 `project-w-server/docs/adding-a-hero.md`의 클라이언트 항목을 따릅니다.
-- 모델·컨셉 아트·환경·효과를 만들거나 고칠 때는 먼저 [세계관 및 진영별 아트 디렉션](docs/factions-art-direction.md)(스팀→디젤·솔라·바이오 진영 기준)과 [아트 디렉션](docs/art-direction.md)(재료·색·명도·계단 현상 방지)을 따릅니다.
+- 모델·컨셉 아트·환경·효과를 만들거나 고칠 때는 먼저 [진영별 아트 디렉션](docs/factions-art-direction.md)(스팀→디젤·솔라·바이오 진영 기준)과 [아트 디렉션](docs/art-direction.md)(재료·색·명도·계단 현상 방지)을 따릅니다.
 
 ## 테스트 정책
 

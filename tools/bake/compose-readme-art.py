@@ -1,35 +1,21 @@
-"""Compose the README store images from the cut-outs baked by tools/bake/BakeReadmeArt.tscn.
+"""Compose the README building image from the cut-outs baked by tools/bake/BakeReadmeArt.tscn.
 
     godot --path . res://tools/bake/BakeReadmeArt.tscn -- --out=<cut-out folder>
     python tools/bake/compose-readme-art.py <cut-out folder> docs/images/store
 
-Writes header.png (title and the commander's heavies) and commander-buildings.png (HQ, hangar,
-workshop) on the HUD's cast-iron and brass colours
-(docs/hud-style.md). The title uses Caladea Bold when the system has it. Needs Pillow.
+Writes commander-buildings.png (HQ, hangar, workshop) on the HUD's cast-iron and brass colours
+(docs/hud-style.md). Needs Pillow.
 """
 
 import os
-import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 
 CAST_IRON = (25, 27, 27)
 METAL = (41, 43, 41)
 WORN_BRASS = (128, 103, 70)
-ACCENT_BRASS = (209, 170, 104)
-ACTIVE = (230, 188, 112)
 SKY_GOLD = (201, 158, 92)
-
-FONTS = ["/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf", "C:/Windows/Fonts/georgiab.ttf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"]
-
-
-def font(size):
-    for path in FONTS:
-        if os.path.exists(path):
-            return ImageFont.truetype(path, size)
-    return ImageFont.load_default(size)
 
 
 def cut(path):
@@ -94,51 +80,10 @@ def panels(cutouts, size, out_path, fill=.86, foot=.9):
     sheet.save(out_path, optimize=True)
 
 
-def header(heavies, out_path):
-    width, height = 1280, 420
-    base = Image.new("RGB", (width, height), CAST_IRON)
-    sky = gradient((width, height), (58, 47, 34), CAST_IRON)
-    mask = Image.linear_gradient("L").rotate(90).resize((width, height))  # bright on the right
-    base.paste(sky, (0, 0), mask)
-    glow(base, (950, 190), (380, 200), SKY_GOLD, 120)
-    glow(base, (950, 330), (340, 60), ACTIVE, 40)
-    model = fit(heavies, 620, 330)
-    ground_shadow(base, (925, 388), model.width * .9)
-    base.paste(model, (925 - model.width // 2, 392 - model.height), model)
-
-    embers = random.Random(7)
-    draw = ImageDraw.Draw(base)
-    for _ in range(70):
-        x, y = embers.randrange(width), embers.randrange(height)
-        r = embers.choice((1, 1, 1, 2, 2, 3))
-        draw.ellipse([x - r, y - r, x + r, y + r], fill=embers.choice((ACTIVE, ACCENT_BRASS, (240, 150, 70))))
-
-    title, size = "BURN QUARTER", font(70)
-    spacing = 5
-    widths = [draw.textlength(ch, font=size) for ch in title]
-    text_width = sum(widths) + spacing * (len(title) - 1)
-    left, top = 60, 150
-    text = Image.new("L", (width, height), 0)
-    text_draw = ImageDraw.Draw(text)
-    x = left
-    for ch, w in zip(title, widths):
-        text_draw.text((x, top), ch, font=size, fill=255)
-        x += w + spacing
-    shadow = text.filter(ImageFilter.GaussianBlur(6))
-    base.paste(Image.new("RGB", base.size, (0, 0, 0)), (6, 8), shadow.point(lambda v: v * .8))
-    base.paste(gradient((width, height), (246, 222, 166), (150, 104, 48)).crop((0, 0, width, height)), (0, 0), text)
-    line_y = top + 96
-    draw.line([left, line_y, left + text_width, line_y], fill=ACCENT_BRASS, width=2)
-    draw.ellipse([left + text_width - 5, line_y - 5, left + text_width + 5, line_y + 5], fill=ACTIVE)
-    draw.text((left, line_y + 18), "RTS × MOBA  ·  4 vs 4", font=font(24), fill=(214, 209, 196))
-    base.save(out_path, optimize=True)
-
-
 def main():
     source, target = sys.argv[1], sys.argv[2]
-    header(cut(os.path.join(source, "heavies.png")), os.path.join(target, "header.png"))
     buildings = {name: cut(os.path.join(source, f"building-{name}.png")) for name in ("hq", "hangar", "workshop")}
-    panels([fade_top(buildings["hq"]), buildings["hangar"], fade_top(buildings["workshop"])], (1416, 680),
+    panels([fade_top(buildings["hq"]), fade_top(buildings["hangar"]), fade_top(buildings["workshop"])], (1416, 680),
            os.path.join(target, "commander-buildings.png"), fill=.8, foot=.88)
 
 

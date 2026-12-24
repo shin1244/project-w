@@ -43,7 +43,7 @@ func drill_materials() -> void:
 	material("gold", Color("d9ae45"), 0.8, 0.25)
 	material("copper", Color("b0673e"), 0.6, 0.38)
 	material("wood", Color("5a4232"))
-	material("roof", Color("3d5f77"), 0.35, 0.55) # Painted side plates, company colour.
+	material("roof", Color("3d5f77"), 0.35, 0.55) # Painted side plates, team colour.
 	material("banner", Color("376a94"))
 	material("fire", Color("ff8a3d"), 0.0, 0.5, 2.2)
 
@@ -85,7 +85,7 @@ func machine() -> void:
 	# The roadheader's body on the tracks, its turret and the boom hinge at the front.
 	box("iron", Vector3(0, 0.55, 0.42), Vector3(1.0, 0.42, 1.1))
 	for side in [-1.0, 1.0]:
-		box("roof", Vector3(side * 0.505, 0.58, 0.42), Vector3(0.012, 0.26, 0.8)) # Painted company side plates.
+		box("roof", Vector3(side * 0.505, 0.58, 0.42), Vector3(0.012, 0.26, 0.8)) # Team-painted side plates.
 		for z in [0.08, 0.42, 0.76]:
 			sphere("brass", Vector3(side * 0.512, 0.72, z), 0.02)
 	box("gold", Vector3(0, 0.58, -0.135), Vector3(0.3, 0.16, 0.012)) # Gilt maker's plate on the nose.

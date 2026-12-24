@@ -4,25 +4,29 @@
 [ext_resource type="PackedScene" path="res://units/models/MutantWolfRig.tscn" id="2_wolf"]
 [ext_resource type="Script" path="res://units/BeastAnimation.cs" id="3_animation"]
 [ext_resource type="Script" path="res://units/WolfEffectsVisual.cs" id="4_effects"]
+[ext_resource type="Script" path="res://units/PilotCapsule.cs" id="6_capsule"]
 
 [sub_resource type="CapsuleShape3D" id="Selection"]
-radius = 1.003
-height = 3.068
+radius = 0.8
+height = 2.6
 
 [node name="HeroTest" instance=ExtResource("1_base")]
 UnitType = 200
-HealthBarHeight = 3.245
+HealthBarHeight = 2.9
 BodyRadius = 0.6
 
 [node name="Rig" parent="Visual" instance=ExtResource("2_wolf")]
 scale = Vector3(1.18, 1.18, 1.18)
 
+[node name="PilotCapsule" type="Node3D" parent="Visual"]
+script = ExtResource("6_capsule")
+
 [node name="CollisionShape3D" parent="SelectionArea" index="0"]
-position = Vector3(0, 1.534, -0.236)
+position = Vector3(0, 1.3, 0)
 shape = SubResource("Selection")
 
 [node name="SelectionRing" parent="." index="2"]
-scale = Vector3(1.652, 1, 2.124)
+scale = Vector3(1.3, 1, 1.3)
 
 [node name="BeastAnimation" type="Node" parent="."]
 script = ExtResource("3_animation")

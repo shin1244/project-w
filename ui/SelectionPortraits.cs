@@ -42,7 +42,7 @@ public partial class SelectionPortraits : Node
         if (name == null) return null;
         if (!_cache.TryGetValue(name, out Texture2D texture))
         {
-            string path = name is "siege-ram" or "siege-ram-enemy" or "marshal" or "marshal-enemy"
+            string path = name is "siege-ram" or "siege-ram-enemy"
                 ? $"res://ui/icons/{name}.svg" : $"res://ui/portraits/{name}.png";
             texture = GD.Load<Texture2D>(path);
             _cache.Add(name, texture);

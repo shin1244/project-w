@@ -140,7 +140,7 @@ public partial class Building : Node3D
         if (IsUnderConstruction) UpdateConstructionVisuals();
     }
 
-    // HQ·격납고 앞면의 선전 포스터와 현수막. 글자는 가상 문자 글리프다(PropagandaPoster).
+    // HQ·격납고 앞면의 진영색 포스터와 현수막. 글자는 가상 문자 글리프다(PropagandaPoster).
     // Visual의 자식이라 카메라 쪽 회전과 공사 중 숨김을 그대로 따른다. 앞면은 -Z다.
     private void AddPropaganda()
     {

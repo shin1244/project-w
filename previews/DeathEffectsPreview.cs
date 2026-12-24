@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // F6 alternates an unmarked death and a blast. Use --heavy for a 2x2 shot of the four heavy rigs.
-// `-- --capture=DIR` records one fall as DIR/scene-7 and one blast as DIR/scene-8 as JPGs for
+// `-- --capture=DIR` records the four heavies breaking up once as DIR/scene-7 as JPGs for
 // tools/bake/pack-battle-gif.py (run with --fixed-fps 15, as the battle GIFs are).
 public partial class DeathEffectsPreview : Node3D
 {
@@ -19,13 +19,13 @@ public partial class DeathEffectsPreview : Node3D
 
     public override void _Ready()
     {
-        _heavy = OS.GetCmdlineUserArgs().Contains("--heavy");
+        _capture = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?[10..];
+        _heavy = _capture != null || OS.GetCmdlineUserArgs().Contains("--heavy");
         if (_heavy)
         {
             Victims = new[] { "Knight", "Archer", "Medic", "SteamArtillery" };
             Passes = new[] { (DeathCause.Shot, 2.6f) };
         }
-        _capture = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?[10..];
         AddChild(new WorldEnvironment { Environment = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("1d262e"),

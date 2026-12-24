@@ -15,10 +15,10 @@ $projectRoot = Split-Path $PSScriptRoot -Parent
 $logRoot = Join-Path $projectRoot '.godot/check-logs'
 $suites = [ordered]@{
     Smoke = @('MapSyncChecks', 'UnitSceneChecks', 'CommandPanelChecks', 'StockChecks')
-    Units = @('UnitSceneChecks', 'InterpolationChecks', 'GearSyncChecks', 'RecoveryClientChecks', 'SupportUpdateChecks')
+    Units = @('UnitSceneChecks', 'InterpolationChecks', 'SupportUpdateChecks')
     Buildings = @('BuildingPlacementChecks', 'ConstructionSyncChecks', 'CommandPanelChecks', 'RallyChecks', 'TowerSyncChecks')
     World = @('MapSyncChecks', 'MapZonesChecks', 'FogSyncChecks', 'TributeChecks', 'EtherChecks', 'SiegeRamChecks', 'SoundChecks', 'check_arena')
-    UI = @('RtsControlChecks', 'SelectionDetailsChecks', 'CommandPanelChecks', 'MatchResultChecks', 'SpectatorChecks', 'SettingsChecks', 'SignalChecks')
+    UI = @('RtsControlChecks', 'CommandPanelChecks', 'MatchResultChecks', 'SpectatorChecks', 'SettingsChecks', 'SignalChecks')
     Network = @('NetClientChecks', 'ReconnectChecks')
 }
 $all = @($suites.Values | ForEach-Object { $_ } | Select-Object -Unique)

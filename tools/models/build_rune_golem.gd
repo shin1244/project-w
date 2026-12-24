@@ -77,7 +77,7 @@ func build_body() -> void:
 		var x := (i - 4) * .13
 		rivet(Vector3(x, 2.08, -.462))
 		rivet(Vector3(x * .76, 1.345, -.39))
-	# Painted company plate under the core.
+	# Team-painted plate under the core.
 	box("team", Vector3(0, 1.47, -.405), Vector3(.62, .15, .04))
 	for x in [-.27, .27]:
 		rivet(Vector3(x, 1.47, -.43))
@@ -163,7 +163,7 @@ func build_arm(body: Node3D, side: float) -> void:
 	var label := "Left" if side < 0 else "Right"
 	begin_part(label + "Arm", Vector3(side * .78, 1.96, 0), body)
 	rock("burnt", Vector3(side * .80, 1.90, .02), Vector3(.22, .22, .22), 8, 4)
-	# Chamfered pauldron in the chest's plate language over a painted company lame.
+	# Chamfered pauldron in the chest's plate language over a team-painted lame.
 	hull("plate", Vector3(side * .99, 2.10, .02), Vector2(.27, .30), Vector2(.43, .45), .26)
 	hull("iron", Vector3(side * .99, 2.25, .02), Vector2(.19, .22), Vector2(.27, .30), .05)
 	hull("team", Vector3(side * .99, 1.90, .02), Vector2(.43, .45), Vector2(.45, .47), .14)

@@ -1,6 +1,6 @@
 using Godot;
 
-// 현상금 사냥꾼(서버 타입 203, 코드 이름 PilotRanger)의 스킬 연출. 모델은 BountyHunterModel이 만든다.
+// 현상금 사냥꾼(서버 타입 203, 코드 이름 PilotRanger)의 스킬 연출.
 // 스킬 연출은 서버가 승인한 SKILL로만 재생한다.
 public partial class BountyHunterPresentation : Node3D, ISkillPresentation
 {

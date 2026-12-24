@@ -66,7 +66,7 @@ English(기본)와 한국어 중에서 고릅니다. 고르는 즉시 열려 있
 | 맵 파일의 라인 이름(`maps/test.json`의 `top`·`bottom`) | `top`·`bottom`은 기어 편성에서 `윗길`·`아랫길`(영어 `Top lane`·`Bottom lane`)로 보임. 다른 이름은 맵 데이터 그대로, 이름이 없으면 `라인 n` (`GearPanel.LaneLabel`) |
 | 개발용 경고(`GD.PushWarning`·`GD.Print`) | 한국어 그대로 |
 
-한국어 문구를 비교하는 검사(`CommandPanelChecks`, `SelectionDetailsChecks` 등)는 기대값도 `Lang.T(...)`·`Lang.F(...)`로 만들어, 플레이어의 `settings.cfg`가 어느 언어든 통과합니다.
+한국어 문구를 비교하는 검사(`CommandPanelChecks` 등)는 기대값도 `Lang.T(...)`·`Lang.F(...)`로 만들어, 플레이어의 `settings.cfg`가 어느 언어든 통과합니다.
 
 ## 새 문장 넣기
 

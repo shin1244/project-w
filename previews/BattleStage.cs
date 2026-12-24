@@ -168,16 +168,17 @@ public partial class BattleStage : Main
         switch (scene)
         {
             case 1: // Top lane: gears and heavies meet head on mid-lane while the two pilots duel on its north edge.
-                Army(1, new Vector2(-11, -40.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
+                // Both rammers walk the south side, so their wide bodies stay clear of the pilots.
+                Army(1, new Vector2(-11, -39.5f), Vector2.Right, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Nailer, UnitCatalog.Rammer },
                     new uint[] { 200 }, pilotShift: new Vector2(0, -4.5f));
-                Army(2, new Vector2(11, -40.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
+                Army(2, new Vector2(11, -39.5f), Vector2.Left, new uint[] { 100, 100, 101, 101 }, new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 201 }, pilotShift: new Vector2(0, -4.5f));
-                shots = new[] { new Shot(0, new Vector2(0, -41), 30), new Shot(2.2f, new Vector2(0, -41.5f), 22), new Shot(6.5f, new Vector2(-1, -41.5f), 17) };
+                shots = new[] { new Shot(0, new Vector2(0, -41), 30), new Shot(2.2f, new Vector2(0, -40.5f), 23), new Shot(6.5f, new Vector2(-1, -40.5f), 20) };
                 length = 6.5f;
                 break;
             case 2: // Centre plaza: the blue gun unfolds at the plaza's west mouth, then both guns shell the clash;
                 // the pilots fight on the plaza's north half, heavies and machines on the south.
-                Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
+                Army(1, new Vector2(-4, 1), Vector2.Right, Array.Empty<uint>(), new[] { UnitCatalog.Nailer, UnitCatalog.Rammer },
                     new uint[] { 202 }, pilotShift: new Vector2(0, -5.5f));
                 Army(2, new Vector2(7, 1), Vector2.Left, Array.Empty<uint>(), new[] { UnitCatalog.Rammer, UnitCatalog.Nailer },
                     new uint[] { 200 }, pilotShift: new Vector2(0, -5.5f));
@@ -263,8 +264,8 @@ public partial class BattleStage : Main
         uint start = _tick > TickRate ? _tick - TickRate : 0; // channelling for a second already
         Send($"TRIBUTE {stone} ACTIVE 0 0 0 {golem.Id} 2 {start} {start + TickRate * 6} 1 1");
         var gunners = new List<(Fighter Unit, Vector2 Post)>();
-        foreach ((Vector2 at, Vector2 post) in new[] { (new Vector2(-16.5f, -1.8f), new Vector2(-1.2f, -2.3f)),
-            (new Vector2(-17f, .9f), new Vector2(-2.4f, .4f)), (new Vector2(-18.5f, -.4f), new Vector2(-.6f, 2.6f)) })
+        foreach ((Vector2 at, Vector2 post) in new[] { (new Vector2(-15.5f, -1.4f), new Vector2(3.6f, .2f)),
+            (new Vector2(-18.5f, .8f), new Vector2(-3.6f, 1.2f)) })
         {
             Fighter gunner = Spawn(UnitCatalog.Nailer, 1, at);
             (gunner.March, gunner.MarchSpeed, gunner.Cooldown) = (at + Vector2.Right * 30, gunner.Speed, .2f);
@@ -348,7 +349,7 @@ public partial class BattleStage : Main
         // Wide rows: each unit meets the enemy across from it instead of the whole front closing on one knot.
         Row(gears.Where(type => type == 100), 2.5f, 3.4f);
         Row(gears.Where(type => type != 100), 0, 3.4f);
-        Row(mercs, -2.8f, 3.8f);
+        Row(mercs, -2.8f, 5.5f);
         Row(pilots, -5.6f, 5f, pilotShift);
         float pace = army.Min(f => f.Speed);
         foreach (Fighter f in army)
