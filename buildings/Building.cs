@@ -69,6 +69,9 @@ public partial class Building : Node3D
     public event Action<UnitState, bool> StateChanged;
     private Node3D _turret;
     private Node3D _ballista;
+    private Node3D _cradle;
+    private Marker3D[] _barrels;
+    private Node3D _recoiling;
     private Marker3D _muzzle;
     private Vector3 _restPosition;
     private Tween _recoil;
@@ -122,11 +125,12 @@ public partial class Building : Node3D
         _hit = new HitReaction(_visual, _outline.Meshes, metal: true, puffHeight: HealthBarHeight * .4f);
         _completedTurretVisible = _turret?.Visible ?? false;
         _ballista = GetNodeOrNull<Node3D>("Turret/Ballista");
-        // HQ처럼 회전 포탑이 없는 건물은 고정된 발사 위치를 씁니다.
         _muzzle = GetNodeOrNull<Marker3D>("Turret/Muzzle") ?? GetNodeOrNull<Marker3D>("Muzzle");
+        _cradle = _turret?.GetNodeOrNull<Node3D>("Cradle");
+        if (_cradle != null)
+            _barrels = new[] { _cradle.GetNode<Marker3D>("Left/Muzzle"), _cradle.GetNode<Marker3D>("Right/Muzzle") };
         _entrance = GetNodeOrNull<Marker3D>("Entrance");
         if (_entrance != null) _entranceOffset = _entrance.Position;
-        if (_ballista != null) _restPosition = _ballista.Position;
         _selectionShape = GetNodeOrNull<CollisionShape3D>("SelectionArea/CollisionShape3D");
         if (_selectionShape != null)
         {
@@ -146,13 +150,13 @@ public partial class Building : Node3D
     {
         if (BuildingType is not (BuildingCatalog.TownHall or BuildingCatalog.Barracks)) return;
         bool hall = BuildingType == BuildingCatalog.TownHall;
-        // Visual 배율이 건물마다 달라(HQ 1.25, 격납고 1.33/1.5) 로컬 좌표로 맞춘다.
+        // Visual 배율이 건물마다 달라(HQ 1.75, 격납고 1.33/1.5) 로컬 좌표로 맞춘다.
         (Vector3 At, Vector2 Size, bool Banner, int Seed)[] pieces = hall
             ? new[]
             {
-                (new Vector3(-1.08f, .92f, -1.63f), new Vector2(.6f, .9f), false, 11),
-                (new Vector3(1.08f, .92f, -1.63f), new Vector2(.6f, .9f), false, 23),
-                (new Vector3(0, 1.72f, -1.63f), new Vector2(1.9f, .4f), true, 5)
+                (new Vector3(-1.08f, .92f, -1.63f), new Vector2(.423f, .654f), false, 11),
+                (new Vector3(1.08f, .92f, -1.63f), new Vector2(.423f, .654f), false, 23),
+                (new Vector3(0, 1.72f, -1.63f), new Vector2(1.67f, .271f), true, 5)
             }
             : new[]
             {
@@ -395,7 +399,10 @@ public partial class Building : Node3D
         float yaw = camera == null ? Mathf.Pi : ViewYaw(camera.GlobalBasis);
         _visual.Rotation = new Vector3(0, yaw, 0);
         if (_turret != null && (!HasServerState || State.Activity != UnitActivity.Attack || State.FocusId == 0))
+        {
             _turret.Rotation = new Vector3(0, yaw, 0);
+            if (_cradle != null) _cradle.Rotation = Vector3.Zero;
+        }
     }
 
     private Node3D FaceTarget()
@@ -408,23 +415,45 @@ public partial class Building : Node3D
         Vector3 aim = target.GlobalPosition;
         aim.Y = _turret.GlobalPosition.Y;
         if (aim.DistanceSquaredTo(_turret.GlobalPosition) > .0001f) _turret.LookAt(aim);
+        if (_cradle != null)
+        {
+            // HQ 포신은 회전대의 황동 테두리에 닿는 각도까지만 내린다.
+            Vector3 offset = target.GlobalPosition + Vector3.Up - _cradle.GlobalPosition;
+            float pitch = Mathf.Atan2(offset.Y, new Vector2(offset.X, offset.Z).Length());
+            _cradle.Rotation = new Vector3(Mathf.Clamp(pitch, -.55f, .3f), 0, 0);
+        }
         return target;
     }
 
     private void PlayShot(Node3D target)
     {
         if (IsUnderConstruction) return;
-        if (_ballista != null)
+        // 같은 서버 발사 번호는 재접속 후에도 같은 포신을 가리킨다.
+        Marker3D muzzle = _barrels == null ? _muzzle : _barrels[State.SwingSequence % 2];
+        if (_recoiling != null)
         {
             _recoil?.Kill();
-            _ballista.Position = _restPosition + new Vector3(0, 0, .15f);
-            _recoil = CreateTween();
-            _recoil.TweenProperty(_ballista, "position", _restPosition, .22).SetTrans(Tween.TransitionType.Quad);
+            _recoiling.Position = _restPosition;
         }
-        if (target == null || _muzzle == null) return;
+        _recoiling = _barrels == null ? _ballista : muzzle.GetParent<Node3D>();
+        if (_recoiling != null)
+        {
+            _restPosition = _recoiling.Position;
+            _recoiling.Position += Vector3.Back * .15f;
+            _recoil = CreateTween();
+            _recoil.TweenProperty(_recoiling, "position", _restPosition, .22).SetTrans(Tween.TransitionType.Quad);
+        }
+        if (target == null || muzzle == null) return;
 
         // 서버는 즉시 피해를 적용합니다. 짧은 궤적은 발사 피드백만 표시합니다.
-        Vector3 start = _muzzle.GlobalPosition;
+        Vector3 start = muzzle.GlobalPosition;
+        if (_barrels != null)
+        {
+            var flash = ShotEffect("MuzzleFlash", new SphereMesh { Radius = .37f, Height = .74f,
+                RadialSegments = 10, Rings = 5 }, new Color("ffd37a"));
+            flash.GlobalPosition = start;
+            flash.CreateTween().TweenProperty(flash, "scale", Vector3.One * .05f, ShotDuration);
+        }
         Vector3 end = target.GlobalPosition + Vector3.Up;
         float distance = start.DistanceTo(end);
         if (distance < .01f) return;
@@ -526,7 +555,8 @@ public partial class Building : Node3D
     {
         _recoil?.Kill();
         _recoil = null;
-        if (_ballista != null) _ballista.Position = _restPosition;
+        if (_recoiling != null) _recoiling.Position = _restPosition;
+        _recoiling = null;
         foreach (MeshInstance3D effect in _shotEffects)
             if (GodotObject.IsInstanceValid(effect))
             {

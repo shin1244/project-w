@@ -1,146 +1,254 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://buildings/Building.cs" id="1_wc5ff"]
-[ext_resource type="ArrayMesh" path="res://buildings/meshes/TownHall.res" id="2_jutsu"]
-[ext_resource type="ArrayMesh" path="res://buildings/meshes/TownHallGear_0.res" id="3_spw1w"]
-[ext_resource type="Script" path="res://visuals/SpinningPart.cs" id="4_lhlu4"]
+[ext_resource type="Script" path="res://buildings/Building.cs" id="1_spw1w"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/TownHall.res" id="2_lhlu4"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/TownHallGear_0.res" id="3_f8bbf"]
+[ext_resource type="Script" path="res://visuals/SpinningPart.cs" id="4_rtmi3"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/TownHallTurret.res" id="5_qkyu8"]
+[ext_resource type="ArrayMesh" path="res://buildings/meshes/TownHallBarrel.res" id="6_l5enq"]
 
-[sub_resource type="Gradient" id="Gradient_f8bbf"]
+[sub_resource type="Gradient" id="Gradient_qdn4e"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_rtmi3"]
-gradient = SubResource("Gradient_f8bbf")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mlk1g"]
+gradient = SubResource("Gradient_qdn4e")
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qkyu8"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_22611"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = SubResource("GradientTexture2D_rtmi3")
+albedo_texture = SubResource("GradientTexture2D_mlk1g")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_l5enq"]
-material = SubResource("StandardMaterial3D_qkyu8")
+[sub_resource type="QuadMesh" id="QuadMesh_x5t5a"]
+material = SubResource("StandardMaterial3D_22611")
 size = Vector2(0.9, 0.9)
 
-[sub_resource type="Curve" id="Curve_qdn4e"]
+[sub_resource type="Curve" id="Curve_jdfi3"]
 _data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Gradient" id="Gradient_mlk1g"]
+[sub_resource type="Gradient" id="Gradient_ej05p"]
 offsets = PackedFloat32Array(0, 0.35, 1)
 colors = PackedColorArray(0.03, 0.028, 0.026, 0.95, 0.06, 0.056, 0.052, 0.78, 0.13, 0.12, 0.11, 0)
 
-[sub_resource type="Gradient" id="Gradient_22611"]
+[sub_resource type="Gradient" id="Gradient_kq0m0"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_x5t5a"]
-gradient = SubResource("Gradient_22611")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vl2ej"]
+gradient = SubResource("Gradient_kq0m0")
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdfi3"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c4a53"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = SubResource("GradientTexture2D_x5t5a")
+albedo_texture = SubResource("GradientTexture2D_vl2ej")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_ej05p"]
-material = SubResource("StandardMaterial3D_jdfi3")
+[sub_resource type="QuadMesh" id="QuadMesh_eyjod"]
+material = SubResource("StandardMaterial3D_c4a53")
 size = Vector2(0.9, 0.9)
 
-[sub_resource type="Curve" id="Curve_kq0m0"]
+[sub_resource type="Curve" id="Curve_4paee"]
 _data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Gradient" id="Gradient_vl2ej"]
+[sub_resource type="Gradient" id="Gradient_swwd1"]
+offsets = PackedFloat32Array(0, 0.235, 0.54)
+colors = PackedColorArray(0.86, 0.86, 0.87, 0.76, 0.82, 0.82, 0.84, 0.23, 0.74, 0.81, 0.82, 0)
+
+[sub_resource type="Gradient" id="Gradient_3hcx1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wtxy7"]
+gradient = SubResource("Gradient_3hcx1")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ewken"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_wtxy7")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_nsfb0"]
+material = SubResource("StandardMaterial3D_ewken")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="Curve" id="Curve_uir1e"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_2spvn"]
 offsets = PackedFloat32Array(0, 0.35, 1)
 colors = PackedColorArray(0.03, 0.028, 0.026, 0.95, 0.06, 0.056, 0.052, 0.78, 0.13, 0.12, 0.11, 0)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_c4a53"]
-size = Vector3(5, 6.1325, 5)
+[sub_resource type="Gradient" id="Gradient_h2w48"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[node name="TownHall" type="Node3D" unique_id=338582093]
-script = ExtResource("1_wc5ff")
-HealthBarHeight = 6.57
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_yc82y"]
+gradient = SubResource("Gradient_h2w48")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wd7x3"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_yc82y")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_abty1"]
+material = SubResource("StandardMaterial3D_wd7x3")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="Curve" id="Curve_vjst5"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_cg61r"]
+offsets = PackedFloat32Array(0, 0.235, 0.54)
+colors = PackedColorArray(0.86, 0.86, 0.87, 0.76, 0.82, 0.82, 0.84, 0.23, 0.74, 0.81, 0.82, 0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3dbnk"]
+size = Vector3(7, 8.610001, 7)
+
+[node name="TownHall" type="Node3D" unique_id=1581688470]
+script = ExtResource("1_spw1w")
+HealthBarHeight = 9.2225
 ShotWidth = 0.18
 ShotDuration = 0.2
 ImpactRadius = 0.35
-metadata/footprint = Vector2i(5, 5)
+metadata/footprint = Vector2i(7, 7)
 metadata/front = "-Z"
 
-[node name="Visual" type="MeshInstance3D" parent="." unique_id=1407375322]
-transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
-mesh = ExtResource("2_jutsu")
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=327307838]
+transform = Transform3D(1.75, 0, 0, 0, 1.75, 0, 0, 0, 1.75, 0, 0, 0)
+mesh = ExtResource("2_lhlu4")
 
-[node name="TowerGearLeft" type="MeshInstance3D" parent="Visual" unique_id=906627879]
-transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -0.49333334, 2.53, -0.46666667)
-mesh = ExtResource("3_spw1w")
-script = ExtResource("4_lhlu4")
-Speed = -0.55
+[node name="CrownWheel" type="MeshInstance3D" parent="Visual" unique_id=1885997987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.706, 0)
+mesh = ExtResource("3_f8bbf")
+script = ExtResource("4_rtmi3")
+Speed = 0.74
 
-[node name="TowerGearRight" type="MeshInstance3D" parent="Visual" unique_id=1859988567]
-transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.49333334, 2.53, -0.46666667)
-mesh = ExtResource("3_spw1w")
-script = ExtResource("4_lhlu4")
-Speed = 0.55
-
-[node name="SmokeLeft" type="CPUParticles3D" parent="Visual" unique_id=307144608]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96000004, 4.9500003, 1.4)
+[node name="SmokeLeft" type="CPUParticles3D" parent="Visual" unique_id=103148903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43, 3.41, 1.31)
 cast_shadow = 0
 amount = 14
-lifetime = 5.0
-preprocess = 5.0
-mesh = SubResource("QuadMesh_l5enq")
+lifetime = 3.35
+mesh = SubResource("QuadMesh_x5t5a")
 direction = Vector3(0, 1, 0)
 spread = 10.0
-gravity = Vector3(0.18, 0.22, 0.05)
+gravity = Vector3(0.247, 0.115, 0.092)
 initial_velocity_min = 0.7
 initial_velocity_max = 1.05
-scale_amount_min = 0.65
-scale_amount_max = 0.95
-scale_amount_curve = SubResource("Curve_qdn4e")
-color_ramp = SubResource("Gradient_mlk1g")
+scale_amount_min = 0.45
+scale_amount_max = 0.71
+scale_amount_curve = SubResource("Curve_jdfi3")
+color_ramp = SubResource("Gradient_ej05p")
 
-[node name="SmokeRight" type="CPUParticles3D" parent="Visual" unique_id=1062231440]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96000004, 4.9500003, 1.4)
+[node name="ReliefLeft" type="CPUParticles3D" parent="Visual" unique_id=348703366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.564, 1.719, -0.912)
+cast_shadow = 0
+amount = 6
+lifetime = 2.3
+explosiveness = 0.865
+mesh = SubResource("QuadMesh_eyjod")
+direction = Vector3(-0.37, 0.62, -1)
+spread = 10.0
+gravity = Vector3(0.16, 0.63, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 1.05
+scale_amount_min = 0.32
+scale_amount_max = 0.67
+scale_amount_curve = SubResource("Curve_4paee")
+color_ramp = SubResource("Gradient_swwd1")
+
+[node name="SmokeRight" type="CPUParticles3D" parent="Visual" unique_id=1757849086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 3.41, 1.31)
 cast_shadow = 0
 amount = 14
-lifetime = 5.0
-preprocess = 5.0
-mesh = SubResource("QuadMesh_ej05p")
+lifetime = 3.35
+mesh = SubResource("QuadMesh_nsfb0")
 direction = Vector3(0, 1, 0)
 spread = 10.0
-gravity = Vector3(0.18, 0.22, 0.05)
+gravity = Vector3(0.247, 0.115, 0.092)
 initial_velocity_min = 0.7
 initial_velocity_max = 1.05
-scale_amount_min = 0.65
-scale_amount_max = 0.95
-scale_amount_curve = SubResource("Curve_kq0m0")
-color_ramp = SubResource("Gradient_vl2ej")
+scale_amount_min = 0.45
+scale_amount_max = 0.71
+scale_amount_curve = SubResource("Curve_uir1e")
+color_ramp = SubResource("Gradient_2spvn")
 
-[node name="SelectionArea" type="Area3D" parent="." unique_id=1575459299]
+[node name="ReliefRight" type="CPUParticles3D" parent="Visual" unique_id=1303664611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.564, 1.719, -0.912)
+cast_shadow = 0
+amount = 6
+lifetime = 2.3
+explosiveness = 0.865
+mesh = SubResource("QuadMesh_abty1")
+direction = Vector3(0.37, 0.62, -1)
+spread = 10.0
+gravity = Vector3(0.16, 0.63, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 1.05
+scale_amount_min = 0.32
+scale_amount_max = 0.67
+scale_amount_curve = SubResource("Curve_vjst5")
+color_ramp = SubResource("Gradient_cg61r")
+
+[node name="Turret" type="MeshInstance3D" parent="." unique_id=1430395183]
+transform = Transform3D(1.75, 0, 0, 0, 1.75, 0, 0, 0, 1.75, 0, 7.4375, 0)
+mesh = ExtResource("5_qkyu8")
+
+[node name="Cradle" type="Node3D" parent="Turret" unique_id=130226771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.751)
+
+[node name="Left" type="MeshInstance3D" parent="Turret/Cradle" unique_id=234628998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.236, 0, 0)
+mesh = ExtResource("6_l5enq")
+
+[node name="Muzzle" type="Marker3D" parent="Turret/Cradle/Left" unique_id=825607666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.061)
+
+[node name="Right" type="MeshInstance3D" parent="Turret/Cradle" unique_id=1674828755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.236, 0, 0)
+mesh = ExtResource("6_l5enq")
+
+[node name="Muzzle" type="Marker3D" parent="Turret/Cradle/Right" unique_id=1048690031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.061)
+
+[node name="SelectionArea" type="Area3D" parent="." unique_id=575920304]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=196237225]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.06625, 0)
-shape = SubResource("BoxShape3D_c4a53")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionArea" unique_id=505286571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3050003, 0)
+shape = SubResource("BoxShape3D_3dbnk")
 
-[node name="Entrance" type="Marker3D" parent="." unique_id=1181243450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
-
-[node name="Muzzle" type="Marker3D" parent="." unique_id=490862988]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5375004, -0.5833333)
+[node name="Entrance" type="Marker3D" parent="." unique_id=1407510469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
