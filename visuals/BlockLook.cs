@@ -258,9 +258,8 @@ public partial class BlockLook : Node
             for (int s = 0; s < source.GetSurfaceCount(); s++)
                 if (!Solid(multi.MaterialOverride ?? source.SurfaceGetMaterial(s))) return;
             if (source is ArrayMesh array && Enumerable.Range(0, array.GetSurfaceCount()).Any(s => array.SurfaceGetPrimitiveType(s) != Mesh.PrimitiveType.Triangles)) return;
-            // Props are few and small; convert them here rather than wait a frame. Each prop part is
-            // its own MultiMesh, so parts cannot share a grid; starting rows at each part's bottom keeps
-            // a thin band (a drum's rim) one block tall instead of two, below the drum's lid.
+            // Props are few and small; convert them here rather than wait a frame. Starting rows at the
+            // prop's bottom keeps thin low parts (a cart's floor) one block tall instead of two.
             var part = BlockVoxelizer.Extract(source, FromBottom(source), BlockSize);
             blocks = BlockVoxelizer.Assemble(BlockVoxelizer.Compute(new[] { part }, BlockSize)[0],
                 part.Surfaces.Select(s => Matte(s.Material)).ToArray());

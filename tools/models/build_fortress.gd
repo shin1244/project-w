@@ -24,7 +24,7 @@ func defence_materials() -> void:
 	material("concrete_dark", Color("5c5953"))
 	material("brick", Color("6e3f33"))
 	material("brick_dark", Color("4d2c24"))
-	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster", Color("dccdab")) # Ivory render over the masonry.
 	material("plaster_trim", Color("b4a27c"))
 	material("iron", Color("2f363d"), 0.7, 0.32) # Lacquered war iron: weapons shine.
 	material("iron_light", Color("8f979c"), 0.7, 0.3)

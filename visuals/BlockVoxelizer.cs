@@ -293,11 +293,13 @@ public static class BlockVoxelizer
 
     private static Vector3I Snap(Vector3 v) => new(Mathf.RoundToInt(v.X * 4096), Mathf.RoundToInt(v.Y * 4096), Mathf.RoundToInt(v.Z * 4096));
 
-    private static int Pack(Color c) =>
-        (Mathf.Clamp(Mathf.RoundToInt(c.R * 63), 0, 63) << 12) | (Mathf.Clamp(Mathf.RoundToInt(c.G * 63), 0, 63) << 6) |
-        Mathf.Clamp(Mathf.RoundToInt(c.B * 63), 0, 63);
+    // Alpha travels too: the works kit keeps its finish there (maps/materials/Works.gdshaderinc).
+    private static int Pack(Color c) => (Level(c.A) << 18) | (Level(c.R) << 12) | (Level(c.G) << 6) | Level(c.B);
 
-    private static Color Unpack(int v) => new(((v >> 12) & 63) / 63f, ((v >> 6) & 63) / 63f, (v & 63) / 63f);
+    private static int Level(float value) => Mathf.Clamp(Mathf.RoundToInt(value * 63), 0, 63);
+
+    private static Color Unpack(int v) =>
+        new(((v >> 12) & 63) / 63f, ((v >> 6) & 63) / 63f, (v & 63) / 63f, ((v >> 18) & 63) / 63f);
 
     // Block corner in grid units: X and Z blocks are centred on their index, Y blocks start at it.
     private static float Corner(int axis, int index, bool high) => axis == 1 ? index + (high ? 1 : 0) : index + (high ? .5f : -.5f);
