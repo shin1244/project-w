@@ -7,9 +7,10 @@ uniform vec4 albedo : source_color = vec4(0.3, 0.4, 0.2, 1.0);
 uniform float tree_variation : hint_range(0.0, 0.3) = 0.12; // 나무마다 밝기·색온도 차이
 uniform float shade_strength : hint_range(0.0, 1.0) = 0.35; // 아래쪽이 어두워지는 정도
 uniform float mottle : hint_range(0.0, 0.5) = 0.18;         // 잎 덩어리 얼룩
-// Preserve species and facet brightness while shifting the canopy toward #4F6B60.
-uniform vec3 pine_tone = vec3(0.085, 0.163, 0.192);
-uniform vec3 sage_tone = vec3(0.123, 0.189, 0.183);
+// 수종과 면의 명암은 남기고 잎을 석탄재 앉은 올리브빛으로 모은다. 몇 그루는 연기에 말라 갈색이다.
+uniform vec3 pine_tone = vec3(0.066, 0.084, 0.062);
+uniform vec3 sage_tone = vec3(0.112, 0.114, 0.068);
+uniform vec3 dry_tone = vec3(0.150, 0.098, 0.056);
 uniform bool bark = false;
 uniform bool birch = false;
 
@@ -17,6 +18,7 @@ varying vec3 world_position;
 varying vec3 world_normal;
 varying vec3 local_position;
 varying flat float tree_seed;
+varying flat float smoke_bitten; // 연기에 마른 나무인지 고르는 값. 블록 그래픽은 방향이 네 가지뿐이라 자리로 고른다.
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -37,6 +39,7 @@ void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tree_seed = fract(atan(MODEL_MATRIX[0].z, MODEL_MATRIX[0].x) / 6.2831853) * 97.0;
+	smoke_bitten = step(0.9, hash(floor(MODEL_MATRIX[3].xz) + 23.9));
 }
 
 void fragment() {
@@ -47,7 +50,7 @@ void fragment() {
 	color *= mix(vec3(0.96, 0.99, 1.035), vec3(1.04, 1.015, 0.945), warmth);
 	if (!bark) {
 		float pick = hash(vec2(tree_seed, 23.9));
-		vec3 tint = mix(pine_tone, sage_tone, pick);
+		vec3 tint = mix(mix(pine_tone, sage_tone, pick), dry_tone, smoke_bitten * 0.75);
 		float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
 		color = mix(color, tint * (0.48 + 4.4 * luma), 0.90);
 	}
@@ -68,7 +71,7 @@ void fragment() {
 	}
 	ALBEDO = color;
 	if (!bark) {
-		EMISSION = vec3(0.012, 0.021, 0.026);
+		EMISSION = vec3(0.012, 0.014, 0.012);
 	}
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.12;

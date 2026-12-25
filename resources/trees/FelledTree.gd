@@ -14,8 +14,8 @@ const Sculpt := preload("res://resources/trees/SculptedTree.gd")
 		species = value
 		_refresh()
 
-const BARK := [Color(0.29, 0.235, 0.16), Color(0.275, 0.22, 0.16), Color(0.72, 0.725, 0.635), Color(0.43, 0.375, 0.31)]
-const RADIUS := [0.29, 0.23, 0.205, 0.23]
+const BARK := [Color(0.29, 0.235, 0.16), Color(0.275, 0.22, 0.16), Color(0.72, 0.725, 0.635), Color(0.30, 0.265, 0.225)]
+const RADIUS := [0.29, 0.23, 0.205, 0.25]
 const FRESH_WOOD := [Color(0.84, 0.66, 0.42), Color(0.88, 0.72, 0.47), Color(0.9, 0.8, 0.6), Color(0.85, 0.7, 0.5)]
 const HEART_WOOD := [Color(0.6, 0.4, 0.22), Color(0.72, 0.5, 0.28), Color(0.78, 0.66, 0.46), Color(0.66, 0.5, 0.32)]
 const TAG := Color(0.86, 0.82, 0.7)
