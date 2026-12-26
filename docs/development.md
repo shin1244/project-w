@@ -34,12 +34,12 @@ Godot .NET 클라이언트입니다. Go 서버가 유닛을 생성하고 이동�
 
 저장소 첫 화면의 `README.md`는 영어판이고 한국어판은 `README.ko.md`입니다. 글자가 없는 그림은 두 판이 함께 쓰고, 경기 화면 두 장과 리플레이 GIF는 화면 글자가 달라 영어판용(`-en`)을 따로 둡니다. 글이나 그림을 바꿀 때는 두 판을 함께 고칩니다.
 
-`docs/images/store/`와 `docs/images/guide/`의 README 그림은 네 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-24). README는 큰 흐름만 설명하므로 그림은 여섯 장 안팎으로 둡니다. 지금 쓰는 것은 `battle-1.gif`, `magic-stone.gif`, `hq-siege.gif`, `commander-screen.png`, `mercenary-screen.png`, `replay-sync.gif`이고, 나머지 `store/` 그림은 다른 소개 글에 쓸 수 있게 남겨 둡니다.
+`docs/images/store/`와 `docs/images/guide/`의 README 그림은 네 가지 방법으로 만듭니다. 화면·모델이 바뀌면 같은 방법으로 다시 만듭니다(마지막: 2026-12-26). README는 큰 흐름만 설명하므로 그림은 여섯 장 안팎으로 둡니다. 지금 쓰는 것은 `battle-1.gif`, `magic-stone.gif`, `hq-siege.gif`, `commander-screen.png`, `mercenary-screen.png`, `replay-sync.gif`이고, 나머지 `store/` 그림은 다른 소개 글에 쓸 수 있게 남겨 둡니다.
 
 - **교전·설명 GIF**: 아래의 서버 없는 연출 장면(`previews/BattleStage.tscn`, `previews/DeathEffects.tscn`).
 - **건물 그림**(`commander-buildings.png`): `tools/bake/BakeReadmeArt.tscn`이 경기에 쓰는 건물 장면을 투명 배경 PNG로 굽고, `tools/bake/compose-readme-art.py`(Pillow)가 HUD 주철·황동 색 배경에 나란히 놓습니다. 맨 위 배너와 파일럿 그림은 쓰지 않습니다.
-- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 HQ를 고른 장면, 파일럿 화면은 윗길에서 싸우는 늑대입니다.
-- **게임 화면과 리플레이 나란히**(`replay-sync.gif`): 로비에 `-match-replays <폴더>`를 주고 AI 관전 경기(`--spectate`)를 녹화한 뒤, 같은 경기의 리플레이를 `project-w-server/tools/replay-viewer`에서 같은 시각·같은 자리로 맞춰 찍어 붙입니다. 두 화면의 시각은 HUD 시계의 초가 넘어가는 순간으로 맞춥니다. 렌더링이 느린 컴퓨터에서는 화면이 끊기므로, 서버 틱 간격을 늘린 임시 빌드와 클라이언트의 `--time-scale`을 같은 비율로 늦춰 찍고 원래 속도로 묶습니다. 이 그림은 서버와 학습 저장소의 README도 이 저장소의 주소로 함께 씁니다. 옮기거나 지울 때 같이 고칩니다.
+- **경기 화면**(`docs/images/guide/`): 로컬 로비(`project-w-server`의 `cmd/lobby`)로 실제 경기를 열고 1280×720 창에서 찍습니다. 대표 화면은 HQ를 고른 장면, 파일럿 화면은 라인에서 싸우는 늑대입니다.
+- **게임 화면과 리플레이 나란히**(`replay-sync.gif`): 로비에 `-match-replays <폴더>`를 주고 AI 관전 경기(`--spectate`)를 녹화한 뒤, 같은 경기의 리플레이를 `project-w-server/tools/replay-viewer`에서 같은 시각·같은 자리로 맞춰 찍어 붙입니다. 두 화면의 시각은 HUD 시계의 초가 넘어가는 순간으로 맞춥니다. HUD 시계는 리플레이 시각(서버 틱)보다 1초 늦게 시작하므로, 유닛 위치까지 함께 견줘 확인합니다. 렌더링이 느린 컴퓨터에서는 화면이 끊기므로, 서버 틱 간격을 늘린 임시 빌드와 클라이언트의 `--time-scale`을 같은 비율로 늦춰 찍고 원래 속도로 묶습니다. 이 그림은 서버와 학습 저장소의 README도 이 저장소의 주소로 함께 씁니다. 옮기거나 지울 때 같이 고칩니다.
 
 ```text
 Godot --path . res://tools/bake/BakeReadmeArt.tscn -- --out=<컷 폴더>
