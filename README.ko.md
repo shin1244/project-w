@@ -48,7 +48,7 @@
 ## ⚔️ MOBA: 앞에서 싸우는 두 명
 
 <p align="center">
-  <img src="docs/images/guide/mercenary-screen.png" alt="MOBA 화면. 윗길에서 파일럿이 아군과 함께 싸우고, 아래에 체력과 스킬이 있다" width="100%">
+  <img src="docs/images/guide/mercenary-screen.png" alt="MOBA 화면. 아랫길 요새 앞에서 파일럿이 헤비들과 함께 적 파일럿에게 맞서고, 아래에 체력과 스킬이 있다" width="100%">
 </p>
 
 - **차근차근 강해지세요.** 싸우고 성장하며 전장의 중심이 되세요.
@@ -61,7 +61,7 @@
 ## 🎬 리플레이
 
 <p align="center">
-  <img src="docs/images/store/replay-sync.gif" alt="왼쪽은 윗길에서 헤비와 기어가 맞붙는 실제 게임 화면, 오른쪽은 같은 순간의 리플레이 지도. 두 화면의 시계와 유닛 움직임이 함께 간다" width="100%">
+  <img src="docs/images/store/replay-sync.gif" alt="왼쪽은 아랫길에서 헤비와 기어가 맞붙는 실제 게임 화면, 오른쪽은 같은 순간의 리플레이 지도. 두 화면의 시계와 유닛 움직임이 함께 간다" width="100%">
 </p>
 
 서버가 경기 내용을 기록해 두어, 지난 경기를 지도 위에서 그대로 다시 볼 수 있습니다. 지금은 AI를 가르치고 밸런스를 살피는 데 쓰고 있습니다.
