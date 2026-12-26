@@ -80,7 +80,7 @@ public partial class SignalChecks : Main
             Receive("SIGNAL 3 DANGER 1 1 0");
             Check(Signals.Active.Count == 1, "A spectator sees relayed signals");
 
-            GD.Print("PASS: team signals from Alt+click and the G wheel, context kinds, crate role rule, relay display, malformed lines, reset and spectators, and the sounds of attacks, signals and finished upgrades");
+            GD.Print("PASS: team signals from Alt+click and the G wheel, context kinds, crate role rule, relay display, malformed lines, reset and spectators, and the sounds of attacks, signals, refusals and finished upgrades");
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -182,6 +182,7 @@ public partial class SignalChecks : Main
             Check(await After("HP 701 880 900") == "", "The commander does not hear every hit on a pilot");
             Check(await After("SIGNAL 7 DANGER 1 1 0") == "ping-danger" && await After("SIGNAL 7 GOING 1 1 0") == "ping-going", "A signal sounds by its kind");
             Check(await After("SIGNAL 7 ATTACK NaN 2 0") == "", "A malformed signal is silent");
+            Check(await After("ERR \"no\"") == "denied", "A refused request answers with the refusal sound");
             Check(await After("TEAM_TIER 1 1 210 2 7 14 37 11 13") == "" && await After("TEAM_TIER 1 2 210 0 0 0 0 0 0") == "research-done", "The commander hears an HQ upgrade finish");
             Check(await After("TEAM_TIER 2 1 210 2 7 14 37 11 13", "TEAM_TIER 2 2 210 0 0 0 0 0 0") == "", "But not the enemy's");
 

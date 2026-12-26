@@ -45,6 +45,8 @@ public static class SoundBank
         new("tribute-channel", -5, 1, .5f, 4, 0),
         new("tribute-break", -1, 1, .5f, 4, 0),
         new("ram-depart", -2, 1, 1f, 5, 0),
+        // The player asked for something that cannot be done.
+        new("denied", -9, 1, .25f, 1, .03f),
         // The interface: a short clockwork wind when the commander switches panels. Lowest priority,
         // so it never cuts off an alert.
         new("panel-switch", -12, 1, .08f, 0, .03f),

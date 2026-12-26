@@ -925,7 +925,7 @@ public partial class Main : Node3D, IServerRecords
                 if (error.Length == 0) error = Lang.T("요청을 처리할 수 없습니다.");
                 Shop?.Notice(error);
                 Gears?.HandleError(error);
-                Placement?.Notice(error, true);
+                Placement?.Refuse(error);
                 GD.Print($"서버 안내: {error}");
                 break;
             default:
