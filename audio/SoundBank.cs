@@ -37,6 +37,7 @@ public static class SoundBank
         // Heard wherever the camera is.
         new("base-attack", -9, 1, 1f, 5, 0),
         new("pilot-attack", -6, 1, 1f, 5, 0),
+        new("research-done", -3, 1, .5f, 3, 0),
         new("ping-danger", -6, 1, .3f, 3, 0),
         new("ping-attack", 0, 1, .3f, 2, 0),
         new("ping-going", -12, 1, .3f, 2, 0),

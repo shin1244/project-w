@@ -19,6 +19,7 @@
 | `ping-attack.wav` | [Blacksmith Hammer](https://freesound.org/s/521972/) | Kastenfrosch | 미리듣기 mp3(128kbps)에서 앞 무음 자름, 50Hz 아래 줄임 |
 | `ping-going.wav` | [Loose Classic Bike Bell, Double Ding 1](https://freesound.org/s/701038/) | manofham | 미리듣기 mp3(128kbps)에서 앞 0.95초, 200Hz 아래 줄임 |
 | `ping-crate.wav` | [Wood Knocking](https://freesound.org/s/174635/) | altfuture | 미리듣기 mp3(128kbps)에서 두 번 두드린 소리를 0.2초 간격으로 붙임, 70Hz 아래 줄임 |
+| `research-done.wav` | [Typewriter bell & carriage reset](https://freesound.org/s/345955/) | knufds | 미리듣기 mp3(128kbps)에서 종소리와 되돌림 소리 사이의 빈 시간을 줄여 1.7초로 붙임, 80Hz 아래 줄임 |
 
 구역 도구용 편집본도 위 CC0 녹음을 사용합니다. `zone-store`는 death-machine과 panel-switch를 짧게 겹쳤고, `zone-gather`는 hit-ranged의 첫 타격을 높낮이를 달리해 두 번 배치했습니다. `zone-erase`는 panel-switch 역재생과 짧은 정방향 소리를, `zone-tick`은 같은 녹음의 짧은 한 부분을 사용합니다.
 

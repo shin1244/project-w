@@ -189,7 +189,11 @@ public partial class Main : Node3D, IServerRecords
         _playerInput.AttackTargetingChanged += OnAttackTargetingChanged;
         Units.SelectionChanged += RefreshAttackRanges;
         Units.SelectionChanged += DropResourceSelection;
-        if (Buildings != null) Buildings.SelectionChanged += DropResourceSelection;
+        if (Buildings != null)
+        {
+            Buildings.SelectionChanged += DropResourceSelection;
+            Buildings.ResearchFinished += OnResearchFinished;
+        }
         _playerInput.ModifiedUnitSelectionRequested += ModifyUnitSelection;
         _playerInput.ModifiedBoxSelectionRequested += ModifyBoxSelection;
         _playerInput.ControlGroupRequested += HandleControlGroup;
@@ -327,6 +331,11 @@ public partial class Main : Node3D, IServerRecords
     {
         Spectator?.StopFollowing();
         CameraNavigation.FocusGround(Units.Camera, point);
+    }
+
+    private void OnResearchFinished(uint team)
+    {
+        if (LocalRole == PlayerRole.Commander && team == Units.LocalTeam) Sfx.Alert("research-done");
     }
 
     // 화면 밖 아군 건물·파일럿의 HP가 줄면 가장자리 알림을 띄웁니다. 첫 HP는 기준값으로만 저장합니다.
@@ -1294,7 +1303,11 @@ public partial class Main : Node3D, IServerRecords
             Units.CommandRequested -= SendCommand;
             Units.PositionsRendered -= OnPositionsRendered;
         }
-        if (GodotObject.IsInstanceValid(Buildings)) Buildings.SelectionChanged -= DropResourceSelection;
+        if (GodotObject.IsInstanceValid(Buildings))
+        {
+            Buildings.SelectionChanged -= DropResourceSelection;
+            Buildings.ResearchFinished -= OnResearchFinished;
+        }
         if (_net != null)
         {
             _net.MessageReceived -= OnMessage;

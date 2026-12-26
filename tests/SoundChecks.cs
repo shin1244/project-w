@@ -20,6 +20,7 @@ public partial class SoundChecks : Node3D
             CheckWhoMakesSound();
             CheckTributeAlerts();
             CheckAttackNews();
+            CheckResearch();
             var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 40, Current = true };
             AddChild(camera);
             camera.LookAtFromPosition(new Vector3(0, 30, 20), Vector3.Zero);
@@ -107,6 +108,21 @@ public partial class SoundChecks : Node3D
         Check(news.Hit(far, false, now += 1000), "Watching one attack does not hide another");
         news.Clear();
         Check(news.Hit(hall, false, now += 1), "A new match starts without old attacks");
+    }
+
+    private static void CheckResearch()
+    {
+        TeamTierSnapshot idle = new(1, 1, 0, 0, 0, 0), upgrading = new(1, 1, 9, 2, 10, 60), done = new(1, 2, 0, 0, 0, 0);
+        Check(ResearchSounds.Finished(upgrading, done) && !ResearchSounds.Finished(upgrading, idle) && !ResearchSounds.Finished(idle, done) &&
+            !ResearchSounds.Finished(idle, upgrading), "An HQ upgrade sounds when it finishes, not when it starts, is cancelled or was done before joining");
+        ArmyUpgradeSnapshot none = ArmyUpgradeSnapshot.Empty(1), busy = none with { MaxLevel = 3, Attack = new(5, 1, 10, 30, 0, 0, 0) },
+            levelled = none with { MaxLevel = 3, AttackLevel = 1 };
+        Check(ResearchSounds.Finished(busy, levelled) && !ResearchSounds.Finished(none, levelled) && !ResearchSounds.Finished(busy, none),
+            "A forge level sounds when it finishes");
+        Check(!ResearchSounds.Finished((ItemResearchSnapshot?)null, new ItemResearchSnapshot(1, true, 0, 0, 0, 0, 0, 1, 1)) &&
+            ResearchSounds.Finished(new ItemResearchSnapshot(1, false, 5, 1, 2, 0, 0, 1, 1), new ItemResearchSnapshot(1, true, 0, 0, 0, 0, 0, 1, 1)) &&
+            ResearchSounds.Finished(new RammerPlateSnapshot(1, false, 5, 1, 2, 0, 0, 1, 1, 1), new RammerPlateSnapshot(1, true, 0, 0, 0, 0, 0, 1, 1, 1)),
+            "A one-time research sounds when it finishes, not when it was already done on joining");
     }
 
     private void CheckVoiceLimits(Sfx sfx)

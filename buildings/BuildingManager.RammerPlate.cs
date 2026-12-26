@@ -13,7 +13,9 @@ public partial class BuildingManager
     public void HandleRammerPlate(MessageReader fields)
     {
         if (!RammerPlateSnapshot.TryRead(fields, out var state)) return;
+        bool finished = ResearchSounds.Finished(RammerPlate(state.Team), state);
         _rammerPlate[state.Team] = state;
+        if (finished) ResearchFinished?.Invoke(state.Team);
         RefreshWork();
         RequirementsChanged?.Invoke();
         ProductionChanged?.Invoke();

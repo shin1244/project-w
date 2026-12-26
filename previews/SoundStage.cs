@@ -75,7 +75,7 @@ public partial class SoundStage : Node3D
     private static bool IsWorld(string name) => Array.FindIndex(SoundBank.All, def => def.Name == name) <=
         Array.FindIndex(SoundBank.All, def => def.Name == "building-fall");
 
-    private static bool IsAlert(string name) => name.StartsWith("tribute-") || name.StartsWith("ping-") || name.EndsWith("-attack") || name == "ram-depart";
+    private static bool IsAlert(string name) => name.StartsWith("tribute-") || name.StartsWith("ping-") || name.EndsWith("-attack") || name is "ram-depart" or "research-done";
 
     // Fourteen heavies trading blows on one screen, with every kind of alert landing in the thick of it.
     private void Fight()
