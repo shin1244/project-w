@@ -27,7 +27,7 @@ public partial class SoundStage : Node3D
         // Recordings are for setting levels, so they ignore the volumes this player has chosen.
         for (int i = 0; i < AudioServer.BusCount; i++) { AudioServer.SetBusVolumeDb(i, 0); AudioServer.SetBusMute(i, false); }
         if (args.FirstOrDefault(a => a.StartsWith("--without=")) is string without) LeaveOut(without[10..]);
-        if (args.Contains("--fight")) Fight(); else List(args.FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(','));
+        if (args.Contains("--fight")) Fight(); else if (args.Contains("--skirmish")) Skirmish(); else List(args.FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(','));
         _cues.Sort((a, b) => a.At.CompareTo(b.At));
     }
 
@@ -81,18 +81,8 @@ public partial class SoundStage : Node3D
     private void Fight()
     {
         var random = new Random(7);
-        void Volley(string swing, string hit, int count, double every, double travel, float spread)
-        {
-            for (int unit = 0; unit < count; unit++)
-            {
-                float x = (float)(random.NextDouble() * 2 - 1) * spread, z = (float)(random.NextDouble() * 2 - 1) * 8;
-                for (double at = 1 + random.NextDouble() * every; at < 23; at += every * (.96 + random.NextDouble() * .08))
-                {
-                    Cue(at, swing, x, z);
-                    if (hit != null) Cue(at + travel, hit, -x * .5f, z);
-                }
-            }
-        }
+        void Volley(string swing, string hit, int count, double every, double travel, float spread) =>
+            Blows(random, 23, swing, hit, count, every, travel, spread);
         Volley("artillery-siege", "artillery-siege-hit", 3, 3.0, .9, 18);
         Volley("taka-mortar", "taka-mortar-hit", 3, 2.2, .7, 16);
         Volley("taka-rebar", "taka-rebar-hit", 3, 1.1, .2, 16);
@@ -109,5 +99,29 @@ public partial class SoundStage : Node3D
         Alert(20.5, "ping-attack");
         Alert(22, "pilot-attack");
         _length = 25;
+    }
+
+    // Pilots at close quarters with a few heavies around them: few enough blows to hear each one.
+    private void Skirmish()
+    {
+        var random = new Random(3);
+        Blows(random, 9, "hit-melee", null, 3, 1.2, 0, 5);
+        Blows(random, 9, "hit-ranged", null, 1, 1.1, 0, 7);
+        Blows(random, 9, "rammer-swing", "rammer-slam", 1, 1.4, .35, 6);
+        Blows(random, 9, "taka-rebar", "taka-rebar-hit", 1, 1.4, .2, 9);
+        _length = 10;
+    }
+
+    private void Blows(Random random, double until, string swing, string hit, int count, double every, double travel, float spread)
+    {
+        for (int unit = 0; unit < count; unit++)
+        {
+            float x = (float)(random.NextDouble() * 2 - 1) * spread, z = (float)(random.NextDouble() * 2 - 1) * 8;
+            for (double at = 1 + random.NextDouble() * every; at < until; at += every * (.96 + random.NextDouble() * .08))
+            {
+                Cue(at, swing, x, z);
+                if (hit != null) Cue(at + travel, hit, -x * .5f, z);
+            }
+        }
     }
 }

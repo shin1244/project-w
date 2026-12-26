@@ -61,7 +61,7 @@
 & $env:GODOT_BIN --path . --resolution 160x90 --fixed-fps 30 --write-movie fight.avi res://previews/SoundStage.tscn -- --fight
 ```
 
-`--list`는 모든 소리를 하나씩, `--fight`는 헤비 14대 교전 25초에 여러 알림과 공성추 충돌을 넣어 냅니다. `--without=World`·`--without=Alerts`를 더하면 그 버스만 빼고 녹음해, 알림이 뒤의 교전보다 얼마나 큰지 따로 잴 수 있습니다. 녹음은 내가 정한 음량 설정과 상관없이 만든 크기 그대로입니다.
+`--list`는 모든 소리를 하나씩, `--fight`는 헤비 14대 교전 25초에 여러 알림과 공성추 충돌을 넣어 냅니다. `--skirmish`는 근접 공격 셋이 낀 작은 교전 10초로, 타격 하나하나가 들립니다. `--without=World`·`--without=Alerts`를 더하면 그 버스만 빼고 녹음해, 알림이 뒤의 교전보다 얼마나 큰지 따로 잴 수 있습니다. 녹음은 내가 정한 음량 설정과 상관없이 만든 크기 그대로입니다.
 
 ## 구역 도구
 
