@@ -67,13 +67,13 @@ public partial class SoundStage : Node3D
             if (only != null && !only.Contains(def.Name)) continue;
             string name = def.Name;
             if (IsWorld(name)) Cue(at, name, label: name); else if (IsAlert(name)) Alert(at, name); else _cues.Add((at, () => Sfx.Interface(name), name));
-            at += GD.Load<AudioStream>($"res://audio/sfx/{name}.wav").GetLength() + .6;
+            at += GD.Load<AudioStream>(def.Path).GetLength() / def.Pitch + .6;
         }
         _length = at;
     }
 
     private static bool IsWorld(string name) => Array.FindIndex(SoundBank.All, def => def.Name == name) <=
-        Array.FindIndex(SoundBank.All, def => def.Name == "ram-impact");
+        Array.FindIndex(SoundBank.All, def => def.Name == "building-fall");
 
     private static bool IsAlert(string name) => name.StartsWith("tribute-") || name == "ram-depart";
 
@@ -102,7 +102,8 @@ public partial class SoundStage : Node3D
         Alert(4, "tribute-channel");
         Alert(8, "tribute-break");
         Alert(11, "ram-depart");
-        Cue(17, "ram-impact", 4, label: "ram-impact");
+        Cue(17.5, "ram-impact", 4, label: "ram-impact");
+        Cue(18, "building-fall", 4, label: "building-fall");
         _length = 25;
     }
 }

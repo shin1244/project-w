@@ -1,7 +1,12 @@
 // The recorded effects in audio/sfx/<Name>.wav, all CC0 (audio/sfx/CREDITS.md).
 // MaxVoices and MinGap keep a big fight readable; Priority decides which sound may cut another
 // off when every voice is busy (higher wins).
-public sealed record SoundDef(string Name, float VolumeDb, int MaxVoices, float MinGap, int Priority, float PitchJitter = .05f);
+// File is the recording when it is not the sound's own name, and Pitch how fast it plays.
+public sealed record SoundDef(string Name, float VolumeDb, int MaxVoices, float MinGap, int Priority, float PitchJitter = .05f,
+    string File = null, float Pitch = 1)
+{
+    public string Path => $"res://audio/sfx/{File ?? Name}.wav";
+}
 
 public static class SoundBank
 {
@@ -28,6 +33,7 @@ public static class SoundBank
         new("death-soldier", -8, 1, .25f, 2),
         new("death-machine", -6, 2, .2f, 3, .04f),
         new("ram-impact", -1, 1, .3f, 5, .02f),
+        new("building-fall", -4, 1, .3f, 4, .04f, File: "death-machine", Pitch: .7f),
         // Heard by everyone wherever the camera is.
         new("tribute-channel", -5, 1, .5f, 4, 0),
         new("tribute-break", -1, 1, .5f, 4, 0),

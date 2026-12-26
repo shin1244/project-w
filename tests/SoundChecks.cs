@@ -16,7 +16,7 @@ public partial class SoundChecks : Node3D
             Sfx sfx = Sfx.Instance;
             Check(sfx != null, "Sfx autoload runs");
             foreach (SoundDef def in SoundBank.All)
-                Check(ResourceLoader.Exists($"res://audio/sfx/{def.Name}.wav"), $"{def.Name} has a sound file");
+                Check(ResourceLoader.Exists(def.Path), $"{def.Name} has a sound file");
             CheckWhoMakesSound();
             CheckTributeAlerts();
             var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 40, Current = true };
