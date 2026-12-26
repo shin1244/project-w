@@ -27,7 +27,7 @@ public partial class SoundStage : Node3D
         // Recordings are for setting levels, so they ignore the volumes this player has chosen.
         for (int i = 0; i < AudioServer.BusCount; i++) { AudioServer.SetBusVolumeDb(i, 0); AudioServer.SetBusMute(i, false); }
         if (args.FirstOrDefault(a => a.StartsWith("--without=")) is string without) LeaveOut(without[10..]);
-        if (args.Contains("--fight")) Fight(); else List(args.FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(','));
+        if (args.Contains("--fight")) Fight(); else if (args.Contains("--skirmish")) Skirmish(); else List(args.FirstOrDefault(a => a.StartsWith("--only="))?[7..].Split(','));
         _cues.Sort((a, b) => a.At.CompareTo(b.At));
     }
 
@@ -67,32 +67,22 @@ public partial class SoundStage : Node3D
             if (only != null && !only.Contains(def.Name)) continue;
             string name = def.Name;
             if (IsWorld(name)) Cue(at, name, label: name); else if (IsAlert(name)) Alert(at, name); else _cues.Add((at, () => Sfx.Interface(name), name));
-            at += GD.Load<AudioStream>($"res://audio/sfx/{name}.wav").GetLength() + .6;
+            at += GD.Load<AudioStream>(def.Path).GetLength() / def.Pitch + .6;
         }
         _length = at;
     }
 
     private static bool IsWorld(string name) => Array.FindIndex(SoundBank.All, def => def.Name == name) <=
-        Array.FindIndex(SoundBank.All, def => def.Name == "ram-impact");
+        Array.FindIndex(SoundBank.All, def => def.Name == "building-fall");
 
-    private static bool IsAlert(string name) => name.StartsWith("tribute-") || name == "ram-depart";
+    private static bool IsAlert(string name) => name.StartsWith("tribute-") || name.StartsWith("ping-") || name.EndsWith("-attack") || name is "ram-depart" or "research-done";
 
     // Fourteen heavies trading blows on one screen, with every kind of alert landing in the thick of it.
     private void Fight()
     {
         var random = new Random(7);
-        void Volley(string swing, string hit, int count, double every, double travel, float spread)
-        {
-            for (int unit = 0; unit < count; unit++)
-            {
-                float x = (float)(random.NextDouble() * 2 - 1) * spread, z = (float)(random.NextDouble() * 2 - 1) * 8;
-                for (double at = 1 + random.NextDouble() * every; at < 23; at += every * (.96 + random.NextDouble() * .08))
-                {
-                    Cue(at, swing, x, z);
-                    if (hit != null) Cue(at + travel, hit, -x * .5f, z);
-                }
-            }
-        }
+        void Volley(string swing, string hit, int count, double every, double travel, float spread) =>
+            Blows(random, 23, swing, hit, count, every, travel, spread);
         Volley("artillery-siege", "artillery-siege-hit", 3, 3.0, .9, 18);
         Volley("taka-mortar", "taka-mortar-hit", 3, 2.2, .7, 16);
         Volley("taka-rebar", "taka-rebar-hit", 3, 1.1, .2, 16);
@@ -102,7 +92,36 @@ public partial class SoundStage : Node3D
         Alert(4, "tribute-channel");
         Alert(8, "tribute-break");
         Alert(11, "ram-depart");
-        Cue(17, "ram-impact", 4, label: "ram-impact");
+        Alert(15, "base-attack");
+        Cue(17.5, "ram-impact", 4, label: "ram-impact");
+        Cue(18, "building-fall", 4, label: "building-fall");
+        Alert(19, "ping-danger");
+        Alert(20.5, "ping-attack");
+        Alert(22, "pilot-attack");
         _length = 25;
+    }
+
+    // Pilots at close quarters with a few heavies around them: few enough blows to hear each one.
+    private void Skirmish()
+    {
+        var random = new Random(3);
+        Blows(random, 9, "hit-melee", null, 3, 1.2, 0, 5);
+        Blows(random, 9, "hit-ranged", null, 1, 1.1, 0, 7);
+        Blows(random, 9, "rammer-swing", "rammer-slam", 1, 1.4, .35, 6);
+        Blows(random, 9, "taka-rebar", "taka-rebar-hit", 1, 1.4, .2, 9);
+        _length = 10;
+    }
+
+    private void Blows(Random random, double until, string swing, string hit, int count, double every, double travel, float spread)
+    {
+        for (int unit = 0; unit < count; unit++)
+        {
+            float x = (float)(random.NextDouble() * 2 - 1) * spread, z = (float)(random.NextDouble() * 2 - 1) * 8;
+            for (double at = 1 + random.NextDouble() * every; at < until; at += every * (.96 + random.NextDouble() * .08))
+            {
+                Cue(at, swing, x, z);
+                if (hit != null) Cue(at + travel, hit, -x * .5f, z);
+            }
+        }
     }
 }

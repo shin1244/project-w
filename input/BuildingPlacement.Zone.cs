@@ -44,7 +44,7 @@ public partial class BuildingPlacement
         Cancel();
         if (!Map.IsSynchronized || !Units.CommanderControl)
         {
-            Notice(Lang.T("지휘관만 구역을 정할 수 있습니다."), true);
+            Refuse(Lang.T("지휘관만 구역을 정할 수 있습니다."));
             return false;
         }
         _zoneKind = kind;

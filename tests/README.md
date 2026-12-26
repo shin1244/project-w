@@ -25,7 +25,7 @@ $env:GODOT_BIN = 'C:\tools\Godot\Godot_console.exe' # 실제 설치 경로
 | Units | UnitScene, Interpolation, SupportUpdate | 유닛 장면, 보간, ASH·의사 마나, 에테르 슬롯 추가 |
 | Buildings | BuildingPlacement, ConstructionSync, CommandPanel, Rally, TowerSync | 배치·공사·생산·취소·랠리·건물 전투 표시, 생산·연구 중 톱니·연기 |
 | World | MapSync, MapZones, FogSync, Tribute, Ether, SiegeRam, Sound, check_arena | 맵 해시·나무·도로·차폐·지형 충돌·마석 이벤트·에테르 분출구·공성추·효과음 |
-| UI | RtsControl, CommandPanel, MatchResult, Spectator, Settings, Signal | 부대 지정·미니맵 조작·초상화 선택·편성 순서·생산 UI·승패·관전과 로비 복귀·설정(언어)·팀 신호(핑) |
+| UI | RtsControl, CommandPanel, MatchResult, Spectator, Settings, Signal | 부대 지정·미니맵 조작·초상화 선택·편성 순서·생산 UI·승패·관전과 로비 복귀·설정(언어)·팀 신호(핑)·알림 소리 |
 | Network | NetClient, Reconnect | 비동기 전송 순서·대기열 상한·쓰기 시간 제한·세션 취소와 재접속 격리·메인 스레드 오류 전달·마지막 `LEAVE` 전송, 경기 중 끊김의 제자리 재접속·무응답 감지·AI 대행 팀원 표시·방의 경기 복귀 제안 |
 | 단일 검사 `-Check RtsControlChecks` | RtsControl | 입력·편성 구매·탭 전환·네이티브 드래그 순서 변경·취소·오래된 리비전·역할 변경 |
 | 단일 검사 `-Check TributeChecks` | Tribute | 마석 스냅샷·대기/수집 시간·파일럿 우클릭·역할 제한·재동기화/연결 종료 |

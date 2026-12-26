@@ -67,6 +67,8 @@ public partial class SignalChecks : Main
             Receive("WELCOME 7 1 PILOT 200");
             Check(Signals.Active.Count == 0, "A new role starts without old signals");
 
+            await CheckAlertSounds();
+
             // A pilot may ask for a crate.
             await Wheel(new Vector3(0, 0, -12), Vector2.Down * 50);
             Check((await Sent()).SingleOrDefault()?.StartsWith("SIGNAL CRATE ") == true, "A hero's crate request is sent");
@@ -78,7 +80,7 @@ public partial class SignalChecks : Main
             Receive("SIGNAL 3 DANGER 1 1 0");
             Check(Signals.Active.Count == 1, "A spectator sees relayed signals");
 
-            GD.Print("PASS: team signals from Alt+click and the G wheel, context kinds, crate role rule, relay display, malformed lines, reset and spectators");
+            GD.Print("PASS: team signals from Alt+click and the G wheel, context kinds, crate role rule, relay display, malformed lines, reset and spectators, and the sounds of attacks, signals, refusals and finished upgrades");
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -145,6 +147,64 @@ public partial class SignalChecks : Main
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    // Which news each role hears, from real server messages. The clock is stepped so that waiting
+    // alerts start at once.
+    private async Task CheckAlertSounds()
+    {
+        var heard = new System.Collections.Generic.List<string>();
+        void Hear(string name, float volume) => heard.Add(name);
+        ulong now = Time.GetTicksMsec() + 100_000;
+        async Task<string> After(params string[] messages)
+        {
+            Sfx.ClockOverride = now += AttackNews.Over / 2; // What sounded before has ended, but an attack is still the same one.
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            heard.Clear();
+            foreach (string message in messages) Receive(message);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            return string.Join(",", heard);
+        }
+        Sfx.Instance.Played += Hear;
+        try
+        {
+            CameraNavigation.FocusGround(Units.Camera, Vector3.Zero);
+            Receive("WELCOME 7 1 COMMANDER");
+            Receive("SIGHT BUILDING 6 12"); Receive("SIGHT UNIT 200 10");
+            Receive("BUILDING 0 210 1 -70 0 0"); // Our HQ and tower, both far off screen.
+            Receive("BUILDING 6 211 1 70 0 0");
+            Receive("UNIT 200 701 7 -70 30 1");
+            string[] full = { "HP 210 900 900", "HP 211 900 900", "HP 701 900 900" };
+            Check(await After(full) == "", "The first health values are not an attack");
+            Check(await After("HP 210 880 900", "HP 210 860 900") == "base-attack", "The commander hears one alert for an attack on the base");
+            Check(await After("HP 210 840 900") == "", "The same attack is not told again");
+            Check(await After("HP 211 880 900") == "base-attack", "An attack on another building is");
+            Check(await After("HP 701 880 900") == "", "The commander does not hear every hit on a pilot");
+            Check(await After("SIGNAL 7 DANGER 1 1 0") == "ping-danger" && await After("SIGNAL 7 GOING 1 1 0") == "ping-going", "A signal sounds by its kind");
+            Check(await After("SIGNAL 7 ATTACK NaN 2 0") == "", "A malformed signal is silent");
+            Check(await After("ERR \"no\"") == "denied", "A refused request answers with the refusal sound");
+            Check(await After("TEAM_TIER 1 1 210 2 7 14 37 11 13") == "" && await After("TEAM_TIER 1 2 210 0 0 0 0 0 0") == "research-done", "The commander hears an HQ upgrade finish");
+            Check(await After("TEAM_TIER 2 1 210 2 7 14 37 11 13", "TEAM_TIER 2 2 210 0 0 0 0 0 0") == "", "But not the enemy's");
+
+            Receive("WELCOME 7 1 PILOT 200");
+            Receive("UNIT 200 701 7 -70 30 1");
+            await After(full);
+            Check(await After("HP 211 860 900") == "", "A pilot does not hear a tower being hit");
+            Check(await After("HP 210 820 900") == "base-attack", "A pilot hears the HQ under attack");
+            Check(await After("HP 701 850 880") == "", "Selling armour lowers health without an attack");
+            Check(await After("HP 701 840 880") == "pilot-attack", "A pilot hears their own machine hit off screen");
+
+            Receive("BUILDING 6 212 1 4 0 0"); // On screen.
+            Receive("HP 212 900 900");
+            Check(await After("REMOVE 212") == "building-fall", "A building in view falls with a crash");
+            CameraNavigation.FocusGround(Units.Camera, new Vector3(-10, 0, 0));
+            await After();
+            Buildings.Clear();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(heard.Count == 0, "Losing the connection does not sound like the base falling");
+            CameraNavigation.FocusGround(Units.Camera, Vector3.Zero);
+        }
+        finally { Sfx.Instance.Played -= Hear; Sfx.ClockOverride = null; }
     }
 
     private void Receive(string message) => ServerLines.Receive(this, message);

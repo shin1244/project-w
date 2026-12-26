@@ -16,9 +16,11 @@ public partial class SoundChecks : Node3D
             Sfx sfx = Sfx.Instance;
             Check(sfx != null, "Sfx autoload runs");
             foreach (SoundDef def in SoundBank.All)
-                Check(ResourceLoader.Exists($"res://audio/sfx/{def.Name}.wav"), $"{def.Name} has a sound file");
+                Check(ResourceLoader.Exists(def.Path), $"{def.Name} has a sound file");
             CheckWhoMakesSound();
             CheckTributeAlerts();
+            CheckAttackNews();
+            CheckResearch();
             var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 40, Current = true };
             AddChild(camera);
             camera.LookAtFromPosition(new Vector3(0, 30, 20), Vector3.Zero);
@@ -74,6 +76,53 @@ public partial class SoundChecks : Node3D
             "Another hero taking over breaks the old channel and starts a new one");
         Check(TributeSounds.Between(channel, captured).SequenceEqual(new[] { "ram-depart" }),
             "A finished channel sends the rams out without a break");
+    }
+
+    // An attack out of sight is told once, not once per hit.
+    private static void CheckAttackNews()
+    {
+        var news = new AttackNews();
+        Vector3 hall = Vector3.Zero, near = new(AttackNews.SamePlace * .5f, 0, 0), far = new(AttackNews.SamePlace * 4, 0, 0);
+        ulong now = 1000;
+        Check(news.Hit(hall, seen: false, now), "The first hit out of sight is told");
+        Check(!news.Hit(hall, false, now += 500) && !news.Hit(near, false, now += 500), "Later hits of the same attack are not told again");
+        Check(news.Hit(far, false, now += 500), "An attack elsewhere is told on its own");
+        ulong end = now + AttackNews.Reminder;
+        int told = 0;
+        while (now < end) if (news.Hit(hall, false, now += AttackNews.Over / 4)) told++;
+        Check(told == 1, "A long attack is told once more as a reminder");
+        Check(news.Hit(hall, false, now += AttackNews.Over + 1), "After a pause it is a new attack");
+
+        // A siege across a row of buildings whose ends are too far apart to be one place.
+        news.Clear();
+        Vector3[] row = { hall, new(AttackNews.SamePlace * .6f, 0, 0), new(AttackNews.SamePlace * 1.2f, 0, 0) };
+        end = now + AttackNews.Reminder;
+        told = 0;
+        for (int hit = 0; now < end; hit++, now += AttackNews.Over / 8)
+            if (news.Hit(row[hit % row.Length], false, now)) told++;
+        Check(told <= 2, "A siege over neighbouring buildings does not start again with every hit");
+
+        news.Clear();
+        Check(!news.Hit(hall, seen: true, now += 1000), "An attack the player is watching is not told");
+        Check(!news.Hit(hall, false, now += 1000), "Nor when they look away from it");
+        Check(news.Hit(far, false, now += 1000), "Watching one attack does not hide another");
+        news.Clear();
+        Check(news.Hit(hall, false, now += 1), "A new match starts without old attacks");
+    }
+
+    private static void CheckResearch()
+    {
+        TeamTierSnapshot idle = new(1, 1, 0, 0, 0, 0), upgrading = new(1, 1, 9, 2, 10, 60), done = new(1, 2, 0, 0, 0, 0);
+        Check(ResearchSounds.Finished(upgrading, done) && !ResearchSounds.Finished(upgrading, idle) && !ResearchSounds.Finished(idle, done) &&
+            !ResearchSounds.Finished(idle, upgrading), "An HQ upgrade sounds when it finishes, not when it starts, is cancelled or was done before joining");
+        ArmyUpgradeSnapshot none = ArmyUpgradeSnapshot.Empty(1), busy = none with { MaxLevel = 3, Attack = new(5, 1, 10, 30, 0, 0, 0) },
+            levelled = none with { MaxLevel = 3, AttackLevel = 1 };
+        Check(ResearchSounds.Finished(busy, levelled) && !ResearchSounds.Finished(none, levelled) && !ResearchSounds.Finished(busy, none),
+            "A forge level sounds when it finishes");
+        Check(!ResearchSounds.Finished((ItemResearchSnapshot?)null, new ItemResearchSnapshot(1, true, 0, 0, 0, 0, 0, 1, 1)) &&
+            ResearchSounds.Finished(new ItemResearchSnapshot(1, false, 5, 1, 2, 0, 0, 1, 1), new ItemResearchSnapshot(1, true, 0, 0, 0, 0, 0, 1, 1)) &&
+            ResearchSounds.Finished(new RammerPlateSnapshot(1, false, 5, 1, 2, 0, 0, 1, 1, 1), new RammerPlateSnapshot(1, true, 0, 0, 0, 0, 0, 1, 1, 1)),
+            "A one-time research sounds when it finishes, not when it was already done on joining");
     }
 
     private void CheckVoiceLimits(Sfx sfx)
