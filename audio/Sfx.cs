@@ -121,7 +121,8 @@ public partial class Sfx : Node
     public override void _Process(double delta)
     {
         if (_waiting.Count > 0) StartWaitingAlerts();
-        float target = _alerts.Exists(voice => voice.Playing) ? DuckDb : 0;
+        // An alert the player has turned down makes less room for itself.
+        float target = _alerts.Exists(voice => voice.Playing) ? DuckDb * (Settings.Instance?.Volume(AlertBus) ?? 1) : 0;
         if (_duck != null && _duck.VolumeDb != target)
             _duck.VolumeDb = Mathf.MoveToward(_duck.VolumeDb, target, (float)delta * (target < _duck.VolumeDb ? DuckDown : DuckUp));
     }

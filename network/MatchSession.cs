@@ -456,10 +456,30 @@ public partial class MatchSession : Node
     {
         InGame = true;
         _gameMenu = new CanvasLayer { Layer = 50 };
-        var back = new Button { Text = Lang.T("방으로 나가기"), Position = new Vector2(12, 58) };
+        var row = new HBoxContainer { Name = "Buttons", Position = new Vector2(12, 58) };
+        var back = new Button { Text = Lang.T("방으로 나가기") };
         back.Pressed += ReturnToLobby;
-        _gameMenu.AddChild(back);
+        row.AddChild(back);
+        row.AddChild(SoundMenu(_gameMenu));
+        _gameMenu.AddChild(row);
         AddChild(_gameMenu);
+        // Attack arrows keep clear of this menu like the other HUD panels.
+        if (GetTree().CurrentScene is Main { Alerts: { } alerts })
+            alerts.Panels = alerts.Panels.Concat(_gameMenu.GetChildren().OfType<Control>()).ToArray();
+    }
+
+    // The match has no settings window, but a volume can only be judged while the fight is heard. The
+    // button opens the same sliders under it. Nothing here takes the keyboard from the game.
+    private static Button SoundMenu(CanvasLayer layer)
+    {
+        var button = new Button { Name = "SoundButton", Text = Lang.T("소리"), ToggleMode = true, FocusMode = Control.FocusModeEnum.None };
+        var panel = new PanelContainer { Name = "SoundPanel", Visible = false, MouseForcePassScrollEvents = false, Position = new Vector2(12, 96), CustomMinimumSize = new Vector2(320, 0) };
+        panel.AddThemeStyleboxOverride("panel", Hud.Frame(12));
+        var sliders = new VolumeSliders(keepFocus: false);
+        panel.AddChild(sliders);
+        layer.AddChild(panel);
+        button.Toggled += open => { sliders.ShowSaved(); panel.Visible = open; };
+        return button;
     }
 
     // Leaves the loading screen, the game or its result for the room (or the lobby when the

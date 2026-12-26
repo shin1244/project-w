@@ -1,7 +1,7 @@
 using Godot;
 
 // The lobby screens' settings: a header button opens a card over the screen with the interface
-// language, the fullscreen, camera shake, block graphics and sharp rendering switches, the edge scrolling speed and the keys of the commander's production pages. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
+// language, the fullscreen, camera shake, block graphics and sharp rendering switches on the left, and the sound volumes, the edge scrolling speed and the keys of the commander's production pages on the right. A change applies at once and Settings keeps it in user://settings.cfg (docs/settings.md).
 public partial class SettingsPanel : Control
 {
     private Settings _settings;
@@ -9,7 +9,8 @@ public partial class SettingsPanel : Control
     private Label _title, _languageCaption;
     private OptionButton _language;
     private CheckButton _fullscreen, _shake, _blocks, _sharp;
-    private Label _edgeCaption, _edgeValue;
+    private Label _soundCaption, _edgeCaption, _edgeValue;
+    private VolumeSliders _volumes;
     private HSlider _edgeSpeed;
     private Label _keysCaption, _keysHint;
     private Button _keysReset;
@@ -22,6 +23,7 @@ public partial class SettingsPanel : Control
     public CheckButton CameraShakeToggle => _shake;
     public CheckButton BlockLookToggle => _blocks;
     public CheckButton SharpRenderToggle => _sharp;
+    public VolumeSliders Volumes => _volumes;
     public HSlider EdgeScrollSlider => _edgeSpeed;
     public Button PageKeyButton(int page) => _pageKeys[page];
     public Button PageKeyReset => _keysReset;
@@ -53,18 +55,21 @@ public partial class SettingsPanel : Control
         var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         center.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(center);
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(460, 0) };
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(880, 0) };
         // The screen's card, made opaque so the card under it does not show through.
         if (card.Duplicate() is StyleBoxFlat opaque) { opaque.BgColor = opaque.BgColor with { A = 1 }; card = opaque; }
         frame.AddThemeStyleboxOverride("panel", card);
         center.AddChild(frame);
-        var content = new VBoxContainer();
-        content.AddThemeConstantOverride("separation", 12);
-        frame.AddChild(content);
-
+        var body = Column();
+        frame.AddChild(body);
         _title = new Label();
         _title.AddThemeFontSizeOverride("font_size", 26);
-        content.AddChild(_title);
+        body.AddChild(_title);
+        var columns = new HBoxContainer();
+        columns.AddThemeConstantOverride("separation", 36);
+        body.AddChild(columns);
+        var content = Column();
+        columns.AddChild(content);
         _languageCaption = LobbyPalette.Caption("", 14, LobbyPalette.Brass);
         content.AddChild(_languageCaption);
         _language = new OptionButton { ThemeTypeVariation = "SecondaryButton", CustomMinimumSize = new Vector2(0, 38) };
@@ -87,6 +92,12 @@ public partial class SettingsPanel : Control
         _sharp.AddThemeFontSizeOverride("font_size", 15);
         _sharp.Toggled += enabled => _settings?.SetSharpRender(enabled);
         content.AddChild(_sharp);
+        content = Column();
+        columns.AddChild(content);
+        _soundCaption = LobbyPalette.Caption("", 14, LobbyPalette.Brass);
+        content.AddChild(_soundCaption);
+        _volumes = new VolumeSliders();
+        content.AddChild(_volumes);
         _edgeCaption = LobbyPalette.Caption("", 14, LobbyPalette.Brass);
         content.AddChild(_edgeCaption);
         var edgeRow = new HBoxContainer();
@@ -103,10 +114,17 @@ public partial class SettingsPanel : Control
         edgeRow.AddChild(_edgeValue);
         content.AddChild(edgeRow);
         BuildPageKeys(content);
-        content.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
+        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         _close = new Button { CustomMinimumSize = new Vector2(0, 42) };
         _close.Pressed += Close;
-        content.AddChild(_close);
+        body.AddChild(_close);
+    }
+
+    private static VBoxContainer Column()
+    {
+        var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        column.AddThemeConstantOverride("separation", 12);
+        return column;
     }
 
     // One button per production page: press it, then the new key. The line under them says what to do or what was refused.
@@ -197,6 +215,8 @@ public partial class SettingsPanel : Control
         _shake.Text = Lang.T("화면 흔들림");
         _blocks.Text = Lang.T("블록 그래픽");
         _sharp.Text = Lang.T("선명한 화면");
+        _soundCaption.Text = Lang.T("소리 크기");
+        _volumes.ApplyText();
         _edgeCaption.Text = Lang.T("화면 가장자리 스크롤 속도");
         _keysCaption.Text = Lang.T("지휘관 생산 패널 단축키");
         _keysReset.Text = Lang.T("기본값");
@@ -214,6 +234,7 @@ public partial class SettingsPanel : Control
         _sharp.SetPressedNoSignal(_settings?.SharpRender ?? true);
         _edgeSpeed.SetValueNoSignal(_settings?.EdgeScrollSpeed ?? 1f);
         ShowEdgeValue();
+        _volumes.ShowSaved();
         StopCapture();
         Show();
         _close.GrabFocus();

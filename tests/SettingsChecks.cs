@@ -213,9 +213,40 @@ public partial class SettingsChecks : Node
         _settings.SetEdgeScrollSpeed(99);
         Check(_settings.EdgeScrollSpeed == Settings.EdgeScrollMax, "Edge scrolling speed stays inside the slider's range");
         _settings.SetEdgeScrollSpeed(1);
+        CheckVolumes(panel);
         CheckPageKeys(panel);
         lobby.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    // Each sound bus has its own slider. A change is heard at once and comes back after a restart.
+    private void CheckVolumes(SettingsPanel panel)
+    {
+        static int Bus(string name) => AudioServer.GetBusIndex(name);
+        Check(Settings.VolumeBuses.All(bus => Bus(bus) >= 0 && _settings.Volume(bus) == 1 && AudioServer.GetBusVolumeDb(Bus(bus)) == 0),
+            "Every sound bus exists and starts at the mixed level");
+        panel.Volumes.Slider(Sfx.WorldBus).Value = .5;
+        Check(AudioServer.GetBusVolumeDb(Bus(Sfx.WorldBus)) < 0 && AudioServer.GetBusVolumeDb(Bus(Sfx.AlertBus)) == 0,
+            "Turning the fight down applies at once and leaves the alerts alone");
+        panel.Volumes.Slider(Sfx.InterfaceBus).Value = 0;
+        Check(AudioServer.IsBusMute(Bus(Sfx.InterfaceBus)), "Zero is silent");
+        float half = AudioServer.GetBusVolumeDb(Bus(Sfx.WorldBus));
+        AudioServer.SetBusVolumeDb(Bus(Sfx.WorldBus), 0);
+        _settings.Load(Path);
+        Check(_settings.Volume(Sfx.WorldBus) == .5f && AudioServer.GetBusVolumeDb(Bus(Sfx.WorldBus)) == half && AudioServer.IsBusMute(Bus(Sfx.InterfaceBus)),
+            "Volumes are saved and read back");
+        panel.Close();
+        panel.OpenButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(panel.Volumes.Slider(Sfx.WorldBus).Value == .5, "Reopening shows the saved volumes");
+        var file = new ConfigFile();
+        file.Load(Path);
+        file.SetValue("sound", "world", float.NaN);
+        file.SetValue("sound", "alerts", 40);
+        file.Save(Path);
+        _settings.Load(Path);
+        Check(_settings.Volume(Sfx.WorldBus) == 1 && _settings.Volume(Sfx.AlertBus) == 1, "A broken volume falls back inside the slider's range");
+        _settings.SetVolume(Sfx.InterfaceBus, 1);
+        Check(!AudioServer.IsBusMute(Bus(Sfx.InterfaceBus)), "Turning a silent bus up brings it back");
     }
 
     // The commander's page keys: pick a page, press a key. Keys the match needs are refused and a taken one is swapped.
