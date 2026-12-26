@@ -88,41 +88,22 @@ static func _birch(wood: SurfaceTool, leaf: SurfaceTool, rng: RandomNumberGenera
 		_crown(leaf, center, crowns[i][1], crowns[i][2], rng, 8)
 
 static func _linden(wood: SurfaceTool, leaf: SurfaceTool, rng: RandomNumberGenerator, lean: Vector3) -> void:
-	# A tidy, crown-lifted linden: one straight smooth trunk under a single neat ovoid crown,
-	# the clean counterpart to the lumpy oak and the split birch.
-	var bark_color := Color(0.43, 0.375, 0.31)
-	var crown := Vector3(0.0, 2.8, 0.0) + lean
-	_bough(wood, Vector3.ZERO, crown + Vector3(0, -0.55, 0), 0.23, 0.14, bark_color, rng)
-	_roots(wood, 0.23, bark_color, rng)
-	var size := Vector3(1.0, 1.08, 1.0) * rng.randf_range(0.95, 1.05)
-	_ovoid(leaf, crown, size, Color(0.275, 0.37, 0.2), rng)
-
-static func _ovoid(surface: SurfaceTool, center: Vector3, size: Vector3, color: Color, rng: RandomNumberGenerator) -> void:
-	# A smooth egg of even facets; only a whisper of jitter so it reads as pruned, not wild.
-	var segments := 12
-	var latitudes := [-0.95, -0.62, -0.25, 0.15, 0.52, 0.82]
+	# A linden half killed by the smoke: bare forked boughs, with foliage left only in a few low tufts.
+	var bark_color := Color(0.30, 0.265, 0.225)
+	var fork := Vector3(0.05, 1.55, 0.02) + lean
+	_bough(wood, Vector3.ZERO, fork, 0.25, 0.17, bark_color, rng)
+	_roots(wood, 0.25, bark_color, rng)
 	var phase := rng.randf() * TAU
-	var rings: Array[PackedVector3Array] = []
-	for r in latitudes.size():
-		var lat: float = latitudes[r]
-		var height := sin(lat * PI * 0.5) * size.y * (0.82 if lat < 0.0 else 1.0)
-		var width := cos(lat * PI * 0.5)
-		var ring := PackedVector3Array()
-		for i in segments:
-			var angle := float(i) / segments * TAU + phase + (0.26 if r % 2 == 1 else 0.0)
-			var jitter := rng.randf_range(0.97, 1.03)
-			ring.append(center + Vector3(cos(angle) * width * size.x * jitter, height, sin(angle) * width * size.z * jitter))
-		rings.append(ring)
-	for r in rings.size() - 1:
-		for i in segments:
-			var j := (i + 1) % segments
-			var tint := color * (0.9 + r * 0.035 + rng.randf() * 0.04)
-			_quad(surface, rings[r][i], rings[r][j], rings[r + 1][j], rings[r + 1][i], tint)
-	var last := rings.size() - 1
-	for i in segments:
-		var j := (i + 1) % segments
-		_triangle(surface, center + Vector3(0, -size.y * 0.82, 0), rings[0][j], rings[0][i], color * 0.86)
-		_triangle(surface, center + Vector3(0, size.y, 0), rings[last][i], rings[last][j], color * 1.03)
+	for i in 5:
+		var angle := phase + i * TAU / 5.0 + rng.randf_range(-0.25, 0.25)
+		var reach := Vector3(cos(angle), 0, sin(angle))
+		var elbow := fork + reach * rng.randf_range(0.5, 0.72) + Vector3(0, rng.randf_range(0.45, 0.8), 0)
+		var tip := elbow + reach * rng.randf_range(0.2, 0.5) + Vector3(0, rng.randf_range(0.7, 1.15), 0)
+		_bough(wood, fork, elbow, 0.12, 0.085, bark_color, rng)
+		_bough(wood, elbow, tip, 0.085, 0.03, bark_color, rng)
+		_bough(wood, elbow, elbow + reach.rotated(Vector3.UP, 0.9) * 0.55 + Vector3(0, 0.45, 0), 0.06, 0.025, bark_color, rng)
+		if i < 3:
+			_crown(leaf, elbow + Vector3(0, 0.12, 0) + reach * 0.12, Vector3(0.62, 0.5, 0.58), Color(0.31, 0.37, 0.2), rng, 7)
 
 static func _pine(wood: SurfaceTool, leaf: SurfaceTool, rng: RandomNumberGenerator, lean: Vector3) -> void:
 	var bark_color := Color(0.275, 0.22, 0.16)

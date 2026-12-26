@@ -39,9 +39,9 @@ public partial class Minimap : Control
     private Camera3D Camera => GodotObject.IsInstanceValid(Units) ? Units.Camera : null;
 
     // 나침반 모양: 화면 왼쪽 가장자리에서 뻗은 철제 팔이 둥근 황동 테를 붙잡고, 테 안의 유리에 지도가 보입니다(docs/hud-style.md#미니맵).
-    // 지도는 유리 원의 지름에 맞추고, 원 밖으로 나가는 네 귀퉁이(하늘)는 그리지 않습니다.
+    // 지도는 유리 원의 지름에 맞추고, 원 밖으로 나가는 네 귀퉁이(전장 바깥)는 그리지 않습니다.
     private const float BezelWidth = 20, PlateInset = 4, GridOverscan = 1.12f;
-    // Dark blue-black glass; the map's own sky around the island is cut away so the glass shows there.
+    // Dark blue-black glass; the cells outside the arena are cut away so the glass shows there.
     private static readonly Color Glass = new("192633");
     public Vector2 DialCenter => new(Size.X * .5f, Size.Y * .5f);
     public float DialRadius => Mathf.Max(0, Mathf.Min(Size.X, Size.Y) * .5f - PlateInset);
@@ -56,7 +56,7 @@ public partial class Minimap : Control
             float glass = GlassRadius - Padding * .5f;
             if (glass <= 0) return default;
             Vector2 grid = new(Map.GridSize.X, Map.GridSize.Y);
-            // The island is an oval inside the grid with sky around it, so the grid may run a little past the glass.
+            // The arena is an oval inside the grid with empty cells around it, so the grid may run a little past the glass.
             Vector2 fitted = grid * (glass * 2 * GridOverscan / grid.X);
             return new Rect2(DialCenter - fitted * .5f, fitted);
         }
@@ -484,7 +484,7 @@ public partial class Minimap : Control
         if (_terrain != null && _terrainMap == Map && _terrainVersion == Map.OcclusionVersion) return;
         using Image image = Map.CreateMinimapTerrainImage();
         if (image == null) return;
-        ClearSky(image);
+        ClearOutside(image);
         if (_terrain != null && _terrain.GetWidth() == image.GetWidth() && _terrain.GetHeight() == image.GetHeight())
             _terrain.Update(image);
         else
@@ -496,15 +496,15 @@ public partial class Minimap : Control
         _terrainVersion = Map.OcclusionVersion;
     }
 
-    // Pixels of the map's edge colour (the sky beyond the island) become transparent.
-    private static void ClearSky(Image image)
+    // Pixels of the map's edge colour (cells outside the arena) become transparent.
+    private static void ClearOutside(Image image)
     {
         if (image.GetWidth() == 0 || image.GetHeight() == 0) return;
         if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
-        Color sky = image.GetPixel(0, 0);
+        Color outside = image.GetPixel(0, 0);
         for (int y = 0; y < image.GetHeight(); y++)
             for (int x = 0; x < image.GetWidth(); x++)
-                if (image.GetPixel(x, y).IsEqualApprox(sky)) image.SetPixel(x, y, Colors.Transparent);
+                if (image.GetPixel(x, y).IsEqualApprox(outside)) image.SetPixel(x, y, Colors.Transparent);
     }
 
     public override void _ExitTree()

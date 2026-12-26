@@ -11,7 +11,7 @@ const MESH := "res://buildings/meshes/Store.res"
 func _initialize() -> void:
 	material("brick", Color("7a4638"))
 	material("brick_dark", Color("57342a"))
-	material("plaster", Color("dccdab")) # Ivory render over the masonry (sky-city look).
+	material("plaster", Color("dccdab")) # Ivory render over the masonry.
 	material("plaster_trim", Color("b4a27c"))
 	material("concrete", Color("8a867e"))
 	material("concrete_dark", Color("5f5c56"))

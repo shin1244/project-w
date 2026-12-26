@@ -15,44 +15,24 @@ public partial class TributeEventView : Node3D
     private TributeSnapshot _snapshot;
     private uint _tick, _localTeam;
     private Area3D _pickArea;
-    private Node3D _relic;
     private MeshInstance3D _progress;
     private StandardMaterial3D _progressMaterial;
     private int _arcSteps = -1;
-    private double _animationTime;
     private static readonly Color Amber = new("e5bc69");
 
     public override void _Ready()
     {
-        var stone = Material("696966");
-        var edge = Material("aaa48b");
-        AddMesh("Foundation", new CylinderMesh { BottomRadius = 1.35f, TopRadius = 1.25f,
-            Height = .19f, RadialSegments = 8, Rings = 1 }, stone, new Vector3(0, .12f, 0));
-        AddMesh("Plinth", new CylinderMesh { BottomRadius = .99f, TopRadius = .88f,
-            Height = .32f, RadialSegments = 8, Rings = 1 }, stone, new Vector3(0, .37f, 0));
-        AddMesh("Coping", new CylinderMesh { BottomRadius = 1.06f, TopRadius = 1.02f,
-            Height = .13f, RadialSegments = 8, Rings = 1 }, edge, new Vector3(0, .59f, 0));
-
         // Flat strips use only a few hundred triangles and do not cast extra shadows.
         AddMesh("NeutralHalo", RingMesh(1.67f, 1.73f, 64), Unlit(new Color("a08b63")),
             new Vector3(0, .045f, 0), false);
-        AddMesh("AltarInlay", RingMesh(.71f, .77f, 32, 32), Unlit(Amber),
-            new Vector3(0, .666f, 0), false);
         _progressMaterial = Unlit(Amber);
         _progress = AddMesh("ChannelArc", RingMesh(ArcInner, ArcOuter, 0), _progressMaterial,
             ArcPosition, false);
         _progress.Visible = false;
 
-        _relic = new Node3D { Name = "Relic", Position = new Vector3(0, 1.45f, 0) };
-        AddChild(_relic);
-        var crystal = new StandardMaterial3D
-        {
-            VertexColorUseAsAlbedo = true, AlbedoColor = Colors.White,
-            Roughness = .48f, Metallic = .12f, EmissionEnabled = true,
-            Emission = new Color("32233d"), EmissionEnergyMultiplier = .35f
-        };
-        var relicMesh = new MeshInstance3D { Name = "FacetedOffering", Mesh = RelicMesh(), MaterialOverride = crystal };
-        _relic.AddChild(relicMesh);
+        // A pale boulder veined with gold, chocked on a low concrete base; nothing floats.
+        AddKit("OreCradle", Vector3.Zero, 1f);
+        AddKit("Ore", new Vector3(0, .2f, 0), 1f);
 
         _pickArea = new Area3D
         {
@@ -94,18 +74,10 @@ public partial class TributeEventView : Node3D
 
     public void Reset()
     {
-        _snapshot = null; EventId = 0; _tick = 0; _animationTime = 0;
+        _snapshot = null; EventId = 0; _tick = 0;
         Visible = false;
         foreach (Node child in GetChildren()) if (child is TributeChannelBreak) child.QueueFree();
         Refresh();
-    }
-
-    public override void _Process(double delta)
-    {
-        if (!Visible || _relic == null) return;
-        _animationTime += delta;
-        _relic.Position = new Vector3(0, 1.45f + Mathf.Sin((float)_animationTime * 1.6f) * .09f, 0);
-        _relic.Rotation = new Vector3(0, Mathf.Sin((float)_animationTime * .45f) * .15f, 0);
     }
 
     private void Refresh()
@@ -137,10 +109,16 @@ public partial class TributeEventView : Node3D
         return instance;
     }
 
-    private static StandardMaterial3D Material(string color) => new()
+    private void AddKit(string piece, Vector3 position, float size)
     {
-        AlbedoColor = new Color(color), Roughness = .93f
-    };
+        // Only the mesh is needed; its material comes with it (maps/WorksKit.gd uses the same file).
+        Node kit = GD.Load<PackedScene>("res://maps/models/WorksKit.glb").Instantiate();
+        AddChild(new MeshInstance3D
+        {
+            Name = piece, Mesh = kit.GetNode<MeshInstance3D>(piece).Mesh, Position = position, Scale = Vector3.One * size
+        });
+        kit.Free();
+    }
 
     private static StandardMaterial3D Unlit(Color color) => new()
     {
@@ -164,36 +142,6 @@ public partial class TributeEventView : Node3D
         }
         surface.Commit(mesh);
         return mesh;
-    }
-
-    private static ArrayMesh RelicMesh()
-    {
-        var surface = new SurfaceTool();
-        surface.Begin(Mesh.PrimitiveType.Triangles);
-        Shard(surface, Vector3.Zero, new Vector3(.52f, 1.72f, .43f), 0, new Color("a67bba"));
-        for (int side = -1; side <= 1; side += 2)
-        {
-            Shard(surface, new Vector3(side * .62f, -.14f, .02f), new Vector3(.31f, 1.10f, .25f), side * -.62f, new Color("504065"));
-            Shard(surface, new Vector3(side * 1.05f, .19f, .03f), new Vector3(.22f, .98f, .19f), side * -.94f, new Color("746080"));
-            Shard(surface, new Vector3(side * 1.22f, .51f, .03f), new Vector3(.14f, .63f, .15f), side * -.81f, new Color("ad986d"));
-        }
-        Shard(surface, new Vector3(0, -.02f, .46f), new Vector3(.10f, .56f, .065f), 0, Amber);
-        return surface.Commit();
-    }
-
-    private static void Shard(SurfaceTool surface, Vector3 center, Vector3 scale, float tilt, Color color)
-    {
-        var basis = new Basis(Vector3.Back, tilt);
-        Vector3 Point(Vector3 p) => center + basis * (p * scale);
-        Vector3 top = Point(new Vector3(0, .65f, 0)), bottom = Point(new Vector3(0, -.50f, 0));
-        Vector3[] rim = { Point(Vector3.Right), Point(Vector3.Back), Point(Vector3.Left), Point(Vector3.Forward) };
-        for (int i = 0; i < 4; i++)
-        {
-            Color facet = color * (i % 2 == 0 ? 1.12f : .82f);
-            facet.A = 1;
-            Triangle(surface, top, rim[(i + 1) % 4], rim[i], facet);
-            Triangle(surface, bottom, rim[i], rim[(i + 1) % 4], color.Darkened(.22f));
-        }
     }
 
     private static void Triangle(SurfaceTool surface, Vector3 a, Vector3 b, Vector3 c, Color color)

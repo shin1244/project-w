@@ -1,99 +1,103 @@
 shader_type spatial;
 render_mode diffuse_burley;
+// 성벽: 그을린 벽돌 밑단 위에 리벳 철판을 두르고, 윗면은 철제 갑판이다. 몇 장은 이가 빠진 상아색 법랑판이다.
+#include "res://maps/materials/Works.gdshaderinc"
 
-// Broad limestone courses under gilded coping. Older sections retain soot and water stains.
-uniform vec4 brick_dark : source_color = vec4(0.53, 0.52, 0.48, 1.0);
-uniform vec4 brick_light : source_color = vec4(0.73, 0.71, 0.64, 1.0);
-uniform vec4 mortar_color : source_color = vec4(0.54, 0.52, 0.46, 1.0);
-uniform vec4 cap_color : source_color = vec4(0.65, 0.64, 0.59, 1.0);
-uniform vec4 soot_color : source_color = vec4(0.16, 0.14, 0.13, 1.0);
-uniform float soot_strength : hint_range(0.0, 1.0) = 0.16;
-uniform float colour_fade : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 plate : source_color = vec4(0.40, 0.40, 0.40, 1.0);
+uniform vec4 enamel : source_color = vec4(0.68, 0.645, 0.565, 1.0);
+uniform vec4 rust : source_color = vec4(0.385, 0.270, 0.210, 1.0);
+uniform vec4 brick_dark : source_color = vec4(0.300, 0.225, 0.190, 1.0);
+uniform vec4 brick_light : source_color = vec4(0.410, 0.295, 0.240, 1.0);
+uniform vec4 deck : source_color = vec4(0.385, 0.385, 0.385, 1.0);
+uniform float age : hint_range(0.0, 1.0) = 0.0; // 1이면 녹이 짙고 법랑이 거의 벗겨졌다.
 
-const float WALL_TOP = 2.4; // TerrainBuilder.build_walls의 벽 몸체 높이(갓 아래)
-const vec2 BRICK = vec2(1.0, 0.48);
-const float PLATE = 1.0; // 덮개석 한 장의 길이
+const float WALL_TOP = 2.4;  // TerrainBuilder.build_walls의 벽 몸체 높이(갓 아래)
+const float SILL = 0.86;     // 벽돌과 철판이 만나는 높이(wall_fittings의 가로보)
+const vec2 BRICK = vec2(0.8, 0.29);
+const float PLATE = 2.0;
 
-varying vec3 wall_position;
-varying vec3 wall_normal;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), u.x), u.y);
-}
+varying vec3 at;
+varying vec3 facing;
 
 float detail_visibility(vec2 p) {
 	return 1.0 - smoothstep(0.32, 1.0, max(length(dFdx(p)), length(dFdy(p))));
 }
 
+// 판 가장자리를 따라 박힌 리벳. local은 판 가운데에서 잰 자리, half는 판의 절반 크기다.
+float rivets(vec2 local, vec2 half_size, float step_length) {
+	vec2 inset = half_size - 0.12;
+	vec2 line = abs(local);
+	vec2 along = abs(fract(local / step_length + 0.5) - 0.5) * step_length;
+	float d = min(length(vec2(along.x, line.y - inset.y)), length(vec2(along.y, line.x - inset.x)));
+	return (1.0 - smoothstep(0.035, 0.06, d)) * detail_visibility(local / 0.1);
+}
+
 void vertex() {
-	wall_position = VERTEX;
-	wall_normal = NORMAL;
+	at = VERTEX;
+	facing = NORMAL;
 }
 
 void fragment() {
-	vec3 p = wall_position;
-	bool top = abs(wall_normal.y) > 0.5;
-	bool facing_x = abs(wall_normal.x) > 0.5;
-	float along = facing_x ? p.z : p.x;
-	bool cap = top || p.y >= WALL_TOP - 0.01;
-	float grain = noise((top ? p.xz : vec2(along, p.y)) * 12.0 + vec2(3.0, 17.0));
+	vec3 p = at;
+	bool top = abs(facing.y) > 0.5;
+	float along = abs(facing.x) > 0.5 ? p.z : p.x;
+	float grain = works_noise((top ? p.xz : vec2(along, p.y)) * 6.0 + vec2(3.0, 17.0));
+	float broad = works_noise(p.xz * 0.33 + 5.0);
 	vec3 color;
-	float roughness;
-	float metallic = 0.0;
+	float metallic = 0.25;
+	float roughness = 0.68;
 
-	if (cap) {
-		vec2 tile = top ? p.xz / PLATE : vec2(along / PLATE, 0.5);
-		vec2 edge = abs(fract(tile) - 0.5);
-		float border = max(edge.x, edge.y);
-		float aa = max(fwidth(border), 0.003);
-		float seam = smoothstep(0.47 - aa, 0.5, border);
-		float diamond = edge.x + edge.y;
-		float trim = top ? 1.0 - smoothstep(0.04, 0.04 + aa, abs(diamond - 0.26)) : 1.0;
-		if (top) trim *= step(0.5, mod(floor(tile.x) + floor(tile.y), 2.0));
-		trim *= detail_visibility(tile * 2.0);
-		color = cap_color.rgb * (0.94 + hash(floor(tile)) * 0.07 + grain * 0.04);
-		color = mix(color, vec3(0.43, 0.31, 0.16), trim * 0.47);
-		color *= 1.0 - seam * 0.115;
-		metallic = trim * 0.48;
-		roughness = 0.78 - trim * 0.22;
+	if (top || p.y >= WALL_TOP - 0.01) {
+		// 갑판: 한 칸짜리 철판을 이어 깔고 가장자리를 리벳으로 물렸다.
+		vec2 cell = top ? p.xz : vec2(along, 0.5);
+		vec2 id = floor(cell);
+		vec2 local = fract(cell) - 0.5;
+		float border = max(abs(local.x), abs(local.y));
+		float aa = max(fwidth(border), 0.004);
+		float seam = smoothstep(0.468 - aa, 0.48 + aa, border);
+		color = deck.rgb * (0.82 + works_hash(id) * 0.24 + grain * 0.08);
+		float worn = smoothstep(0.6 - age * 0.2, 0.84, works_noise(p.xz * 0.55) * 0.6 + broad * 0.25 + works_hash(id + 7.0) * 0.15);
+		color = mix(color, rust.rgb * (0.85 + grain * 0.2), worn * 0.7);
+		color *= 1.0 - seam * 0.42;
+		color = mix(color, color * 1.5, rivets(local, vec2(0.5), 0.38) * float(top) * 0.7);
+	} else if (p.y < SILL) {
+		vec2 uv = vec2(along, p.y) / BRICK;
+		uv.x += mod(floor(uv.y), 2.0) * 0.5;
+		vec2 edge = (0.5 - abs(fract(uv) - 0.5)) * BRICK;
+		float joint = (1.0 - smoothstep(0.012, 0.03, min(edge.x, edge.y))) * detail_visibility(uv);
+		color = mix(brick_dark.rgb, brick_light.rgb, works_hash(floor(uv)) * 0.7 + broad * 0.3);
+		color *= (1.0 - joint * 0.3) * (0.6 + 0.4 * smoothstep(0.0, 0.5, p.y)) * (0.92 + grain * 0.16);
+		metallic = 0.0;
+		roughness = 0.92;
 	} else {
-		// 반장 엇갈림 쌓기. 석재 하나하나의 색차는 작게, 그을음과 물때로 질감을 낸다.
-		vec2 surface = vec2(along, p.y);
-		float course = floor(surface.y / BRICK.y);
-		vec2 uv = surface / BRICK;
-		uv.x += mod(course, 2.0) * 0.5;
-		vec2 brick_id = floor(uv);
-		vec2 local = fract(uv) - 0.5;
-		vec2 edge_distance = (vec2(0.5) - abs(local)) * BRICK;
-		float inset = min(edge_distance.x, edge_distance.y);
-		float visibility = detail_visibility(uv);
-		float aa = max(fwidth(inset) * 0.65, 0.002);
-		float joint = (1.0 - smoothstep(0.008 - aa, 0.018 + aa, inset)) * visibility;
-		float tone = hash(brick_id) * 0.55 + noise(surface * vec2(0.4, 0.9)) * 0.3;
-		color = mix(brick_dark.rgb, brick_light.rgb, 0.25 + tone * 0.6);
-		color *= mix(vec3(0.97, 1.0, 1.03), vec3(1.04, 0.99, 0.96), hash(brick_id + 17.0));
-		color *= 0.96 + grain * 0.06;
-		color = mix(color, mortar_color.rgb, joint * 0.7);
-		// 굴뚝 그을음은 위쪽 석재에 쌓이고 갓 아래로 가늘게 흘러내린다.
-		float streak = smoothstep(0.5, 0.8, noise(vec2(along * 3.1, p.y * 0.3)));
-		float soot = smoothstep(1.2, WALL_TOP, p.y) * (0.45 + streak * 0.55) + streak * smoothstep(0.6, WALL_TOP, p.y) * 0.35;
-		color = mix(color, soot_color.rgb, clamp(soot, 0.0, 1.0) * soot_strength);
-		// 땅에서 오른 물때는 칸마다 끊기지 않고 이어진다.
-		float wet = noise(p.xz * 0.67 + vec2(19.0, 3.0));
-		color *= 1.0 - (1.0 - smoothstep(0.03, 0.25 + wet * 0.5, p.y)) * (0.06 + wet * 0.06);
-		roughness = 0.9 + grain * 0.06;
+		vec2 middle = vec2((floor(along / PLATE) + 0.5) * PLATE, (SILL + WALL_TOP) * 0.5);
+		vec2 half_size = vec2(PLATE, WALL_TOP - SILL) * 0.5;
+		vec2 local = vec2(along, p.y) - middle;
+		float id = works_hash(vec2(floor(along / PLATE), floor((abs(facing.x) > 0.5 ? p.x : p.z) + 0.5) + facing.x + 2.0 * facing.z));
+		// 법랑은 판의 가장자리와 아래쪽부터 이가 빠져 녹이 드러나고, 가운데는 온전하게 남는다.
+		vec2 rim = abs(local) / half_size;
+		float wear = 0.6 * pow(max(rim.x, rim.y), 3.0) + 0.16 * (0.5 - local.y / half_size.y * 0.5) + 0.22 * age
+			+ 0.34 * works_noise(vec2(along, p.y) * 3.1) + 0.2 * works_noise(vec2(along, p.y) * 8.0 + 9.0);
+		float glazed = step(0.62 + age * 0.22, id);
+		float chipped = smoothstep(0.7, 0.74, wear);
+		color = mix(plate.rgb * (0.82 + id * 0.26), rust.rgb, smoothstep(0.45, 0.85, broad * 0.6 + grain * 0.25 + age * 0.28));
+		// 벗겨진 가장자리에는 녹 테가 돌고, 그 아래로 녹물이 흐른다.
+		float bleed = smoothstep(0.62, 0.86, works_noise(vec2(along * 5.0, p.y * 0.5) + 23.0)) * (1.0 - smoothstep(SILL, WALL_TOP, p.y));
+		vec3 coat = mix(enamel.rgb, rust.rgb, max(smoothstep(0.6, 0.7, wear) * 0.75, bleed * 0.45));
+		glazed *= 1.0 - chipped;
+		color = mix(color, coat, glazed);
+		float streak = smoothstep(0.55, 0.85, works_noise(vec2(along * 3.1, p.y * 0.35))) * smoothstep(SILL, WALL_TOP, p.y);
+		color = mix(color, vec3(0.03, 0.027, 0.025), streak * (0.3 + age * 0.2));
+		// 이음매는 한 픽셀보다 가늘어지면 넓게 펴고 옅게 한다.
+		float aa = fwidth(along);
+		color *= 1.0 - 0.45 * min(1.0, 0.055 / max(aa, 0.055)) * (1.0 - smoothstep(0.015, 0.04 + aa, half_size.x - abs(local.x)));
+		color = mix(color, color * 1.45, rivets(local, half_size, 0.4) * 0.6);
+		color *= 0.94 + grain * 0.1;
+		metallic = mix(0.3, 0.05, glazed);
+		roughness = mix(0.66, 0.58, glazed);
 	}
-	color = mix(color, vec3(dot(color, vec3(0.299, 0.587, 0.114))) * vec3(1.02, 1.0, 0.96), colour_fade);
 	ALBEDO = color;
 	METALLIC = metallic;
 	ROUGHNESS = roughness;
-	SPECULAR = cap ? 0.4 : 0.13;
+	SPECULAR = 0.3;
 }

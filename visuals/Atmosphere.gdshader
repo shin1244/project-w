@@ -1,16 +1,16 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// Screen-space smog over the battlefield (art-direction.md "분위기"): a sunlit golden haze that
+// Screen-space smog over the battlefield (art-direction.md "분위기"): coal smog lit by a low sun that
 // thickens toward the far (top) edge, slow soot wisps drifting through it, a few ash flakes falling,
 // and a soft warm rim. It sits on a canvas layer under the HUD, so panels stay clean. The bottom and the
 // middle of the screen, where the fight is read, stay almost untouched.
 
-uniform vec4 haze_color : source_color = vec4(0.94, 0.87, 0.73, 1.0);
+uniform vec4 haze_color : source_color = vec4(0.60, 0.555, 0.49, 1.0);
 uniform float haze_strength : hint_range(0.0, 1.0) = 0.34;
 // Fraction of the screen height, from the top, that the haze reaches.
 uniform float haze_reach : hint_range(0.05, 1.0) = 0.6;
-uniform vec4 smoke_color : source_color = vec4(0.5, 0.46, 0.42, 1.0);
+uniform vec4 smoke_color : source_color = vec4(0.36, 0.335, 0.31, 1.0);
 uniform float smoke_strength : hint_range(0.0, 1.0) = 0.18;
 uniform vec4 ash_color : source_color = vec4(0.62, 0.60, 0.57, 1.0);
 uniform float ash_density : hint_range(0.0, 1.0) = 0.16;

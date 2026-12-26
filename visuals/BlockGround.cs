@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 // Block graphics ground (docs/art-direction.md#블록-그래픽). The terrain keeps its mesh, collision and
 // overlays; only its look changes to one colour per tile (maps/materials/BlockGround.gdshader):
-// - grass, earth, coal and cinder take the ground shader's own colour, rendered once from above;
-// - lane and plaza paving are laid again as tile bricks (lanes in running bond, the plaza in rings);
+// - grass, earth, cinder, slabs and the turntable deck take the ground shader's own colour, rendered once from above;
+// - lane paving is laid again as tile bricks in running bond;
 // - the lane track gets real sleepers and rails as raised blocks, like a narrow-gauge railway.
 // Presentation only; the server's road cells decide nothing here.
 public partial class BlockGround : Node
@@ -14,7 +14,7 @@ public partial class BlockGround : Node
     // Track layout from Ground.gdshader (GAUGE, TRACK_HALF, SLEEPER_STEP and the sleeper's size).
     private const float Gauge = 1f, TrackHalf = 1.35f, SleeperStep = .8f, SleeperHalfWidth = .12f, SleeperHalfLength = .9f;
     private const float SleeperTop = .035f, RailTop = .07f;
-    private const float PlazaCourse = .4f, RedBrickShare = .04f;
+    private const float RedBrickShare = .04f;
     // Art direction palette: scorched timber and bright steel.
     private static readonly Color Timber = new("5A4232"), Steel = new("8F979C");
 
@@ -96,7 +96,7 @@ public partial class BlockGround : Node
         return image;
     }
 
-    private enum Kind { Ground, Lane, Track, Plaza }
+    private enum Kind { Ground, Lane, Track }
 
     // A raised track block on the half-tile grid: its top and colour.
     private readonly record struct Raised(float Top, bool Steel, Color Color);
@@ -164,8 +164,7 @@ public partial class BlockGround : Node
                 if (road != null && surface != null && road.Sample(uv).R > .5f)
                 {
                     Color paving = surface.Sample(uv);
-                    if (paving.B > .5f) kind = Kind.Plaza;
-                    else if (paving.R > .5f && lane.Length > 1) kind = LaneFrame(lane, p).X < TrackHalf ? Kind.Track : Kind.Lane;
+                    if (paving.B <= .5f && paving.R > .5f && lane.Length > 1) kind = LaneFrame(lane, p).X < TrackHalf ? Kind.Track : Kind.Lane;
                 }
                 kinds[x, z] = kind;
                 if (kind == Kind.Ground || colors[x, z].A < .5f) continue;
@@ -174,23 +173,19 @@ public partial class BlockGround : Node
             }
         // One base colour per paving, from the shader's own average, so grading and haze still match.
         Color Base(Kind kind) => sums.TryGetValue(kind, out var e) && e.Count > 0 ? e.Sum / e.Count : new Color(.5f, .47f, .42f);
-        Color laneBrick = Base(Kind.Lane).Lightened(.04f), cinder = Base(Kind.Track), plazaBrick = Base(Kind.Plaza).Lightened(.04f);
+        Color laneBrick = Base(Kind.Lane).Lightened(.04f), cinder = Base(Kind.Track);
 
         var rgb = new byte[width * depth * 3];
         var raised = new Dictionary<Vector2I, Raised>();
         for (int x = 0; x < width; x++)
             for (int z = 0; z < depth; z++)
             {
-                Vector2 p = origin + new Vector2(x + .5f, z + .5f) * tile;
                 Color color;
                 switch (kinds[x, z])
                 {
                     case Kind.Lane:
                         // Running bond: bricks two tiles long, every other course shifted by one tile.
                         color = Brick(laneBrick, Mathf.FloorToInt((x + (z & 1)) / 2f), z, 7);
-                        break;
-                    case Kind.Plaza:
-                        color = PlazaBrick(plazaBrick, p);
                         break;
                     case Kind.Track:
                         color = Shade(cinder, x, z, .08f);
@@ -215,17 +210,6 @@ public partial class BlockGround : Node
         Color color = baseColor * (.95f + tone * .09f);
         if (Hash(brickX + 101, brickZ * 7 + salt) < RedBrickShare) color *= new Color(1.05f, .95f, .93f);
         return color;
-    }
-
-    // Concentric brick courses with a darker band every fifth ring, as on the smooth plaza.
-    private static Color PlazaBrick(Color baseColor, Vector2 p)
-    {
-        float radius = p.Length();
-        int ring = Mathf.FloorToInt(radius / PlazaCourse);
-        int count = Mathf.Max(6, Mathf.FloorToInt(Mathf.Tau * (ring + .5f) * PlazaCourse / .8f));
-        float around = (Mathf.Atan2(p.Y, p.X) / Mathf.Tau + .5f) * count + (ring & 1) * .5f;
-        Color color = Brick(baseColor, Mathf.FloorToInt(around), ring, 13);
-        return ring % 5 == 4 ? color * new Color(.9f, .88f, .88f) : color;
     }
 
     private static Color Shade(Color color, int x, int z, float amount)

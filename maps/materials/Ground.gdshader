@@ -2,31 +2,31 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 // Visual detail only: the authoritative R-cell mask still defines roads/building space.
-// Cool paving under a warm sun. The palette is tuned against the graded match view.
-// Keep the same rail, dust and cobble patterns for both paving types.
+// Soot-dark setts, slab concrete and steel under a warm sun. The palette is tuned against the graded match view:
+// brighter and quieter than the iron machines standing on it (docs/art-direction.md#재료와-색).
 uniform sampler2D felled_mask : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D road_mask : filter_linear, repeat_disable;
-// TerrainBuilder.road_surface: R lane brick, G works-yard earth, B plaza rings, A coal dust.
+// TerrainBuilder.road_surface: R lane setts, G works-yard earth, B turntable deck and slabs, A coal dust.
 uniform sampler2D surface_mask : filter_linear, repeat_disable;
 uniform vec2 lane_points[33]; // TerrainBuilder.lane_curve(); the bottom lane mirrors it
 uniform vec2 junctions[3];
-uniform vec3 impact_sites[3]; // northern x, z and radius
+uniform vec3 slag_pits[3]; // northern x, z and radius
+uniform vec3 oil_seeps[4]; // x, z and radius
 uniform vec2 map_origin;
 uniform vec2 map_size;
-uniform vec4 grass_dark : source_color = vec4(0.17, 0.25, 0.265, 1.0);
-uniform vec4 grass_light : source_color = vec4(0.245, 0.35, 0.377, 1.0);
-uniform vec4 grass_dry : source_color = vec4(0.278, 0.327, 0.301, 1.0);
-// Lane target #AEB5BA, plaza #C6C7C1, meadow #859482 after lighting.
-uniform vec4 plaza_color : source_color = vec4(0.431, 0.487, 0.643, 1.0);
-uniform vec4 brick_dark : source_color = vec4(0.324, 0.374, 0.525, 1.0);
-uniform vec4 brick_light : source_color = vec4(0.375, 0.447, 0.624, 1.0);
-uniform vec4 brick_red : source_color = vec4(0.374, 0.416, 0.55, 1.0);
-uniform vec4 mortar_color : source_color = vec4(0.326, 0.384, 0.52, 1.0);
-uniform vec4 cinder_color : source_color = vec4(0.301, 0.35, 0.46, 1.0);
-uniform vec4 earth_color : source_color = vec4(0.346, 0.393, 0.47, 1.0);
-uniform vec4 coal_color : source_color = vec4(0.229, 0.27, 0.333, 1.0);
-uniform vec4 ash_color : source_color = vec4(0.37, 0.435, 0.54, 1.0);
-uniform vec4 sleeper_color : source_color = vec4(0.235, 0.238, 0.243, 1.0);
+uniform vec4 grass_dark : source_color = vec4(0.205, 0.222, 0.165, 1.0);
+uniform vec4 grass_light : source_color = vec4(0.300, 0.320, 0.240, 1.0);
+uniform vec4 grass_dry : source_color = vec4(0.360, 0.320, 0.225, 1.0);
+uniform vec4 plaza_color : source_color = vec4(0.392, 0.418, 0.492, 1.0);
+uniform vec4 brick_dark : source_color = vec4(0.306, 0.338, 0.430, 1.0);
+uniform vec4 brick_light : source_color = vec4(0.360, 0.408, 0.515, 1.0);
+uniform vec4 brick_red : source_color = vec4(0.318, 0.325, 0.385, 1.0);
+uniform vec4 mortar_color : source_color = vec4(0.262, 0.285, 0.345, 1.0);
+uniform vec4 cinder_color : source_color = vec4(0.285, 0.312, 0.365, 1.0);
+uniform vec4 earth_color : source_color = vec4(0.350, 0.358, 0.380, 1.0);
+uniform vec4 coal_color : source_color = vec4(0.190, 0.205, 0.235, 1.0);
+uniform vec4 ash_color : source_color = vec4(0.370, 0.398, 0.450, 1.0);
+uniform vec4 sleeper_color : source_color = vec4(0.205, 0.190, 0.180, 1.0);
 uniform vec4 rail_color : source_color = vec4(0.60, 0.61, 0.62, 1.0);
 uniform float red_brick_ratio : hint_range(0.0, 0.5) = 0.04;
 uniform float coal_ratio : hint_range(0.0, 1.0) = 0.3;
@@ -34,14 +34,15 @@ uniform float bump_strength : hint_range(0.0, 1.0) = 0.14;
 // Shared low-contrast veil on paved surfaces only.
 uniform float surface_saturation : hint_range(0.0, 1.0) = 0.96;
 uniform float surface_brightness : hint_range(0.5, 1.0) = 0.98;
-uniform vec4 surface_haze_color : source_color = vec4(0.356, 0.42, 0.55, 1.0);
+uniform vec4 surface_haze_color : source_color = vec4(0.340, 0.372, 0.435, 1.0);
 uniform float surface_haze : hint_range(0.0, 1.0) = 0.08;
 
 const float GAUGE = 1.0;        // rail centre to rail centre
 const float TRACK_HALF = 1.35;  // cinder ballast either side of the centre line
 const float SLEEPER_STEP = 0.8;
 const vec2 LANE_BRICK = vec2(0.78, 0.34);  // along the lane, across it
-const float PLAZA_COURSE = 0.4;
+const float SLAB = 2.3;         // concrete slabs of the side yards
+const float TURNTABLE = 8.75;   // outer edge of the central locomotive turntable
 
 varying vec2 map_position;
 
@@ -98,7 +99,7 @@ vec3 brick(vec2 id, float edge, vec2 local, vec2 size, float visibility, float g
 	float face = 1.0 - smoothstep(0.1, 0.5, length(local / size));
 	color *= 1.0 - bevel * 0.08;
 	color += vec3(0.012) * face;
-	color = mix(color, mortar_color.rgb, joint * 0.4);
+	color = mix(color, mortar_color.rgb, joint * 0.36);
 	height += face * 0.006 - bevel * 0.012 - joint * 0.022;
 	return color;
 }
@@ -206,19 +207,49 @@ void fragment() {
 	paving = mix(paving, track, lane_track);
 	lane_height = mix(lane_height, cinder_height + sleeper * 0.01 + rail * 0.02, lane_track);
 
-	// The magic stone plaza: concentric brick courses with a darker band every fifth ring.
+	// Side yards: big cast slabs laid askew, a few of them broken out down to the cinder bed.
+	vec2 slab_uv = mat2(vec2(0.94, 0.342), vec2(-0.342, 0.94)) * p / SLAB;
+	vec2 slab_id = floor(slab_uv);
+	vec2 slab_local = (fract(slab_uv) - 0.5) * SLAB;
+	float slab_edge = SLAB * 0.5 - max(abs(slab_local.x), abs(slab_local.y));
+	float slab_aa = max(fwidth(slab_edge), 0.004);
+	float slab_joint = 1.0 - smoothstep(0.03, 0.05 + slab_aa, slab_edge);
+	vec3 plaza = plaza_color.rgb * (0.88 + hash(slab_id + 2.7) * 0.16 + grain * 0.06 + (patches - 0.5) * 0.14);
+	plaza = mix(plaza, cinder * 0.92, step(hash(slab_id + 19.0), 0.1) * 0.8);
+	plaza *= 1.0 - slab_joint * 0.34;
+	float plaza_height = -slab_joint * 0.02 + hash(slab_id) * 0.004;
+	// The centre is a locomotive turntable: riveted deck plates inside a ring rail, one track across.
 	float radius = length(p);
-	float ring = floor(radius / PLAZA_COURSE);
-	float count = max(6.0, floor(TAU * (ring + 0.5) * PLAZA_COURSE / 0.8));
-	float around = (atan(p.y, p.x) / TAU + 0.5) * count + mod(ring, 2.0) * 0.5;
-	vec2 plaza_id = vec2(floor(around), ring);
-	vec2 plaza_size = vec2(TAU * radius / count, PLAZA_COURSE);
-	vec2 plaza_local = vec2((fract(around) - 0.5) * plaza_size.x, (fract(radius / PLAZA_COURSE) - 0.5) * PLAZA_COURSE);
-	vec2 plaza_edge = plaza_size * 0.5 - abs(plaza_local);
-	float plaza_height = 0.0;
-	vec3 plaza = brick(plaza_id, min(plaza_edge.x, plaza_edge.y), plaza_local, plaza_size,
-		detail_visibility(vec2(around, radius / PLAZA_COURSE)), grain, plaza_color.rgb - mix(brick_dark.rgb, brick_light.rgb, 0.525), plaza_height);
-	plaza = mix(plaza, plaza * vec3(0.94, 0.94, 0.94), step(4.0, mod(ring, 5.0)));
+	float deck = 1.0 - smoothstep(TURNTABLE - 0.02, TURNTABLE + 0.02 + fwidth(radius), radius);
+	float ring = step(2.3, radius) + step(5.0, radius);
+	float sectors = 8.0 * max(1.0, ring);
+	float turn = (atan(p.y, p.x + 0.00001) / TAU + 0.5) * sectors;
+	vec2 plate_gap = vec2(abs(fract(turn + 0.5) - 0.5) * TAU * radius / sectors, min(min(abs(radius - 2.3), abs(radius - 5.0)), abs(radius - 7.55)));
+	float deck_aa = max(fwidth(radius), 0.004);
+	float plate_seam = 1.0 - smoothstep(0.02, 0.045 + deck_aa, min(plate_gap.x, plate_gap.y));
+	vec2 bolt = vec2(plate_gap.x - 0.17, (fract(radius / 0.45) - 0.5) * 0.45);
+	float rivet = (1.0 - smoothstep(0.045, 0.06 + deck_aa, length(bolt))) * detail_visibility(p * 3.0);
+	vec3 steel_plate = plaza_color.rgb * vec3(0.84, 0.85, 0.87) * (0.9 + hash(vec2(floor(turn), ring)) * 0.17 + grain * 0.07);
+	steel_plate = mix(steel_plate, vec3(0.13, 0.083, 0.06), smoothstep(0.6, 0.86, patches * 0.7 + grain * 0.3) * 0.42);
+	steel_plate *= 1.0 - plate_seam * 0.42;
+	steel_plate *= 1.0 + rivet * 0.35;
+	// The bridge: sleepers and rails run west to east, from the hub to the ring wall.
+	float span = abs(p.y);
+	float bridge = (1.0 - smoothstep(1.3, 1.34, span)) * step(2.3, radius) * step(radius, 7.7);
+	vec3 bridge_color = cinder * 0.8;
+	float bridge_sleeper = 1.0 - smoothstep(0.12, 0.14, abs(fract(p.x / SLEEPER_STEP) - 0.5) * SLEEPER_STEP);
+	bridge_color = mix(bridge_color, sleeper_color.rgb, bridge_sleeper * (1.0 - smoothstep(0.88, 0.92, span)));
+	float bridge_rail = 1.0 - smoothstep(0.035, 0.045 + fwidth(span), abs(span - GAUGE * 0.5));
+	bridge_color = mix(bridge_color, rail_color.rgb, bridge_rail);
+	bridge_color *= 1.0 - 0.45 * smoothstep(1.16, 1.3, span);
+	steel_plate = mix(steel_plate, bridge_color, bridge);
+	// The pit wall around the deck: a dark gap, the ring rail and a worn iron kerb.
+	float pit = smoothstep(7.68, 7.74, radius);
+	vec3 pit_color = mix(vec3(0.032), rail_color.rgb * 0.8, 1.0 - smoothstep(0.05, 0.07 + deck_aa, abs(radius - 7.98)));
+	pit_color = mix(pit_color, vec3(0.105, 0.1, 0.095) * (0.8 + grain * 0.4), smoothstep(8.24, 8.28, radius));
+	steel_plate = mix(steel_plate, pit_color, pit);
+	plaza = mix(plaza, steel_plate, deck);
+	plaza_height = mix(plaza_height, -plate_seam * 0.02 + rivet * 0.012 + bridge * (bridge_sleeper * 0.01 + bridge_rail * 0.02), deck);
 
 	vec3 surface_color = cinder;
 	float surface_height = cinder_height;
@@ -237,19 +268,19 @@ void fragment() {
 	}
 	float reach = length(joint);
 	float fade = 1.0 - smoothstep(3.0, 6.0, reach);
-	float worn = 0.32 * (patches - 0.5) + 0.42 * (hash(plaza_id) - 0.5);
+	float worn = 0.32 * (patches - 0.5) + 0.42 * (hash(slab_id) - 0.5);
 	float plazaed = mix(smoothstep(0.45, 0.55, surface.b),
 		smoothstep(0.02, 1.1, surface.b + worn) * 0.78, fade);
 	plazaed = max(plazaed, 0.78 * (1.0 - smoothstep(1.85, 3.65, reach + worn * 2.0)));
 	surface_color = mix(surface_color, plaza, plazaed);
 	surface_height = mix(surface_height, plaza_height, plazaed);
-	// Hairline fractures, faint axle tracks and oil left on the former palace courts.
+	// Hairline fractures in the slabs, faint axle tracks and spilled oil.
 	float fracture = abs(noise(p * 0.52 + 7.4) + 0.19 * grain - 0.59);
 	float crack = (1.0 - smoothstep(0.004, 0.022 + fwidth(fracture), fracture)) * smoothstep(0.49, 0.78, macro);
 	float wheel = abs(abs(lane.x - 3.6 - 0.26 * sin(lane.y * 0.31)) - 0.66);
 	float rut = (1.0 - smoothstep(0.055, 0.17, wheel)) * smoothstep(0.31, 0.58, patches);
 	float oil = smoothstep(0.65, 0.81, drift * 0.8 + patches * 0.2);
-	surface_color *= 1.0 - 0.23 * crack * plazaed - 0.16 * rut * laned - 0.34 * oil;
+	surface_color *= 1.0 - 0.23 * crack * plazaed * (1.0 - deck) - 0.16 * rut * laned - 0.34 * oil;
 	// Two courses of voussoirs, an oxidised collar and a recessed slotted cover.
 	float joint_aa = max(0.015, fwidth(reach));
 	float polar = atan(joint.y, joint.x + 0.00001) / TAU;
@@ -282,13 +313,23 @@ void fragment() {
 	vec3 soil = vec3(0.28, 0.224, 0.16) * (0.68 + grain * 0.5 + 0.22 * fine);
 	soil += vec3(0.115, 0.095, 0.05) * smoothstep(0.62, 0.84, fine);
 	grass = mix(grass, soil, smoothstep(0.025, 0.58, cut + 0.05 * (grain - 0.5)));
+	// Crude oil soaks the ground around each seep: a black core with a ragged, browned edge.
+	float soak = 0.0;
+	for (int i = 0; i < 4; i++) {
+		if (oil_seeps[i].z > 0.0) {
+			float reach_out = length(p - oil_seeps[i].xy) / oil_seeps[i].z + (patches - 0.5) * 0.7 + (grain - 0.5) * 0.25;
+			soak = max(soak, 1.0 - smoothstep(0.45, 1.35, reach_out));
+		}
+	}
+	grass = mix(grass, mix(vec3(0.075, 0.062, 0.045), vec3(0.022, 0.021, 0.02), smoothstep(0.5, 0.95, soak)), soak * 0.82);
 	vec3 color = mix(grass, surface_color, road);
 	height = mix(grass_height, surface_height, road);
 
-	// Shallow impact scars. Keep the playable plane flat for feet and selection rings.
+	// Slag pits: furnace slag tipped out, crusted over and still hot in the cracks. The playable plane stays
+	// flat for feet and selection rings.
 	vec2 bowl = vec2(4.0);
 	for (int i = 0; i < 3; i++) {
-		vec3 site = impact_sites[i];
+		vec3 site = slag_pits[i];
 		vec2 delta = (north - site.xy) / max(0.01, site.z);
 		if (site.z > 0.0 && dot(delta, delta) < dot(bowl, bowl)) bowl = delta;
 	}
@@ -299,18 +340,18 @@ void fragment() {
 	float rim = 1.0 - smoothstep(0.02, 0.21, abs(r - 0.83));
 	float inner = smoothstep(0.27, 0.75, r);
 	float light = dot(ray, vec2(0.55, 0.83));
-	float dust = (1.0 - smoothstep(0.79, 1.33, r)) * road;
-	vec3 ash_bed = mix(vec3(0.143, 0.137, 0.132), vec3(0.24, 0.232, 0.222), inner);
+	float dust = max(1.0 - smoothstep(0.93, 1.06, r), 0.4 * (1.0 - smoothstep(0.95, 1.4, r))) * road;
+	vec3 ash_bed = mix(vec3(0.04, 0.037, 0.036), vec3(0.082, 0.074, 0.069), inner);
 	ash_bed *= 0.77 + 0.23 * grain + 0.24 * patches + light * 0.26 * inner;
-	// Broken stone lip and radially scattered chunks, without a luminous hazard ring.
+	// A lip of broken clinker and rusted scrap, without a luminous hazard ring.
 	float chips = smoothstep(0.36, 0.54, patches + shards * 0.36 - grain * 0.22);
-	vec3 rock = vec3(0.305, 0.30, 0.288) * (0.46 + shards * 0.78 + 0.34 * grain - light * 0.25);
+	vec3 rock = mix(vec3(0.15, 0.138, 0.126), vec3(0.11, 0.07, 0.05), smoothstep(0.5, 0.72, grain)) * (0.46 + shards * 0.78 + 0.34 * grain - light * 0.25);
 	ash_bed = mix(ash_bed, rock, rim * (0.33 + 0.67 * chips));
 	ash_bed *= 1.0 - 0.38 * crack - 0.26 * smoothstep(0.6, 0.76, shards) * inner;
 	// Only sheltered fissures retain heat. Bake their tint into block mode too.
 	float pocket = (1.0 - smoothstep(0.23, 0.78, r)) * smoothstep(0.32, 0.66, patches);
 	float ember = pocket * (1.0 - smoothstep(0.005, 0.045, fracture));
-	ash_bed += vec3(0.075, 0.023, 0.004) * pocket * (1.0 - smoothstep(0.0, 0.12, fracture));
+	ash_bed += vec3(0.11, 0.03, 0.006) * pocket * (1.0 - smoothstep(0.0, 0.12, fracture));
 	ash_bed += vec3(0.52, 0.125, 0.012) * ember;
 	color = mix(color, ash_bed, dust);
 	height = mix(height, 0.32 * inner + 0.28 * rim * chips + grain * 0.09 - crack * 0.1, dust);
@@ -324,9 +365,9 @@ void fragment() {
 	NORMAL = normalize(n - gradient * bump_strength);
 	if (!tile_bake) color *= vec3(1.0) - vec3(0.13, 0.105, 0.075) * airship_shadow(flight_position);
 	ALBEDO = color;
-	// Cool skylight fill on the floor only, including patches shaded by trees.
-	EMISSION = color * vec3(0.018, 0.036, 0.06);
-	float steel = rail * lane_track * laned * road;
+	// Skylight fill on the floor only, including patches shaded by trees, and the slag's own heat.
+	EMISSION = color * vec3(0.026, 0.034, 0.044) + vec3(0.34, 0.085, 0.008) * ember * dust;
+	float steel = max(rail * lane_track * laned, bridge_rail * bridge * deck * plazaed) * road;
 	METALLIC = steel * 0.6;
 	ROUGHNESS = mix(mix(0.97, 0.9, road), 0.4, steel);
 	SPECULAR = mix(0.13, 0.5, steel);

@@ -42,6 +42,23 @@ public partial class MapWorld : Node3D
     public bool IsMapRoad(int x, int z) => _map != null && x >= 0 && z >= 0 &&
         x < GridSize.X && z < GridSize.Y && _map.Rows[z][x] == 'R';
 
+    // 전장 칸과 그 둘레 margin칸은 1, 맵 바깥은 0. 전장 안개를 옹벽까지만 덮는 데 씁니다.
+    public Image CreateArenaMask(int margin)
+    {
+        int width = GridSize.X, height = GridSize.Y;
+        var image = Image.CreateEmpty(width, height, false, Image.Format.R8);
+        for (int z = 0; z < height; z++)
+            for (int x = 0; x < width; x++)
+            {
+                bool near = false;
+                for (int dz = -margin; dz <= margin && !near; dz++)
+                    for (int dx = -margin; dx <= margin && !near; dx++)
+                        near = x + dx >= 0 && z + dz >= 0 && x + dx < width && z + dz < height && _map.Rows[z + dz][x + dx] != '#';
+                if (near) image.SetPixel(x, z, Colors.White);
+            }
+        return image;
+    }
+
     // 칸당 한 픽셀. 나무의 전체 점유 영역과 벌목 후 빈 땅을 반영합니다.
     public Image CreateMinimapTerrainImage()
     {
@@ -236,7 +253,7 @@ public partial class MapWorld : Node3D
     { foreach (Node child in GetChildren()) if (child is SpawnZoneView zone) zone.SetLocalTeam(team); }
 
     // 네 수종을 섞되 2×2 격자에서 줄무늬가 지지 않도록 좌표를 섞습니다. 참나무·소나무·자작나무가
-    // 2/7씩, 다듬은 피나무는 1/7입니다.
+    // 2/7씩, 매연에 반쯤 마른 피나무는 1/7입니다.
     // 외형만 정하며 서버 판정과는 무관합니다.
     private static uint TreeVariant(int x, int z)
     {

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Geometry and the visible road mask both follow the authoritative JSON cells.
 
+const WorksDistrict := preload("res://maps/WorksDistrict.gd")
 const SUBDIVISIONS := 2
 const BASE_X := 66.0
 const LANE_WIDTH := 14.0
@@ -100,13 +101,14 @@ const OIL_CONNECTION_WIDTH := 5.0
 # The central clearings lean with the brook instead of standing upright. A half turn
 # keeps the lean, so both teams get the same shape. Authoring only; metadata keeps radii.
 const OIL_CLEARING_TILT := 0.5
-# Older, soot-stained stone stretches held with iron straps break up the rim. Chosen per
+# Older, rustier stretches held with iron straps break up the rim. Chosen per
 # arc around the map centre and repeated by the 180-degree rotation.
 const LANE_CURVE_STEPS := 4 # Ground.gdshader's lane_points holds 8 * 4 + 1 of them
 const OLD_WALL_ARCS := 56
 const OLD_WALL_SHARE := 0.3
 
 var arena: Node3D
+var kit = load("res://maps/WorksKit.gd").new()
 var map_data: Dictionary
 var rows: Array
 var map_origin: Vector2
@@ -133,8 +135,8 @@ func generate(data: Dictionary) -> Node3D:
 	arena.set_meta("note", "R: walkable stone road, no construction. .: buildable grass. T: harvestable forest.")
 	build_terrain()
 	build_walls()
-	load("res://maps/SkyRampart.gd").new().build(self)
-	build_underside()
+	load("res://maps/Rampart.gd").new().build(self)
+	load("res://maps/WorksDistrict.gd").new().build(self)
 	build_oilfields()
 	load("res://maps/LaneProps.gd").new().build(self, arena)
 	build_guides()
@@ -379,19 +381,10 @@ func vertex(x: float, z: float) -> Vector3:
 
 func triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, cliff := false) -> void:
 	var normal := (b - a).cross(c - a).normalized()
-	var center := (a + b + c) / 3.0
-	var color := Color.WHITE
-	if cliff:
-		color = Color(0.25, 0.26, 0.24).lerp(Color(0.36, 0.34, 0.29), clampf((center.y + 4.5) / 8.0, 0, 1))
 	# Godot front faces use clockwise winding; the geometric normal above
 	# points outward, so submit the last two vertices in reverse order.
+	st.set_normal(normal if cliff else Vector3.UP)
 	for point in [a, c, b]:
-		if cliff:
-			st.set_normal(normal)
-			st.set_color(color)
-		else:
-			st.set_normal(Vector3.UP)
-			st.set_color(Color.WHITE)
 		st.add_vertex(point)
 
 func build_terrain() -> void:
@@ -422,15 +415,12 @@ func build_terrain() -> void:
 			for edge in edges:
 				if inside(center + edge[2] * mesh_step):
 					continue
-				var low_a := Vector3(edge[0].x, -4.5, edge[0].z)
-				var low_b := Vector3(edge[1].x, -4.5, edge[1].z)
+				var low_a := Vector3(edge[0].x, WorksDistrict.GROUND, edge[0].z)
+				var low_b := Vector3(edge[1].x, WorksDistrict.GROUND, edge[1].z)
 				triangle(sides, edge[0], edge[1], low_b, true)
 				triangle(sides, edge[0], low_b, low_a, true)
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 0.95
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var wall_material := ShaderMaterial.new()
+	wall_material.shader = load("res://maps/materials/RetainingWall.gdshader")
 	var ground_material := ShaderMaterial.new()
 	ground_material.shader = load("res://maps/materials/Ground.gdshader")
 	var road_image := Image.create(rows[0].length(), rows.size(), false, Image.FORMAT_R8)
@@ -453,13 +443,18 @@ func build_terrain() -> void:
 	if map_data.has("industrialSites"):
 		ground_material.set_shader_parameter("junctions", PackedVector2Array([
 			TERRACE_BROOK, ARCADE_BEND, ARCADE_JUNCTION]))
-		ground_material.set_shader_parameter("impact_sites", PackedVector3Array([
+		ground_material.set_shader_parameter("slag_pits", PackedVector3Array([
 			Vector3(TERRACE.x, TERRACE.y, 5.3), Vector3(ARCADE.x, ARCADE.y, 4.7),
 			Vector3(OUTER_WILD_CENTER.x, OUTER_WILD_CENTER.y, 6.2)]))
+	var seeps := PackedVector3Array()
+	for field in map_data.get("oilFields", []):
+		seeps.append(Vector3(field["center"][0], field["center"][1], maxf(field["radii"][0], field["radii"][1])))
+	seeps.resize(4)
+	ground_material.set_shader_parameter("oil_seeps", seeps)
 	ground_material.set_shader_parameter("map_origin", map_origin)
 	ground_material.set_shader_parameter("map_size", Vector2(rows[0].length(), rows.size()) * cell_size)
 	top.set_material(ground_material)
-	sides.set_material(material)
+	sides.set_material(wall_material)
 	var ground := MeshInstance3D.new()
 	ground.name = "TerrainSurface"
 	var terrain_mesh := top.commit()
@@ -474,8 +469,9 @@ func build_terrain() -> void:
 	shape.shape = collision
 	attach(shape, body)
 	var edge_mesh := MeshInstance3D.new()
-	edge_mesh.name = "OuterCliffs"
+	edge_mesh.name = "RetainingWall"
 	edge_mesh.mesh = sides.commit()
+	edge_mesh.set_meta("block_look", true) # Flat already; blocks would only cost time (visuals/BlockLook.cs).
 	attach(edge_mesh)
 	print("Terrain triangles: ", count)
 	print("PASS: flat terrain generated from ", rows[0].length(), " x ", rows.size(), " map cells")
@@ -497,8 +493,8 @@ func lane_curve() -> PackedVector2Array:
 	curve.append(TOP_LANE[last])
 	return curve
 
-# Which paving a road cell shows (Ground.gdshader surface_mask): R lane brick with the track,
-# G works-yard earth (bases, spawn yards, jungle clearings), B the plaza's brick rings, A coal dust.
+# Which paving a road cell shows (Ground.gdshader surface_mask): R lane setts with the track,
+# G works-yard earth (bases, spawn yards), B the central turntable and side-yard slabs, A coal dust.
 # Road cells with none of them are cinder paths. Every cell gets a value, so the linear filter does
 # not fade a surface toward its grass edge; the road mask alone decides road or grass.
 func road_surface(p: Vector2) -> Color:
@@ -545,12 +541,12 @@ func wall_hash(center: Vector2, salt: float) -> float:
 	var key := Vector3(absf(center.x), absf(center.y), signf(center.x * center.y) + salt)
 	return absf(fmod(sin(key.dot(Vector3(12.9898, 78.233, 37.719))) * 43758.5453, 1.0))
 
-# Iron and gilt on every face that looks onto open ground. All of it stays within 0.15m of the
+# Ironwork on every face that looks onto open ground. All of it stays within 0.15m of the
 # wall, so the cells beside it keep their flat ground (tests/check_arena.gd).
-func wall_fittings(iron: SurfaceTool, gold: SurfaceTool, x: int, z: int, p: Vector2, aged: bool) -> void:
+func wall_fittings(iron: SurfaceTool, brass: SurfaceTool, x: int, z: int, p: Vector2, aged: bool) -> void:
 	var center := p + Vector2.ONE * cell_size * 0.5
 	var buttress := (floori(absf(center.x)) + floori(absf(center.y))) % 5 == 0
-	var crest := not aged and not buttress and wall_hash(center, 1.0) < 0.07
+	var port := not buttress and wall_hash(center, 1.0) < 0.07
 	for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		var nx := x + side.x
 		var nz := z + side.y
@@ -559,60 +555,44 @@ func wall_fittings(iron: SurfaceTool, gold: SurfaceTool, x: int, z: int, p: Vect
 		var along := Vector3(absf(side.y), 0, absf(side.x))
 		var out := Vector3(side.x, 0, side.y)
 		var face := Vector3(center.x, 0, center.y) + out * cell_size * 0.5
-		# Riveted plate bands at the plinth and two thirds up.
-		for band in [[0.38, 0.14], [1.62, 0.1]]:
-			var size: Vector3 = along * cell_size + out.abs() * 0.04 + Vector3(0, band[1], 0)
-			wall_box(iron, face + out * 0.02 + Vector3(0, band[0], 0) - size * 0.5, size)
+		# A sill beam between the brick base and the plates, and an angle iron under the coping.
+		for band in [[0.86, 0.16], [2.28, 0.14]]:
+			var size: Vector3 = along * cell_size + out.abs() * 0.06 + Vector3(0, band[1], 0)
+			wall_box(iron, face + out * 0.03 + Vector3(0, band[0], 0) - size * 0.5, size)
 		if buttress:
 			# A rolled-steel I-beam: web against the brick, flange facing out.
 			var web: Vector3 = along * 0.08 + out.abs() * 0.12 + Vector3(0, 2.4, 0)
 			wall_box(iron, face + out * 0.06 + Vector3(0, 1.2, 0) - web * 0.5, web)
-			var flange: Vector3 = along * 0.3 + out.abs() * 0.03 + Vector3(0, 2.4, 0)
+			var flange: Vector3 = along * 0.34 + out.abs() * 0.03 + Vector3(0, 2.4, 0)
 			wall_box(iron, face + out * 0.135 + Vector3(0, 1.2, 0) - flange * 0.5, flange)
 		if aged and not buttress and (x + z) % 2 == 0:
 			# Older stretches are held together with iron straps.
 			var strap: Vector3 = along * 0.14 + out.abs() * 0.05 + Vector3(0, 2.3, 0)
 			wall_box(iron, face + out * 0.025 + Vector3(0, 1.2, 0) - strap * 0.5, strap)
-		if crest:
-			# A gilt crest on an iron backing, with a dark bar across it.
-			var top := face + Vector3(0, 2.05, 0)
-			heater_shield(iron, top + out * 0.03, along, out, 0.82, 0.98)
-			heater_shield(gold, top + out * 0.05 - Vector3(0, 0.05, 0), along, out, 0.68, 0.84)
-			var bar: Vector3 = along * 0.5 + out.abs() * 0.02 + Vector3(0, 0.09, 0)
-			wall_box(iron, top + out * 0.065 - Vector3(0, 0.36, 0) - bar * 0.5, bar)
+		if port:
+			# A brass-ringed steam port with an iron cover.
+			var middle := face + Vector3(0, 1.56, 0)
+			disc(brass, middle + out * 0.05, along, out, 0.4)
+			disc(iron, middle + out * 0.07, along, out, 0.28)
+			var bar: Vector3 = along * 0.62 + out.abs() * 0.03 + Vector3(0, 0.1, 0)
+			wall_box(brass, middle + out * 0.09 - bar * 0.5, bar)
 
-# A flat heater shield facing out: straight top and sides curving to a point. top is its top centre.
-func heater_shield(st: SurfaceTool, top: Vector3, along: Vector3, out: Vector3, width: float, height: float) -> void:
-	var outline: Array[Vector2] = [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0.5, -0.42)]
-	for i in range(1, 6):
-		var t := i / 6.0
-		outline.append(Vector2(0.5 * cos(t * PI * 0.5), -0.42 - 0.58 * sin(t * PI * 0.5)))
-	outline.append(Vector2(0, -1))
-	for i in range(5, 0, -1):
-		var t := i / 6.0
-		outline.append(Vector2(-0.5 * cos(t * PI * 0.5), -0.42 - 0.58 * sin(t * PI * 0.5)))
-	outline.append(Vector2(-0.5, -0.42))
-	var middle := top + Vector3(0, -0.45 * height, 0)
-	for i in range(outline.size()):
-		var a: Vector2 = outline[i]
-		var b: Vector2 = outline[(i + 1) % outline.size()]
-		var pa := top + along * a.x * width + Vector3(0, a.y * height, 0)
-		var pb := top + along * b.x * width + Vector3(0, b.y * height, 0)
-		var normal := (pa - middle).cross(pb - middle)
-		if normal.dot(out) < 0:
-			var swap := pa
-			pa = pb
-			pb = swap
-		st.set_normal(out)
-		for point in [middle, pb, pa]:
-			st.add_vertex(point)
+# A flat ten-sided plate facing out.
+func disc(st: SurfaceTool, middle: Vector3, along: Vector3, out: Vector3, radius: float) -> void:
+	st.set_normal(out)
+	var turn := along.cross(Vector3.UP).dot(out)
+	for i in range(10):
+		var a := along * cos(TAU * i / 10) + Vector3.UP * sin(TAU * i / 10)
+		var b := along * cos(TAU * (i + 1) / 10) + Vector3.UP * sin(TAU * (i + 1) / 10)
+		for point: Vector3 in ([Vector3.ZERO, b, a] if turn > 0.0 else [Vector3.ZERO, a, b]):
+			st.add_vertex(middle + point * radius)
 
 func build_walls() -> void:
 	var st := SurfaceTool.new()
 	var old := SurfaceTool.new()
 	var iron := SurfaceTool.new()
-	var gold := SurfaceTool.new()
-	for tool: SurfaceTool in [st, old, iron, gold]:
+	var brass := SurfaceTool.new()
+	for tool: SurfaceTool in [st, old, iron, brass]:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 0
 	var old_count := 0
@@ -627,7 +607,7 @@ func build_walls() -> void:
 			# Keep both courses inside the original wall collider.
 			wall_box(target, Vector3(p.x, 0, p.y), Vector3(cell_size, 2.4, cell_size))
 			wall_box(target, Vector3(p.x, 2.4, p.y), Vector3(cell_size, 0.2, cell_size))
-			wall_fittings(iron, gold, x, z, p, aged)
+			wall_fittings(iron, brass, x, z, p, aged)
 			if aged:
 				old_count += 1
 			count += 1
@@ -638,30 +618,25 @@ func build_walls() -> void:
 	st.set_material(material)
 	var old_material := ShaderMaterial.new()
 	old_material.shader = material.shader
-	old_material.set_shader_parameter("brick_dark", Color(0.52, 0.51, 0.48))
-	old_material.set_shader_parameter("brick_light", Color(0.75, 0.73, 0.66))
-	old_material.set_shader_parameter("mortar_color", Color(0.4, 0.38, 0.35))
-	old_material.set_shader_parameter("cap_color", Color(0.58, 0.57, 0.52))
-	old_material.set_shader_parameter("soot_strength", 0.32)
-	old_material.set_shader_parameter("colour_fade", 0.3)
+	old_material.set_shader_parameter("age", 1.0)
 	old.set_material(old_material)
 	var iron_material := StandardMaterial3D.new()
-	iron_material.albedo_color = Color("2f363d")
-	iron_material.metallic = 0.5
-	iron_material.roughness = 0.55
+	iron_material.albedo_color = Color("34373b")
+	iron_material.metallic = 0.4
+	iron_material.roughness = 0.62
 	iron.set_material(iron_material)
-	var gold_material := StandardMaterial3D.new()
-	gold_material.albedo_color = Color("d9ae45")
-	gold_material.metallic = 0.85
-	gold_material.roughness = 0.5
-	gold.set_material(gold_material)
+	var brass_material := StandardMaterial3D.new()
+	brass_material.albedo_color = Color("a98138")
+	brass_material.metallic = 0.6
+	brass_material.roughness = 0.5
+	brass.set_material(brass_material)
 	var wall := MeshInstance3D.new()
 	wall.name = "OuterWalls"
 	wall.mesh = st.commit()
 	if old_count > 0:
 		old.commit(wall.mesh)
 	iron.commit(wall.mesh)
-	gold.commit(wall.mesh)
+	brass.commit(wall.mesh)
 	attach(wall)
 	var body := StaticBody3D.new()
 	body.name = "WallCollision"
@@ -721,29 +696,15 @@ func build_oilfields() -> void:
 		site.position = Vector3(field["center"][0], 0, field["center"][1])
 		attach(site, fields)
 
-# --- Underside and edge mist ---------------------------------------------------------------
-# The island should read as a city floating in the sky, not a board laid on a backdrop: under the
-# cliffs a dark rock keel drops steeply (so it shows below the near rim from the match camera)
-# before tapering away, clamped by iron hoops and braced by girders that stick out under the cliff
-# edge. Bands of drifting mist at three heights hug the rim so the wall meets the cloud sea through
-# layers. All of it is unshaded (shading is baked into vertex colours) and has no collision, so
-# picking, block graphics and the fog of war (island only, docs/art-direction.md) ignore it.
-const UNDERSIDE_ANGLES := 192
-const UNDERSIDE_RINGS := [[-4.4, 1.0], [-8.0, 0.99], [-12.0, 0.95], [-16.0, 0.82], [-20.0, 0.6], [-24.0, 0.34], [-27.0, 0.12]]
-const UNDERSIDE_TIP := -30.0
-const UNDERSIDE_SUN := Vector3(0.216, -0.867, -0.448) # Main's DirectionalLight3D travel direction.
-# [name, height, inner and outer radius as rim fractions, opacity, noise seed]
-const EDGE_MIST := [["EdgeMistWall", -0.6, 0.995, 1.1, 0.5, 0.0], ["EdgeMistKeel", -7.0, 0.98, 1.24, 0.42, 0.37],
-	["EdgeMistDeep", -16.0, 0.8, 1.45, 0.6, 0.71]]
+# Outer rim radius along each direction from the map centre, averaged over neighbours so the works
+# district (maps/WorksDistrict.gd) follows the rim without its cell steps.
+const RIM_ANGLES := 192
 
-# Outer island radius along each direction from the map centre, averaged over neighbours so the
-# keel and the mist follow the rim without its cell steps (the cliffs poke out past it in places).
 func rim_radii() -> PackedFloat32Array:
 	var raw := PackedFloat32Array()
 	var limit := Vector2(rows[0].length(), rows.size()).length() * cell_size * 0.5
-	for i in range(UNDERSIDE_ANGLES):
-		var angle := TAU * i / UNDERSIDE_ANGLES
-		var dir := Vector2(cos(angle), sin(angle))
+	for i in range(RIM_ANGLES):
+		var dir := Vector2.from_angle(TAU * i / RIM_ANGLES)
 		var edge := 0.0
 		var r := 0.0
 		while r < limit:
@@ -752,113 +713,10 @@ func rim_radii() -> PackedFloat32Array:
 			r += cell_size * 0.5
 		raw.append(edge)
 	var radii := PackedFloat32Array()
-	radii.resize(UNDERSIDE_ANGLES)
-	for i in range(UNDERSIDE_ANGLES):
+	radii.resize(RIM_ANGLES)
+	for i in range(RIM_ANGLES):
 		var total := 0.0
 		for k in range(-3, 4):
-			total += raw[(i + k + UNDERSIDE_ANGLES) % UNDERSIDE_ANGLES]
+			total += raw[posmod(i + k, RIM_ANGLES)]
 		radii[i] = total / 7.0
 	return radii
-
-func baked_shade(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, base: Color) -> void:
-	var normal := (b - a).cross(c - a).normalized()
-	var light := clampf(normal.dot(-UNDERSIDE_SUN), 0.0, 1.0)
-	var colour := base * (0.42 + 0.58 * light)
-	colour.a = 1.0
-	st.set_color(colour)
-	for point in [a, c, b]:
-		st.add_vertex(point)
-
-func rim_point(radii: PackedFloat32Array, i: int, factor: float, y: float, roughen := 0.0) -> Vector3:
-	var index := (i + UNDERSIDE_ANGLES) % UNDERSIDE_ANGLES
-	var angle := TAU * index / UNDERSIDE_ANGLES
-	var wobble := 1.0 + roughen * (sin(angle * 7.0 + y) * 0.5 + sin(angle * 17.0 - y * 1.7) * 0.5)
-	var r := radii[index] * factor * wobble
-	return Vector3(cos(angle) * r, y, sin(angle) * r)
-
-func iron_beam(st: SurfaceTool, from: Vector3, to: Vector3, width: float, colour: Color) -> void:
-	var along := (to - from).normalized()
-	var side := along.cross(Vector3.UP)
-	if side.length_squared() < 0.0001:
-		side = Vector3.RIGHT
-	side = side.normalized() * width * 0.5
-	var up := side.cross(along).normalized() * width * 0.5
-	var corners := [side + up, -side + up, -side - up, side - up]
-	for k in range(4):
-		var p0: Vector3 = corners[k]
-		var p1: Vector3 = corners[(k + 1) % 4]
-		baked_shade(st, from + p0, to + p0, to + p1, colour)
-		baked_shade(st, from + p0, to + p1, from + p1, colour)
-
-func build_underside() -> void:
-	var radii := rim_radii()
-	var rock := SurfaceTool.new()
-	rock.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rock_top := Color(0.24, 0.23, 0.23)
-	var rock_low := Color(0.13, 0.13, 0.15)
-	for ring in range(UNDERSIDE_RINGS.size() - 1):
-		var upper: Array = UNDERSIDE_RINGS[ring]
-		var lower: Array = UNDERSIDE_RINGS[ring + 1]
-		var colour := rock_top.lerp(rock_low, float(ring) / (UNDERSIDE_RINGS.size() - 2))
-		for i in range(UNDERSIDE_ANGLES):
-			var a := rim_point(radii, i, upper[1], upper[0], 0.0 if ring == 0 else 0.04)
-			var b := rim_point(radii, i + 1, upper[1], upper[0], 0.0 if ring == 0 else 0.04)
-			var c := rim_point(radii, i + 1, lower[1], lower[0], 0.04)
-			var d := rim_point(radii, i, lower[1], lower[0], 0.04)
-			# Outward-facing: (b - a) x (c - a) points away from the keel's axis.
-			baked_shade(rock, a, c, b, colour)
-			baked_shade(rock, a, d, c, colour)
-	# A lid where the averaged keel reaches past a cliff step, so nothing looks into the shell.
-	var top: Array = UNDERSIDE_RINGS[0]
-	for i in range(UNDERSIDE_ANGLES):
-		baked_shade(rock, rim_point(radii, i, 0.9, top[0]), rim_point(radii, i + 1, top[1], top[0]), rim_point(radii, i, top[1], top[0]), rock_top)
-		baked_shade(rock, rim_point(radii, i, 0.9, top[0]), rim_point(radii, i + 1, 0.9, top[0]), rim_point(radii, i + 1, top[1], top[0]), rock_top)
-	var tip := Vector3(0, UNDERSIDE_TIP, 0)
-	var last: Array = UNDERSIDE_RINGS[UNDERSIDE_RINGS.size() - 1]
-	for i in range(UNDERSIDE_ANGLES):
-		baked_shade(rock, rim_point(radii, i, last[1], last[0], 0.04), tip, rim_point(radii, i + 1, last[1], last[0], 0.04), rock_low)
-	# Iron hoops clamp the seam under the cliffs and the keel lower down; brackets brace the cliff
-	# edge from the keel and stick out just past it, so they show as struts under the near rim.
-	var iron := Color(0.17, 0.18, 0.2)
-	for i in range(UNDERSIDE_ANGLES):
-		iron_beam(rock, rim_point(radii, i, 1.004, -4.6), rim_point(radii, i + 1, 1.004, -4.6), 0.6, iron)
-		iron_beam(rock, rim_point(radii, i, 0.975, -10.0), rim_point(radii, i + 1, 0.975, -10.0), 0.45, iron)
-	for i in range(0, UNDERSIDE_ANGLES, 6):
-		iron_beam(rock, rim_point(radii, i, 0.94, -13.0), rim_point(radii, i, 1.012, -4.8), 0.42, iron)
-		iron_beam(rock, rim_point(radii, i + 3, 0.975, -10.0), rim_point(radii, i + 3, 0.86, -17.0), 0.3, iron)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	rock.set_material(material)
-	var underside := MeshInstance3D.new()
-	underside.name = "Underside"
-	underside.mesh = rock.commit()
-	underside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	attach(underside)
-	var mist_shader: Shader = load("res://maps/materials/EdgeMist.gdshader")
-	for band in EDGE_MIST:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i in range(UNDERSIDE_ANGLES):
-			var u0 := float(i) / UNDERSIDE_ANGLES
-			var u1 := float(i + 1) / UNDERSIDE_ANGLES
-			var inner_a := rim_point(radii, i, band[2], band[1])
-			var inner_b := rim_point(radii, i + 1, band[2], band[1])
-			var outer_a := rim_point(radii, i, band[3], band[1])
-			var outer_b := rim_point(radii, i + 1, band[3], band[1])
-			for v in [[inner_a, Vector2(u0, 0)], [outer_b, Vector2(u1, 1)], [outer_a, Vector2(u0, 1)],
-					[inner_a, Vector2(u0, 0)], [inner_b, Vector2(u1, 0)], [outer_b, Vector2(u1, 1)]]:
-				st.set_uv(v[1])
-				st.add_vertex(v[0])
-		var mist_material := ShaderMaterial.new()
-		mist_material.shader = mist_shader
-		mist_material.set_shader_parameter("strength", band[4])
-		mist_material.set_shader_parameter("seed", band[5])
-		st.set_material(mist_material)
-		var mist := MeshInstance3D.new()
-		mist.name = band[0]
-		mist.mesh = st.commit()
-		mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		attach(mist)

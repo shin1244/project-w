@@ -71,6 +71,8 @@ public partial class FogOfWar : MeshInstance3D
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://maps/FogOfWar.gdshader"), RenderPriority = 120 };
         _material.SetShaderParameter("visibility_mask", _maskViewport.GetTexture());
         _material.SetShaderParameter("explored_mask", _exploredTexture);
+        using (Image arena = map.CreateArenaMask(2))
+            _material.SetShaderParameter("arena_mask", ImageTexture.CreateFromImage(arena));
         _material.SetShaderParameter("map_origin", _origin);
         _material.SetShaderParameter("map_extent", new Vector2(_size.X, _size.Y) * _cellSize);
         MaterialOverride = _material;

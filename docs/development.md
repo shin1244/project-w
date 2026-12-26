@@ -85,9 +85,11 @@ resources/        ResourceManager, 자원 공통 스크립트와 나무 외형 4
 buildings/        HQ·요새·시추탑·격납고·병기연구소·감시탑·공장·기술연구소·석탄 시추기·땅굴 씬(옛 브랜치·숙소 모델은 보관만), 공통 공사 부지 표시
 maps/             맵 장면과 서버와 공유하는 격자 데이터(test.json)
   resources/      지형 메시와 충돌 리소스
+  materials/      지면·벽·제철소 셰이더와 공용 재질
+  models/         배경 부품 묶음(WorksKit.glb)
 audio/            효과음 뱅크와 효과음 파일(audio/sfx/CREDITS.md)
 ui/               HUD·명령 패널·선택 정보·미니맵·초상화·건설 미리보기
-visuals/          셰이더·팀 재질·타격/사망 연출·하늘 배경
+visuals/          셰이더·팀 재질·타격/사망 연출·화면 연무
 previews/         서버 없이 보는 맵·유닛 미리보기
 tools/            로컬 실행·내보내기·AI 관전 스크립트
   models/         Blender/Godot 3D 모델·맵 생성 스크립트
@@ -118,7 +120,7 @@ docs/             설명과 미리보기 이미지
 
 - [세계관](world.md): 지금 정해진 설정(여러 펑크 문화의 충돌)
 - [진영별 아트 디렉션](factions-art-direction.md): 스팀→디젤·솔라·바이오펑크의 재료·실루엣·금지 요소
-- [아트 디렉션: 증기와 마법 공학](art-direction.md): 레퍼런스, 질감·분위기 규칙과 작업 순서
+- [아트 디렉션: 증기와 초기 디젤](art-direction.md): 레퍼런스, 질감·분위기 규칙과 작업 순서
 - [게임 모드와 화면](game-modes.md): 3 대 3, 팀 레벨, 로비, 승패, 마석, 기어 편성, HQ 티어
 - [파일럿 화면과 조작](heroes.md): AOS 패널, 늑대·골렘·사령관 모델과 미리보기
 - [RTS 조작](controls.md): 선택, 공격, 정지·홀드, 카메라, 건설
