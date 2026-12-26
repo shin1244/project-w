@@ -695,7 +695,11 @@ public partial class Main : Node3D, IServerRecords
                 RefreshAwayNotice();
                 break;
             case ServerMessage.Signal:
-                if (SignalSnapshot.TryRead(fields, out var signal)) Signals?.Add(signal, PlayerName(signal.Sender));
+                if (SignalSnapshot.TryRead(fields, out var signal))
+                {
+                    Signals?.Add(signal, PlayerName(signal.Sender));
+                    Sfx.Alert(SoundBank.Ping(signal.Kind));
+                }
                 break;
             case ServerMessage.TeamRespawn:
                 if (TeamRespawnSnapshot.TryRead(fields, out var teamRespawn)) Teammates?.HandleRespawn(teamRespawn);

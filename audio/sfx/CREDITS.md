@@ -15,6 +15,10 @@
 | `panel-switch.wav` | [clockwork.wav](https://freesound.org/s/586150/) | ChemiCatz | 미리듣기 mp3(128kbps)에서 태엽 한 번 감는 0.29초를 자름, 2반음 내리고 저음 4dB 올림(0.33초) |
 | `base-attack.wav` | [S06-04 Old mechanical police siren.wav](https://freesound.org/s/675700/) | craigsmith | 미리듣기 mp3(128kbps)에서 수동 사이렌이 올라가는 1.85~4.2초를 자름, 120Hz 아래 줄임 |
 | `pilot-attack.wav` | [Hammer and anvil](https://freesound.org/s/321889/) | Duasun | 미리듣기 mp3(128kbps)에서 모루 두 번 치는 8.06~8.99초를 자름, 80Hz 아래 줄임 |
+| `ping-danger.wav` | [alarm clock.aif](https://freesound.org/s/13613/) | hookhead | 미리듣기 mp3(128kbps)에서 울리는 중간 0.7초를 자름, 150Hz 아래 줄임 |
+| `ping-attack.wav` | [Blacksmith Hammer](https://freesound.org/s/521972/) | Kastenfrosch | 미리듣기 mp3(128kbps)에서 앞 무음 자름, 50Hz 아래 줄임 |
+| `ping-going.wav` | [Loose Classic Bike Bell, Double Ding 1](https://freesound.org/s/701038/) | manofham | 미리듣기 mp3(128kbps)에서 앞 0.95초, 200Hz 아래 줄임 |
+| `ping-crate.wav` | [Wood Knocking](https://freesound.org/s/174635/) | altfuture | 미리듣기 mp3(128kbps)에서 두 번 두드린 소리를 0.2초 간격으로 붙임, 70Hz 아래 줄임 |
 
 구역 도구용 편집본도 위 CC0 녹음을 사용합니다. `zone-store`는 death-machine과 panel-switch를 짧게 겹쳤고, `zone-gather`는 hit-ranged의 첫 타격을 높낮이를 달리해 두 번 배치했습니다. `zone-erase`는 panel-switch 역재생과 짧은 정방향 소리를, `zone-tick`은 같은 녹음의 짧은 한 부분을 사용합니다.
 

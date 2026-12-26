@@ -37,6 +37,10 @@ public static class SoundBank
         // Heard wherever the camera is.
         new("base-attack", -9, 1, 1f, 5, 0),
         new("pilot-attack", -6, 1, 1f, 5, 0),
+        new("ping-danger", -6, 1, .3f, 3, 0),
+        new("ping-attack", 0, 1, .3f, 2, 0),
+        new("ping-going", -12, 1, .3f, 2, 0),
+        new("ping-crate", -3, 1, .3f, 2, 0),
         new("tribute-channel", -5, 1, .5f, 4, 0),
         new("tribute-break", -1, 1, .5f, 4, 0),
         new("ram-depart", -2, 1, 1f, 5, 0),
@@ -60,6 +64,14 @@ public static class SoundBank
         UnitCatalog.PilotWolf or UnitCatalog.PilotGolem or
             UnitCatalog.JungleBoar or UnitCatalog.JungleTreant => "hit-melee",
         _ => null
+    };
+
+    public static string Ping(TeamSignalKind kind) => kind switch
+    {
+        TeamSignalKind.Attack => "ping-attack",
+        TeamSignalKind.Danger => "ping-danger",
+        TeamSignalKind.Going => "ping-going",
+        _ => "ping-crate"
     };
 
     // Gears die without a sound so lanes stay quiet.
