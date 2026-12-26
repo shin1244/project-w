@@ -1216,6 +1216,7 @@ public partial class Main : Node3D, IServerRecords
 
     public override void _ExitTree()
     {
+        Sfx.DropWaiting();
         if (GodotObject.IsInstanceValid(Shop)) { Shop.CommandRequested-=SendCommand;Shop.RecallRequested-=RequestRecall;Shop.EscortReleaseRequested-=RequestEscortRelease; }
         _skillRange.Clear();
         ClearAttackRanges();

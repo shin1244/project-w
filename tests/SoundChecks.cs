@@ -9,7 +9,7 @@ public partial class SoundChecks : Node3D
 {
     private readonly List<string> _played = new();
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         try
         {
@@ -23,9 +23,13 @@ public partial class SoundChecks : Node3D
             AddChild(camera);
             camera.LookAtFromPosition(new Vector3(0, 30, 20), Vector3.Zero);
             sfx.Played += (name, _) => _played.Add(name);
+            CheckBuses(sfx);
             CheckVoiceLimits(sfx);
+            CheckNearerSoundsWin(sfx);
+            await CheckAlertsWaitTheirTurn();
+            await CheckFightMakesRoom();
             Sfx.ClockOverride = null;
-            GD.Print("PASS: minions stay silent, the stone and ram alert everyone once, and fights never exceed the voice limits");
+            GD.Print("PASS: minions stay silent, the stone and ram alert everyone once, no alert is lost to a fight or to the interface, and fights never exceed the voice limits");
             GetTree().Quit();
         }
         catch (Exception error) { Sfx.ClockOverride = null; GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -116,6 +120,114 @@ public partial class SoundChecks : Node3D
         Sfx.Alert("ram-depart");
         Sfx.Alert("ram-depart");
         Check(_played.SequenceEqual(new[] { "ram-depart" }), "Alerts are heard anywhere, once per moment");
+    }
+
+    // The fight, the alerts and the interface have a bus each, and the sum is limited so that it
+    // cannot clip.
+    private static void CheckBuses(Sfx sfx)
+    {
+        IEnumerable<AudioEffect> Effects(string bus)
+        {
+            int index = AudioServer.GetBusIndex(bus);
+            Check(index >= 0, $"The {bus} bus exists");
+            for (int i = 0; i < AudioServer.GetBusEffectCount(index); i++) if (AudioServer.IsBusEffectEnabled(index, i)) yield return AudioServer.GetBusEffect(index, i);
+        }
+        Check(Effects(Sfx.MasterBus).LastOrDefault() is AudioEffectHardLimiter, "The master ends in a limiter");
+        int Players(string bus) => sfx.GetChildren().OfType<AudioStreamPlayer>().Count(player => player.Bus == bus);
+        Check(Players(Sfx.AlertBus) == Sfx.AlertVoices && Players(Sfx.InterfaceBus) == Sfx.InterfaceVoices, "Alerts and the interface play on their own buses");
+        Check(sfx.GetChildren().OfType<AudioStreamPlayer3D>().All(player => player.Bus == Sfx.WorldBus && player.AttenuationFilterCutoffHz > 20000) &&
+            OrderSound.Instance.GetNode<AudioStreamPlayer>("Player").Bus == Sfx.InterfaceBus, "Every player is on its bus, and distance does not dull the fight");
+    }
+
+    // What happens on screen is heard before what happens beyond its edge.
+    private void CheckNearerSoundsWin(Sfx sfx)
+    {
+        ulong now = Sfx.ClockOverride!.Value + 5000;
+        Sfx.ClockOverride = now;
+        Vector3 beyond = Vector3.Zero;
+        while (sfx.Audibility(beyond) > .5f) beyond.X += 1;
+        Check(sfx.Audibility(beyond) > .1f, "There is a place beyond the edge that is still heard");
+        _played.Clear();
+        Sfx.At("artillery-siege", beyond);
+        Sfx.At("artillery-siege", Vector3.Zero);
+        Check(_played.Count == 2, "A distant shot does not hold back the same shot on screen");
+        Sfx.At("artillery-siege", beyond);
+        Check(_played.Count == 2, "The distant one still waits for the one on screen");
+
+        // Every voice busy with small hits on screen: a great but faint shot from beyond leaves them alone.
+        Sfx.ClockOverride = now += 5000;
+        _played.Clear();
+        SoundDef great = SoundBank.All.First(def => def.Name == "artillery-siege-hit");
+        foreach (SoundDef def in SoundBank.All.Where(def => def.Priority >= 1 && def.Priority < great.Priority))
+            if (sfx.PlayingWorldVoices < Sfx.WorldVoices) Sfx.At(def.Name, Vector3.Zero);
+        int before = _played.Count;
+        while (sfx.Audibility(beyond) * great.Priority >= 1) beyond.X += .5f;
+        Check(sfx.PlayingWorldVoices == Sfx.WorldVoices, "The fight on screen fills every voice");
+        Sfx.At(great.Name, beyond);
+        Check(sfx.Audibility(beyond) > .1f && _played.Count == before, "A faint shot beyond the edge does not cut off the fight on screen");
+        Sfx.At(great.Name, Vector3.Zero);
+        Check(_played.Count == before + 1, "The same shot on screen is heard");
+    }
+
+    // Alerts that come together are heard one after the other, the most important first, and the
+    // interface never takes their place.
+    private async System.Threading.Tasks.Task CheckAlertsWaitTheirTurn()
+    {
+        ulong now = Sfx.ClockOverride!.Value + 10000;
+        async System.Threading.Tasks.Task Pass(ulong milliseconds)
+        {
+            Sfx.ClockOverride = now += milliseconds;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await Pass(1);
+        _played.Clear();
+        for (int i = 0; i < 4; i++) { Sfx.Interface("zone-store"); Sfx.Interface("panel-switch"); await Pass(70); }
+        _played.Clear();
+        Sfx.Alert("tribute-break");
+        Sfx.Alert("tribute-channel");
+        Sfx.Alert("ram-depart");
+        Sfx.Alert("tribute-channel");
+        Check(_played.SequenceEqual(new[] { "tribute-break" }), "The first alert sounds at once, whatever the interface is playing");
+        await Pass(Sfx.AlertSpacing);
+        Check(_played.SequenceEqual(new[] { "tribute-break", "ram-depart" }), "The most important waiting alert comes next");
+        await Pass(Sfx.AlertSpacing);
+        Check(_played.SequenceEqual(new[] { "tribute-break", "ram-depart", "tribute-channel" }), "The last one is heard too, once");
+        await Pass(Sfx.AlertPatience + Sfx.AlertSpacing);
+        Check(_played.Count == 3, "Nothing is repeated");
+
+        Sfx.Alert("tribute-break");
+        Sfx.Alert("tribute-channel");
+        await Pass(Sfx.AlertPatience + 1);
+        Check(_played.Count == 4, "News that waited too long is dropped");
+        Sfx.Alert("tribute-break");
+        Sfx.Alert("tribute-channel");
+        Sfx.DropWaiting();
+        await Pass(Sfx.AlertSpacing);
+        Check(_played.Count == 5, "Leaving a match drops what has not started");
+    }
+
+    // The fight drops while an alert sounds and comes back after it.
+    private async System.Threading.Tasks.Task CheckFightMakesRoom()
+    {
+        AudioEffectAmplify duck = null;
+        int world = AudioServer.GetBusIndex(Sfx.WorldBus);
+        for (int i = 0; i < AudioServer.GetBusEffectCount(world); i++) duck ??= AudioServer.GetBusEffect(world, i) as AudioEffectAmplify;
+        async System.Threading.Tasks.Task<bool> Until(Func<bool> reached)
+        {
+            ulong limit = Time.GetTicksMsec() + 5000;
+            while (!reached() && Time.GetTicksMsec() < limit) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            return reached();
+        }
+        Sfx.ClockOverride += 60000;
+        Check(duck != null && await Until(() => duck.VolumeDb == 0), "The fight plays at its own level without an alert");
+        Sfx.Interface("panel-switch");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(duck.VolumeDb == 0, "The interface does not turn the fight down");
+        Sfx.Alert("ram-depart");
+        Check(await Until(() => duck.VolumeDb < 0), "The fight makes room for an alert");
+        Sfx.ClockOverride += 60000;
+        Check(await Until(() => duck.VolumeDb == 0), "The fight comes back after the alert");
     }
 
     private static TributeSnapshot Parse(string line)

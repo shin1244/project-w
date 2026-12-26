@@ -175,7 +175,7 @@ public partial class GearPanel : Control
     {
         bool before = IsGearView;
         SetView(gears);
-        if (IsGearView != before) Sfx.Alert("panel-switch");
+        if (IsGearView != before) Sfx.Interface("panel-switch");
     }
 
     // 기어 배치(TAB)를 열고 닫습니다. 선택 정보 패널 자리에 열립니다.
