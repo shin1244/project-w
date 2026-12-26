@@ -36,7 +36,7 @@ public static class SoundBank
         new("building-fall", -4, 1, .3f, 4, .04f, File: "death-machine", Pitch: .7f),
         // Heard wherever the camera is.
         new("base-attack", -9, 1, 1f, 5, 0),
-        new("pilot-attack", -6, 1, 1f, 5, 0),
+        new("pilot-attack", -9, 1, 1f, 5, 0),
         new("research-done", -3, 1, .5f, 3, 0),
         new("ping-danger", -6, 1, .3f, 3, 0),
         new("ping-attack", 1, 1, .3f, 2, 0),
