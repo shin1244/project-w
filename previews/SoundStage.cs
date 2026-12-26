@@ -75,7 +75,7 @@ public partial class SoundStage : Node3D
     private static bool IsWorld(string name) => Array.FindIndex(SoundBank.All, def => def.Name == name) <=
         Array.FindIndex(SoundBank.All, def => def.Name == "building-fall");
 
-    private static bool IsAlert(string name) => name.StartsWith("tribute-") || name == "ram-depart";
+    private static bool IsAlert(string name) => name.StartsWith("tribute-") || name.EndsWith("-attack") || name == "ram-depart";
 
     // Fourteen heavies trading blows on one screen, with every kind of alert landing in the thick of it.
     private void Fight()
@@ -102,8 +102,10 @@ public partial class SoundStage : Node3D
         Alert(4, "tribute-channel");
         Alert(8, "tribute-break");
         Alert(11, "ram-depart");
+        Alert(15, "base-attack");
         Cue(17.5, "ram-impact", 4, label: "ram-impact");
         Cue(18, "building-fall", 4, label: "building-fall");
+        Alert(22, "pilot-attack");
         _length = 25;
     }
 }

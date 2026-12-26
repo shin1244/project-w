@@ -54,7 +54,7 @@ public partial class Sfx : Node
 
     // Checks move time forward without waiting.
     internal static ulong? ClockOverride;
-    private static ulong Now => ClockOverride ?? Time.GetTicksMsec();
+    internal static ulong Now => ClockOverride ?? Time.GetTicksMsec();
 
     public int PlayingWorldVoices
     {

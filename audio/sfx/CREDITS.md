@@ -13,6 +13,8 @@
 | `ram-depart.wav` | [Steam Whistle.mp3](https://freesound.org/s/71778/) | Bidone | 앞 무음 자름, 3.2초 |
 | `ram-impact.wav` | [Metal Boom](https://freesound.org/s/209772/) | Johnnyfarmer | 앞 무음 자름, 1.9초 |
 | `panel-switch.wav` | [clockwork.wav](https://freesound.org/s/586150/) | ChemiCatz | 미리듣기 mp3(128kbps)에서 태엽 한 번 감는 0.29초를 자름, 2반음 내리고 저음 4dB 올림(0.33초) |
+| `base-attack.wav` | [S06-04 Old mechanical police siren.wav](https://freesound.org/s/675700/) | craigsmith | 미리듣기 mp3(128kbps)에서 수동 사이렌이 올라가는 1.85~4.2초를 자름, 120Hz 아래 줄임 |
+| `pilot-attack.wav` | [Hammer and anvil](https://freesound.org/s/321889/) | Duasun | 미리듣기 mp3(128kbps)에서 모루 두 번 치는 8.06~8.99초를 자름, 80Hz 아래 줄임 |
 
 구역 도구용 편집본도 위 CC0 녹음을 사용합니다. `zone-store`는 death-machine과 panel-switch를 짧게 겹쳤고, `zone-gather`는 hit-ranged의 첫 타격을 높낮이를 달리해 두 번 배치했습니다. `zone-erase`는 panel-switch 역재생과 짧은 정방향 소리를, `zone-tick`은 같은 녹음의 짧은 한 부분을 사용합니다.
 

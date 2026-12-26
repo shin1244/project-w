@@ -58,7 +58,9 @@ public partial class Main : Node3D, IServerRecords
     public TeamSignals Signals { get; private set; }
     public AttackAlerts Alerts { get; private set; }
     public PumpStaffBadges PumpBadges { get; private set; }
-    private readonly Dictionary<uint, float> _lastHealth = new();
+    private readonly Dictionary<uint, HealthSnapshot> _lastHealth = new();
+    // 본진·파일럿이 공격받는 소리를 언제 낼지 (audio/AttackNews.cs). 화살표는 맞을 때마다 뜹니다.
+    private readonly AttackNews _baseAttacks = new(), _pilotAttacks = new();
     private uint _serverTick;
     private bool _autoFrameStart, _startingViewPlaced;
     private readonly RangeIndicator _skillRange = new("SkillRangeRing", new Color(.22f, .95f, .78f, .95f));
@@ -328,19 +330,30 @@ public partial class Main : Node3D, IServerRecords
     }
 
     // 화면 밖 아군 건물·파일럿의 HP가 줄면 가장자리 알림을 띄웁니다. 첫 HP는 기준값으로만 저장합니다.
+    // 최대 HP가 함께 준 것은 공격이 아니라 장비를 판 것입니다.
     private void NotifyAttackAlert(HealthSnapshot health)
     {
-        bool known = _lastHealth.TryGetValue(health.Id, out float previous);
-        _lastHealth[health.Id] = health.Current;
-        if (!known || health.Current >= previous || LocalRole is PlayerRole.None or PlayerRole.Spectator) return;
+        bool known = _lastHealth.TryGetValue(health.Id, out HealthSnapshot previous);
+        _lastHealth[health.Id] = health;
+        if (!known || health.Current >= previous.Current || health.Maximum < previous.Maximum ||
+            LocalRole is PlayerRole.None or PlayerRole.Spectator) return;
         uint team = Units?.LocalTeam ?? 0;
         if (team == 0 || Alerts == null) return;
         if (Buildings != null && Buildings.TryGetBuilding(health.Id, out Building building) &&
             building.SideId == team && !building.IsUnderConstruction)
-            Alerts.Notify(health.Id, building.GlobalPosition, building: true);
+        {
+            bool away = Alerts.Notify(health.Id, building.GlobalPosition, building: true);
+            // 지휘관은 모든 건물, 파일럿은 잃으면 지는 HQ와 요새만 듣습니다.
+            if ((LocalRole == PlayerRole.Commander || building.BuildingType is BuildingCatalog.TownHall or BuildingCatalog.Fortress) &&
+                _baseAttacks.Hit(building.GlobalPosition, !away, Sfx.Now)) Sfx.Alert("base-attack");
+        }
         else if (Units.TryGetUnit(health.Id, out Unit unit) && unit.Team == team &&
                  UnitCatalog.IsPilot(unit.UnitType) && !unit.IsDying)
-            Alerts.Notify(health.Id, unit.GlobalPosition, building: false);
+        {
+            bool away = Alerts.Notify(health.Id, unit.GlobalPosition, building: false);
+            if (LocalRole == PlayerRole.Pilot && Skills?.PilotUnitId == health.Id &&
+                _pilotAttacks.Hit(unit.GlobalPosition, !away, Sfx.Now)) Sfx.Alert("pilot-attack");
+        }
     }
 
     private void MoveCameraFromMinimap(Vector3 point)
@@ -1058,6 +1071,8 @@ public partial class Main : Node3D, IServerRecords
         Signals?.Clear(); // Signals are moments; a new role or snapshot starts without them.
         Alerts?.Clear();
         _lastHealth.Clear();
+        _baseAttacks.Clear();
+        _pilotAttacks.Clear();
         Signals?.SetCrateAllowed(role == PlayerRole.Pilot);
     }
 
@@ -1177,6 +1192,7 @@ public partial class Main : Node3D, IServerRecords
         if (!fields.Done) return;
         Signals?.Add(new SignalSnapshot(0, TeamSignalKind.Danger, at, 0), Lang.T("자원 더미"));
         Placement?.Notice(Lang.T("자원 더미가 공격받고 있습니다"), true);
+        if (LocalRole == PlayerRole.Commander && Alerts != null && _baseAttacks.Hit(at, Alerts.IsOnScreen(at), Sfx.Now)) Sfx.Alert("base-attack");
     }
 
     private void RejectMap()

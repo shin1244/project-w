@@ -34,7 +34,9 @@ public static class SoundBank
         new("death-machine", -6, 2, .2f, 3, .04f),
         new("ram-impact", -1, 1, .3f, 5, .02f),
         new("building-fall", -4, 1, .3f, 4, .04f, File: "death-machine", Pitch: .7f),
-        // Heard by everyone wherever the camera is.
+        // Heard wherever the camera is.
+        new("base-attack", -9, 1, 1f, 5, 0),
+        new("pilot-attack", -6, 1, 1f, 5, 0),
         new("tribute-channel", -5, 1, .5f, 4, 0),
         new("tribute-break", -1, 1, .5f, 4, 0),
         new("ram-depart", -2, 1, 1f, 5, 0),

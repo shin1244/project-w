@@ -19,6 +19,7 @@ public partial class SoundChecks : Node3D
                 Check(ResourceLoader.Exists(def.Path), $"{def.Name} has a sound file");
             CheckWhoMakesSound();
             CheckTributeAlerts();
+            CheckAttackNews();
             var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 40, Current = true };
             AddChild(camera);
             camera.LookAtFromPosition(new Vector3(0, 30, 20), Vector3.Zero);
@@ -74,6 +75,38 @@ public partial class SoundChecks : Node3D
             "Another hero taking over breaks the old channel and starts a new one");
         Check(TributeSounds.Between(channel, captured).SequenceEqual(new[] { "ram-depart" }),
             "A finished channel sends the rams out without a break");
+    }
+
+    // An attack out of sight is told once, not once per hit.
+    private static void CheckAttackNews()
+    {
+        var news = new AttackNews();
+        Vector3 hall = Vector3.Zero, near = new(AttackNews.SamePlace * .5f, 0, 0), far = new(AttackNews.SamePlace * 4, 0, 0);
+        ulong now = 1000;
+        Check(news.Hit(hall, seen: false, now), "The first hit out of sight is told");
+        Check(!news.Hit(hall, false, now += 500) && !news.Hit(near, false, now += 500), "Later hits of the same attack are not told again");
+        Check(news.Hit(far, false, now += 500), "An attack elsewhere is told on its own");
+        ulong end = now + AttackNews.Reminder;
+        int told = 0;
+        while (now < end) if (news.Hit(hall, false, now += AttackNews.Over / 4)) told++;
+        Check(told == 1, "A long attack is told once more as a reminder");
+        Check(news.Hit(hall, false, now += AttackNews.Over + 1), "After a pause it is a new attack");
+
+        // A siege across a row of buildings whose ends are too far apart to be one place.
+        news.Clear();
+        Vector3[] row = { hall, new(AttackNews.SamePlace * .6f, 0, 0), new(AttackNews.SamePlace * 1.2f, 0, 0) };
+        end = now + AttackNews.Reminder;
+        told = 0;
+        for (int hit = 0; now < end; hit++, now += AttackNews.Over / 8)
+            if (news.Hit(row[hit % row.Length], false, now)) told++;
+        Check(told <= 2, "A siege over neighbouring buildings does not start again with every hit");
+
+        news.Clear();
+        Check(!news.Hit(hall, seen: true, now += 1000), "An attack the player is watching is not told");
+        Check(!news.Hit(hall, false, now += 1000), "Nor when they look away from it");
+        Check(news.Hit(far, false, now += 1000), "Watching one attack does not hide another");
+        news.Clear();
+        Check(news.Hit(hall, false, now += 1), "A new match starts without old attacks");
     }
 
     private void CheckVoiceLimits(Sfx sfx)
