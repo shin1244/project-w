@@ -4,7 +4,7 @@
 
 | 파일 | 원본 | 올린 사람 | 손질 |
 | --- | --- | --- | --- |
-| `hit-melee.wav` | [Sword Hit](https://freesound.org/s/442769/) | qubodup | 앞 무음 자름, 0.6초, 높은 음 줄임 |
+| `hit-melee.wav` | [R09-01-Metal Door Slam.wav](https://freesound.org/s/483191/) | craigsmith | 미리듣기 mp3(128kbps)에서 철문이 닫히는 1.01~1.5초를 자름, 45Hz 아래 줄임 |
 | `hit-ranged.wav` | [arrow_damage.wav](https://freesound.org/s/161098/) | braqoon | 앞 무음 자름 |
 | `death-soldier.wav` | [Grunt1 - Death Pain.wav](https://freesound.org/s/416839/) | tonsil5 | 앞 무음 자름, 1초 |
 | `death-machine.wav` | [METLImpt_Metal Resonant Deep Thud_SDFY_Metal Resonant.wav](https://freesound.org/s/697751/) | SoundDesignForYou | 앞 무음 자름, 1.5초 |
