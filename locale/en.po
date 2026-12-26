@@ -73,6 +73,28 @@ msgstr "{0} is already used in a match"
 msgid "기본값"
 msgstr "Reset"
 
+msgid "소리 크기"
+msgstr "Volume"
+
+msgid "소리"
+msgstr "Sound"
+
+msgctxt "volume"
+msgid "전체"
+msgstr "Master"
+
+msgctxt "volume"
+msgid "전투"
+msgstr "Combat"
+
+msgctxt "volume"
+msgid "알림"
+msgstr "Alerts"
+
+msgctxt "volume"
+msgid "조작음"
+msgstr "Interface"
+
 msgid "화면 가장자리 스크롤 속도"
 msgstr "Edge scroll speed"
 

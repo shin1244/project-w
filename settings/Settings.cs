@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 
 // The player's own preferences, kept in user://settings.cfg across restarts: the interface
-// language, camera shake, block graphics, sharp rendering, fullscreen, edge scrolling speed and production page keys the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
+// language, camera shake, block graphics, sharp rendering, fullscreen, sound volumes, edge scrolling speed and production page keys the lobby's settings panel picks, and which first-match guides are done. A first run is in English, whatever the system
 // language (docs/settings.md). Autoloaded first, so the other autoloads already see the chosen
 // language.
 public partial class Settings : Node
@@ -36,6 +36,13 @@ public partial class Settings : Node
     public const float EdgeScrollMin = 0.5f, EdgeScrollMax = 2.5f;
     // Read by Main when a match starts; 1 when there is no autoload (checks, previews).
     public static float EdgeScrollSpeedNow => Instance?.EdgeScrollSpeed ?? 1f;
+
+    // How loud each sound bus (default_bus_layout.tres) plays, from 0 (silent) to 1 (as mixed, the
+    // default). A change is heard at once, in the lobby and in a match alike.
+    public static readonly string[] VolumeBuses = { Sfx.MasterBus, Sfx.WorldBus, Sfx.AlertBus, Sfx.InterfaceBus };
+    public const double VolumeStep = .05;
+    private readonly float[] _volumes = { 1, 1, 1, 1 };
+    public float Volume(string bus) => _volumes[Array.IndexOf(VolumeBuses, bus)];
 
     // The keys that open the commander's production pages, in CommandPanel.ProductionPage order
     // (units, buildings, upgrades, zones). F1-F4 also open them unless a page here uses the key.
@@ -79,6 +86,7 @@ public partial class Settings : Node
         Fullscreen = config.GetValue("display", "fullscreen", false).AsBool();
         EdgeScrollSpeed = ClampEdgeScroll((float)config.GetValue("camera", "edge_scroll_speed", 1f).AsDouble());
         ApplyWindowMode();
+        foreach (string bus in VolumeBuses) ApplyVolume(bus, (float)config.GetValue("sound", bus.ToLowerInvariant(), 1f).AsDouble());
         LoadPageKeys(config);
         _guidesDone.Clear();
         if (config.HasSection("guide"))
@@ -95,6 +103,7 @@ public partial class Settings : Node
         config.SetValue("display", "sharp_render", SharpRender);
         config.SetValue("display", "fullscreen", Fullscreen);
         config.SetValue("camera", "edge_scroll_speed", EdgeScrollSpeed);
+        foreach (string bus in VolumeBuses) config.SetValue("sound", bus.ToLowerInvariant(), Volume(bus));
         for (int page = 0; page < _pageKeys.Length; page++) config.SetValue("keys", PageKeyNames[page], _pageKeys[page].ToString());
         foreach (string role in _guidesDone) config.SetValue("guide", role, true);
         if (config.Save(_path) != Error.Ok) GD.PushWarning($"Settings: could not save {_path}");
@@ -145,6 +154,25 @@ public partial class Settings : Node
         if (Mathf.IsEqualApprox(EdgeScrollSpeed, speed)) return;
         EdgeScrollSpeed = speed;
         Save();
+    }
+
+    public void SetVolume(string bus, float volume)
+    {
+        float before = Volume(bus);
+        ApplyVolume(bus, volume);
+        if (!Mathf.IsEqualApprox(Volume(bus), before)) Save();
+    }
+
+    // Unreadable or out-of-range values (a hand-edited file) fall back inside the slider's range. The
+    // ear hears ratios, so the slider is squared: half way sounds about half as loud.
+    private void ApplyVolume(string bus, float volume)
+    {
+        volume = float.IsFinite(volume) ? (float)Mathf.Clamp(Mathf.Snapped((double)volume, VolumeStep), 0, 1) : 1;
+        _volumes[Array.IndexOf(VolumeBuses, bus)] = volume;
+        int index = AudioServer.GetBusIndex(bus);
+        if (index < 0) return;
+        AudioServer.SetBusMute(index, volume == 0);
+        AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(volume * volume, .0001f)));
     }
 
     private static readonly string[] PageKeyNames = { "page_units", "page_build", "page_upgrades", "page_zones" };

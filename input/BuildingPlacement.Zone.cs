@@ -99,7 +99,7 @@ public partial class BuildingPlacement
         if (CanPlace && _zoneAnchor.HasValue)
         {
             if (_lastZoneSize != _zoneRect.Size && !releasing)
-                Sfx.Alert("zone-tick");
+                Sfx.Interface("zone-tick");
             _lastZoneSize = _zoneRect.Size;
         }
         BlockReason = CanPlace ? null : Lang.T("맵 밖에는 구역을 정할 수 없습니다.");
@@ -166,7 +166,7 @@ public partial class BuildingPlacement
             sent = true;
         }
         // A mixed erase sends two commands, but the player made only one stroke.
-        if (sent) Sfx.Alert(removes ? "zone-erase" : _zoneKind == ZoneKind.Store ? "zone-store" : "zone-gather");
+        if (sent) Sfx.Interface(removes ? "zone-erase" : _zoneKind == ZoneKind.Store ? "zone-store" : "zone-gather");
         UpdatePreview(screenPosition);
         return true;
     }

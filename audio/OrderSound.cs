@@ -34,7 +34,7 @@ public partial class OrderSound : Node
     {
         _random.Randomize();
         _streams = new[] { GD.Load<AudioStream>("res://audio/sfx/order-move-1.wav"), GD.Load<AudioStream>("res://audio/sfx/order-move-2.wav") };
-        _player = new AudioStreamPlayer { Name = "Player", VolumeDb = VolumeDb };
+        _player = new AudioStreamPlayer { Name = "Player", VolumeDb = VolumeDb, Bus = Sfx.InterfaceBus };
         AddChild(_player);
     }
 
