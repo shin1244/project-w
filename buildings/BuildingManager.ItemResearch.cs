@@ -8,7 +8,9 @@ public partial class BuildingManager
     public void HandleItemResearch(MessageReader fields)
     {
         if (!ItemResearchSnapshot.TryRead(fields, out var state)) return;
+        bool finished = ResearchSounds.Finished(ItemResearch(state.Team), state);
         _itemResearch[state.Team] = state;
+        if (finished) ResearchFinished?.Invoke(state.Team);
         RefreshWork();
         RequirementsChanged?.Invoke();
         ProductionChanged?.Invoke();

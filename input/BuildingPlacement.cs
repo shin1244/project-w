@@ -47,13 +47,13 @@ public partial class BuildingPlacement : Node3D
         Cancel();
         if (!Map.IsSynchronized || !TryBoardCrew(out uint crew))
         {
-            Notice(Lang.T("지휘관만 건설을 맡길 수 있습니다."), true);
+            Refuse(Lang.T("지휘관만 건설을 맡길 수 있습니다."));
             return false;
         }
         if (!BuildingCatalog.IsPlayerBuildable(type) || !_preview.Select(type, out _footprint)) return false;
         if (Buildings.BuildingRequirementBlockReason(type) is string reason)
         {
-            Notice(reason, true);
+            Refuse(reason);
             return false;
         }
         Active = true;
@@ -123,7 +123,7 @@ public partial class BuildingPlacement : Node3D
         if (_zoneTool) return TryPlaceZone(screenPosition);
         if (_jobCancel) return TryCancelJob(screenPosition);
         UpdatePreview(screenPosition); // 클릭 순간의 장애물/위치로 다시 검사합니다.
-        if (!CanPlace) return false;
+        if (!CanPlace) { Sfx.Interface("denied"); return false; } // 이유는 미리보기가 이미 보여 주고 있습니다.
         bool exit = _tunnel != 0;
         bool sent = exit ? Units.RequestTunnelExit(Buildings.SelectedBuilding, PlacementPosition) :
             Units.RequestBuild(_type, PlacementPosition, _crew);
@@ -191,6 +191,13 @@ public partial class BuildingPlacement : Node3D
     {
         SetStatus(text, error);
         _noticeTime = 3;
+    }
+
+    // 할 수 없는 일을 시켰을 때: 이유를 보여 주고 거절음을 냅니다.
+    public void Refuse(string reason)
+    {
+        Notice(reason, true);
+        Sfx.Interface("denied");
     }
 
     public override void _ExitTree()

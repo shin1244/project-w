@@ -186,7 +186,13 @@ public partial class BuildingManager : Node3D
         UpdateWork(building);
     }
 
-    public void HandleRemove(uint id) => Remove(id);
+    // 무너지는 소리는 서버가 없앴다고 할 때만 냅니다. 접속이 끊겨 장면을 비울 때는 조용합니다.
+    public void HandleRemove(uint id)
+    {
+        if (_buildings.TryGetValue(id, out Building building) && building.IsVisibleInTree() && !building.IsUnderConstruction)
+            Sfx.At("building-fall", building.GlobalPosition);
+        Remove(id);
+    }
 
     // BUILDING_HIDE: 시야를 잃은 적 건물은 지우지 않고 잔상으로 남깁니다.
     // 본 적 없는 건물과 아군 건물은 잔상을 남기지 않고 그대로 제거합니다.

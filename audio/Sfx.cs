@@ -54,7 +54,7 @@ public partial class Sfx : Node
 
     // Checks move time forward without waiting.
     internal static ulong? ClockOverride;
-    private static ulong Now => ClockOverride ?? Time.GetTicksMsec();
+    internal static ulong Now => ClockOverride ?? Time.GetTicksMsec();
 
     public int PlayingWorldVoices
     {
@@ -84,7 +84,7 @@ public partial class Sfx : Node
     {
         _random.Randomize();
         foreach (SoundDef def in SoundBank.All)
-            _sounds[def.Name] = (def, new[] { GD.Load<AudioStream>($"res://audio/sfx/{def.Name}.wav") });
+            _sounds[def.Name] = (def, new[] { GD.Load<AudioStream>(def.Path) });
         for (int i = 0; i < WorldVoices; i++)
         {
             var player = new AudioStreamPlayer3D
@@ -275,5 +275,5 @@ public partial class Sfx : Node
 
     private AudioStream Pick(AudioStream[] streams) => streams[_random.RandiRange(0, streams.Length - 1)];
 
-    private float Pitch(SoundDef def) => 1 + _random.RandfRange(-def.PitchJitter, def.PitchJitter);
+    private float Pitch(SoundDef def) => def.Pitch + _random.RandfRange(-def.PitchJitter, def.PitchJitter);
 }

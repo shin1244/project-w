@@ -34,16 +34,18 @@ public partial class AttackAlerts : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    public void Notify(uint id, Vector3 position, bool building)
+    // 화살표를 띄웠으면(화면 밖이면) true.
+    public bool Notify(uint id, Vector3 position, bool building)
     {
         if (!GodotObject.IsInstanceValid(Camera) || IsOnScreen(position))
         {
             _alerts.Remove(id);
             QueueRedraw();
-            return;
+            return false;
         }
         _alerts[id] = new Alert { Position = position, Building = building, StartMs = Time.GetTicksMsec() };
         QueueRedraw();
+        return true;
     }
 
     public void Clear()
@@ -52,7 +54,7 @@ public partial class AttackAlerts : Control
         QueueRedraw();
     }
 
-    private bool IsOnScreen(Vector3 world)
+    public bool IsOnScreen(Vector3 world)
     {
         if (Camera.IsPositionBehind(world)) return false;
         Vector2 point = Camera.UnprojectPosition(world);

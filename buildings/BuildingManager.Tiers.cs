@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 public partial class BuildingManager
@@ -5,6 +6,8 @@ public partial class BuildingManager
     private readonly Dictionary<uint, TeamTierSnapshot> _teamTiers = new();
     private readonly Dictionary<uint, ArmyUpgradeSnapshot> _armyUpgrades = new();
     private readonly SortedDictionary<uint, GearUpgradeStep> _gearUpgradeSteps = new();
+    // A team's HQ upgrade or research has just finished (the join snapshot does not count).
+    public event Action<uint> ResearchFinished;
     public long CommanderWood { get; private set; }
     public long CommanderOil { get; private set; }
     public TeamTierSnapshot TeamTier(uint team) => _teamTiers.GetValueOrDefault(team, new(team, 1, 0, 0, 0, 0));
@@ -14,7 +17,9 @@ public partial class BuildingManager
     public void HandleTeamTier(MessageReader fields)
     {
         if (!TeamTierSnapshot.TryRead(fields, out var state)) return;
+        bool finished = ResearchSounds.Finished(TeamTier(state.Team), state);
         _teamTiers[state.Team] = state;
+        if (finished) ResearchFinished?.Invoke(state.Team);
         RefreshWork();
         RequirementsChanged?.Invoke();
         ProductionChanged?.Invoke();
@@ -25,7 +30,9 @@ public partial class BuildingManager
     public void HandleArmyUpgrade(MessageReader fields)
     {
         if (!ArmyUpgradeSnapshot.TryRead(fields, out var state)) return;
+        bool finished = ResearchSounds.Finished(ArmyUpgrade(state.Team), state);
         _armyUpgrades[state.Team] = state;
+        if (finished) ResearchFinished?.Invoke(state.Team);
         RefreshWork();
         RequirementsChanged?.Invoke();
         ProductionChanged?.Invoke();
